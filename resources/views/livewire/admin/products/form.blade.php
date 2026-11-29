@@ -202,7 +202,9 @@
         </x-admin-section-card>
         @endif
 
-        {{-- Variations --}}
+        {{-- Variations — hidden with the Attributes feature (Settings → Features).
+             Existing variations stay on the product untouched. --}}
+        @if (\App\Support\Features::enabled('attributes'))
         <x-admin-section-card variant="postbox" persist-key="product-variations" title="Variations"
             description="Pick which attributes apply to this product, then check the values that matter (e.g. Color: Red, Blue + Size: Small) — a card for every combination appears automatically, each optionally overriding the base price/stock."
             :collapsed="true">
@@ -347,6 +349,7 @@
                 @endforelse
             </div>
         </x-admin-section-card>
+        @endif
 
         {{-- FAQ --}}
         <x-admin-section-card variant="postbox" persist-key="product-faq" title="FAQ"

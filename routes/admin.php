@@ -142,9 +142,12 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::get('/pages/export', [PageExportController::class, 'export'])->name('pages.export');
         Route::get('/pages/create', App\Livewire\Admin\Pages\Form::class)->name('pages.create');
         Route::get('/pages/{id}/edit', App\Livewire\Admin\Pages\Form::class)->name('pages.edit');
-        Route::post('/builders/assets', [BuilderAssetController::class, 'store'])->name('builders.assets');
-        Route::get('/builders/{id}/edit', Editor::class)->name('builders.edit');
-        Route::get('/builders', App\Livewire\Admin\Builders\Index::class)->name('builders');
+
+        Route::middleware('feature:builder')->group(function () {
+            Route::post('/builders/assets', [BuilderAssetController::class, 'store'])->name('builders.assets');
+            Route::get('/builders/{id}/edit', Editor::class)->name('builders.edit');
+            Route::get('/builders', App\Livewire\Admin\Builders\Index::class)->name('builders');
+        });
     });
 
     // CMS — freeform titles/descriptions/buttons/cards/images sections, always scoped
@@ -236,10 +239,12 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::get('/products/{id}/edit', App\Livewire\Admin\Products\Form::class)->name('products.edit');
         Route::get('/products/{id}/label', [ProductLabelController::class, 'download'])->name('products.label');
 
-        Route::get('/product-attributes', App\Livewire\Admin\ProductAttributes\Index::class)->name('product-attributes');
-        Route::get('/product-attributes/export', [ProductAttributeExportController::class, 'export'])->name('product-attributes.export');
-        Route::get('/product-attributes/create', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.create');
-        Route::get('/product-attributes/{id}/edit', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.edit');
+        Route::middleware('feature:attributes')->group(function () {
+            Route::get('/product-attributes', App\Livewire\Admin\ProductAttributes\Index::class)->name('product-attributes');
+            Route::get('/product-attributes/export', [ProductAttributeExportController::class, 'export'])->name('product-attributes.export');
+            Route::get('/product-attributes/create', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.create');
+            Route::get('/product-attributes/{id}/edit', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.edit');
+        });
 
         Route::get('/product-vendors', App\Livewire\Admin\ProductVendors\Index::class)->name('product-vendors');
         Route::get('/product-vendors/export', [ProductVendorExportController::class, 'export'])->name('product-vendors.export');

@@ -124,6 +124,7 @@
             </div>
 
             {{-- Variations --}}
+            @if (\App\Support\Features::enabled('attributes'))
             <x-admin-section-card icon="adjustments-horizontal" title="Variations" icon-color="bg-violet-500/10 text-violet-600"
                 description="Pick which attributes apply to this product, then check the values that matter (e.g. Color: Red, Blue + Size: Small) — a card for every combination appears automatically, each optionally overriding the base price/stock."
                 collapsible :collapsed="true">
@@ -228,6 +229,7 @@
                     @endforelse
                 </div>
             </x-admin-section-card>
+            @endif
 
             <div class="flex items-center gap-3 flex-wrap">
                 <x-admin-save-button :label="$productId ? 'Save Changes' : 'Create Product'" />

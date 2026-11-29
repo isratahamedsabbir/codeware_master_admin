@@ -23,6 +23,7 @@ class Features
         'access-control' => 'Access Control (Roles, Permissions, Users)',
         'audit-log' => 'Audit Log',
         'products' => 'Products',
+        'attributes' => 'Attributes (product variations: Color, Size, ...)',
         'brands' => 'Brands',
         'services' => 'Services',
         'advertisements' => 'Advertisements',
@@ -32,6 +33,7 @@ class Features
         'vouchers' => 'Gift Vouchers',
         'pages' => 'Pages',
         'cms' => 'CMS',
+        'builder' => 'Builder (drag-and-drop page designs)',
         'media-library' => 'Media Library',
         'file-manager' => 'File Manager',
         'chat' => 'Chat',
@@ -60,6 +62,8 @@ class Features
      * never overwrites a row an admin already has.
      */
     public const DEFAULT_ENABLED = [
+        'attributes',
+        'builder',
         'blog',
         'pages',
         'media-library',
@@ -98,9 +102,11 @@ class Features
         'tags' => 'types',
         'groups' => 'types',
         'brands' => 'types',
+        'attributes' => 'products',
         'discounts' => 'products',
         'flash-deals' => 'products',
         'cms' => 'pages',
+        'builder' => 'pages',
     ];
 
     public static function enabled(string $key): bool

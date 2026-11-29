@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\BuilderDesign;
 use App\Models\Page;
+use App\Support\Features;
 use App\Support\Frontend;
 use App\Support\Themes;
 use Closure;
@@ -64,6 +65,6 @@ class EnsureActiveTheme
             default => null,
         };
 
-        return (bool) ($page?->builder_id) && BuilderDesign::whereKey($page->builder_id)->exists();
+        return Features::enabled('builder') && (bool) ($page?->builder_id) && BuilderDesign::whereKey($page->builder_id)->exists();
     }
 }

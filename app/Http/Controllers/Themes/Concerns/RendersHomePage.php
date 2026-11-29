@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Themes\Concerns;
 
 use App\Models\Advertisement;
+use App\Models\BuilderDesign;
 use App\Models\CmsSection;
 use App\Support\Features;
 use App\Support\Frontend;
-use App\Support\ThemeSettings;
 use App\Support\Themes;
+use App\Support\ThemeSettings;
 
 /**
  * The homepage: the public site root, populated with the "home" page's CMS
@@ -42,7 +43,7 @@ trait RendersHomePage
         // whether or not the theme has a home template of its own. With none picked
         // the theme's template is shown, and with neither this is a 404 (the
         // `theme` guard and Themes::viewOrFail() both enforce that).
-        if ($homePage?->builder_id && ($design = \App\Models\BuilderDesign::find($homePage->builder_id))) {
+        if (Features::enabled('builder') && $homePage?->builder_id && ($design = BuilderDesign::find($homePage->builder_id))) {
             return view('builders.show', ['design' => $design]);
         }
 

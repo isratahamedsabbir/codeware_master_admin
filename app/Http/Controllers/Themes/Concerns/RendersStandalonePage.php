@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Themes\Concerns;
 
+use App\Models\BuilderDesign;
 use App\Models\CmsSection;
 use App\Models\Page;
+use App\Support\Features;
 
 /**
  * A standalone page (About, Contact, FAQ, ...) — same rendering as the
@@ -20,7 +22,7 @@ trait RendersStandalonePage
         $page = Page::where('slug', $slug)->where('type', 'page')->where('status', 'active')->firstOrFail();
 
         // Pages → Edit → Builder: a design picked there is the page.
-        if ($page->builder_id && ($design = \App\Models\BuilderDesign::find($page->builder_id))) {
+        if (Features::enabled('builder') && $page->builder_id && ($design = BuilderDesign::find($page->builder_id))) {
             return view('builders.show', ['design' => $design]);
         }
 
