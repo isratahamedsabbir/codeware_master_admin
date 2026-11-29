@@ -224,13 +224,22 @@ class Index extends Component
     /**
      * Site-wide header/footer layout editor (moved here from Settings — this is
      * where pages live, not a per-page thing like openPuckEditor() above).
+     *
+     * Minted on click, never while rendering: the menu links used to call this
+     * from `:href`, so every Livewire re-render minted a header token and then a
+     * footer token under one shared name — and PuckEditor::token() deletes the
+     * previous token of that name, so the header link always carried a token
+     * that no longer existed (401). One name per type, minted on demand.
      */
-    public function getLayoutEditorUrl(string $type): string
+    public function openLayoutEditor(string $type): void
     {
-        $token = PuckEditor::token(auth()->user(), 'puck-layout');
+        abort_unless(in_array($type, ['header', 'footer'], true), 404);
+
+        $token = PuckEditor::token(auth()->user(), "puck-layout-{$type}");
         $baseUrl = config('cms.editor_base_url', 'http://localhost:3000');
 
-        return "{$baseUrl}/editor?mode=layout&type={$type}&token={$token}";
+        $url = "{$baseUrl}/editor?mode=layout&type={$type}&token={$token}";
+        $this->js('window.open('.json_encode($url).', \'_blank\')');
     }
 
     /**

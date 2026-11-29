@@ -106,6 +106,27 @@ it('hides the whole editor settings modal from staff', function () {
         ->and($html)->not->toContain('Token expiry (minutes)');
 });
 
+it('mints no puck token just by rendering the pages screen', function () {
+    Livewire::test(PagesIndex::class)->call('$refresh');
+
+    expect($this->admin->tokens()->count())->toBe(0);
+});
+
+it('keeps the header and footer layout tokens valid side by side', function () {
+    Livewire::test(PagesIndex::class)
+        ->call('openLayoutEditor', 'header')
+        ->call('openLayoutEditor', 'footer');
+
+    expect($this->admin->tokens()->pluck('name')->sort()->values()->all())
+        ->toBe(['puck-layout-footer', 'puck-layout-header']);
+});
+
+it('rejects an unknown layout type', function () {
+    Livewire::test(PagesIndex::class)
+        ->call('openLayoutEditor', 'sidebar')
+        ->assertNotFound();
+});
+
 it('does not let staff write either value through the modal', function () {
     $staff = User::factory()->staff()->create();
 

@@ -55,10 +55,10 @@
                         Layout
                     </flux:button>
                     <flux:menu>
-                        <flux:menu.item :href="$this->getLayoutEditorUrl('header')" target="_blank" icon="window">
+                        <flux:menu.item wire:click="openLayoutEditor('header')" icon="window">
                             Edit Header
                         </flux:menu.item>
-                        <flux:menu.item :href="$this->getLayoutEditorUrl('footer')" target="_blank" icon="bars-3-bottom-left">
+                        <flux:menu.item wire:click="openLayoutEditor('footer')" icon="bars-3-bottom-left">
                             Edit Footer
                         </flux:menu.item>
                     </flux:menu>
