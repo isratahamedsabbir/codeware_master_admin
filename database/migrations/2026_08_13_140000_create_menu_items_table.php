@@ -19,6 +19,8 @@ return new class extends Migration
             $table->boolean('is_group')->default(false);
             $table->string('label');
             $table->string('icon', 64)->nullable();
+            // Short text pill shown beside the label in the sidebar (e.g. "New", "Beta").
+            $table->string('badge', 30)->nullable();
             $table->string('route_name', 100)->nullable();
             $table->string('url', 255)->nullable();
             $table->unsignedInteger('sort_order')->default(0);

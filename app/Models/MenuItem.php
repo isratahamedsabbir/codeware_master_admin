@@ -158,6 +158,7 @@ class MenuItem extends Model
         'is_group',
         'label',
         'icon',
+        'badge',
         'route_name',
         'url',
         'sort_order',

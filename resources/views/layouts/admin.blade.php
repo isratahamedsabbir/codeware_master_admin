@@ -348,7 +348,12 @@
         <nav id="admin-sidebar-nav" class="flex-1 overflow-y-auto px-2 py-2 custom-sidebar-nav pl-0.5">
 
             @foreach ($sidebarMenu as $item)
-                @if ($item->is_group)
+                @if ($item->is_group && $item->children->count() === 1)
+                    @php $only = $item->children->first(); @endphp
+                    <div x-show="matches({{ \Illuminate\Support\Js::from(__($only->label)) }})">
+                        @include('partials._admin-nav-link', ['link' => $only, 'navigationStyle' => 'top-level'])
+                    </div>
+                @elseif ($item->is_group)
                     @php
                         $groupIcon = [
                             'Products' => 'shopping-cart',

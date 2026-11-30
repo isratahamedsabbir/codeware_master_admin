@@ -157,6 +157,13 @@
                 <flux:error name="icon" />
             </flux:field>
 
+            <flux:field>
+                <flux:label>{{ __('Badge text') }}</flux:label>
+                <flux:input wire:model="badge" maxlength="30" placeholder="{{ __('e.g. New') }}" />
+                <flux:description>{{ __('Optional. Shown as a small tag beside the label in the sidebar.') }}</flux:description>
+                <flux:error name="badge" />
+            </flux:field>
+
             @unless ($editingId || $parent_id)
                 <flux:field variant="inline">
                     <flux:switch wire:model.live="is_group" />

@@ -35,6 +35,9 @@ class Index extends Component
     #[Validate('nullable|string|max:64')]
     public ?string $icon = null;
 
+    #[Validate('nullable|string|max:30')]
+    public ?string $badge = null;
+
     public bool $is_group = false;
 
     public ?string $url = null;
@@ -152,7 +155,7 @@ class Index extends Component
 
     public function openCreate(?int $parentId = null): void
     {
-        $this->reset(['editingId', 'label', 'icon', 'is_group', 'url', 'linkType', 'linkedBrandId', 'linkedCategoryId', 'linkedPageId']);
+        $this->reset(['editingId', 'label', 'icon', 'badge', 'is_group', 'url', 'linkType', 'linkedBrandId', 'linkedCategoryId', 'linkedPageId']);
         $this->parent_id = $parentId;
         $this->resetErrorBag();
         $this->dispatch('open-modal', name: 'menu-item-form');
@@ -172,6 +175,7 @@ class Index extends Component
         }
         $this->label = $item->label;
         $this->icon = $item->icon ?? '';
+        $this->badge = $item->badge ?? '';
         $this->is_group = $item->is_group;
         // A route-name-backed item (from the original seeded menu) is shown here as its
         // resolved path so the admin edits one plain link field either way.
@@ -236,6 +240,7 @@ class Index extends Component
 
         $rules = [
             'label' => 'required|string|max:191',
+            'badge' => 'nullable|string|max:30',
             'icon' => ['nullable', 'string', 'max:64', function ($attribute, $value, $fail) {
                 if ($value && ! MenuItem::iconExists($value)) {
                     $fail(__('Unknown icon name.'));
@@ -298,6 +303,7 @@ class Index extends Component
             'group' => $this->activeGroup,
             'label' => $this->label,
             'icon' => $this->icon ?: null,
+            'badge' => trim((string) $this->badge) ?: null,
             'is_group' => $isGroup,
             // Saving through this form always resolves to a plain link from here on,
             // even for items that started out route-name-backed (from the seeded menu).
