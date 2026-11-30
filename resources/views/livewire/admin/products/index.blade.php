@@ -341,7 +341,7 @@
                                     $product->page && ! $bulkActive
                                         ? ['href' => route('admin.pages.edit', $product->page->id), 'icon' => 'document', 'label' => 'Page', 'color' => 'secondary']
                                         : ['icon' => 'document', 'label' => 'Page', 'color' => 'secondary', 'disabled' => true],
-                                    ['wireClick' => 'openPuckEditor(' . $product->id . ')', 'icon' => 'squares', 'label' => 'Layout', 'color' => 'secondary', 'disabled' => $bulkActive],
+                                    ['wireClick' => 'openPuckEditor(' . $product->id . ')', 'icon' => 'squares', 'label' => 'Puck', 'color' => 'secondary', 'disabled' => $bulkActive],
                                     ['wireClick' => 'confirmDelete(' . $product->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
                                 ]" />
                             </td>

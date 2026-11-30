@@ -192,7 +192,7 @@
                                     $post->page && ! $bulkActive
                                         ? ['href' => route('admin.pages.edit', $post->page->id), 'icon' => 'document', 'label' => 'Page', 'color' => 'secondary']
                                         : ['icon' => 'document', 'label' => 'Page', 'color' => 'secondary', 'disabled' => true],
-                                    ['wireClick' => 'openPuckEditor(' . $post->id . ')', 'icon' => 'squares', 'label' => 'Content', 'color' => 'cyan-500', 'disabled' => $bulkActive],
+                                    ['wireClick' => 'openPuckEditor(' . $post->id . ')', 'icon' => 'squares', 'label' => 'Puck', 'color' => 'cyan-500', 'disabled' => $bulkActive],
                                     ['wireClick' => 'confirmDelete(' . $post->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
                                 ]" />
                             </td>
