@@ -20,7 +20,13 @@
                 </flux:button>
             @endif
             <div class="page-header-actions flex items-center gap-2 shrink-0">
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.categories.create', ['type' => $typeFilter]) }}" wire:navigate>
+                @can('access-admin-system')
+                    <flux:button variant="ghost" size="sm" icon="document-text"
+                        x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
+                        Pages list
+                    </flux:button>
+                @endcan
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.categories.create', ['type' => $typeFilter ?: null]) }}" wire:navigate>
                     New category
                 </flux:button>
             </div>
@@ -36,6 +42,7 @@
         <select wire:model.live="typeFilter"
             class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
             style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
+            <option value="0">All</option>
             @foreach ($types as $type)
                 <option value="{{ $type->id }}">{{ $type->getTranslation('name', 'en', false) ?: $type->getTranslation('name', 'bn', false) }}</option>
             @endforeach
@@ -97,7 +104,7 @@
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Name</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Type</th>
                         <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">
-                            {{ $currentType?->slug === \App\Models\Type::PRODUCT ? 'Icon' : 'Posts' }}
+                            {{ ! $currentType ? 'Icon / Posts' : ($currentType->slug === \App\Models\Type::PRODUCT ? 'Icon' : 'Posts') }}
                         </th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Status</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Featured</th>
@@ -147,7 +154,7 @@
 
                             {{-- Icon (product) / Post count (post) --}}
                             <td class="hidden lg:table-cell px-4 py-2">
-                                @if ($currentType?->slug === \App\Models\Type::PRODUCT)
+                                @if ($category->type?->slug === \App\Models\Type::PRODUCT)
                                     @if ($category->icon)
                                         <img src="{{ $category->icon }}" alt="Icon"
                                             class="w-8 h-8 rounded-lg object-cover border border-zinc-100" />
@@ -213,7 +220,7 @@
                         </tr>
                         @if ($viewingId === $category->id)
                             <x-admin-row-details colspan="9">
-                                @if ($currentType?->slug === \App\Models\Type::PRODUCT)
+                                @if ($category->type?->slug === \App\Models\Type::PRODUCT)
                                     <x-admin-row-details.item label="Icon">
                                         @if ($category->icon)
                                             <img src="{{ $category->icon }}" alt="Icon" class="w-8 h-8 rounded-lg object-cover border border-zinc-100 ml-auto">
@@ -299,4 +306,5 @@
 
 </div>
 
+    @include('partials._admin-pages-listing-modal', ['types' => ['product_category', 'post_category']])
 </div>

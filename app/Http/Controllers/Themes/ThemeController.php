@@ -125,6 +125,10 @@ class ThemeController extends Controller
 
     protected function shopTags(): Collection
     {
+        if (! \App\Support\Features::enabled('tags')) {
+            return new Collection;
+        }
+
         return Tag::whereIn('type_id', Type::subquery(Type::PRODUCT))
             ->where('status', 'active')
             ->orderBy('sort_order')

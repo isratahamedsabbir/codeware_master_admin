@@ -48,7 +48,7 @@
             </div>
         @endif
 
-        @if ($post->tags->isNotEmpty())
+        @if (\App\Support\Features::enabled('tags') && $post->tags->isNotEmpty())
             <div class="mt-10 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-6">
                 @foreach ($post->tags as $tag)
                     <span class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">#{{ $tag->name }}</span>

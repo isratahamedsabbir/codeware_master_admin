@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Categories;
 
 use App\Concerns\HasBulkSelection;
+use App\Concerns\ManagesPagesListing;
 use App\Models\Category;
 use App\Models\Type;
 use App\Support\AdminActivity;
@@ -13,7 +14,12 @@ use Livewire\Component;
 
 class Index extends Component
 {
-    use HasBulkSelection;
+    use HasBulkSelection, ManagesPagesListing;
+
+    protected function pagesListingTypes(): array
+    {
+        return ['product_category', 'post_category'];
+    }
 
     public string $search = '';
 
@@ -26,7 +32,7 @@ class Index extends Component
      * creating/editing in.
      */
     #[Url(as: 'type')]
-    public ?int $typeFilter = null;
+    public ?int $typeFilter = null; // 0 = every pool ("All")
 
     public string $statusFilter = '';
 
@@ -58,7 +64,7 @@ class Index extends Component
     public function reorder(array $order): void
     {
         foreach ($order as $sortOrder => $categoryId) {
-            Category::where('id', $categoryId)->where('type_id', $this->typeFilter)->update(['sort_order' => $sortOrder]);
+            Category::where('id', $categoryId)->when($this->typeFilter, fn ($q) => $q->where('type_id', $this->typeFilter))->update(['sort_order' => $sortOrder]);
         }
     }
 
@@ -131,7 +137,7 @@ class Index extends Component
     public function render()
     {
         $all = Category::query()
-            ->where('type_id', $this->typeFilter)
+            ->when($this->typeFilter, fn ($q) => $q->where('type_id', $this->typeFilter))
             ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
             ->with(['page', 'type', 'creator'])
             ->withCount(['products', 'posts'])

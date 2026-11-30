@@ -81,7 +81,7 @@
             </div>
         @endif
 
-        @if ($post->tags->isNotEmpty())
+        @if (\App\Support\Features::enabled('tags') && $post->tags->isNotEmpty())
             <div class="mt-8 flex flex-wrap items-center gap-2">
                 @foreach ($post->tags as $tag)
                     <a href="{{ route('shop.tag', $tag->slug) }}"

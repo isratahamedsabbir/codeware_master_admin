@@ -17,6 +17,7 @@ use App\Services\Import\PageCsvImporter;
 use App\Support\AdminActivity;
 use App\Support\EnvFile;
 use App\Support\PageCascade;
+use App\Support\PagesListing;
 use App\Support\PuckEditor;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
@@ -70,10 +71,25 @@ class Index extends Component
 
     public function mount(): void
     {
+        if (! $this->typeVisible($this->typeFilter)) {
+            $this->typeFilter = 'page';
+        }
+
         $this->puckSessionMinutes = PuckEditor::sessionMinutes();
         $this->editorBaseUrl = EnvFile::get('CMS_EDITOR_BASE_URL', '') ?? '';
         $this->frontendUrl = EnvFile::get('FRONTEND_URL', '') ?? '';
         $this->pagePreviewPath = EnvFile::get('FRONTEND_PAGE_PATH', '') ?? '';
+    }
+
+    /** Types the Pages screen lists — the ones a module has not hidden (see PagesListing). */
+    public function visibleTypes(): array
+    {
+        return array_diff_key(self::TYPES, array_flip(PagesListing::hiddenTypes()));
+    }
+
+    private function typeVisible(string $type): bool
+    {
+        return $type === 'all' || array_key_exists($type, $this->visibleTypes());
     }
 
     protected function csvImporter(): CsvImporter
@@ -341,7 +357,8 @@ class Index extends Component
             'pages' => Page::query()
                 ->with('creator')
                 ->withCount('revisions')
-                ->when($this->typeFilter !== 'all', fn ($q) => $q->where('type', $this->typeFilter))
+                ->when($this->typeFilter !== 'all' && $this->typeVisible($this->typeFilter), fn ($q) => $q->where('type', $this->typeFilter))
+                ->whereNotIn('type', PagesListing::hiddenTypes())
                 ->when($this->search, fn ($q) => $q->where(function ($q) {
                     $q->where('title->en', 'like', "%{$this->search}%")
                         ->orWhere('title->bn', 'like', "%{$this->search}%")

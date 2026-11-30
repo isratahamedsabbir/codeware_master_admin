@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Products;
 use App\Concerns\HasBulkSelection;
 use App\Concerns\HasPerPage;
 use App\Concerns\ImportsCsv;
+use App\Concerns\ManagesPagesListing;
 use App\Concerns\ManagesUrlPrefix;
 use App\Concerns\WithSearch;
 use App\Models\Page;
@@ -26,7 +27,12 @@ use RuntimeException;
 
 class Index extends Component
 {
-    use HasBulkSelection, HasPerPage, ImportsCsv, ManagesUrlPrefix, WithPagination, WithSearch;
+    use HasBulkSelection, HasPerPage, ImportsCsv, ManagesPagesListing, ManagesUrlPrefix, WithPagination, WithSearch;
+
+    protected function pagesListingTypes(): array
+    {
+        return ['product'];
+    }
 
     protected function urlPrefixType(): string
     {

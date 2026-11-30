@@ -490,7 +490,8 @@
                 <flux:error name="category_ids" />
             </x-admin-section-card>
 
-            {{-- Brand --}}
+            {{-- Brand — hidden while the 'brands' feature is off --}}
+            @if (\App\Support\Features::enabled('brands'))
             <x-admin-section-card variant="postbox" persist-key="product-brand" title="Brand"
                 description="Optional — which brand this product belongs to." :collapsed="true">
                 <select wire:model="brand_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
@@ -508,6 +509,7 @@
                 @endif
                 <flux:error name="brand_id" />
             </x-admin-section-card>
+            @endif
 
             {{-- Vendor — hidden entirely while the 'vendor' role is deactivated --}}
             @if ($this->vendorRoleActive)
@@ -531,6 +533,7 @@
             @endif
 
             {{-- Tags — product-typed and post-typed pools, no legacy (App\Models\Tag) --}}
+            @if (\App\Support\Features::enabled('tags'))
             <x-admin-section-card variant="postbox" persist-key="product-tags" title="Tags"
                 description="Label this product for filtering and search." :collapsed="true">
                 <div
@@ -623,6 +626,7 @@
                 </div>
                 <flux:error name="tag_ids" />
             </x-admin-section-card>
+            @endif
 
             {{-- Related Products — tag-style search picker over every other product --}}
             <x-admin-section-card variant="postbox" persist-key="product-related" title="Related Products"

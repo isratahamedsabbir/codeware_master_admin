@@ -72,7 +72,7 @@
                     </div>
                 @endif
 
-                @if ($post->tags->isNotEmpty())
+                @if (\App\Support\Features::enabled('tags') && $post->tags->isNotEmpty())
                     <div class="mt-10 flex flex-wrap items-center gap-2">
                         @foreach ($post->tags as $tag)
                             {{-- No /blog/tag route in this theme (see

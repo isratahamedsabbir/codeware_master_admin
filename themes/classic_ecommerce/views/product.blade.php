@@ -378,7 +378,7 @@
                     {{ $product->product_type === 'digital' ? __('Digital') : __('Physical') }}
                 </span>
 
-                @foreach ($product->tags as $tag)
+                @foreach (\App\Support\Features::enabled('tags') ? $product->tags : [] as $tag)
                     <a href="{{ route('shop.tag', $tag->slug) }}"
                         class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 transition hover:bg-brand/10 hover:text-brand">
                         #{{ $tag->name }}

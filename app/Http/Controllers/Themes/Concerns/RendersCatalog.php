@@ -163,6 +163,8 @@ trait RendersCatalog
      */
     public function tag(string $slug)
     {
+        abort_unless(\App\Support\Features::enabled('tags'), 404);
+
         $tag = $this->resolveTag($slug);
 
         abort_unless($tag, 404, 'Unknown tag.');

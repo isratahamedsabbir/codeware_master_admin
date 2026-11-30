@@ -43,6 +43,12 @@
                         Settings
                     </flux:button>
                 @endcan
+                @can('access-admin-system')
+                    <flux:button variant="ghost" size="sm" icon="document-text"
+                        x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
+                        Pages list
+                    </flux:button>
+                @endcan
                 <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.products.create') }}" wire:navigate>
                     New product
                 </flux:button>
@@ -748,5 +754,6 @@
 </div>
 
     @include('partials._admin-url-structure-modal', ['type' => 'product'])
+    @include('partials._admin-pages-listing-modal', ['types' => ['product']])
 
 </div>

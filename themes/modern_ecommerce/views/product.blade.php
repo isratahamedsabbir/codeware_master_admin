@@ -256,7 +256,7 @@
                         <a href="{{ route('shop', ['brand' => $product->brand->slug]) }}" class="rounded-full bg-gray-100 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-gray-600 transition hover:bg-[var(--me-accent)]/10 hover:text-[var(--me-accent)]">{{ $product->brand->name }}</a>
                     @endif
                     <span class="rounded-full bg-gray-100 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-gray-500">{{ $product->product_type === 'digital' ? __('Digital') : __('Physical') }}</span>
-                    @foreach ($product->tags as $tag)
+                    @foreach (\App\Support\Features::enabled('tags') ? $product->tags : [] as $tag)
                         <a href="{{ route('shop.tag', $tag->slug) }}" class="rounded-full bg-gray-100 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-gray-600 transition hover:bg-[var(--me-accent)]/10 hover:text-[var(--me-accent)]">#{{ $tag->name }}</a>
                     @endforeach
                 </div>

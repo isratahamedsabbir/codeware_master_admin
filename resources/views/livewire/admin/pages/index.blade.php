@@ -81,7 +81,7 @@
         <select wire:model.live="typeFilter"
             class="text-sm border border-zinc-200 rounded-lg px-3 py-2 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all">
             <option value="all">All types</option>
-            @foreach (\App\Livewire\Admin\Pages\Index::TYPES as $value => $label)
+            @foreach ($this->visibleTypes() as $value => $label)
                 <option value="{{ $value }}">{{ $label }}</option>
             @endforeach
         </select>

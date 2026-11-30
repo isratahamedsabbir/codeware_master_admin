@@ -115,6 +115,7 @@
         <div class="w-[320px] shrink-0 space-y-5">
 
             {{-- Tags — product-typed and post-typed pools, no legacy (App\Models\Tag) --}}
+            @if (\App\Support\Features::enabled('tags'))
             <x-admin-section-card variant="postbox" persist-key="post-tags" title="Tags" :collapsed="false"
                 description="Label this post for filtering and search.">
                 <div
@@ -207,6 +208,7 @@
                 </div>
                 <flux:error name="tag_ids" />
             </x-admin-section-card>
+            @endif
 
             {{-- Thumbnail Image --}}
             <x-admin-section-card variant="postbox" persist-key="post-thumbnail" title="Thumbnail Image" :collapsed="false"
