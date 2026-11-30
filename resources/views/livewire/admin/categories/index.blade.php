@@ -21,9 +21,9 @@
             @endif
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="document-text"
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
                         x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
-                        Pages list
+                        Settings
                     </flux:button>
                 @endcan
                 <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.categories.create', ['type' => $typeFilter ?: null]) }}" wire:navigate>

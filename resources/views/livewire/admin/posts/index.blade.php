@@ -36,18 +36,8 @@
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
                     <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                        x-on:click="$dispatch('open-modal', { name: 'frontend-url-settings' })">
-                        Frontend URL
-                    </flux:button>
-                    <flux:button variant="ghost" size="sm" icon="link"
-                        x-on:click="$dispatch('open-modal', { name: 'url-structure-settings' })">
-                        URL Structure
-                    </flux:button>
-                @endcan
-                @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="document-text"
-                        x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
-                        Pages list
+                        x-on:click="$dispatch('open-modal', { name: 'module-settings-menu' })">
+                        Settings
                     </flux:button>
                 @endcan
                 <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.posts.create') }}" wire:navigate>
@@ -415,6 +405,11 @@
 </div>
 
     @include('partials._admin-url-structure-modal', ['type' => 'post'])
+    @include('partials._admin-settings-menu', ['title' => 'Post settings', 'items' => [
+        ['frontend-url-settings', 'cog-6-tooth', 'Frontend URL', 'Address of your storefront'],
+        ['url-structure-settings', 'link', 'URL Structure', 'How post links are built'],
+        ['pages-listing-settings', 'document-text', 'Pages list', 'Show post pages on the Pages screen'],
+    ]])
     @include('partials._admin-pages-listing-modal', ['types' => ['post']])
 
 </div>

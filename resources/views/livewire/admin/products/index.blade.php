@@ -43,12 +43,6 @@
                         Settings
                     </flux:button>
                 @endcan
-                @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="document-text"
-                        x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
-                        Pages list
-                    </flux:button>
-                @endcan
                 <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.products.create') }}" wire:navigate>
                     New product
                 </flux:button>
@@ -498,6 +492,7 @@
                         ['product-stock-settings', 'exclamation-triangle', 'Stock Settings', 'Minimum stock quantity warning'],
                         ['frontend-url-settings', 'cog-6-tooth', 'Frontend URL', 'Address of your storefront'],
                         ['url-structure-settings', 'link', 'URL Structure', 'How product links are built'],
+                        ['pages-listing-settings', 'document-text', 'Pages list', 'Show product pages on the Pages screen'],
                     ] as [$target, $icon, $title, $hint])
                         <button type="button"
                             x-on:click="$dispatch('close-modal', { name: 'product-settings-menu' }); $nextTick(() => $dispatch('open-modal', { name: '{{ $target }}' }))"
