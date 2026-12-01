@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Services\Import\CsvImporter;
 use App\Services\Import\ServiceCsvImporter;
 use App\Support\AdminActivity;
+use App\Support\PuckEditor;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -108,11 +109,26 @@ class Index extends Component
         $this->dispatch('close-modal', name: 'service-bulk-delete');
     }
 
+    public function openPuckEditor(int $serviceId): void
+    {
+        $service = Service::with('page')->findOrFail($serviceId);
+
+        // Every service owns a paired Page (see Service::booted()); it is
+        // created on save, so it only goes missing for rows written around the model.
+        $page = $service->page;
+        abort_unless($page, 404);
+
+        $token = PuckEditor::token(auth()->user(), "puck-builder-{$page->id}");
+
+        $url = config('cms.editor_base_url')."/puck/edit/{$page->type}/{$page->id}#token={$token}";
+        $this->js('window.open('.json_encode($url).', \'_blank\')');
+    }
+
     public function render()
     {
         return view('livewire.admin.services.index', [
             'services' => Service::query()
-                ->with('creator')
+                ->with(['creator', 'page'])
                 ->when($this->search, fn ($q) => $q->where('name->en', 'like', "%{$this->search}%")
                     ->orWhere('name->bn', 'like', "%{$this->search}%"))
                 ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))

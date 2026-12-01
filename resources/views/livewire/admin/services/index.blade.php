@@ -184,6 +184,10 @@
                             <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
                                 <x-admin-row-actions :actions="[
                                     ['href' => route('admin.services.edit', $service->id), 'icon' => 'pencil', 'label' => 'Edit', 'color' => 'primary', 'disabled' => $bulkActive],
+                                    $service->page && ! $bulkActive
+                                        ? ['href' => route('admin.pages.edit', $service->page->id), 'icon' => 'document', 'label' => 'Page', 'color' => 'secondary']
+                                        : ['icon' => 'document', 'label' => 'Page', 'color' => 'secondary', 'disabled' => true],
+                                    ['wireClick' => 'openPuckEditor(' . $service->id . ')', 'icon' => 'squares', 'label' => 'Puck', 'color' => 'cyan-500', 'disabled' => $bulkActive],
                                     ['wireClick' => 'confirmDelete(' . $service->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
                                 ]" />
                             </td>

@@ -213,6 +213,9 @@
                                     $category->page && ! $bulkActive
                                         ? ['href' => route('admin.pages.edit', $category->page->id), 'icon' => 'document', 'label' => 'Page', 'color' => 'secondary']
                                         : ['icon' => 'document', 'label' => 'Page', 'color' => 'secondary', 'disabled' => true],
+                                    $category->page && ! $bulkActive
+                                        ? ['wireClick' => 'openPuckEditor(' . $category->id . ')', 'icon' => 'squares', 'label' => 'Puck', 'color' => 'cyan-500']
+                                        : ['icon' => 'squares', 'label' => 'Puck', 'color' => 'cyan-500', 'disabled' => true],
                                     ['wireClick' => 'confirmDelete(' . $category->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
                                 ]" />
                             </td>

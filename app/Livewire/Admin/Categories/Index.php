@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Type;
 use App\Support\AdminActivity;
 use App\Support\PageCascade;
+use App\Support\PuckEditor;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -132,6 +133,17 @@ class Index extends Component
 
         $this->dispatch('notify', message: "{$count} ".Str::plural('category', $count).' deleted successfully');
         $this->dispatch('close-modal', name: 'category-bulk-delete');
+    }
+
+    public function openPuckEditor(int $categoryId): void
+    {
+        $page = Category::with('page')->findOrFail($categoryId)->page;
+        abort_unless($page, 404);
+
+        $token = PuckEditor::token(auth()->user(), "puck-builder-{$page->id}");
+
+        $url = config('cms.editor_base_url')."/puck/edit/{$page->type}/{$page->id}#token={$token}";
+        $this->js('window.open('.json_encode($url).', \'_blank\')');
     }
 
     public function render()
