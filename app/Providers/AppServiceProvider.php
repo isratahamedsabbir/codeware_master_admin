@@ -107,8 +107,8 @@ class AppServiceProvider extends ServiceProvider
         // Vendor\Auth\Login give a clearer message at the login form itself,
         // but a session opened before the role was deactivated would
         // otherwise keep working until it logged out on its own.
-        Gate::define('access-admin', fn ($user) => ($user->hasRole('admin') || $user->hasRole('staff'))
-            && ! $user->hasInactiveRole());
+        Gate::define('access-admin', fn ($user) => ! $user->hasInactiveRole()
+            && ($user->hasRole('admin') || $user->can('access admin panel')));
 
         Gate::define('access-admin-system', fn ($user) => $user->hasRole('admin') && ! $user->hasInactiveRole());
 

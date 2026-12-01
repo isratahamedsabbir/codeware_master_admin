@@ -17,6 +17,7 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
+            'access admin panel',
             'view dashboard',
             'view posts', 'create posts', 'update posts', 'delete posts',
             'view post categories', 'create post categories', 'update post categories', 'delete post categories',
@@ -47,6 +48,7 @@ class RolePermissionSeeder extends Seeder
         // an admin enables it deliberately from Admin → Roles.
         $staff = $this->createInactiveRole('staff');
         $staff->syncPermissions([
+            'access admin panel',
             'view dashboard',
             'view posts', 'create posts', 'update posts', 'delete posts',
             'view post categories', 'create post categories', 'update post categories', 'delete post categories',

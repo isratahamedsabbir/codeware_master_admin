@@ -82,7 +82,13 @@ class Form extends Component
             $this->dispatch('notify', message: 'Role updated successfully');
         } else {
             $role = Role::create(['name' => $name, 'guard_name' => 'web', 'status' => 'inactive'] + $requirements);
-            $role->syncPermissions($this->selectedPermissions);
+            // Roles created here are Admin Portal roles by default. Dedicated
+            // portal and storefront roles do not inherit Admin Portal access.
+            $permissions = $this->selectedPermissions;
+            if (! in_array($name, ['vendor', 'delivery_boy', 'customer'], true)) {
+                $permissions[] = 'access admin panel';
+            }
+            $role->syncPermissions(array_values(array_unique($permissions)));
             $this->dispatch('notify', message: 'Role created successfully');
         }
 
