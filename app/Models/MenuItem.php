@@ -126,6 +126,12 @@ class MenuItem extends Model
         'admin.vouchers' => 'vouchers',
         'admin.voucher-purchases' => 'vouchers',
         'admin.shipping-methods' => 'orders',
+        // The extra Advance tools have their own toggles and sit before the
+        // 'admin.advance' catch-all, which returns on the first prefix that matches.
+        'admin.advance.password-generator' => 'password-generator',
+        'admin.advance.json-formatter' => 'json-formatter',
+        'admin.advance.text-cleaner' => 'text-cleaner',
+        'admin.advance.calendar' => 'calendar',
         'admin.advance' => 'advance',
         'admin.plugin-settings' => 'plugins',
         'admin.plugins' => 'plugins',

@@ -47,6 +47,10 @@ class Features
         'localization' => 'Localization (Languages & Translations)',
         'location' => 'Location (Countries, Divisions, Districts, Upazilas)',
         'advance' => 'Advance (Sitemap & Robots.txt)',
+        'password-generator' => 'Password Generator (Advance tool)',
+        'json-formatter' => 'JSON Formatter (Advance tool)',
+        'text-cleaner' => 'Text Cleaner (Advance tool)',
+        'calendar' => 'Calendar (personal reminders & day badges, Advance tool)',
         'plugins' => 'Plugins (install & manage plugin modules)',
         'crud' => 'CRUD (builder & generated record screens)',
         'about' => 'About (company info page)',
@@ -107,6 +111,10 @@ class Features
         'flash-deals' => 'products',
         'cms' => 'pages',
         'builder' => 'pages',
+        'password-generator' => 'advance',
+        'json-formatter' => 'advance',
+        'text-cleaner' => 'advance',
+        'calendar' => 'advance',
     ];
 
     public static function enabled(string $key): bool

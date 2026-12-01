@@ -118,7 +118,12 @@
         },
         openBadge(k) {
             this.selected = k;
-            this.badgeCustom = '';
+            // Reopening a day shows what is already set: a custom label goes back
+            // into the input (presets show as selected chips instead).
+            const cur = this.badges[k];
+            const isPreset = cur && this.badgePresets.some(p => p.label === cur.label);
+            this.badgeCustom = cur && !isPreset ? cur.label : '';
+            this.badgeColor = cur ? cur.color : this.badgeColor;
             const d = new Date(k + 'T00:00:00');
             this.year = d.getFullYear(); this.month = d.getMonth();
             this.$nextTick(() => { this.$flux.modal('calendar-badge').show(); });

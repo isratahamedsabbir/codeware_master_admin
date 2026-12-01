@@ -10,8 +10,11 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Features;
+use App\Support\Mfa;
 use Database\Seeders\AdminMenuSeeder;
+use Database\Seeders\FeatureSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -649,4 +652,28 @@ it('shows the features link in the sidebar for an admin-role user', function () 
     $adminRoleUser->assignRole('admin');
 
     $this->actingAs($adminRoleUser)->get(route('admin.dashboard'))->assertOk()->assertSee('Features');
+});
+
+it('starts the small Advance tools switched off on a fresh install', function () {
+    $this->seed(FeatureSeeder::class);
+
+    foreach (['password-generator', 'json-formatter', 'text-cleaner', 'calendar'] as $key) {
+        expect(Features::enabled($key))->toBeFalse($key.' should start off');
+    }
+});
+
+it('404s an Advance tool until it is switched on, without touching the rest of Advance', function () {
+    $this->seed(FeatureSeeder::class);
+
+    // Past the MFA enrolment prompt, so the feature gate is what answers.
+    $this->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => (string) $this->admin->getKey()]);
+
+    $this->get(route('admin.advance.calendar'))->assertNotFound();
+    $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
+
+    Feature::whereIn('key', ['advance', 'calendar'])->update(['is_enabled' => true]);
+    Cache::forget('features:enabled-map');
+
+    $this->get(route('admin.advance.calendar'))->assertOk();
+    $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
 });

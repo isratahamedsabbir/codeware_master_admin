@@ -32,10 +32,10 @@ use App\Livewire\Admin\About;
 use App\Livewire\Admin\Advance\Backup;
 use App\Livewire\Admin\Advance\Calendar;
 use App\Livewire\Admin\Advance\JsonFormatter;
-use App\Livewire\Admin\Advance\TextCleaner;
 use App\Livewire\Admin\Advance\PasswordGenerator;
 use App\Livewire\Admin\Advance\Robots;
 use App\Livewire\Admin\Advance\Sitemap;
+use App\Livewire\Admin\Advance\TextCleaner;
 use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Builders\Editor;
 use App\Livewire\Admin\Careers\Applications;
@@ -397,10 +397,12 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::get('/advance/sitemap', Sitemap::class)->name('advance.sitemap');
             Route::get('/advance/robots', Robots::class)->name('advance.robots');
             Route::get('/advance/backup', Backup::class)->name('advance.backup');
-            Route::get('/advance/password-generator', PasswordGenerator::class)->name('advance.password-generator');
-            Route::get('/advance/json-formatter', JsonFormatter::class)->name('advance.json-formatter');
-            Route::get('/advance/text-cleaner', TextCleaner::class)->name('advance.text-cleaner');
-            Route::get('/advance/calendar', Calendar::class)->name('advance.calendar');
+
+            // Small utilities — each has its own toggle and starts off.
+            Route::middleware('feature:password-generator')->get('/advance/password-generator', PasswordGenerator::class)->name('advance.password-generator');
+            Route::middleware('feature:json-formatter')->get('/advance/json-formatter', JsonFormatter::class)->name('advance.json-formatter');
+            Route::middleware('feature:text-cleaner')->get('/advance/text-cleaner', TextCleaner::class)->name('advance.text-cleaner');
+            Route::middleware('feature:calendar')->get('/advance/calendar', Calendar::class)->name('advance.calendar');
         });
 
         // Orders, Reports & Coupons
