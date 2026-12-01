@@ -164,6 +164,7 @@ class AdminMenuSeeder extends Seeder
             ['Password Generator', 'key', 'admin.advance.password-generator'],
             ['JSON Formatter', 'code-bracket', 'admin.advance.json-formatter'],
             ['Text Cleaner', 'sparkles', 'admin.advance.text-cleaner'],
+            ['Calendar', 'calendar-days', 'admin.advance.calendar'],
         ]);
 
         // About is the last thing in the sidebar. It answers "what am I looking
