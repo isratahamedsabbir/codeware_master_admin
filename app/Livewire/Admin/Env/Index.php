@@ -105,6 +105,9 @@ class Index extends Component
                 // Delivery Portal subdomain — same idea as VENDOR_URL, for
                 // App\Livewire\Delivery\* (e.g. https://deliveryboy.codeware.test).
                 'DELIVERY_URL' => ['label' => 'Delivery Portal URL', 'type' => 'text'],
+                // REST API host (routes/api.php is bound to it in bootstrap/app.php),
+                // e.g. https://api.codeware.test. Needs its own DNS/hosts entry.
+                'API_URL' => ['label' => 'API URL', 'type' => 'text'],
                 // 'database'/'file' work on any server with no extra setup; 'redis' is
                 // faster but only picked when the server actually has one — saveEnv()
                 // refuses to save 'redis' here unless it can reach it first.
@@ -169,6 +172,7 @@ class Index extends Component
             'env.FRONTEND_URL' => ['nullable', $this->urlOrReference()],
             'env.VENDOR_URL' => ['nullable', $this->urlOrReference()],
             'env.DELIVERY_URL' => ['nullable', $this->urlOrReference()],
+            'env.API_URL' => ['nullable', $this->urlOrReference()],
             'env.CACHE_STORE' => 'required|in:database,file,redis',
             'env.GOOGLE_CLIENT_ID' => 'nullable|string',
             'env.GOOGLE_CLIENT_SECRET' => 'nullable|string',

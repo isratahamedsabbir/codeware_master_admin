@@ -71,6 +71,14 @@ return [
             ?: env('DELIVERY_SUBDOMAIN', 'deliveryboy').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
     ),
 
+    // REST API host (routes/api.php is bound to it in bootstrap/app.php).
+    'api_url' => env('API_URL', env('APP_URL')),
+    'api_host' => env(
+        'API_HOST',
+        parse_url((string) env('API_URL', ''), PHP_URL_HOST)
+            ?: 'api.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
+    ),
+
     // The admin panel's base URL — where /dashboard and the old /admin path
     // bounce users to. Kept separate from APP_URL because the panel now lives
     // on its own host (see admin_host below).

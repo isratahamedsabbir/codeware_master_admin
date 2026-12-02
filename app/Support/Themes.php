@@ -1021,7 +1021,7 @@ class Themes
 
         $host = $request->getHost();
 
-        foreach (['admin_host', 'vendor_host', 'delivery_host'] as $key) {
+        foreach (['admin_host', 'vendor_host', 'delivery_host', 'api_host'] as $key) {
             $panelHost = config('app.'.$key);
 
             if (is_string($panelHost) && $panelHost !== '' && $panelHost === $host) {

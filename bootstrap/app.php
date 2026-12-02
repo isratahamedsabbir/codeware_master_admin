@@ -31,11 +31,17 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
         then: function () {
+            // REST API — its own host (API_URL), not the main site's. Same 'api'
+            // middleware group and /api prefix withRouting(api:) used to apply.
+            Route::middleware('api')
+                ->prefix('api')
+                ->domain(config('app.api_host'))
+                ->group(base_path('routes/api.php'));
+
             // Vendor portal — its own subdomain rather than a path prefix, with
             // its own login (App\Livewire\Vendor\Auth\Login) rather than
             // sharing Fortify's — so it's a fully separate panel from the admin
