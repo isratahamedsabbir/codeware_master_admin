@@ -34,13 +34,16 @@
             <flux:menu.separator />
 
             @forelse ($notifications as $notification)
-                <div wire:key="notification-{{ $notification->id }}"
+                @php $link = $notification->data['link'] ?? null; @endphp
+                <div wire:key="notification-{{ $notification->id }}" x-data="{ open: false }"
                     class="group relative flex items-start gap-2.5 px-3 py-2.5 mb-1.5 last:mb-0 rounded-lg transition-colors
                     {{ $notification->read_at
                         ? 'hover:bg-zinc-100'
                         : 'bg-secondary/5 hover:bg-secondary/10' }}">
-                    <a href="{{ $notification->data['link'] ?? '#' }}" wire:navigate wire:click="markAsRead('{{ $notification->id }}')"
-                        class="flex items-start gap-2.5 min-w-0 flex-1 pr-5">
+                    <div role="button" tabindex="0"
+                        @click.stop="open = !open; @if (! $notification->read_at) $wire.markAsRead('{{ $notification->id }}') @endif"
+                        @keydown.enter.stop="open = !open"
+                        class="flex items-start gap-2.5 min-w-0 flex-1 pr-5 cursor-pointer">
                         <span class="mt-1.5 shrink-0">
                             @if ($notification->read_at)
                                 <span class="block size-1.5 rounded-full bg-zinc-300"></span>
@@ -54,11 +57,18 @@
                                 {{ $notification->data['title'] }}
                             </span>
                             @if ($notification->data['message'] ?? null)
-                                <span class="block mt-0.5 text-xs text-zinc-500 truncate">{{ $notification->data['message'] }}</span>
+                                <span class="block mt-0.5 text-xs text-zinc-500 break-words"
+                                    :class="open ? 'whitespace-pre-line' : 'truncate'">{{ $notification->data['message'] }}</span>
                             @endif
                             <span class="block mt-0.5 text-[10px] text-zinc-400">{{ $notification->created_at->diffForHumans() }}</span>
+                            @if ($link)
+                                <a x-show="open" x-cloak href="{{ $link }}" wire:navigate @click.stop
+                                    class="inline-block mt-1.5 text-[11px] font-medium text-secondary hover:text-secondary-hover">
+                                    View details &rarr;
+                                </a>
+                            @endif
                         </span>
-                    </a>
+                    </div>
                     <button type="button" wire:click.stop.prevent="delete('{{ $notification->id }}')"
                         aria-label="Delete notification"
                         class="absolute top-2 right-2 flex items-center justify-center size-4 rounded-full text-zinc-400 opacity-0 group-hover:opacity-100 hover:bg-zinc-200 hover:text-zinc-700 transition-all cursor-pointer">
