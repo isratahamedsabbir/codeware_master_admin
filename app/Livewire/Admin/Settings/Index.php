@@ -89,7 +89,10 @@ class Index extends Component
         // row, and the header treats "no row" as on, so the checkbox must too.
         // Cast explicitly: a row first written by save() (not the seeder) has
         // type "string", so the loop above would leave "0" as a truthy string.
-        $this->settings['app_name_label_enabled'] = (bool) ($this->settings['app_name_label_enabled'] ?? true);
+        // Every header widget the layout treats as on when it has no row.
+        foreach (['app_name_label_enabled', 'frontend_link_enabled', 'calculator_enabled', 'sticky_note_enabled'] as $key) {
+            $this->settings[$key] = (bool) ($this->settings[$key] ?? true);
+        }
 
     }
 
@@ -119,6 +122,7 @@ class Index extends Component
         'floating_button_action' => 'Floating button action',
         'floating_button_link' => 'Floating button link',
         'admin_actions_display' => 'Table actions style',
+        'frontend_link_enabled' => 'Frontend link',
         'calculator_enabled' => 'Calculator',
         'sticky_note_enabled' => 'Sticky note',
         'app_name_label_enabled' => 'App name',

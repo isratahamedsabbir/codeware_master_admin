@@ -214,6 +214,31 @@ $imageMeta = match ($setting->key) {
                 {{-- Watermark was here — moved to the Media Library, where a
                      button in the header opens a modal for configuring it. --}}
 
+                {{-- Frontend link widget --}}
+                <x-admin-section-card header-border="border-zinc-100" icon="globe-alt" title="Frontend Link"
+                    description="Adds a globe icon to the admin header that opens the public site.">
+                    <x-slot:actions>
+                        <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
+                            <input type="checkbox" wire:model.live="settings.frontend_link_enabled" class="rounded border-zinc-300 text-primary" />
+                            Enable
+                        </label>
+                    </x-slot:actions>
+
+                    <div class="space-y-2 text-xs text-zinc-400">
+                        <p>
+                            Current link:
+                            <a href="{{ config('app.frontend_url') }}" target="_blank" class="font-mono text-primary hover:underline">{{ config('app.frontend_url') }}</a>
+                        </p>
+                        <p>
+                            To change where the globe opens, set the
+                            <span class="font-mono bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">FRONTEND_URL</span>
+                            value in
+                            <a href="{{ route('admin.env') }}#FRONTEND_URL" class="text-primary hover:underline">Developer Tools</a>
+                            (e.g. <span class="font-mono">https://www.example.com</span>). If it is empty, the app URL is used.
+                        </p>
+                    </div>
+                </x-admin-section-card>
+
                 {{-- Calculator widget --}}
                 <x-admin-section-card header-border="border-zinc-100" icon="calculator" title="Calculator"
                     description="Adds a calculator icon to the admin header for quick math.">

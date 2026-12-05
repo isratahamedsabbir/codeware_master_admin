@@ -284,6 +284,7 @@ class SettingsSeeder extends Seeder
 
             // ── Sticky note widget (admin panel) ── floating draggable note
             // opened from the header icon or the Ctrl+Alt+N shortcut.
+            ['key' => 'frontend_link_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'other', 'is_public' => false],
             ['key' => 'sticky_note_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'other', 'is_public' => false],
 
             // ── Notification bell (admin panel) ── shows/hides the header bell.

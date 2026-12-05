@@ -25,6 +25,7 @@
         $adminSecondaryColor = \App\Models\Setting::get('secondary_color', '#7cc242');
         $calculatorEnabled = (bool) \App\Models\Setting::get('calculator_enabled', true);
         $stickyNoteEnabled = (bool) \App\Models\Setting::get('sticky_note_enabled', true);
+        $frontendLinkEnabled = (bool) \App\Models\Setting::get('frontend_link_enabled', true);
         $notificationsEnabled = (bool) \App\Models\Setting::get('notifications_enabled', true);
         $appNameLabelEnabled = (bool) \App\Models\Setting::get('app_name_label_enabled', true);
         // The header widgets that only make sense alongside a feature are gone
@@ -517,8 +518,10 @@
             <flux:sidebar.toggle class="lg:hidden mr-1" icon="bars-3" inset="left" />
             <flux:button size="sm" variant="subtle" square x-data x-on:click="location.reload()" icon="arrow-path"
                 aria-label="Refresh" class="max-lg:hidden" />
-            <flux:button size="sm" variant="subtle" square :href="config('app.frontend_url')" icon="globe-alt"
-                target="_blank" aria-label="Open frontend" class="max-lg:hidden" />
+            @if ($frontendLinkEnabled)
+                <flux:button size="sm" variant="subtle" square :href="config('app.frontend_url')" icon="globe-alt"
+                    target="_blank" aria-label="Open frontend" class="max-lg:hidden" />
+            @endif
 
             <div class="flex-1"></div>
 
