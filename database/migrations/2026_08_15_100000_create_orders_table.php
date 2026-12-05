@@ -51,6 +51,7 @@ return new class extends Migration
             $table->decimal('total', 10, 2);
             $table->text('notes')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index(['status', 'created_at']);
             $table->index(['payment_status', 'created_at']);
