@@ -1,0 +1,40 @@
+{
+    "name": "Classic Ecommerce",
+    "description": "A classic storefront: a hero slider with promo tiles, product rows, and the shop, cart and account pages.",
+    "version": "1.0.0",
+    "author": "Codeware",
+    "tags": [
+        "Ecommerce",
+        "Classic",
+        "Shop"
+    ],
+    "home_page": "home",
+    "pages": [
+        "home",
+        "about",
+        "contact",
+        "faq"
+    ],
+    "global": {
+        "primary_color": "#045b30",
+        "secondary_color": "#7cc242",
+        "promo_1_link": "",
+        "promo_2_link": "",
+        "header_bg_color": "",
+        "header_text_color": "",
+        "nav_bg_color": "",
+        "nav_text_color": "",
+        "button_bg_color": "",
+        "button_text_color": "",
+        "heading_color": "",
+        "text_color": "",
+        "price_color": "",
+        "accent_color": "",
+        "sale_color": "",
+        "page_bg_color": "",
+        "footer_bg_color": "",
+        "footer_text_color": "",
+        "footer_bottom_color": "",
+        "font": ""
+    }
+}
