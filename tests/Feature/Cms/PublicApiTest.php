@@ -122,7 +122,8 @@ it('keeps pages in the API while the active theme has no address for them', func
 
     // A theme that ships the page template gives the row an address again.
     Setting::set('site_theme', 'classic_ecommerce');
-    $this->get('/about')->assertOk();
+    // Full URL: after the API calls a bare path would resolve on the API host.
+    $this->get(config('app.url').'/about')->assertOk();
 });
 
 it('includes puck_data in both the pages listing and a single page', function () {
