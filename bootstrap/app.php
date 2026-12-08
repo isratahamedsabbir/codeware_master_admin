@@ -10,6 +10,7 @@ use App\Http\Middleware\LogAdminActivity;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Http\Middleware\RequireFeature;
+use App\Http\Middleware\RestrictApiHost;
 use App\Http\Middleware\ScopeSessionCookieToHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -79,6 +80,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Nothing but the API answers on the API host.
+        $middleware->append(RestrictApiHost::class);
+
         // Per-host session cookie name — see the middleware for why host-only
         // cookies alone weren't enough. Prepended so it runs before StartSession.
         $middleware->prependToGroup('web', ScopeSessionCookieToHost::class);

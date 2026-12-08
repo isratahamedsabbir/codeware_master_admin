@@ -55,22 +55,30 @@ class SecurityHeaders
     }
 
     /**
-     * Admin / vendor / delivery hosts in full, plus the sign-in pages and the
-     * legacy /admin prefix on the main host.
+     * Admin / vendor / delivery / API hosts in full, plus the API paths, the
+     * sign-in pages and the legacy /admin prefix on any host.
      */
     private function isPrivateArea(Request $request): bool
     {
         $host = $request->getHost();
+        $siteHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 
-        foreach (['admin_host', 'vendor_host', 'delivery_host'] as $key) {
-            $panelHost = config('app.'.$key);
+        foreach (['admin_host', 'vendor_host', 'delivery_host', 'api_host'] as $key) {
+            $privateHost = config('app.'.$key);
 
-            if (is_string($panelHost) && $panelHost !== '' && $panelHost === $host) {
+            // An API sharing the site's own host must not take the whole site
+            // out of the index with it — 'api/*' below still covers that setup.
+            if ($key === 'api_host' && $privateHost === $siteHost) {
+                continue;
+            }
+
+            if (is_string($privateHost) && $privateHost !== '' && $privateHost === $host) {
                 return true;
             }
         }
 
         return $request->is(
+            'api/*',
             'admin', 'admin/*',
             'login', 'register', 'logout',
             'forgot-password', 'reset-password', 'reset-password/*',
