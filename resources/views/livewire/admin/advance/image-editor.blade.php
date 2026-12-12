@@ -144,163 +144,270 @@
             </div>
         </div>
 
-        {{-- ===== Options bar (tool / panel specific) ===== --}}
-        {{-- Floats over the canvas (does not push it down); drag the title bar to move it. --}}
-        <div x-show="optionsOpen()" x-cloak x-transition.opacity.duration.150ms
-            class="absolute left-1/2 top-46 z-40 w-[min(56rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-zinc-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-zinc-600 dark:bg-zinc-800"
-            x-bind:style="'margin-left:' + fx + 'px;margin-top:' + fy + 'px'">
-            <div class="flex cursor-move select-none items-center gap-2 rounded-t-xl border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-600 dark:bg-zinc-900"
+        {{-- ===== Floating tool panel (tool / panel specific) ===== --}}
+        {{-- Floats over the canvas without moving it; drag the header to reposition. --}}
+        <div x-show="optionsOpen()" x-cloak
+            x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 scale-95"
+            class="absolute right-6 top-46 z-40 w-80 max-w-[calc(100%-2rem)] overflow-hidden rounded-2xl border border-zinc-200/80 bg-white/95 shadow-[0_24px_60px_-12px_rgba(0,0,0,.35)] ring-1 ring-black/5 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95"
+            x-bind:style="'transform:translate(' + fx + 'px,' + fy + 'px)'">
+
+            {{-- Header (drag handle) --}}
+            <div class="flex cursor-grab touch-none select-none items-center gap-3 border-b border-zinc-100 px-4 py-3 active:cursor-grabbing dark:border-zinc-700"
                 x-on:pointerdown.prevent="startFloatDrag($event)">
-                <span class="text-sm font-semibold" x-text="optionsTitle()"></span>
-                <span class="text-[11px] text-zinc-400">drag to move</span>
-                <button type="button" x-on:pointerdown.stop x-on:click="closeOptions()" class="ml-auto rounded-md px-1.5 py-0.5 text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700" title="Close">✕</button>
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" x-html="optionsIcon()"></svg>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <div class="truncate text-sm font-semibold leading-tight text-zinc-900 dark:text-zinc-50" x-text="optionsTitle()"></div>
+                    <div class="truncate text-[11px] leading-tight text-zinc-400" x-text="optionsHint()"></div>
+                </div>
+                <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-zinc-300" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>
+                <button type="button" x-on:pointerdown.stop x-on:click="closeOptions()" title="Close"
+                    class="flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700 dark:hover:text-zinc-100">
+                    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
             </div>
-            <div class="flex max-h-[60vh] flex-wrap items-end gap-x-6 gap-y-3 overflow-y-auto p-4">
 
-            {{-- Crop --}}
-            <template x-if="tool === 'crop' && !panel">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs text-zinc-500">Aspect</span>
-                    <template x-for="r in ['Free','1:1','4:3','3:2','16:9','9:16']" x-bind:key="r">
-                        <button type="button" x-on:click="setRatio(r)" class="rounded-md border px-2 py-1 text-xs"
-                            x-bind:class="ratio === r ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950' : 'border-zinc-200 dark:border-zinc-700'" x-text="r"></button>
-                    </template>
-                    <span class="text-xs text-zinc-400">Drag on the image to select; drag inside to move, corners to resize.</span>
-                    <flux:button type="button" size="sm" variant="primary" x-bind:disabled="!crop" x-on:click="applyCrop()">Apply crop</flux:button>
-                    <flux:button type="button" size="sm" x-on:click="setTool('brush')">Cancel</flux:button>
-                </div>
-            </template>
+            <div class="max-h-[56vh] space-y-4 overflow-y-auto p-4">
 
-            {{-- Text --}}
-            <template x-if="tool === 'text' && !panel">
-                <div class="flex flex-wrap items-center gap-3">
-                    <textarea x-model="textValue" rows="1" placeholder="Type text, then click on the image"
-                        class="w-64 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"></textarea>
-                    <label class="flex items-center gap-1 text-xs text-zinc-500">Size
-                        <input type="number" min="6" max="400" x-model.number="fontSize" class="w-16 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-800">
-                    </label>
-                    <label class="flex items-center gap-1 text-xs text-zinc-500"><input type="checkbox" x-model="bold" class="rounded"> Bold</label>
-                    <span class="text-xs text-zinc-400">Click the image to place the text (top-left corner).</span>
-                </div>
-            </template>
-
-            {{-- Shape style --}}
-            <template x-if="tool === 'shape' && !panel">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs text-zinc-500">Style</span>
-                    <template x-for="s in [['outline','Outline'],['fill','Solid'],['both','Outline + fill']]" x-bind:key="s[0]">
-                        <button type="button" x-on:click="shapeStyle = s[0]" class="rounded-md border px-2 py-1 text-xs"
-                            x-bind:class="shapeStyle === s[0] ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950' : 'border-zinc-200 dark:border-zinc-700'" x-text="s[1]"></button>
-                    </template>
-                    <span class="text-xs text-zinc-400">Outline = primary colour, “Outline + fill” fills with the secondary. Hold Shift for equal sides.</span>
-                </div>
-            </template>
-
-            {{-- Fill --}}
-            <template x-if="tool === 'fill' && !panel">
-                <label class="flex items-center gap-3 text-xs text-zinc-500">Fill tolerance
-                    <input type="range" min="0" max="60" x-model.number="tol" class="w-48 accent-sky-600"><span x-text="tol + '%'"></span>
-                    <span class="text-zinc-400">Click an area to fill it with the primary colour.</span>
-                </label>
-            </template>
-
-            {{-- Resize --}}
-            <template x-if="panel === 'resize'">
-                <div class="flex flex-wrap items-end gap-3">
-                    <label class="text-xs text-zinc-500">Width
-                        <input type="number" min="1" max="8000" x-model.number="nw" x-on:input="onW()" class="mt-1 block w-24 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800">
-                    </label>
-                    <button type="button" x-on:click="lock = !lock" class="mb-0.5 rounded-md border px-2 py-1.5 text-xs"
-                        x-bind:class="lock ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950' : 'border-zinc-300 dark:border-zinc-600'" x-text="lock ? 'Locked' : 'Free'"></button>
-                    <label class="text-xs text-zinc-500">Height
-                        <input type="number" min="1" max="8000" x-model.number="nh" x-on:input="onH()" class="mt-1 block w-24 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800">
-                    </label>
-                    <div class="flex flex-wrap gap-1 pb-0.5">
-                        <template x-for="p in [25, 50, 75, 150, 200]" x-bind:key="p"><button type="button" x-on:click="scalePct(p)" class="rounded-md border border-zinc-200 px-2 py-1 text-xs dark:border-zinc-700" x-text="p + '%'"></button></template>
-                        <template x-for="p in [1920, 1280, 800]" x-bind:key="'w' + p"><button type="button" x-on:click="setWidth(p)" class="rounded-md border border-zinc-200 px-2 py-1 text-xs dark:border-zinc-700" x-text="p + 'w'"></button></template>
+                {{-- Crop --}}
+                <template x-if="tool === 'crop' && !panel">
+                    <div class="space-y-4">
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Aspect ratio</div>
+                            <div class="grid grid-cols-3 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                                <template x-for="r in ['Free','1:1','4:3','3:2','16:9','9:16']" x-bind:key="r">
+                                    <button type="button" x-on:click="setRatio(r)" class="rounded-md px-2 py-1.5 text-xs font-medium transition"
+                                        x-bind:class="ratio === r ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'" x-text="r"></button>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-900">
+                            <template x-if="crop"><span>Selection: <b class="tabular-nums text-zinc-800 dark:text-zinc-100" x-text="Math.round(crop.w / scale) + ' × ' + Math.round(crop.h / scale) + ' px'"></b></span></template>
+                            <template x-if="!crop"><span>Drag on the image to select an area. Drag inside to move; use the corners to resize.</span></template>
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700">
+                            <flux:button type="button" size="sm" variant="ghost" x-on:click="closeOptions()">Cancel</flux:button>
+                            <flux:button type="button" size="sm" variant="primary" x-bind:disabled="!crop" x-on:click="applyCrop()">Apply crop</flux:button>
+                        </div>
                     </div>
-                    <flux:button type="button" size="sm" variant="primary" x-bind:disabled="nw === w && nh === h" x-on:click="applyResize()">Apply size</flux:button>
-                </div>
-            </template>
+                </template>
 
-            {{-- Adjust --}}
-            <template x-if="panel === 'adjust'">
-                <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
-                    <template x-for="f in sliders" x-bind:key="f.key">
-                        <label class="block w-36 text-xs text-zinc-500">
-                            <span class="flex justify-between"><span x-text="f.label"></span><span x-text="adj[f.key] + f.unit"></span></span>
-                            <input type="range" class="w-full accent-sky-600" x-bind:min="f.min" x-bind:max="f.max" x-bind:step="f.step" x-model.number="adj[f.key]" x-on:input="queue()">
+                {{-- Text --}}
+                <template x-if="tool === 'text' && !panel">
+                    <div class="space-y-3">
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Text</div>
+                            <textarea x-model="textValue" rows="2" placeholder="Type here, then click on the image"
+                                class="w-full resize-none rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900"></textarea>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <label class="flex-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">Font size
+                                <input type="number" min="6" max="400" x-model.number="fontSize"
+                                    class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                            </label>
+                            <button type="button" x-on:click="bold = !bold" title="Bold"
+                                class="flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-bold transition"
+                                x-bind:class="bold ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950' : 'border-zinc-300 text-zinc-500 dark:border-zinc-600'">B</button>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Shape style --}}
+                <template x-if="tool === 'shape' && !panel">
+                    <div>
+                        <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Style</div>
+                        <div class="flex rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                            <template x-for="s in [['outline','Outline'],['fill','Solid'],['both','Both']]" x-bind:key="s[0]">
+                                <button type="button" x-on:click="shapeStyle = s[0]" class="flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition"
+                                    x-bind:class="shapeStyle === s[0] ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'" x-text="s[1]"></button>
+                            </template>
+                        </div>
+                        <p class="mt-2 text-[11px] leading-snug text-zinc-400">Outline uses the primary colour; “Both” fills with the secondary. Hold Shift for equal sides.</p>
+                    </div>
+                </template>
+
+                {{-- Fill --}}
+                <template x-if="tool === 'fill' && !panel">
+                    <div>
+                        <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Tolerance</span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="tol + '%'"></span></div>
+                        <input type="range" min="0" max="60" x-model.number="tol" class="w-full accent-sky-600">
+                        <p class="mt-1.5 text-[11px] text-zinc-400">Click an area of the image to fill it with the primary colour.</p>
+                    </div>
+                </template>
+
+                {{-- Size / opacity (and brush type) --}}
+                <template x-if="['pencil', 'brush', 'eraser', 'shape', 'fill', 'text'].includes(tool) && !panel">
+                    <div class="space-y-4">
+                        <div x-show="tool === 'brush'">
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Brush</div>
+                            <div class="flex rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                                <template x-for="b in ['round', 'square', 'spray']" x-bind:key="b">
+                                    <button type="button" x-on:click="brush = b" class="flex-1 rounded-md px-2 py-1.5 text-xs font-medium capitalize transition"
+                                        x-bind:class="brush === b ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'" x-text="b"></button>
+                                </template>
+                            </div>
+                        </div>
+                        <div x-show="['pencil', 'brush', 'eraser', 'shape'].includes(tool)">
+                            <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300" x-text="tool === 'shape' ? 'Line thickness' : 'Size'"></span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="size + ' px'"></span></div>
+                            <input type="range" min="1" max="80" x-model.number="size" class="w-full accent-sky-600">
+                        </div>
+                        <div x-show="tool !== 'eraser'">
+                            <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Opacity</span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="opacity + '%'"></span></div>
+                            <input type="range" min="5" max="100" x-model.number="opacity" class="w-full accent-sky-600">
+                        </div>
+                        <p x-show="tool === 'eraser'" class="text-[11px] leading-snug text-zinc-400">The eraser paints with the secondary colour. To make areas transparent use Remove bg.</p>
+                    </div>
+                </template>
+
+                {{-- Resize --}}
+                <template x-if="panel === 'resize'">
+                    <div class="space-y-4">
+                        <div class="flex items-end gap-2">
+                            <label class="flex-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">Width (px)
+                                <input type="number" min="1" max="8000" x-model.number="nw" x-on:input="onW()" class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                            </label>
+                            <button type="button" x-on:click="lock = !lock" x-bind:title="lock ? 'Proportions locked' : 'Proportions free'"
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg border transition"
+                                x-bind:class="lock ? 'border-sky-500 bg-sky-50 text-sky-600 dark:bg-sky-950' : 'border-zinc-300 text-zinc-400 dark:border-zinc-600'">
+                                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 10.8a4 4 0 010 5.6l-2.8 2.8a4 4 0 01-5.6-5.6l1.4-1.4m10.4-2.8l1.4-1.4a4 4 0 00-5.6-5.6L10.2 5.2a4 4 0 000 5.6"/></svg>
+                            </button>
+                            <label class="flex-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">Height (px)
+                                <input type="number" min="1" max="8000" x-model.number="nh" x-on:input="onH()" class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                            </label>
+                        </div>
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Presets</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="p in [25, 50, 75, 150, 200]" x-bind:key="p"><button type="button" x-on:click="scalePct(p)" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 transition hover:border-sky-400 hover:text-sky-600 dark:border-zinc-600 dark:text-zinc-300" x-text="p + '%'"></button></template>
+                                <template x-for="p in [1920, 1280, 800]" x-bind:key="'w' + p"><button type="button" x-on:click="setWidth(p)" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 transition hover:border-sky-400 hover:text-sky-600 dark:border-zinc-600 dark:text-zinc-300" x-text="p + ' px wide'"></button></template>
+                            </div>
+                        </div>
+                        <div class="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-900">
+                            <span class="tabular-nums" x-text="w + ' × ' + h"></span> → <b class="tabular-nums text-zinc-800 dark:text-zinc-100" x-text="(nw || 0) + ' × ' + (nh || 0)"></b> px
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700">
+                            <flux:button type="button" size="sm" variant="ghost" x-on:click="closeOptions()">Close</flux:button>
+                            <flux:button type="button" size="sm" variant="primary" x-bind:disabled="nw === w && nh === h" x-on:click="applyResize()">Apply size</flux:button>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Adjust --}}
+                <template x-if="panel === 'adjust'">
+                    <div class="space-y-4">
+                        <template x-for="f in sliders" x-bind:key="f.key">
+                            <div>
+                                <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300" x-text="f.label"></span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="adj[f.key] + f.unit"></span></div>
+                                <input type="range" class="w-full accent-sky-600" x-bind:min="f.min" x-bind:max="f.max" x-bind:step="f.step" x-model.number="adj[f.key]" x-on:input="queue()">
+                            </div>
+                        </template>
+                        <p x-show="!filterSupported" class="text-[11px] text-amber-600">Colour adjustments aren't supported in this browser (Safari).</p>
+                        <div class="flex justify-end gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700">
+                            <flux:button type="button" size="sm" variant="ghost" x-on:click="resetAdj()">Reset</flux:button>
+                            <flux:button type="button" size="sm" variant="primary" x-on:click="closeOptions()">Done</flux:button>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Remove background --}}
+                <template x-if="panel === 'bg' || tool === 'wand'">
+                    <div class="space-y-4">
+                        <div class="rounded-xl border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/30">
+                            <div class="mb-2 flex items-center gap-2 text-xs font-semibold text-sky-800 dark:text-sky-200">
+                                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" x-html="icons.bg"></svg> Automatic (AI)
+                            </div>
+                            <flux:button type="button" size="sm" variant="primary" class="w-full" x-bind:disabled="aiBusy" x-on:click="removeAI()"><span x-text="aiBusy ? 'Working…' : 'Remove background'"></span></flux:button>
+                            <p x-show="aiMsg" x-text="aiMsg" class="mt-2 text-xs text-sky-700 dark:text-sky-300"></p>
+                            <p class="mt-2 text-[11px] leading-snug text-zinc-500">Runs in your browser. First use downloads a ~40&nbsp;MB model.</p>
+                        </div>
+
+                        <div class="flex items-center gap-3 text-[11px] uppercase tracking-wide text-zinc-400"><span class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></span>or by colour<span class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></span></div>
+
+                        <div>
+                            <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Tolerance</span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="tol + '%'"></span></div>
+                            <input type="range" min="1" max="60" x-model.number="tol" class="w-full accent-sky-600">
+                        </div>
+                        <div>
+                            <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Edge softness</span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="feather + ' px'"></span></div>
+                            <input type="range" min="0" max="5" x-model.number="feather" class="w-full accent-sky-600">
+                        </div>
+                        <label class="flex cursor-pointer items-center justify-between rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
+                            Connected area only
+                            <input type="checkbox" x-model="contiguous" class="size-4 rounded accent-sky-600">
                         </label>
-                    </template>
-                    <button type="button" class="pb-1 text-xs text-sky-600" x-on:click="resetAdj()">Reset</button>
-                    <span x-show="!filterSupported" class="text-xs text-amber-600">Colour adjustments aren't supported in this browser (Safari).</span>
-                </div>
-            </template>
-
-            {{-- Remove background --}}
-            <template x-if="panel === 'bg' || tool === 'wand'">
-                <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
-                    <div class="max-w-48">
-                        <flux:button type="button" size="sm" variant="primary" icon="sparkles" x-bind:disabled="aiBusy" x-on:click="removeAI()"><span x-text="aiBusy ? 'Working…' : 'Auto remove (AI)'"></span></flux:button>
-                        <p x-show="aiMsg" x-text="aiMsg" class="mt-1 text-xs text-zinc-500"></p>
-                        <p class="mt-1 text-[11px] leading-snug text-zinc-400">Runs in your browser; first use downloads a ~40&nbsp;MB model.</p>
-                    </div>
-                    <div class="flex flex-wrap items-end gap-x-5 gap-y-2 border-l border-zinc-200 pl-6 dark:border-zinc-700">
-                        <label class="block w-36 text-xs text-zinc-500"><span class="flex justify-between"><span>Tolerance</span><span x-text="tol + '%'"></span></span><input type="range" min="1" max="60" x-model.number="tol" class="w-full accent-sky-600"></label>
-                        <label class="block w-36 text-xs text-zinc-500"><span class="flex justify-between"><span>Edge softness</span><span x-text="feather + 'px'"></span></span><input type="range" min="0" max="5" x-model.number="feather" class="w-full accent-sky-600"></label>
-                        <label class="flex items-center gap-2 pb-1 text-xs text-zinc-500"><input type="checkbox" x-model="contiguous" class="rounded"> Connected area only</label>
-                        <flux:button type="button" size="sm" icon="eye-dropper" x-bind:variant="tool === 'wand' ? 'primary' : 'filled'" x-on:click="setTool(tool === 'wand' ? 'brush' : 'wand')">
-                            <span x-text="tool === 'wand' ? 'Done picking' : 'Click colour to remove'"></span>
+                        <flux:button type="button" size="sm" icon="eye-dropper" class="w-full" x-bind:variant="tool === 'wand' ? 'primary' : 'filled'" x-on:click="tool === 'wand' ? closeOptions() : setTool('wand')">
+                            <span x-text="tool === 'wand' ? 'Picking… click the image (tap to stop)' : 'Pick a colour to remove'"></span>
                         </flux:button>
+                        <p x-show="transparent" class="rounded-lg bg-emerald-50 px-3 py-2 text-[11px] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Transparent areas need PNG or WebP — JPG fills them with white.</p>
                     </div>
-                    <p x-show="transparent" class="pb-1 text-xs text-emerald-600">Transparent areas need PNG or WebP (JPG fills them white).</p>
-                </div>
-            </template>
+                </template>
 
-            {{-- New canvas --}}
-            <template x-if="panel === 'new'">
-                <div class="flex flex-wrap items-end gap-3">
-                    <label class="text-xs text-zinc-500">Width <input type="number" min="1" max="8000" x-model.number="newW" class="mt-1 block w-24 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"></label>
-                    <label class="text-xs text-zinc-500">Height <input type="number" min="1" max="8000" x-model.number="newH" class="mt-1 block w-24 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"></label>
-                    <label class="flex items-center gap-2 pb-2 text-xs text-zinc-500"><input type="checkbox" x-model="newTransparent" class="rounded"> Transparent</label>
-                    <flux:button type="button" size="sm" variant="primary" x-on:click="newCanvas()">Create canvas</flux:button>
-                </div>
-            </template>
+                {{-- New canvas --}}
+                <template x-if="panel === 'new'">
+                    <div class="space-y-4">
+                        <div class="flex items-end gap-2">
+                            <label class="flex-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">Width (px)
+                                <input type="number" min="1" max="8000" x-model.number="newW" class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                            </label>
+                            <span class="pb-2 text-zinc-400">×</span>
+                            <label class="flex-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">Height (px)
+                                <input type="number" min="1" max="8000" x-model.number="newH" class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                            </label>
+                        </div>
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Presets</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="p in [[1152, 648, 'Default'], [1920, 1080, 'Full HD'], [1080, 1080, 'Square'], [1200, 630, 'Social'], [800, 600, '4:3']]" x-bind:key="p[2]">
+                                    <button type="button" x-on:click="newW = p[0]; newH = p[1]" class="rounded-full border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 transition hover:border-sky-400 hover:text-sky-600 dark:border-zinc-600 dark:text-zinc-300" x-text="p[2]"></button>
+                                </template>
+                            </div>
+                        </div>
+                        <label class="flex cursor-pointer items-center justify-between rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-300">
+                            Transparent background
+                            <input type="checkbox" x-model="newTransparent" class="size-4 rounded accent-sky-600">
+                        </label>
+                        <div class="flex justify-end gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700">
+                            <flux:button type="button" size="sm" variant="ghost" x-on:click="closeOptions()">Cancel</flux:button>
+                            <flux:button type="button" size="sm" variant="primary" x-on:click="newCanvas()">Create canvas</flux:button>
+                        </div>
+                    </div>
+                </template>
 
-            {{-- Export --}}
-            <template x-if="panel === 'export'">
-                <div class="flex flex-wrap items-end gap-3">
-                    <label class="text-xs text-zinc-500">File name <input type="text" x-model="name" class="mt-1 block w-52 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800"></label>
-                    <label class="text-xs text-zinc-500">Format
-                        <select x-model="fmt" class="mt-1 block rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-600 dark:bg-zinc-800">
-                            <option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option>
-                        </select>
-                    </label>
-                    <label class="block w-40 text-xs text-zinc-500" x-show="fmt !== 'image/png'"><span class="flex justify-between"><span>Quality</span><span x-text="quality + '%'"></span></span><input type="range" min="10" max="100" x-model.number="quality" class="w-full accent-sky-600"></label>
-                    <flux:button type="button" size="sm" icon="arrow-down-tray" x-on:click="download()">Download</flux:button>
-                    <flux:button type="button" size="sm" variant="primary" icon="photo" x-bind:disabled="saving" x-on:click="saveToGallery()"><span x-text="saving ? 'Saving…' : 'Save to gallery'"></span></flux:button>
-                </div>
-            </template>
-
+                {{-- Export --}}
+                <template x-if="panel === 'export'">
+                    <div class="space-y-4">
+                        <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">File name
+                            <input type="text" x-model="name" class="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-zinc-600 dark:bg-zinc-900">
+                        </label>
+                        <div>
+                            <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Format</div>
+                            <div class="flex rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                                <template x-for="f in [['image/png','PNG'],['image/jpeg','JPG'],['image/webp','WebP']]" x-bind:key="f[0]">
+                                    <button type="button" x-on:click="fmt = f[0]" class="flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition"
+                                        x-bind:class="fmt === f[0] ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'" x-text="f[1]"></button>
+                                </template>
+                            </div>
+                        </div>
+                        <div x-show="fmt !== 'image/png'">
+                            <div class="mb-1.5 flex items-center justify-between"><span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Quality</span><span class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200" x-text="quality + '%'"></span></div>
+                            <input type="range" min="10" max="100" x-model.number="quality" class="w-full accent-sky-600">
+                        </div>
+                        <div class="rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:bg-zinc-900">
+                            Output: <b class="tabular-nums text-zinc-800 dark:text-zinc-100" x-text="w + ' × ' + h + ' px'"></b> · <span x-text="ext().toUpperCase()"></span>
+                        </div>
+                        <div class="flex justify-end gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700">
+                            <flux:button type="button" size="sm" icon="arrow-down-tray" x-on:click="download()">Download</flux:button>
+                            <flux:button type="button" size="sm" variant="primary" icon="photo" x-bind:disabled="saving" x-on:click="saveToGallery()"><span x-text="saving ? 'Saving…' : 'Save to gallery'"></span></flux:button>
+                        </div>
+                    </div>
+                </template>
             </div>
         </div>
 
         {{-- ===== Stage ===== --}}
         <div class="flex min-h-0 flex-1">
-            {{-- Size / opacity sliders --}}
-            <div class="flex shrink-0 gap-3 bg-zinc-50 px-3 py-4 dark:bg-zinc-950/40">
-                <div class="flex w-9 flex-col items-center gap-2 rounded-lg border border-zinc-200 bg-white py-2 dark:border-zinc-700 dark:bg-zinc-900" title="Size">
-                    <span class="text-[10px] text-zinc-500">Size</span>
-                    <input type="range" min="1" max="80" x-model.number="size" class="h-44 accent-sky-600 [direction:rtl] [writing-mode:vertical-lr]">
-                    <span class="text-[10px] tabular-nums text-zinc-500" x-text="size"></span>
-                </div>
-                <div class="flex w-9 flex-col items-center gap-2 rounded-lg border border-zinc-200 bg-white py-2 dark:border-zinc-700 dark:bg-zinc-900" title="Opacity">
-                    <span class="text-[10px] text-zinc-500">Opac.</span>
-                    <input type="range" min="5" max="100" x-model.number="opacity" class="h-44 accent-sky-600 [direction:rtl] [writing-mode:vertical-lr]">
-                    <span class="text-[10px] tabular-nums text-zinc-500" x-text="opacity"></span>
-                </div>
-            </div>
-
             <div x-ref="stage" class="relative h-[560px] min-w-0 flex-1 overflow-auto bg-zinc-100 dark:bg-zinc-950"
                 x-on:dragover.prevent x-on:drop.prevent="onDrop($event)" x-on:pointerleave="cx = null">
                 <div class="flex min-h-full min-w-full p-6">
@@ -375,7 +482,7 @@
                     ready: false, error: '', name: 'edited-image', w: 0, h: 0, nw: 0, nh: 0, lock: true,
                     vw: 0, vh: 0, scale: 1, zoom: 100, adj: defaults(), history: [], redoStack: [],
                     fmt: 'image/png', quality: 90, saving: false,
-                    fx: 0, fy: 0, floatDrag: null,
+                    fx: 0, fy: 0, floatDrag: null, toolPanel: false,
                     menu: null, panel: null, tool: 'brush', brush: 'round', shape: 'rect', shapeStyle: 'outline',
                     size: 6, opacity: 100, color: '#000000', color2: '#ffffff',
                     textValue: 'Text', fontSize: 36, bold: false, cx: null, cy: null,
@@ -449,24 +556,48 @@
                     togglePanel(p, force = false) {
                         this.cancelCrop();
                         if (this.tool === 'crop' || this.tool === 'wand') this.tool = 'brush';
+                        this.toolPanel = false;
                         this.panel = (!force && this.panel === p) ? null : p;
                         if (p === 'resize') this.sync();
                         if (p === 'bg' && this.panel === 'bg') this.tool = 'brush';
                     },
+                    icons: {
+                        crop: '<path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14"/>',
+                        resize: '<path d="M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7"/>',
+                        adjust: '<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+                        bg: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+                        new: '<path d="M12 5v14M5 12h14"/>',
+                        export: '<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>',
+                        shape: '<rect x="3.5" y="3.5" width="10" height="10" rx="1.5"/><circle cx="15.5" cy="15.5" r="5"/>',
+                        brush: '<path d="M9.5 14.5l-1 3.5c-.5 1.5-2 2.5-4 2.5 1-1 1-2.5 1-3.5a3 3 0 013-2.5zM11 13l7.5-8.5a2 2 0 013 3L14 15z"/>',
+                        pencil: ico.pencil, fill: ico.fill, text: ico.text, eraser: ico.eraser,
+                    },
+                    optionsKey() { return this.panel || (this.tool === 'wand' ? 'bg' : this.tool); },
+                    optionsIcon() { return this.icons[this.optionsKey()] || this.icons.brush; },
+                    optionsHint() {
+                        return {
+                            resize: 'Change the image resolution', adjust: 'Brightness, contrast, colour', bg: 'Make the background transparent',
+                            new: 'Start from a blank canvas', export: 'Name, format and quality',
+                            crop: 'Select the area to keep', text: 'Click the image to place it', shape: 'Drag on the image to draw',
+                            fill: 'Click an area to fill it', pencil: 'Freehand thin line', brush: 'Freehand painting', eraser: 'Paints the secondary colour',
+                        }[this.optionsKey()] || '';
+                    },
                     optionsTitle() {
                         const t = { resize: 'Resize image', adjust: 'Adjust colours', bg: 'Remove background', new: 'New canvas', export: 'Save & export' }[this.panel];
-                        return t || { crop: 'Crop', text: 'Text', shape: 'Shape', fill: 'Fill', wand: 'Remove background' }[this.tool] || '';
+                        return t || { crop: 'Crop', text: 'Text', shape: 'Shape', fill: 'Fill', wand: 'Remove background', pencil: 'Pencil', brush: 'Brush', eraser: 'Eraser' }[this.tool] || '';
                     },
                     closeOptions() {
                         if (this.panel) this.panel = null;
-                        if (['crop', 'text', 'shape', 'fill', 'wand'].includes(this.tool)) { this.cancelCrop(); this.tool = 'brush'; }
+                        this.toolPanel = false;
+                        if (['crop', 'wand'].includes(this.tool)) { this.cancelCrop(); this.tool = 'brush'; }
                     },
                     startFloatDrag(ev) {
                         this.floatDrag = { sx: ev.clientX - this.fx, sy: ev.clientY - this.fy };
                     },
-                    optionsOpen() { return !!this.panel || ['crop', 'text', 'shape', 'fill', 'wand'].includes(this.tool); },
+                    optionsOpen() { return !!this.panel || (this.toolPanel && ['crop', 'text', 'shape', 'fill', 'wand', 'pencil', 'brush', 'eraser'].includes(this.tool)); },
                     setTool(t) {
                         this.cancelCrop();
+                        this.toolPanel = ['crop', 'text', 'shape', 'fill', 'wand', 'pencil', 'brush', 'eraser'].includes(t);
                         if (t !== 'wand' && this.panel === 'bg') this.panel = null;
                         if (t === 'crop') { this.panel = null; this.tool = t; this.startCrop(); return; }
                         if (t === 'wand') this.panel = 'bg';
@@ -852,7 +983,7 @@
                         this.crop = { x: this.vw * m, y: this.vh * m, w: this.vw * (1 - 2 * m), h: this.vh * (1 - 2 * m) };
                         this.fitRatio();
                     },
-                    cancelCrop() { this.crop = null; this.drag = null; if (this.tool === 'crop') this.tool = 'brush'; },
+                    cancelCrop() { this.crop = null; this.drag = null; if (this.tool === 'crop') { this.tool = 'brush'; this.toolPanel = false; } },
                     ratioValue() {
                         if (this.ratio === 'Free') return null;
                         const [a, b] = this.ratio.split(':').map(Number);
@@ -918,7 +1049,7 @@
                         const sh = Math.max(1, Math.min(src.height - sy, Math.round(c.h * k)));
                         const b = this.bake(), out = mk(sw, sh);
                         out.getContext('2d').drawImage(b, sx, sy, sw, sh, 0, 0, sw, sh);
-                        this.crop = null; this.drag = null; this.tool = 'brush';
+                        this.crop = null; this.drag = null; this.tool = 'brush'; this.toolPanel = false;
                         this.commit(out);
                         this.$nextTick(() => this.fit());
                     },
