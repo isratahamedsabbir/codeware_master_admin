@@ -165,6 +165,7 @@ class AdminMenuSeeder extends Seeder
             ['JSON Formatter', 'code-bracket', 'admin.advance.json-formatter'],
             ['Text Cleaner', 'sparkles', 'admin.advance.text-cleaner'],
             ['Calendar', 'calendar-days', 'admin.advance.calendar'],
+            ['Image Editor', 'photo', 'admin.advance.image-editor'],
         ]);
 
         // About is the last thing in the sidebar. It answers "what am I looking

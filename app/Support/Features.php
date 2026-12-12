@@ -51,6 +51,7 @@ class Features
         'json-formatter' => 'JSON Formatter (Advance tool)',
         'text-cleaner' => 'Text Cleaner (Advance tool)',
         'calendar' => 'Calendar (personal reminders & day badges, Advance tool)',
+        'image-editor' => 'Image Editor (crop, resize & adjust images from the gallery, Advance tool)',
         'plugins' => 'Plugins (install & manage plugin modules)',
         'crud' => 'CRUD (builder & generated record screens)',
         'about' => 'About (company info page)',
@@ -115,6 +116,7 @@ class Features
         'json-formatter' => 'advance',
         'text-cleaner' => 'advance',
         'calendar' => 'advance',
+        'image-editor' => 'advance',
     ];
 
     public static function enabled(string $key): bool

@@ -31,6 +31,7 @@ use App\Http\Controllers\WarrantyController;
 use App\Livewire\Admin\About;
 use App\Livewire\Admin\Advance\Backup;
 use App\Livewire\Admin\Advance\Calendar;
+use App\Livewire\Admin\Advance\ImageEditor;
 use App\Livewire\Admin\Advance\JsonFormatter;
 use App\Livewire\Admin\Advance\PasswordGenerator;
 use App\Livewire\Admin\Advance\Robots;
@@ -403,6 +404,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::middleware('feature:json-formatter')->get('/advance/json-formatter', JsonFormatter::class)->name('advance.json-formatter');
             Route::middleware('feature:text-cleaner')->get('/advance/text-cleaner', TextCleaner::class)->name('advance.text-cleaner');
             Route::middleware('feature:calendar')->get('/advance/calendar', Calendar::class)->name('advance.calendar');
+            Route::middleware('feature:image-editor')->get('/advance/image-editor', ImageEditor::class)->name('advance.image-editor');
         });
 
         // Orders, Reports & Coupons

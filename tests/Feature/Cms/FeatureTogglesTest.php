@@ -14,7 +14,9 @@ use App\Support\Mfa;
 use Database\Seeders\AdminMenuSeeder;
 use Database\Seeders\FeatureSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -657,7 +659,7 @@ it('shows the features link in the sidebar for an admin-role user', function () 
 it('starts the small Advance tools switched off on a fresh install', function () {
     $this->seed(FeatureSeeder::class);
 
-    foreach (['password-generator', 'json-formatter', 'text-cleaner', 'calendar'] as $key) {
+    foreach (['password-generator', 'json-formatter', 'text-cleaner', 'calendar', 'image-editor'] as $key) {
         expect(Features::enabled($key))->toBeFalse($key.' should start off');
     }
 });
@@ -676,4 +678,45 @@ it('404s an Advance tool until it is switched on, without touching the rest of A
 
     $this->get(route('admin.advance.calendar'))->assertOk();
     $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
+});
+
+it('serves the Image Editor once its feature is on, and saves an edited image to the gallery', function () {
+    $this->seed(FeatureSeeder::class);
+    $this->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => (string) $this->admin->getKey()]);
+
+    $this->get(route('admin.advance.image-editor'))->assertNotFound();
+
+    Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
+    Cache::forget('features:enabled-map');
+
+    $this->get(route('admin.advance.image-editor'))->assertOk()->assertSee('Image Editor');
+
+    Storage::fake('public');
+
+    Livewire::test(\App\Livewire\Admin\Advance\ImageEditor::class)
+        ->set('upload', UploadedFile::fake()->image('edit.png', 40, 30))
+        ->call('saveToLibrary', 'My edit')
+        ->assertHasNoErrors();
+
+    $media = \App\Models\MediaLibrary::latest('id')->first();
+    expect($media->original_filename)->toBe('My edit.png')
+        ->and($media->file_type)->toBe('image')
+        ->and($media->metadata['width'])->toBe(40);
+});
+
+it('opens the Image Editor on a gallery image from the Media Library', function () {
+    $this->seed(FeatureSeeder::class);
+    $this->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => (string) $this->admin->getKey()]);
+    Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
+    Cache::forget('features:enabled-map');
+
+    $media = \App\Models\MediaLibrary::create([
+        'filename' => 'pic.png', 'original_filename' => 'pic.png', 'mime_type' => 'image/png',
+        'file_type' => 'image', 'file_size' => 10, 'disk' => 'public', 'path' => 'media/pic.png',
+    ]);
+
+    $this->get(route('admin.advance.image-editor', ['media' => $media->id]))
+        ->assertOk()
+        ->assertSee('pic.png', false)
+        ->assertSee('boot(JSON.parse', false);
 });

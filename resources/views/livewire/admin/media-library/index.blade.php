@@ -263,6 +263,16 @@
                             Download
                         </button>
 
+                        @if ($selectedMedia->isImage() && \App\Support\Features::enabled('image-editor'))
+                            <a href="{{ route('admin.advance.image-editor', ['media' => $selectedMedia->id]) }}" x-show="!isPicker"
+                                class="inline-flex items-center gap-1.5 rounded-md border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-medium tracking-wide text-sky-700 transition-colors hover:bg-sky-100 focus:outline-none focus:ring-2 focus:ring-sky-300 focus:ring-offset-1">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                                </svg>
+                                Edit Image
+                            </a>
+                        @endif
+
                         @if ($selectedMedia->isImage())
                             <button type="button" x-show="!isPicker" wire:click="toggleGallery({{ $selectedMedia->id }})"
                                 class="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium tracking-wide text-slate-600 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-1">

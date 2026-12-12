@@ -56,6 +56,9 @@ return [
         ],
         'connect_src' => [
             'https://maps.googleapis.com',
+            // Image Editor → Auto remove background: the AI library and its model.
+            'https://cdn.jsdelivr.net',
+            'https://staticimgly.com',
         ],
         'frame_src' => [
             'https://www.google.com',

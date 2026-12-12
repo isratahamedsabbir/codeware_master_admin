@@ -132,6 +132,7 @@ class MenuItem extends Model
         'admin.advance.json-formatter' => 'json-formatter',
         'admin.advance.text-cleaner' => 'text-cleaner',
         'admin.advance.calendar' => 'calendar',
+        'admin.advance.image-editor' => 'image-editor',
         'admin.advance' => 'advance',
         'admin.plugin-settings' => 'plugins',
         'admin.plugins' => 'plugins',
