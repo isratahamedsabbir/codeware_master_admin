@@ -638,6 +638,87 @@
         </div>
     </x-admin-section-card>
 
+    {{-- ── Chat Buttons (WhatsApp, Messenger, Telegram, …) ─────────────────────
+         Site-wide like Live Chat and Popup: no theme slug in any key, nothing
+         in theme.json. Each field saves itself on blur (see updatedSettings()),
+         and the storefront builds the links from the stored number/username
+         (App\Support\ContactButtons), so nothing typed here is ever used as a URL. --}}
+    <x-admin-section-card plain header-border="border-zinc-100" icon="phone" title="Chat Buttons"
+        description="Floating WhatsApp, Messenger, Telegram, Viber, call and email buttons on the public site. Fill in only the ones you use."
+        collapsible :collapsed="true">
+
+        <x-slot:actions>
+            <flux:switch wire:model.live="settings.contact_buttons_enabled" aria-label="Show chat buttons" title="Show chat buttons" />
+        </x-slot:actions>
+
+        <div class="grid grid-cols-1 gap-6 transition-opacity lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+            :class="! $wire.settings.contact_buttons_enabled && 'opacity-60'">
+
+            {{-- Channels --}}
+            <div class="space-y-5">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    @foreach (\App\Support\ContactButtons::CHANNELS as $id => $channel)
+                        <flux:field wire:key="contact-channel-{{ $id }}">
+                            <div class="flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full text-white" style="background-color: {{ $channel['color'] }}">
+                                    <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ $channel['icon'] }}" /></svg>
+                                </span>
+                                <flux:label>{{ $channel['label'] }}</flux:label>
+                            </div>
+                            <flux:input wire:model.live.blur="settings.{{ $channel['key'] }}" placeholder="{{ $channel['placeholder'] }}" />
+                            <flux:description>{{ $channel['hint'] }}</flux:description>
+                            <flux:error name="settings.{{ $channel['key'] }}" />
+                        </flux:field>
+                    @endforeach
+                </div>
+
+                <flux:field>
+                    <flux:label>WhatsApp greeting <span class="font-normal text-zinc-400">(optional)</span></flux:label>
+                    <flux:input wire:model.live.blur="settings.contact_whatsapp_message" maxlength="200" placeholder="Hello! I'd like to know more about…" />
+                    <flux:description>Pre-filled in the visitor's message box when they tap the WhatsApp button.</flux:description>
+                    <flux:error name="settings.contact_whatsapp_message" />
+                </flux:field>
+            </div>
+
+            {{-- Position + live preview --}}
+            <div class="space-y-4">
+                <div x-data="{ get side() { return $wire.settings.contact_buttons_position || 'right' } }">
+                    <flux:label class="mb-2">Position</flux:label>
+                    <div class="inline-flex w-full rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                        <template x-for="o in [['left', 'Left'], ['right', 'Right']]" :key="o[0]">
+                            <button type="button" x-on:click="$wire.set('settings.contact_buttons_position', o[0])"
+                                class="flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition"
+                                :class="side === o[0] ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white' : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'"
+                                x-text="o[1]"></button>
+                        </template>
+                    </div>
+                    <p class="mt-1.5 text-[11px] text-zinc-400">On the right they sit just above the live-chat bubble.</p>
+
+                    {{-- Preview --}}
+                    <div class="relative mt-4 h-72 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/50">
+                        <div class="flex items-center gap-1.5 border-b border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800">
+                            <span class="size-2 rounded-full bg-red-400"></span><span class="size-2 rounded-full bg-amber-400"></span><span class="size-2 rounded-full bg-emerald-400"></span>
+                            <span class="ml-auto text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Preview</span>
+                        </div>
+                        <div class="space-y-2 p-4 opacity-70">
+                            <div class="h-3 w-1/3 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                            <div class="h-2 w-2/3 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                            <div class="h-2 w-1/2 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                        </div>
+                        <div class="absolute bottom-4 flex flex-col gap-2" :class="side === 'left' ? 'left-4' : 'right-4'">
+                            @foreach (\App\Support\ContactButtons::CHANNELS as $id => $channel)
+                                <span x-show="($wire.settings['{{ $channel['key'] }}'] || '').length > 0" x-cloak
+                                    class="flex size-9 items-center justify-center rounded-full text-white shadow-md" style="background-color: {{ $channel['color'] }}">
+                                    <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ $channel['icon'] }}" /></svg>
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </x-admin-section-card>
+
     {{-- ── Popup (announcement) ────────────────────────────────────────────── --}}
     <x-admin-section-card plain header-border="border-zinc-100" icon="megaphone" title="Popup"
         description="A one-time announcement popup for visitors: it appears on their first visit and, once closed, never bothers them again."

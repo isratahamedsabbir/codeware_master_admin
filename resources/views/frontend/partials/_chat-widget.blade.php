@@ -2,6 +2,9 @@
     The chat bubble, as a static button that fetches the real thing the first
     time it is clicked.
 --}}
+{{-- The contact shortcuts live beside the chat bubble and have their own switch. --}}
+@include('frontend.partials._contact-buttons')
+
 @if ((bool) \App\Models\Setting::get('chat_widget_enabled', true))
     @php
         $chatWidgetColor = (string) \App\Models\Setting::get('chat_widget_color', '');

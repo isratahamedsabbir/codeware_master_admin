@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\ThemeSettings;
 use App\Livewire\Admin\ThemeSettings\Concerns\ManagesPageSettings;
 use App\Models\Setting;
 use App\Support\AdminActivity;
+use App\Support\ContactButtons;
 use App\Support\CodeInstall;
 use App\Support\HeroSlides;
 use App\Support\SafeUpload;
@@ -154,7 +155,7 @@ class Index extends Component
     private const UPLOAD_DIR = 'theme-uploads';
 
     /** Site-wide on/off switches on this screen. */
-    private const BOOLEAN_KEYS = ['chat_widget_enabled', 'popup_enabled'];
+    private const BOOLEAN_KEYS = ['chat_widget_enabled', 'popup_enabled', ContactButtons::ENABLED];
 
     /** Live Chat and Popup fields, written as soon as they change (see updatedSettings()). */
     private const AUTO_SAVE_KEYS = [
@@ -166,6 +167,7 @@ class Index extends Component
         'popup_description',
         'popup_button_label',
         'popup_button_url',
+        ...ContactButtons::KEYS,
     ];
 
     public function mount(): void
@@ -382,6 +384,17 @@ class Index extends Component
             );
         }
 
+        // Chat Buttons: tidy what was typed (a pasted t.me link becomes the
+        // username, a phone number loses its spaces) and refuse anything that
+        // could not become a safe link.
+        if (in_array($key, ContactButtons::KEYS, true) && $key !== ContactButtons::ENABLED) {
+            $this->settings[$key] = ContactButtons::sanitize($key, $value);
+
+            if ($rules = ContactButtons::rules($key)) {
+                $this->validate(["settings.{$key}" => $rules], ContactButtons::messages($key));
+            }
+        }
+
         Setting::set($key, in_array($key, self::BOOLEAN_KEYS, true)
             ? ($this->settings[$key] ? '1' : '0')
             : (string) ($this->settings[$key] ?? ''));
@@ -446,7 +459,9 @@ class Index extends Component
                 // Stored as '1'/'0': a raw false can be written as an empty string.
                 Setting::set($key, in_array($key, self::BOOLEAN_KEYS, true)
                     ? ($this->settings[$key] ? '1' : '0')
-                    : $this->settings[$key]);
+                    : (in_array($key, ContactButtons::KEYS, true)
+                        ? ContactButtons::sanitize($key, $this->settings[$key])
+                        : $this->settings[$key]));
             }
         }
 
@@ -1403,6 +1418,7 @@ class Index extends Component
             'popup_description',
             'popup_button_label',
             'popup_button_url',
+            ...ContactButtons::KEYS,
         ];
     }
 
