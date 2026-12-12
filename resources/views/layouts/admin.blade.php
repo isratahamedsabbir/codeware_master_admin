@@ -369,7 +369,6 @@
                             'Content' => 'document-text',
                             'Localization' => 'globe-europe-africa',
                             'Careers' => 'briefcase',
-                            'CRUD' => 'circle-stack',
                             'Access Control' => 'finger-print',
                             'Location' => 'globe-asia-australia',
                             'Advance' => 'adjustments-horizontal',

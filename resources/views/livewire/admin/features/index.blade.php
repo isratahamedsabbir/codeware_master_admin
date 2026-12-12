@@ -11,7 +11,7 @@
         'Taxonomy' => ['types', 'categories', 'tags', 'groups'],
         'Engagement & Communication' => ['contacts', 'comments', 'reviews', 'newsletter', 'chat', 'careers', 'email-templates'],
         'Localization' => ['localization', 'location'],
-        'System & Developer' => ['access-control', 'audit-log', 'plugins', 'crud', 'env', 'theme-settings', 'developer-guide'],
+        'System & Developer' => ['access-control', 'audit-log', 'plugins', 'env', 'theme-settings', 'developer-guide'],
     ];
 
     $mapped = collect($groups)->flatten()->all();

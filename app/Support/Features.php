@@ -53,7 +53,6 @@ class Features
         'calendar' => 'Calendar (personal reminders & day badges, Advance tool)',
         'image-editor' => 'Image Editor (crop, resize & adjust images from the gallery, Advance tool)',
         'plugins' => 'Plugins (install & manage plugin modules)',
-        'crud' => 'CRUD (builder & generated record screens)',
         'about' => 'About (company info page)',
         'theme-settings' => 'Theme Settings',
         'developer-guide' => 'Developer Guide (in-panel documentation & its help links)',

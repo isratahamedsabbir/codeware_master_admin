@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\ChunkedUploadController;
 use App\Http\Controllers\Admin\ContactExportController;
 use App\Http\Controllers\Admin\CountryExportController;
 use App\Http\Controllers\Admin\CouponExportController;
-use App\Http\Controllers\Admin\CrudExportController;
 use App\Http\Controllers\Admin\DistrictExportController;
 use App\Http\Controllers\Admin\DivisionExportController;
 use App\Http\Controllers\Admin\FileManagerController;
@@ -40,7 +39,6 @@ use App\Livewire\Admin\Advance\TextCleaner;
 use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Builders\Editor;
 use App\Livewire\Admin\Careers\Applications;
-use App\Livewire\Admin\Cruds\Records;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\DeveloperGuide;
 use App\Livewire\Admin\Orders\Show;
@@ -215,16 +213,6 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::middleware('feature:plugins')->group(function () {
             Route::get('/plugins/settings', App\Livewire\Admin\Plugins\Index::class)->name('plugin-settings');
             Route::get('/plugins/{slug}', App\Livewire\Admin\Plugins\Show::class)->name('plugins.show');
-        });
-
-        // CRUD Builder — define a table and its fields; the table, sidebar link and
-        // records screen come out of it. See App\Support\Cruds.
-        Route::middleware('feature:crud')->group(function () {
-            Route::get('/cruds', App\Livewire\Admin\Cruds\Index::class)->name('cruds');
-            Route::get('/cruds/create', App\Livewire\Admin\Cruds\Form::class)->name('cruds.create');
-            Route::get('/cruds/{id}/edit', App\Livewire\Admin\Cruds\Form::class)->whereNumber('id')->name('cruds.edit');
-            Route::get('/cruds/{slug}/export', [CrudExportController::class, 'export'])->name('cruds.export');
-            Route::get('/cruds/{slug}/records', Records::class)->name('cruds.records');
         });
 
         Route::middleware('feature:email-templates')->group(function () {
