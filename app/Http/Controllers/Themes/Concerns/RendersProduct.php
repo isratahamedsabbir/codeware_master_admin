@@ -78,7 +78,7 @@ trait RendersProduct
             'page' => $product->page,
             'title' => $product->page?->seo_title ?: $product->name,
             'currentSlug' => $product->slug,
-            'advertisement' => Features::enabled('advertisements') ? Advertisement::displayAd() : null,
+            'advertisement' => \App\Support\HomeAdSlots::productAd(),
         ]);
     }
 

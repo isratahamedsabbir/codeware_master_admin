@@ -207,6 +207,12 @@ class SiteEditor
         return static::active(request()) ? ' data-edit-image="'.e($key).'"' : '';
     }
 
+    /** Marks a home banner slot: clicking it in the editor opens the advertisement picker. */
+    public static function adSlot(int $slot): string
+    {
+        return static::active(request()) ? ' data-edit-ad="'.$slot.'"' : '';
+    }
+
     public static function row(int $index): string
     {
         return static::active(request()) ? ' data-edit-row="'.$index.'"' : '';

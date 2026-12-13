@@ -390,16 +390,19 @@
 
     @php
     $hasProductDetails = filled($product->description) || filled($product->specifications);
+    // In the on-site editor an empty ad slot stays visible (as a dashed box) so an ad can be picked for it.
+    $adEditing = \App\Support\SiteEditor::active(request()) && \App\Support\Features::enabled('advertisements');
+    $showAdSlot = $advertisement || $adEditing;
 @endphp
 
-    @if ($hasProductDetails || $advertisement)
+    @if ($hasProductDetails || $showAdSlot)
     {{-- Details tabs on the left, the sponsored banner beside them on large screens. --}}
     <div @class([
         'mt-10 grid items-start gap-8 sm:mt-14 lg:gap-10',
-        'lg:grid-cols-5' => $hasProductDetails && $advertisement,
+        'lg:grid-cols-5' => $hasProductDetails && $showAdSlot,
     ])>
     @if ($hasProductDetails)
-        <section @class(['min-w-0', 'lg:col-span-3' => $advertisement, 'max-w-3xl' => ! $advertisement])>
+        <section @class(['min-w-0', 'lg:col-span-3' => $showAdSlot, 'max-w-3xl' => ! $showAdSlot])>
             <div x-data="{ tab: @js($productDetailTab) }">
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="{{ __('Product details') }}">
                     @if (filled($product->description))
@@ -449,9 +452,15 @@
         </section>
     @endif
 
-    @if ($advertisement)
+    @if ($showAdSlot)
         <aside @class(['min-w-0', 'lg:col-span-2 lg:sticky lg:top-24' => $hasProductDetails, 'mx-auto w-full max-w-5xl' => ! $hasProductDetails])>
-            <a href="{{ route('advertisements.click', $advertisement->code) }}" target="_blank"
+            @if (! $advertisement)
+                <div data-ad-empty {!! \App\Support\SiteEditor::adSlot(\App\Support\HomeAdSlots::PRODUCT_SLOT) !!}
+                    class="flex aspect-[4/3] w-full items-center justify-center rounded-card border-2 border-dashed border-zinc-300 bg-white text-sm font-medium text-zinc-500">
+                    + {{ __('Choose advertisement') }}
+                </div>
+            @else
+            <a href="{{ route('advertisements.click', $advertisement->code) }}" target="_blank" {!! \App\Support\SiteEditor::adSlot(\App\Support\HomeAdSlots::PRODUCT_SLOT) !!}
                 rel="noopener noreferrer nofollow" class="group block overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
                 <span class="relative block">
                     @if ($advertisement->image)
@@ -484,6 +493,7 @@
                     </span>
                 @endif
             </a>
+            @endif
         </aside>
     @endif
     </div>

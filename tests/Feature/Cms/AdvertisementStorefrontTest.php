@@ -56,23 +56,21 @@ it('shows an active advertisement beside the product details section', function 
         ->assertSee('example.com');
 });
 
-it('shows the first active advertisement on the home page', function () {
+it('shows every active advertisement on the home page as banner images, two to a row', function () {
     $first = Advertisement::factory()->create([
         'name' => 'Home Banner',
         'image' => '/storage/media/home-ad.png',
         'url' => 'https://example.com/home',
     ]);
-    Advertisement::factory()->create(['name' => 'Second Banner']);
+    $second = Advertisement::factory()->create(['name' => 'Second Banner', 'image' => '/storage/media/second-ad.png']);
 
     get('/')
         ->assertOk()
-        ->assertSee('Sponsored')
-        ->assertSee('Home Banner')
         ->assertSee('/storage/media/home-ad.png')
         ->assertSee('/ad/'.$first->code)
-        ->assertDontSee('Second Banner');
+        ->assertSee('/storage/media/second-ad.png')
+        ->assertSee('/ad/'.$second->code);
 });
-
 it('hides the home page advertisement when the advertisements feature is off', function () {
     Feature::create(['key' => 'advertisements', 'label' => 'Advertisements', 'is_enabled' => false]);
     Advertisement::factory()->create(['name' => 'Hidden Home Banner']);

@@ -341,6 +341,23 @@ Route::post('/_site-editor/row', function (Illuminate\Http\Request $request) {
 
     return response()->json(['saved' => true, 'rows' => App\Support\SiteEditor::rowsOf(App\Support\Themes::active(), $data['key'])]);
 })->name('site-editor.row');
+Route::get('/_site-editor/ads', function (Illuminate\Http\Request $request) {
+    abort_unless(App\Support\SiteEditor::active($request), 403);
+
+    return response()->json(['ads' => App\Support\HomeAdSlots::choices()]);
+})->name('site-editor.ads');
+Route::post('/_site-editor/ad', function (Illuminate\Http\Request $request) {
+    abort_unless(App\Support\SiteEditor::active($request), 403);
+
+    $data = $request->validate([
+        'slot' => ['required', 'integer', 'min:0', 'max:'.App\Support\HomeAdSlots::PRODUCT_SLOT],
+        'ad' => ['nullable', 'integer'],
+    ]);
+
+    abort_unless(App\Support\HomeAdSlots::save($data['slot'], $data['ad'] ?? null), 422, 'That advertisement cannot be placed here.');
+
+    return response()->json(['saved' => true]);
+})->name('site-editor.ad');
 Route::get('/_site-editor/exit', function (Illuminate\Http\Request $request) {
     App\Support\SiteEditor::leave($request);
 

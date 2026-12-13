@@ -209,6 +209,7 @@
     @if ($homeCategories->isNotEmpty())
         @foreach ($homeCategories as $category)
             @continue($category->products->isEmpty())
+            @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 2 * ($shown = ($shown ?? -1) + 1)])
             <section class="mx-auto w-full min-w-0 max-w-7xl px-4 pt-10 sm:px-6" x-data="{
                 overflow: false,
                 update() { this.overflow = this.$refs.track.scrollWidth > this.$refs.track.clientWidth + 1; },
@@ -252,7 +253,14 @@
         @endforeach
     @endif
 
-    @include('theme-classic_ecommerce::partials._advertisement', ['advertisement' => $advertisement ?? null])
+    {{-- Banner rows the category sections did not use (more ads than sections, or no sections at all). --}}
+    @php
+        $usedRows = ($shown ?? -1) + 1;
+        $leftoverRows = max(\App\Support\HomeAdSlots::rows(), \App\Support\SiteEditor::active(request()) ? 1 : 0);
+    @endphp
+    @for ($row = $usedRows; $row < $leftoverRows; $row++)
+        @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 2 * $row])
+    @endfor
 
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))

@@ -219,6 +219,11 @@
             'html.cw-editing [data-edit-image]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
             'html.cw-editing [data-edit-image]:hover{outline-color:#6366f1}' +
             'html.cw-editing [data-edit-image]:hover::after{content:"📷 Click to change image";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;background:#4f46e5;color:#fff;font:600 13px system-ui;white-space:nowrap;pointer-events:none}' +
+            'html:not(.cw-editing) [data-ad-empty]{display:none!important}' +
+            'html.cw-editing [data-edit-ad]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
+            'html.cw-editing [data-edit-ad]:hover{outline-color:#6366f1}' +
+            'html.cw-editing [data-edit-ad]:not([data-ad-empty]){position:relative}' +
+            'html.cw-editing [data-edit-ad]:not([data-ad-empty]):hover::after{content:"📢 Click to choose advertisement";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;background:#4f46e5;color:#fff;font:600 13px system-ui;white-space:nowrap;pointer-events:none}' +
             'html.cw-editing [data-edit][contenteditable]{outline:2px solid #6366f1;background:rgba(99,102,241,.14);border-radius:3px}';
         document.head.appendChild(style);
 
@@ -244,6 +249,14 @@
                 e.stopPropagation();
                 if (current) finish(current, true);
                 openModal(openRow.parentNode.dataset.editList, parseInt(openRow.dataset.editRow, 10), openRow.parentNode);
+                return;
+            }
+            var adSlot = e.target.closest && e.target.closest('[data-edit-ad]');
+            if (adSlot) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (current) finish(current, true);
+                openAdPicker(parseInt(adSlot.dataset.editAd, 10));
                 return;
             }
             var img = e.target.closest && e.target.closest('[data-edit-image]');
@@ -660,6 +673,96 @@
                     decorateLists();
                 })
                 .catch(function () { window.location.reload(); });
+        }
+
+        // Advertisement picker: lists every ad added in the admin; a choice fills the clicked
+        // banner slot. "Remove" empties the slot. The page reloads after a save (the layout of
+        // the row can change), and the edit mode survives in localStorage.
+        var adsUrl = @json(route('site-editor.ads'));
+        var adUrl = @json(route('site-editor.ad'));
+        function openAdPicker(slot) {
+            var wrap = document.createElement('div');
+            wrap.id = 'cw-se-ads';
+            wrap.setAttribute('role', 'dialog');
+            wrap.setAttribute('aria-modal', 'true');
+            wrap.setAttribute('aria-label', 'Choose advertisement');
+            wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483003;background:rgba(15,15,25,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font:14px system-ui,sans-serif';
+            var card = document.createElement('div');
+            card.style.cssText = 'background:#fff;color:#18181b;border-radius:16px;width:min(640px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45)';
+            var head = document.createElement('div');
+            head.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid #f0f0f2';
+            head.innerHTML = '<div><div style="font-weight:700;font-size:17px">Choose advertisement</div><div style="margin-top:2px;font-size:12px;color:#71717a">The ads you added in the admin. Pick one for this banner.</div></div>';
+            var x = document.createElement('button');
+            x.type = 'button';
+            x.setAttribute('aria-label', 'Close');
+            x.textContent = '✕';
+            x.style.cssText = 'all:unset;cursor:pointer;flex:none;width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;color:#71717a;font:16px system-ui';
+            head.appendChild(x);
+            var body = document.createElement('div');
+            body.style.cssText = 'padding:16px 22px 20px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px';
+            body.textContent = 'Loading…';
+            var foot = document.createElement('div');
+            foot.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:12px 22px;border-top:1px solid #f0f0f2';
+            var clear = document.createElement('button');
+            clear.type = 'button';
+            clear.textContent = 'Empty this banner';
+            clear.style.cssText = 'all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;border:1px solid #fecaca;color:#b91c1c;font:600 13px system-ui';
+            var cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.textContent = 'Cancel';
+            cancel.style.cssText = 'all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;background:#f4f4f5;color:#3f3f46;font:600 13px system-ui';
+            foot.appendChild(clear);
+            foot.appendChild(cancel);
+            card.appendChild(head);
+            card.appendChild(body);
+            card.appendChild(foot);
+            wrap.appendChild(card);
+            document.body.appendChild(wrap);
+
+            function close() { document.removeEventListener('keydown', onEsc, true); wrap.remove(); }
+            function onEsc(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+            document.addEventListener('keydown', onEsc, true);
+            wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
+            x.addEventListener('click', close);
+            cancel.addEventListener('click', close);
+
+            function send(ad) {
+                say('Saving…');
+                fetch(adUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ slot: slot, ad: ad }),
+                    credentials: 'same-origin'
+                }).then(function (r) { if (!r.ok) throw new Error(); window.location.reload(); })
+                  .catch(function () { say('Could not save', true); });
+            }
+            clear.addEventListener('click', function () { send(null); });
+
+            fetch(adsUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function (j) {
+                    body.textContent = '';
+                    if (!j.ads.length) { body.textContent = 'No advertisements yet. Add one in the admin under Advertisements.'; body.style.display = 'block'; return; }
+                    j.ads.forEach(function (ad) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        b.disabled = !ad.running;
+                        b.style.cssText = 'all:unset;box-sizing:border-box;cursor:' + (ad.running ? 'pointer' : 'not-allowed') + ';display:block;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;background:#fff;opacity:' + (ad.running ? 1 : .5);
+                        var img = ad.image ? '<img src="' + ad.image.replace(/"/g, '&quot;') + '" alt="" style="display:block;width:100%;aspect-ratio:16/6;object-fit:cover;background:#f4f4f5">' : '<div style="aspect-ratio:16/6;background:#f4f4f5"></div>';
+                        var label = document.createElement('div');
+                        label.style.cssText = 'padding:8px 10px;font:600 13px system-ui;color:#27272a';
+                        label.textContent = (ad.name || 'Advertisement') + (ad.running ? '' : ' — not running');
+                        b.innerHTML = img;
+                        b.appendChild(label);
+                        if (ad.running) {
+                            b.addEventListener('mouseenter', function () { b.style.borderColor = '#6366f1'; });
+                            b.addEventListener('mouseleave', function () { b.style.borderColor = '#e4e4e7'; });
+                            b.addEventListener('click', function () { send(ad.id); });
+                        }
+                        body.appendChild(b);
+                    });
+                })
+                .catch(function () { body.textContent = 'Could not load the advertisements.'; });
         }
 
         function saveImage(key, url) {
