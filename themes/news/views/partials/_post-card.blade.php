@@ -32,13 +32,13 @@
     <div class="{{ $variant === 'row' ? 'min-w-0 flex-1' : 'mt-3' }}">
         @if ($category)
             <a href="{{ route('blog', ['category' => $category->page->slug]) }}"
-                class="relative z-10 text-[11px] font-bold uppercase tracking-widest hover:underline" style="color: var(--nw-accent)">
+                class="relative z-10 text-[11px] font-bold uppercase tracking-widest hover:underline" style="color: var(--nw-accent)" {!! \App\Support\SiteEditor::categoryName($category) !!}>
                 {{ $category->name }}
             </a>
         @endif
 
         <h3 class="nw-serif mt-1 font-bold leading-tight text-zinc-900 {{ $variant === 'lead' ? 'text-3xl sm:text-4xl' : ($variant === 'side' ? 'text-xl' : 'text-lg') }}">
-            <a href="{{ $url }}" class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{{ $post->title }}</a>
+            <a href="{{ $url }}" class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline" {!! \App\Support\SiteEditor::postTitle($post) !!}>{{ $post->title }}</a>
         </h3>
 
         @if ($excerpt !== '' && in_array($variant, ['lead', 'card', 'row'], true))

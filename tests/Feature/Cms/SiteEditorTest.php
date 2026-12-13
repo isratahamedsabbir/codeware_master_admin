@@ -456,3 +456,35 @@ it('never lets the site name be saved blank, and falls back to the app name if i
     Setting::set('site_name', '');
     $this->get('/')->assertOk()->assertSee(config('app.name'));
 });
+
+it('edits story headlines, category names and the wording of the news theme on the page', function () {
+    Setting::set('site_theme', 'news');
+    Themes::forget();
+
+    $post = \App\Models\Post::factory()->published()->create([
+        'title' => ['en' => 'Original headline', 'bn' => ''],
+        'description' => ['en' => 'Body text of the story.', 'bn' => ''],
+        'published_at' => now(),
+    ]);
+    Page::factory()->published()->create(['title' => ['en' => 'Original headline', 'bn' => ''], 'slug' => 'original-headline', 'type' => 'post', 'post_id' => $post->id]);
+
+    $this->get('/')->assertOk()->assertDontSee('data-edit', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()->assertSee('data-edit="post_'.$post->id.'_title"', false);
+    $this->get('/original-headline')->assertOk()->assertSee('data-edit="post_'.$post->id.'_title"', false);
+    $this->get('/blog')->assertOk()->assertSee('data-edit="theme_news_latest_title"', false);
+
+    $this->postJson('/_site-editor/save', ['key' => 'post_'.$post->id.'_title', 'value' => 'Breaking: new headline'])->assertOk();
+    expect($post->fresh()->getTranslation('title', 'en'))->toBe('Breaking: new headline');
+
+    // A headline cannot be blanked, and an unknown post is refused.
+    $this->postJson('/_site-editor/save', ['key' => 'post_'.$post->id.'_title', 'value' => ''])->assertStatus(422);
+    $this->postJson('/_site-editor/save', ['key' => 'post_999999_title', 'value' => 'x'])->assertStatus(422);
+    // The field name must match the model: a post has no "name".
+    $this->postJson('/_site-editor/save', ['key' => 'post_'.$post->id.'_name', 'value' => 'x'])->assertStatus(422);
+
+    $this->postJson('/_site-editor/save', ['key' => 'theme_news_latest_title', 'value' => 'Top stories'])->assertOk();
+    $this->get('/_site-editor/exit');
+    $this->get('/blog')->assertOk()->assertSee('Top stories')->assertSee('Breaking: new headline')->assertDontSee('data-edit', false);
+});

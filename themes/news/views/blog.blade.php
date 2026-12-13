@@ -12,12 +12,13 @@
 
 @php
     $activeCategory = (string) request()->query('category', '');
-    $activeName = $activeCategory !== '' ? $categories->first(fn ($c) => $c->page->slug === $activeCategory)?->name : null;
+    $activeCategoryModel = $activeCategory !== '' ? $categories->first(fn ($c) => $c->page->slug === $activeCategory) : null;
+    $activeName = $activeCategoryModel?->name;
 @endphp
 
 <main class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
     <div class="border-b-2 border-zinc-900 pb-3">
-        <h1 class="nw-serif text-3xl font-bold text-zinc-900 sm:text-4xl">{{ $activeName ?: __('Latest news') }}</h1>
+        <h1 class="nw-serif text-3xl font-bold text-zinc-900 sm:text-4xl" {!! $activeName ? ($activeCategoryModel ? \App\Support\SiteEditor::categoryName($activeCategoryModel) : '') : \App\Support\SiteEditor::attr('theme_news_latest_title') !!}>{{ $activeName ?: \App\Support\SiteEditor::text('news', 'latest_title', __('Latest news')) }}</h1>
     </div>
 
     @if ($categories->isNotEmpty())

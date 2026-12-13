@@ -159,6 +159,39 @@
         </div>
         <p class="mt-2 px-1 text-[11px] text-zinc-400">Changes show here instantly; they go live when you save.</p>
     </aside>
+    {{-- Storefront text: wording the pages print. Normally edited on the page itself
+         (Edit on site); blank means the built-in wording. --}}
+    <div class="grid gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+        <flux:heading size="sm">Storefront text</flux:heading>
+            <flux:field>
+                <flux:label>"Latest news" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_news_latest_title" placeholder="Latest news" />
+                    <flux:input wire:model="settings.theme_news_latest_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>"All stories" link</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_news_all_stories_label" placeholder="All stories" />
+                    <flux:input wire:model="settings.theme_news_all_stories_label_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Section "More" link</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_news_more_label" placeholder="More" />
+                    <flux:input wire:model="settings.theme_news_more_label_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Article page — "More stories" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_news_more_stories_title" placeholder="More stories" />
+                    <flux:input wire:model="settings.theme_news_more_stories_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+    </div>
 </div>
 
 @fluxScripts

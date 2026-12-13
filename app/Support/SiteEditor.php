@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\CmsSection;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -200,6 +202,18 @@ class SiteEditor
         ], 24, $defaults + ['title' => 'New card', 'description' => 'Write something about this.'], $tile);
     }
 
+    /** A post's headline, editable where a theme prints it (the current language's copy). */
+    public static function postTitle(Post $post): string
+    {
+        return static::attr('post_'.$post->id.'_title');
+    }
+
+    /** A blog category's name, editable where a theme prints it. */
+    public static function categoryName(PostCategory $category): string
+    {
+        return static::attr('post_category_'.$category->id.'_name');
+    }
+
     public static function cmsName(CmsSection $section): string
     {
         return static::attr('cms_section_'.$section->id.'_name');
@@ -339,6 +353,20 @@ class SiteEditor
             Setting::set($key, $value);
 
             return $key;
+        }
+
+        if ($row === null && $value !== '' && preg_match('/^post_(category_)?(\d+)_(title|name)$/', $key, $m)) {
+            $model = $m[1] === 'category_' ? PostCategory::find((int) $m[2]) : Post::find((int) $m[2]);
+            $column = $m[1] === 'category_' ? 'name' : 'title';
+
+            if (! $model || $m[3] !== $column) {
+                return null;
+            }
+
+            // The copy being read: the visitor's language, which is what the page printed.
+            $model->setTranslation($column, app()->getLocale(), mb_substr($value, 0, 255));
+
+            return $model->save() ? $key : null;
         }
 
         if ($row === null && preg_match('/^cms_section_(\d+)_name$/', $key, $m)) {

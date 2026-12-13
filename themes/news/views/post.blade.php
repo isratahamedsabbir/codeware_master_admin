@@ -19,10 +19,10 @@
         <header>
             @if ($category)
                 <a href="{{ route('blog', ['category' => $category->page->slug]) }}"
-                    class="text-xs font-bold uppercase tracking-widest hover:underline" style="color: var(--nw-accent)">{{ $category->name }}</a>
+                    class="text-xs font-bold uppercase tracking-widest hover:underline" style="color: var(--nw-accent)" {!! \App\Support\SiteEditor::categoryName($category) !!}>{{ $category->name }}</a>
             @endif
 
-            <h1 class="nw-serif mt-2 text-3xl font-black leading-tight text-zinc-900 sm:text-5xl">{{ $post->title }}</h1>
+            <h1 class="nw-serif mt-2 text-3xl font-black leading-tight text-zinc-900 sm:text-5xl" {!! \App\Support\SiteEditor::postTitle($post) !!}>{{ $post->title }}</h1>
 
             <p class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-zinc-200 py-3 text-sm text-zinc-500">
                 @if ($post->user?->name)
@@ -87,7 +87,7 @@
 
     @if ($related->isNotEmpty())
         <section class="mx-auto mt-14 max-w-6xl border-t-2 border-zinc-900 px-4 pt-4 sm:px-6">
-            <h2 class="nw-serif text-2xl font-bold text-zinc-900">{{ __('More stories') }}</h2>
+            <h2 class="nw-serif text-2xl font-bold text-zinc-900" {!! \App\Support\SiteEditor::attr('theme_news_more_stories_title') !!}>{{ \App\Support\SiteEditor::text('news', 'more_stories_title', __('More stories')) }}</h2>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($related as $relatedPost)
                     @include('theme-news::partials._post-card', ['post' => $relatedPost, 'variant' => 'card'])
