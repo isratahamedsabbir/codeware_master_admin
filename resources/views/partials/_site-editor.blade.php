@@ -10,6 +10,14 @@
             <button type="button" id="cw-se-view" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">View</button>
             <button type="button" id="cw-se-edit" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">✎ Edit</button>
         </div>
+        @if (count($languages ?? []) > 1)
+            <div id="cw-se-langs" title="Language you are editing" style="display:flex;background:#3f3f46;border-radius:999px;padding:2px">
+                @foreach ($languages as $language)
+                    <button type="button" data-lang="{{ $language['code'] }}" title="{{ $language['name'] }}"
+                        style="all:unset;cursor:pointer;border-radius:999px;padding:7px 10px;{{ $language['code'] === $locale ? 'background:#4f46e5' : '' }}">{{ $language['label'] }}</button>
+                @endforeach
+            </div>
+        @endif
         @if (! empty($colors))
             <button type="button" id="cw-se-colors" title="Change the site's colours" style="all:unset;cursor:pointer;border-radius:999px;padding:6px 10px;background:#3f3f46;font-size:15px;line-height:1">🎨</button>
         @endif
@@ -37,6 +45,16 @@
         var pickerUrl = @json(route('admin.site-editor.media-picker'));
         var fontCfg = @json($font ?? null);
         var colorCfg = @json($colors ?? null);
+        // The language being edited when it is not the base one: rows keep that copy as `field_bn`.
+        var editLoc = @json($editLocale ?? null);
+        var langBox = document.getElementById('cw-se-langs');
+        if (langBox) langBox.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-lang]');
+            if (!b) return;
+            var u = new URL(location.href);
+            u.searchParams.set('lang', b.dataset.lang);
+            location.href = u.toString();
+        });
 
         // SweetAlert2 stands in for the browser's confirm() and for the status line. It is
         // fetched once, from the CDN the site's CSP already allows; if that fails the
@@ -184,7 +202,7 @@
             var parts = el.dataset.edit.split('|');
             var body = { key: parts[0], value: value };
             if (parts.length === 3) { body.row = parseInt(parts[1], 10); body.field = parts[2]; }
-            saveValue(body, function () { el.dataset.cwOriginal = value; say('Saved ✓'); }, el);
+            saveValue(body, function () { el.dataset.cwOriginal = value; say('Saved ✓' + (editLoc ? ' · ' + editLoc.toUpperCase() : '')); }, el);
         }
 
         function tagTexts(box, changed, value) {
@@ -345,7 +363,9 @@
             h.textContent = title.charAt(0).toUpperCase() + title.slice(1);
             h.style.cssText = 'font-weight:700;font-size:17px;line-height:1.3;color:#18181b';
             var sub = document.createElement('div');
-            sub.textContent = existing ? 'Changes appear on the page as soon as you save.' : 'It starts from the values below; you can edit them any time.';
+            sub.textContent = editLoc
+                ? 'You are editing the ' + editLoc.toUpperCase() + ' copy. Pictures and links are shared by every language.'
+                : (existing ? 'Changes appear on the page as soon as you save.' : 'It starts from the values below; you can edit them any time.');
             sub.style.cssText = 'margin-top:2px;font-size:12px;color:#71717a';
             heading.appendChild(h);
             heading.appendChild(sub);
@@ -381,7 +401,15 @@
                     input.type = 'text';
                 }
                 input.className = 'cw-f';
-                input.value = values[f.name] || '';
+                // Editing the other language: show its copy (the base copy as a hint, and as the
+                // starting text of a new row, so there is something to translate).
+                var inLoc = editLoc && f.tr;
+                if (inLoc) {
+                    input.value = existing ? (values[f.name + '_' + editLoc] || '') : (values[f.name] || '');
+                    if (existing && values[f.name]) input.placeholder = values[f.name];
+                } else {
+                    input.value = values[f.name] || '';
+                }
                 input.id = 'cw-se-f-' + f.name;
                 label.htmlFor = input.id;
                 inputs[f.name] = input;
@@ -476,7 +504,15 @@
             card.addEventListener('submit', function (e) {
                 e.preventDefault();
                 var out = {};
-                Object.keys(inputs).forEach(function (n) { out[n] = inputs[n].value; });
+                list.fields.forEach(function (f) {
+                    var v = inputs[f.name].value;
+                    if (editLoc && f.tr) {
+                        out[f.name + '_' + editLoc] = v;
+                        if (!existing) out[f.name] = defaults[f.name] || v;   // a new row still needs its base copy
+                    } else {
+                        out[f.name] = v;
+                    }
+                });
                 send({ values: out }, ok);
             });
 

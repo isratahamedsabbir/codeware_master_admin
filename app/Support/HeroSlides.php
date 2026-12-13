@@ -38,9 +38,12 @@ class HeroSlides
 
         $slide = is_array($slide) ? $slide : [];
 
+        // The other languages' copies ride along beside the base fields: `title_bn`, `description_bn`.
+        $copies = array_filter($slide, fn ($value, $field) => is_string($field) && preg_match('/^(title|description)_[a-z]{2}$/', $field) === 1, ARRAY_FILTER_USE_BOTH);
+
         return array_map(
             fn ($value) => trim((string) $value),
-            array_intersect_key($slide + self::blank(), self::blank()),
+            array_intersect_key($slide + self::blank(), self::blank()) + $copies,
         );
     }
 
@@ -71,7 +74,7 @@ class HeroSlides
     public static function forStorefront(): array
     {
         return array_values(array_map(
-            fn (array $slide) => $slide + ['url' => self::safeUrl($slide['link'])],
+            fn (array $slide) => SiteEditor::localizeRow($slide) + ['url' => self::safeUrl($slide['link'])],
             array_filter(self::stored(), fn (array $slide) => $slide['image'] !== ''),
         ));
     }

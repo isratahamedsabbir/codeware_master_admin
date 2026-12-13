@@ -542,3 +542,81 @@ it('offers no colour picker for a theme that declares no colours', function () {
     $this->get('/')->assertOk()->assertDontSee('id="cw-se-colors"', false);
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_header_bg_color', 'value' => '#112233'])->assertStatus(422);
 });
+
+it('keeps a Bangla copy of list rows, slides and cards beside the English one', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+
+    $this->get(SiteEditor::enterUrl());
+
+    // English first: the base copy.
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['image' => '/storage/media/a.jpg', 'title' => 'Big sale', 'description' => 'Everything half price']])->assertOk();
+
+    // Then Bangla: the same slide gets title_bn / description_bn, and its picture is untouched.
+    $this->get('/?lang=bn');
+    $this->postJson('/_site-editor/save', ['key' => 'home_hero_slides', 'row' => 0, 'field' => 'title', 'value' => 'বড় ছাড়'])->assertOk();
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => 0, 'values' => ['description_bn' => 'সবকিছু অর্ধেক দামে', 'image_bn' => 'x', 'junk_bn' => 'x']])->assertOk();
+
+    $slide = \App\Support\HeroSlides::stored()[0];
+    expect($slide['title'])->toBe('Big sale')
+        ->and($slide['title_bn'])->toBe('বড় ছাড়')
+        ->and($slide['description_bn'])->toBe('সবকিছু অর্ধেক দামে')
+        ->and($slide['image'])->toBe('/storage/media/a.jpg')
+        ->and($slide)->not->toHaveKey('image_bn')->not->toHaveKey('junk_bn');
+
+    // Each visitor reads their own language, falling back to the base copy.
+    $this->get('/?lang=bn')->assertSee('বড় ছাড়');
+    $this->get('/?lang=en')->assertSee('Big sale')->assertDontSee('বড় ছাড়');
+});
+
+it('reads a card in the visitor language and writes the other copy beside it', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+    $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
+    $section = \App\Models\CmsSection::create(['page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active', 'cards' => [['title' => 'Hello', 'description' => 'We are a store.']]]);
+    $key = 'cms_section_'.$section->id;
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/about?lang=bn');
+    $this->postJson('/_site-editor/save', ['key' => $key, 'row' => 0, 'field' => 'description', 'value' => 'আমরা একটি দোকান।'])->assertOk();
+
+    expect($section->fresh()->cards[0])->toMatchArray(['description' => 'We are a store.', 'description_bn' => 'আমরা একটি দোকান।']);
+
+    $this->get('/about?lang=bn')->assertSee('আমরা একটি দোকান।');
+    $this->get('/about?lang=en')->assertSee('We are a store.')->assertDontSee('আমরা একটি দোকান।');
+
+    // A field the card does not have, or a shared one, has no Bangla copy.
+    $this->get('/about?lang=bn');
+    $this->postJson('/_site-editor/row', ['key' => $key, 'row' => 0, 'values' => ['image_bn' => 'x', 'button_url_bn' => 'y', 'title_bn' => 'হ্যালো']])->assertOk();
+    expect($section->fresh()->cards[0])->not->toHaveKey('image_bn')->not->toHaveKey('button_url_bn')->toHaveKey('title_bn');
+});
+
+it('shows each language its own copy of a modern slide and a portfolio project', function () {
+    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+
+    // Modern: a hero slide.
+    Setting::set('site_theme', 'modern_ecommerce');
+    Themes::forget();
+    $this->get(SiteEditor::enterUrl());
+    $slides = 'theme_modern_ecommerce_hero_slides';
+    $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => null, 'values' => ['title' => 'SUMMER SALE']])->assertOk();
+    $this->get('/?lang=bn');
+    $this->postJson('/_site-editor/save', ['key' => $slides, 'row' => 0, 'field' => 'title', 'value' => 'গ্রীষ্মের ছাড়'])->assertOk();
+    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides)[0])->toMatchArray(['title' => 'SUMMER SALE', 'title_bn' => 'গ্রীষ্মের ছাড়']);
+    $this->get('/?lang=bn')->assertSee('গ্রীষ্মের ছাড়');
+    $this->get('/?lang=en')->assertSee('SUMMER SALE')->assertDontSee('গ্রীষ্মের ছাড়');
+
+    // Portfolio: a project.
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Hotel Booking', 'description' => 'Rooms online']]]);
+    $this->get('/?lang=bn');
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'title', 'value' => 'হোটেল বুকিং'])->assertOk();
+    $this->get('/?lang=bn')->assertSee('হোটেল বুকিং');
+    $this->get('/?lang=en')->assertSee('Hotel Booking')->assertDontSee('হোটেল বুকিং');
+});

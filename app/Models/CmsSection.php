@@ -70,7 +70,7 @@ class CmsSection extends Model
     /** @return array<int, array{image: ?string, title: ?string, description: ?string}> */
     public function localizedCards(): array
     {
-        return collect($this->cards ?? [])->map(fn ($card) => [
+        return collect($this->cards ?? [])->map(fn ($card) => \App\Support\SiteEditor::localizeRow((array) $card))->map(fn ($card) => [
             'image' => $card['image'] ?? null,
             'title' => $card['title'] ?? null,
             'description' => $card['description'] ?? null,

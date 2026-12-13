@@ -41,6 +41,68 @@ class SiteEditor
      */
     public const PROMO_KEY = 'home_promos';
 
+    /** Row fields that are the same in every language (pictures, addresses, colours). */
+    private const SHARED_FIELDS = ['image', 'icon', 'link', 'url', 'repo', 'button_url', 'text_color', 'tech'];
+
+    /**
+     * The language being edited when it is not the site's base one (`bn` while the page is
+     * shown in Bangla), else null. A row stores its base copy under the plain field name and
+     * the other language's copy beside it as `{field}_{code}`.
+     */
+    public static function locale(): ?string
+    {
+        $locale = app()->getLocale();
+
+        return $locale !== config('app.fallback_locale') ? $locale : null;
+    }
+
+    /** Whether a row field has a copy per language. */
+    public static function translatable(string $field): bool
+    {
+        return ! in_array($field, self::SHARED_FIELDS, true) && ! preg_match('/_[a-z]{2}$/', $field);
+    }
+
+    /** `title` becomes `title_bn` while editing in Bangla; a shared field, or the base language, keeps its name. */
+    public static function localField(string $field): string
+    {
+        $locale = static::locale();
+
+        return $locale && static::translatable($field) ? $field.'_'.$locale : $field;
+    }
+
+    /** A row as the visitor's language sees it: each filled `{field}_{code}` copy replaces the base one. */
+    public static function localizeRow(array $row): array
+    {
+        $locale = static::locale();
+
+        if (! $locale) {
+            return $row;
+        }
+
+        foreach ($row as $field => $value) {
+            if (is_string($field) && str_ends_with($field, '_'.$locale) && trim((string) $value) !== '') {
+                $row[substr($field, 0, -strlen($locale) - 1)] = $value;
+            }
+        }
+
+        return $row;
+    }
+
+    /** Whether `$name` is one of `$base`, or the other language's copy of a translatable one. */
+    private static function allowedRowField(string $name, array $base): bool
+    {
+        if (in_array($name, $base, true)) {
+            return true;
+        }
+
+        $locale = static::locale();
+
+        return $locale !== null
+            && str_ends_with($name, '_'.$locale)
+            && in_array(substr($name, 0, -strlen($locale) - 1), $base, true)
+            && static::translatable(substr($name, 0, -strlen($locale) - 1));
+    }
+
     /** The fields of one card of a CMS section (Pages → sections), in the order a modal asks for them. */
     public const CMS_CARD_FIELDS = ['image', 'title', 'subtitle', 'description', 'button_label', 'button_url', 'text_color'];
 
@@ -120,6 +182,8 @@ class SiteEditor
         if (! static::active(request())) {
             return '';
         }
+
+        $fields = array_map(fn (array $f) => $f + ['tr' => static::translatable((string) ($f['name'] ?? '')) && ($f['type'] ?? 'text') !== 'media'], $fields);
 
         static::$lists[$key] ??= ['label' => $label, 'fields' => $fields, 'max' => $max];
 
@@ -263,7 +327,7 @@ class SiteEditor
 
         $clean = [];
         foreach ($values as $name => $value) {
-            if (is_string($name) && preg_match('/^[a-z_]+$/', $name) && is_scalar($value) && (! $hero || array_key_exists($name, HeroSlides::blank())) && (! $cms || in_array($name, self::CMS_CARD_FIELDS, true))) {
+            if (is_string($name) && preg_match('/^[a-z_]+$/', $name) && is_scalar($value) && (! $hero || static::allowedRowField($name, array_keys(HeroSlides::blank()))) && (! $cms || static::allowedRowField($name, self::CMS_CARD_FIELDS))) {
                 $clean[$name] = mb_substr(trim((string) $value), 0, 5000);
             }
         }
@@ -382,7 +446,7 @@ class SiteEditor
                 return null;
             }
 
-            $cards[$row][$field] = $value;
+            $cards[$row][static::localField($field)] = $value;
 
             return $section->update(['cards' => $cards]) ? $key : null;
         }
@@ -394,7 +458,7 @@ class SiteEditor
                 return null;
             }
 
-            $slides[$row][$field] = $value;
+            $slides[$row][static::localField($field)] = $value;
             Setting::set(self::HERO_KEY, json_encode($slides));
 
             return $key;
@@ -438,7 +502,7 @@ class SiteEditor
             return null;
         }
 
-        $rows[$row][$field] = $value;
+        $rows[$row][static::localField($field)] = $value;
 
         return ThemeSettings::merge($slug, [$key => $rows]) ? $key : null;
     }

@@ -48,6 +48,9 @@ class InjectSiteEditor
             'lists' => SiteEditor::lists(),
             'font' => SiteEditor::fontPicker(),
             'colors' => SiteEditor::colorPicker(),
+            'locale' => app()->getLocale(),
+            'editLocale' => SiteEditor::locale(),
+            'languages' => \App\Support\Locale::active()->map(fn ($l) => ['code' => $l->code, 'label' => strtoupper($l->code), 'name' => $l->native_name ?: $l->name])->values()->all(),
         ])->render();
 
         $response->setContent(substr($html, 0, $at).$bar.substr($html, $at));

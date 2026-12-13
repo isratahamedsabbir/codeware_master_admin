@@ -17,6 +17,7 @@
     // The editor needs each row's real position in the saved list, so blank rows are
     // filtered out here (keeping their keys) instead of inside theme_rows().
     $heroSlides = collect(theme_rows('hero_slides'))
+        ->map(fn (array $row) => \App\Support\SiteEditor::localizeRow($row))
         ->filter(fn (array $row) => filled($row['title'] ?? null))
         ->map(fn (array $row, int $k) => [
             '_i' => $k,
@@ -41,6 +42,7 @@
     // Promo tiles: the rows from Page Settings → Home, else the home promo banner
     // images from Settings (how this theme was fed before the editor existed).
     $promos = collect(theme_rows('promos'))
+        ->map(fn (array $row) => \App\Support\SiteEditor::localizeRow($row))
         ->filter(fn (array $row) => filled($row['image'] ?? null))
         ->map(fn (array $row, int $k) => [
             '_i' => $k,
