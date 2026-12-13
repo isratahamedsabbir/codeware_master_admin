@@ -5,27 +5,53 @@
     nonce'd script, because the storefront's own CSS bundle knows nothing of it.
 --}}
 <div id="cw-site-editor" style="position:fixed;z-index:2147483000;right:16px;bottom:16px;font:600 13px/1.2 system-ui,sans-serif">
-    <div style="display:flex;gap:6px;align-items:center;background:#18181b;color:#fff;border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)">
-        <div style="display:flex;background:#3f3f46;border-radius:999px;padding:2px">
-            <button type="button" id="cw-se-view" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">View</button>
-            <button type="button" id="cw-se-edit" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">✎ Edit</button>
+    <div id="cw-se-bar" class="cw-se-bar">
+        <span id="cw-se-grip" class="cw-se-grip" title="Drag to move the toolbar">
+            <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="2" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/></svg>
+        </span>
+        <div class="cw-se-seg">
+            <button type="button" id="cw-se-view" class="cw-se-seg-btn" title="Preview the site as visitors see it">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View
+            </button>
+            <button type="button" id="cw-se-edit" class="cw-se-seg-btn" title="Click content on the page to edit it">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit
+            </button>
         </div>
         @if (count($languages ?? []) > 1)
-            <div id="cw-se-langs" title="Language you are editing" style="display:flex;background:#3f3f46;border-radius:999px;padding:2px">
-                @foreach ($languages as $language)
-                    <button type="button" data-lang="{{ $language['code'] }}" title="{{ $language['name'] }}"
-                        style="all:unset;cursor:pointer;border-radius:999px;padding:7px 10px;{{ $language['code'] === $locale ? 'background:#4f46e5' : '' }}">{{ $language['label'] }}</button>
-                @endforeach
+            @php($currentLanguage = collect($languages)->firstWhere('code', $locale) ?? $languages[0])
+            <div id="cw-se-langs" class="cw-se-lang">
+                <button type="button" id="cw-se-langbtn" class="cw-se-tool" title="Language you are editing" aria-haspopup="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>
+                    <span>{{ $currentLanguage['label'] }}</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="cw-se-langmenu" class="cw-se-menu" hidden>
+                    @foreach ($languages as $language)
+                        <button type="button" data-lang="{{ $language['code'] }}" class="cw-se-item{{ $language['code'] === $locale ? ' on' : '' }}">
+                            <b>{{ $language['label'] }}</b><span>{{ $language['name'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
             </div>
         @endif
+        @if (! empty($colors) || ! empty($font))
+            <i class="cw-se-div"></i>
+        @endif
         @if (! empty($colors))
-            <button type="button" id="cw-se-colors" title="Change the site's colours" style="all:unset;cursor:pointer;border-radius:999px;padding:6px 10px;background:#3f3f46;font-size:15px;line-height:1">🎨</button>
+            <button type="button" id="cw-se-colors" class="cw-se-tool cw-se-ico" title="Colours">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 3-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3c.6.8.3 2.7-1.5 2.7z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="7" r="1" fill="currentColor"/><circle cx="16.5" cy="11" r="1" fill="currentColor"/></svg>
+            </button>
         @endif
         @if (! empty($font))
-            <button type="button" id="cw-se-font" title="Change the site's typeface" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 12px;background:#3f3f46;font:700 13px Georgia,serif">Aa</button>
+            <button type="button" id="cw-se-font" class="cw-se-tool cw-se-ico" title="Typeface" style="font:700 15px Georgia,serif">Aa</button>
         @endif
-        <a href="{{ $adminUrl }}" style="color:#d4d4d8;text-decoration:none;padding:0 8px">Admin</a>
-        <a href="{{ $exitUrl }}" style="color:#d4d4d8;text-decoration:none;padding:0 10px 0 4px" title="Leave editing mode">✕</a>
+        <i class="cw-se-div"></i>
+        <a href="{{ $adminUrl }}" class="cw-se-tool cw-se-ico" title="Back to the admin panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
+        </a>
+        <a href="{{ $exitUrl }}" class="cw-se-tool cw-se-ico cw-se-exit" title="Leave editing mode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </a>
     </div>
 </div>
 
@@ -34,6 +60,82 @@
 <script @if (! empty($cspNonce)) nonce="{{ $cspNonce }}" @endif>
     (function () {
         var toast = document.getElementById('cw-se-toast');
+        // ── Toolbar look, drag and language menu ──────────────────────────
+        var barCss = document.createElement('style');
+        barCss.textContent =
+            '#cw-site-editor *{box-sizing:border-box}' +
+            '.cw-se-bar{display:flex;align-items:center;gap:4px;background:rgba(24,24,27,.94);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.35)}' +
+            '.cw-se-grip{display:flex;align-items:center;padding:6px 5px;color:#71717a;cursor:grab;touch-action:none}' +
+            '.cw-se-grip:hover{color:#d4d4d8}.cw-se-bar.drag .cw-se-grip{cursor:grabbing}' +
+            '.cw-se-seg{display:flex;background:#27272a;border-radius:10px;padding:2px}' +
+            '.cw-se-seg-btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:8px;padding:6px 11px;color:#a1a1aa;transition:background .15s,color .15s}' +
+            '.cw-se-seg-btn:hover{color:#fff}.cw-se-seg-btn.on{background:#4f46e5;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}' +
+            '.cw-se-tool{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:9px;padding:7px 9px;color:#d4d4d8;transition:background .15s,color .15s}' +
+            '.cw-se-tool:hover{background:#3f3f46;color:#fff}.cw-se-ico{justify-content:center;min-width:32px;padding:7px}' +
+            '.cw-se-exit:hover{background:#7f1d1d}' +
+            '.cw-se-div{width:1px;height:20px;background:#3f3f46;margin:0 3px}' +
+            '.cw-se-lang{position:relative}' +
+            '.cw-se-menu{position:absolute;right:0;min-width:190px;max-height:300px;overflow:auto;background:#18181b;border:1px solid #3f3f46;border-radius:12px;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.45)}' +
+            '.cw-se-menu.up{bottom:calc(100% + 8px)}.cw-se-menu.down{top:calc(100% + 8px)}' +
+            '.cw-se-item{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#d4d4d8}' +
+            '.cw-se-item b{min-width:26px;color:#fff}.cw-se-item span{color:#a1a1aa;font-weight:500}' +
+            '.cw-se-item:hover{background:#27272a}.cw-se-item.on{background:#312e81}.cw-se-item.on span{color:#c7d2fe}';
+        document.head.appendChild(barCss);
+
+        var root = document.getElementById('cw-site-editor');
+        var bar = document.getElementById('cw-se-bar');
+        var grip = document.getElementById('cw-se-grip');
+        function place(x, y) {
+            var w = root.offsetWidth, h = root.offsetHeight;
+            x = Math.max(8, Math.min(innerWidth - w - 8, x));
+            y = Math.max(8, Math.min(innerHeight - h - 8, y));
+            root.style.left = x + 'px'; root.style.top = y + 'px';
+            root.style.right = 'auto'; root.style.bottom = 'auto';
+            return [x, y];
+        }
+        try {
+            var saved = JSON.parse(localStorage.getItem('cw-se-pos') || 'null');
+            if (saved) place(saved[0], saved[1]);
+        } catch (err) {}
+        window.addEventListener('resize', function () {
+            if (root.style.left) place(parseFloat(root.style.left), parseFloat(root.style.top));
+        });
+        grip.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            var r = root.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+            bar.classList.add('drag');
+            grip.setPointerCapture(e.pointerId);
+            function move(ev) { place(ev.clientX - dx, ev.clientY - dy); }
+            function up() {
+                grip.removeEventListener('pointermove', move);
+                grip.removeEventListener('pointerup', up);
+                bar.classList.remove('drag');
+                localStorage.setItem('cw-se-pos', JSON.stringify([parseFloat(root.style.left), parseFloat(root.style.top)]));
+            }
+            grip.addEventListener('pointermove', move);
+            grip.addEventListener('pointerup', up);
+        });
+        grip.addEventListener('dblclick', function () {
+            localStorage.removeItem('cw-se-pos');
+            root.style.left = root.style.top = ''; root.style.right = '16px'; root.style.bottom = '16px';
+        });
+
+        var langBtn = document.getElementById('cw-se-langbtn');
+        var langMenu = document.getElementById('cw-se-langmenu');
+        if (langBtn) {
+            langBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (langMenu.hidden) {
+                    var r = root.getBoundingClientRect();
+                    langMenu.className = 'cw-se-menu ' + (r.top > innerHeight / 2 ? 'up' : 'down');
+                    langMenu.hidden = false;
+                } else langMenu.hidden = true;
+            });
+            document.addEventListener('click', function () { langMenu.hidden = true; });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') langMenu.hidden = true; });
+        }
+
+
         var viewBtn = document.getElementById('cw-se-view');
         var editBtn = document.getElementById('cw-se-edit');
         var token = @json(csrf_token());
@@ -122,8 +224,8 @@
 
         function paint() {
             document.documentElement.classList.toggle('cw-editing', editing);
-            viewBtn.style.background = editing ? 'transparent' : '#4f46e5';
-            editBtn.style.background = editing ? '#4f46e5' : 'transparent';
+            viewBtn.classList.toggle('on', !editing);
+            editBtn.classList.toggle('on', editing);
             if (!editing && current) finish(current, false);
             decorateLists();
         }
