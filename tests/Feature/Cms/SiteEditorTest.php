@@ -159,3 +159,24 @@ it('makes each tech chip and a "+ tag" target editable while editing', function 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'tech', 'value' => 'Laravel, Redis, New tag'])->assertOk();
     expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['tech'])->toBe('Laravel, Redis, New tag');
 });
+
+it('makes each section heading editable and renders a saved one', function () {
+    $this->get('/')->assertDontSee('theme_portfolio_section_projects_title', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertSee('data-edit="theme_portfolio_section_projects_title"', false)->assertSee('Featured projects');
+
+    foreach (['eyebrow', 'title', 'subtitle'] as $part) {
+        $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_section_projects_'.$part, 'value' => "Custom {$part}"])->assertOk();
+    }
+
+    $this->get('/')->assertSee('Custom title')->assertSee('Custom subtitle')->assertSee('Custom eyebrow')->assertDontSee('Featured projects');
+});
+
+it('keeps a list intact when a section heading is saved beside it', function () {
+    // Page-group settings nest on their first word: a heading key must not share it with a list.
+    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Keep me']], 'theme_portfolio_section_projects_title' => 'My work']);
+
+    expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['title'])->toBe('Keep me')
+        ->and(\App\Support\ThemeSettings::text('portfolio', 'theme_portfolio_section_projects_title'))->toBe('My work');
+});

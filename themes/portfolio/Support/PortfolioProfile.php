@@ -102,6 +102,34 @@ class PortfolioProfile
         ];
     }
 
+    /** The words over each section: eyebrow, title, subtitle. Overridden per section in Page Settings or on the site itself. */
+    private const SECTION_COPY = [
+        'services' => ['01 — Services', 'Services I can help with', 'The kinds of problems I take on, and what you get back.'],
+        'projects' => ['02 — Selected work', 'Featured projects', 'Selected projects showcasing scalable architecture, clean code, and thoughtful user experience.'],
+        'experience' => ['03 — Background', 'Experience & credentials', 'Where I have worked, what I studied, and what I am certified in.'],
+        'technology' => ['04 — Toolkit', 'Technology', 'A comprehensive toolset for building robust, scalable, and user-centric digital solutions.'],
+        'testimonials' => ['05 — References', 'What clients say', 'The part of this page that is not my own description of me.'],
+        'contact' => ['06 — Contact', 'Get in touch', 'Have a project in mind? Tell me about it and I\'ll get back to you.'],
+        'writing' => ['07 — Writing', 'Notes from the work', 'Things worth writing down while building them.'],
+    ];
+
+    /**
+     * The heading block over a section. Each of the three lines is the owner's
+     * own (theme_portfolio_section_{section}_eyebrow|title|subtitle) or the shipped copy.
+     *
+     * @return array{eyebrow: string, title: string, subtitle: string}
+     */
+    public static function section(string $id): array
+    {
+        [$eyebrow, $title, $subtitle] = self::SECTION_COPY[$id];
+
+        return [
+            'eyebrow' => self::localized('theme_portfolio_section_'.$id.'_eyebrow') ?: $eyebrow,
+            'title' => self::localized('theme_portfolio_section_'.$id.'_title') ?: $title,
+            'subtitle' => self::localized('theme_portfolio_section_'.$id.'_subtitle') ?: $subtitle,
+        ];
+    }
+
     /**
      * The footer's own words. Each falls back to the shipped copy, so an owner who
      * never touches them gets the footer the theme was designed with. `{year}` and

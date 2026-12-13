@@ -38,6 +38,9 @@
         // Same, for a list of rows: the container (with the fields a new row asks for) and each row.
         $editList = fn (string $key, string $label, array $fields, int $max = 12, array $defaults = []) => \App\Support\SiteEditor::list($key, $label, $fields, $max, $defaults);
         $editRow = fn (int $i) => \App\Support\SiteEditor::row($i);
+        $copy = collect(['services', 'projects', 'experience', 'technology', 'testimonials', 'contact', 'writing'])
+            ->mapWithKeys(fn (string $id) => [$id => \Themes\Portfolio\Support\PortfolioProfile::section($id)])
+            ->all();
         $fT = fn (string $n, string $l, string $t = 'text') => ['name' => $n, 'label' => $l, 'type' => $t];
         $stats = \Themes\Portfolio\Support\PortfolioProfile::stats();
         $projects = \Themes\Portfolio\Support\PortfolioProfile::projects();
@@ -261,9 +264,9 @@
                      and a portfolio that is merely unfinished. --}}
                 @if ($services->isNotEmpty())
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">01 &mdash; Services</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Services I can help with</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">The kinds of problems I take on, and what you get back.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_services_eyebrow') !!}>{{ $copy['services']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_services_title') !!}>{{ $copy['services']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_services_subtitle') !!}>{{ $copy['services']['subtitle'] }}</p>
                     </div>
 
                     {{-- One card per active Service row. "Request This" opens a popup
@@ -369,9 +372,9 @@
             <div class="mx-auto max-w-6xl">
                 @if ($projects->isNotEmpty())
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">02 &mdash; Selected work</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Featured projects</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">Selected projects showcasing scalable architecture, clean code, and thoughtful user experience.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_projects_eyebrow') !!}>{{ $copy['projects']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_projects_title') !!}>{{ $copy['projects']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_projects_subtitle') !!}>{{ $copy['projects']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>
@@ -469,9 +472,9 @@
                      job title is still worth printing. --}}
                 @if ($experience->isNotEmpty() || $education->isNotEmpty() || $certifications->isNotEmpty())
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">03 &mdash; Background</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Experience &amp; credentials</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">Where I have worked, what I studied, and what I am certified in.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_experience_eyebrow') !!}>{{ $copy['experience']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_experience_title') !!}>{{ $copy['experience']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_experience_subtitle') !!}>{{ $copy['experience']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
@@ -569,9 +572,9 @@
             <div class="mx-auto max-w-6xl">
                 @if ($skillGroups->isNotEmpty())
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">04 &mdash; Toolkit</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Technology</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">A comprehensive toolset for building robust, scalable, and user-centric digital solutions.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_technology_eyebrow') !!}>{{ $copy['technology']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_technology_title') !!}>{{ $copy['technology']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_technology_subtitle') !!}>{{ $copy['technology']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 space-y-9">
@@ -610,9 +613,9 @@
             @if ($testimonials->isNotEmpty())
                 <div class="mx-auto max-w-6xl">
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">05 &mdash; References</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">What clients say</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">The part of this page that is not my own description of me.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_testimonials_eyebrow') !!}>{{ $copy['testimonials']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_testimonials_title') !!}>{{ $copy['testimonials']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_testimonials_subtitle') !!}>{{ $copy['testimonials']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"{!! $editList('theme_portfolio_testimonials', 'testimonial', [$fT('quote', 'Quote', 'textarea'), $fT('name', 'Name'), $fT('role', 'Role / company'), $fT('rating', 'Rating (1-5)')], 12, ['quote' => 'What the client said about the work.', 'name' => 'Client name', 'role' => 'Role, Company', 'rating' => '5']) !!}>
@@ -695,9 +698,9 @@
         <section id="contact" class="border-t border-(--pf-border) px-6 py-16 sm:py-20">
             <div class="mx-auto max-w-6xl">
                 <div data-pf-reveal class="max-w-2xl">
-                    <span class="pf-eyebrow pf-mono">06 &mdash; Contact</span>
-                    <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Get in touch</h2>
-                    <p class="mt-4 text-(--pf-text-muted)">Have a project in mind? Tell me about it and I'll get back to you.</p>
+                    <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_contact_eyebrow') !!}>{{ $copy['contact']['eyebrow'] }}</span>
+                    <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_contact_title') !!}>{{ $copy['contact']['title'] }}</h2>
+                    <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_contact_subtitle') !!}>{{ $copy['contact']['subtitle'] }}</p>
                 </div>
 
                 {{-- One column until there is something to put side by side, and
@@ -798,9 +801,9 @@
             <section id="writing" class="border-t border-(--pf-border) pf-section-alt px-6 py-16 sm:py-20">
                 <div class="mx-auto max-w-6xl">
                     <div data-pf-reveal class="max-w-2xl">
-                        <span class="pf-eyebrow pf-mono">07 &mdash; Writing</span>
-                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">Notes from the work</h2>
-                        <p class="mt-4 text-(--pf-text-muted)">Things worth writing down while building them.</p>
+                        <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_writing_eyebrow') !!}>{{ $copy['writing']['eyebrow'] }}</span>
+                        <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_writing_title') !!}>{{ $copy['writing']['title'] }}</h2>
+                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_writing_subtitle') !!}>{{ $copy['writing']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -30,12 +30,54 @@
         var rowUrl = @json(route('site-editor.row'));
         var pickerUrl = @json(route('admin.site-editor.media-picker'));
 
+        // SweetAlert2 stands in for the browser's confirm() and for the status line. It is
+        // fetched once, from the CDN the site's CSP already allows; if that fails the
+        // plain toast / confirm() below still work.
+        var swalReady = null;
+        function loadSwal() {
+            if (window.Swal) return Promise.resolve(window.Swal);
+            if (!swalReady) {
+                swalReady = new Promise(function (resolve) {
+                    var sc = document.createElement('script');
+                    @if (! empty($cspNonce)) sc.nonce = @json($cspNonce); @endif
+                    sc.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js';
+                    sc.onload = function () { resolve(window.Swal || null); };
+                    sc.onerror = function () { resolve(null); };
+                    document.head.appendChild(sc);
+                });
+                var z = document.createElement('style');
+                z.textContent = '.swal2-container{z-index:2147483647!important}';
+                document.head.appendChild(z);
+            }
+            return swalReady;
+        }
+        loadSwal();
+
         function say(text, bad) {
+            if (window.Swal) {
+                Swal.fire({
+                    toast: true, position: 'bottom', showConfirmButton: false, timer: bad ? 3200 : 1600,
+                    timerProgressBar: true, icon: bad ? 'error' : (/…$/.test(text) ? 'info' : 'success'),
+                    title: text, background: '#18181b', color: '#fff'
+                });
+                return;
+            }
             toast.textContent = text;
             toast.style.background = bad ? '#b91c1c' : '#18181b';
             toast.hidden = false;
             clearTimeout(say.t);
             say.t = setTimeout(function () { toast.hidden = true; }, 1800);
+        }
+
+        function ask(title, text, confirmText) {
+            return loadSwal().then(function (S) {
+                if (!S) return Promise.resolve(window.confirm(title));
+                return S.fire({
+                    title: title, text: text, icon: 'warning', showCancelButton: true,
+                    confirmButtonText: confirmText || 'Yes', cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#b91c1c', reverseButtons: true, focusCancel: true
+                }).then(function (r) { return r.isConfirmed; });
+            });
         }
 
         // ── View / Edit mode ─────────────────────────────────────────────
@@ -117,7 +159,7 @@
                 // an emptied chip is a deleted one.
                 var box = el.closest('[data-edit-tags]');
                 var tp = box.dataset.editTags.split('|');
-                saveValue({ key: tp[0], row: parseInt(tp[1], 10), field: tp[2], value: tagTexts(box, el, value).join(', ') }, function () { window.location.reload(); }, el);
+                saveValue({ key: tp[0], row: parseInt(tp[1], 10), field: tp[2], value: tagTexts(box, el, value).join(', ') }, function () { refresh(); }, el);
                 return;
             }
 
@@ -142,7 +184,7 @@
                 credentials: 'same-origin'
             }).then(function (r) {
                 if (!r.ok) throw new Error(r.status);
-                if (ok) ok(); else window.location.reload();
+                if (ok) ok(); else refresh();
             }).catch(function () {
                 if (el) el.textContent = el.dataset.cwOriginal;
                 say('Could not save — try again', true);
@@ -167,7 +209,7 @@
                 b.addEventListener('click', function (e) {
                     e.preventDefault(); e.stopPropagation();
                     var tags = tagTexts(box, null, null).concat(['New tag']);
-                    saveValue({ key: p[0], row: parseInt(p[1], 10), field: p[2], value: tags.join(', ') });
+                    saveValue({ key: p[0], row: parseInt(p[1], 10), field: p[2], value: tags.join(', ') }, function () { refresh(); });
                 });
                 box.appendChild(b);
             });
@@ -281,7 +323,7 @@
             if (existing) {
                 var del = btn('Delete', '#fee2e2', '#b91c1c');
                 del.addEventListener('click', function () {
-                    if (confirm('Delete this ' + list.label + '?')) send({ delete: true });
+                    ask('Delete this ' + list.label + '?', 'This cannot be undone.', 'Delete').then(function (yes) { if (yes) send({ delete: true }); });
                 });
                 left.appendChild(del);
             }
@@ -322,8 +364,30 @@
                 credentials: 'same-origin'
             }).then(function (r) {
                 if (!r.ok) throw new Error(r.status);
-                window.location.reload();
+                return r.json();
+            }).then(function (j) {
+                if (j && j.lists) lists = j.lists;
+                var m = document.getElementById('cw-se-modal');
+                if (m) m.remove();
+                return refresh().then(function () { say(extra && extra.delete ? 'Deleted ✓' : 'Saved ✓'); });
             }).catch(function () { say('Could not save', true); });
+        }
+
+        // Re-read the page and swap only the parts that can have changed (lists, chip rows,
+        // images), so a save never reloads the page: scroll, mode and animations stay put.
+        function refresh() {
+            return fetch(location.href, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    ['[data-edit-list]', '[data-edit-tags]', '[data-edit-image]'].forEach(function (sel) {
+                        var now = document.querySelectorAll(sel), next = doc.querySelectorAll(sel);
+                        if (now.length !== next.length) throw new Error('shape');
+                        now.forEach(function (n, i) { n.replaceWith(document.importNode(next[i], true)); });
+                    });
+                    decorateLists();
+                })
+                .catch(function () { window.location.reload(); });
         }
 
         function saveImage(key, url) {
@@ -333,7 +397,7 @@
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
                 body: JSON.stringify({ key: key, value: url }),
                 credentials: 'same-origin'
-            }).then(function (r) { if (!r.ok) throw new Error(); window.location.reload(); })
+            }).then(function (r) { if (!r.ok) throw new Error(); return refresh(); }).then(function () { say('Image changed ✓'); })
               .catch(function () { say('Could not change the image', true); });
         }
 

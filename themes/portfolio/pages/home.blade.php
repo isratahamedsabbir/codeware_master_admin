@@ -328,4 +328,97 @@
             </x-admin-locale-panel>
         </div>
     </x-admin-collapse-section>
+    {{-- ══ Section headings ═════════════════════════════════════════════ --}}
+    <x-admin-collapse-section icon="bars-3-bottom-left" title="Section headings" description="The label, title and subtitle over each section. Blank keeps the shipped wording. Also editable on the site itself." :locales="['en', 'bn']">
+        <div class="p-5">
+            <x-admin-locale-panel code="en" class="space-y-6">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Services</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Projects</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Experience</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Technology</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Testimonials</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Contact</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_subtitle" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Writing</p>
+                    <flux:field><flux:label badge="en">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_eyebrow" /></flux:field>
+                    <flux:field><flux:label badge="en">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_title" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="en">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_subtitle" /></flux:field>
+                </div>
+            </x-admin-locale-panel>
+            <x-admin-locale-panel code="bn" class="space-y-6">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Services</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_services_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Projects</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_projects_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Experience</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_experience_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Technology</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_technology_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Testimonials</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_testimonials_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Contact</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_contact_subtitle_bn" /></flux:field>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <p class="text-xs font-semibold text-zinc-500 sm:col-span-2">Writing</p>
+                    <flux:field><flux:label badge="bn">Small label</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_eyebrow_bn" /></flux:field>
+                    <flux:field><flux:label badge="bn">Title</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_title_bn" /></flux:field>
+                    <flux:field class="sm:col-span-2"><flux:label badge="bn">Subtitle</flux:label><flux:input wire:model="settings.theme_portfolio_section_writing_subtitle_bn" /></flux:field>
+                </div>
+            </x-admin-locale-panel>
+        </div>
+    </x-admin-collapse-section>
 </div>
