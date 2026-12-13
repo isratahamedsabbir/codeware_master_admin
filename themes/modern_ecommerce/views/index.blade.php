@@ -160,11 +160,11 @@
         <section class="mx-auto max-w-[1400px] px-4 py-10 sm:px-8 sm:py-12">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-3">
                 <h2 class="relative pb-2.5 text-[1.35rem] font-extrabold uppercase tracking-tight text-[#1a1a1a] sm:text-[1.6rem]">
-                    {{ __('Shop by category') }}
+                    <span {!! \App\Support\SiteEditor::attr('theme_modern_ecommerce_shop_by_category_title') !!}>{{ \App\Support\SiteEditor::text('modern_ecommerce', 'shop_by_category_title', __('Shop by category')) }}</span>
                     <span class="absolute bottom-0 left-0 h-[3px] w-[50px]" style="background: var(--me-accent)"></span>
                 </h2>
                 <a href="{{ route('shop') }}" class="group inline-flex items-center gap-1.5 pb-1 text-[0.7rem] font-bold uppercase tracking-widest text-gray-500 transition hover:text-[var(--me-accent)]">
-                    {{ __('View all') }}
+                    <span {!! \App\Support\SiteEditor::attr('theme_modern_ecommerce_view_all_label') !!}>{{ \App\Support\SiteEditor::text('modern_ecommerce', 'view_all_label', __('View all')) }}</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition group-hover:translate-x-1"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </a>
             </div>
@@ -186,8 +186,8 @@
         </section>
     @endif
 
-    @include('theme-modern_ecommerce::partials._product-section', ['title' => __('New arrival'), 'products' => $newArrivals])
-    @include('theme-modern_ecommerce::partials._product-section', ['title' => __('Best selling'), 'products' => $bestSellers])
+    @include('theme-modern_ecommerce::partials._product-section', ['title' => \App\Support\SiteEditor::text('modern_ecommerce', 'new_arrival_title', __('New arrival')), 'titleAttr' => \App\Support\SiteEditor::attr('theme_modern_ecommerce_new_arrival_title'), 'products' => $newArrivals])
+    @include('theme-modern_ecommerce::partials._product-section', ['title' => \App\Support\SiteEditor::text('modern_ecommerce', 'best_selling_title', __('Best selling')), 'titleAttr' => \App\Support\SiteEditor::attr('theme_modern_ecommerce_best_selling_title'), 'products' => $bestSellers])
 
     @foreach ($homeCategories as $category)
         @include('theme-modern_ecommerce::partials._product-section', [
@@ -201,14 +201,14 @@
     <section class="border-y border-gray-100 bg-[#f8f9fa]">
         <div class="mx-auto grid max-w-[1400px] grid-cols-2 gap-6 px-4 py-10 sm:px-8 lg:grid-cols-4">
             @foreach ([
-                ['title' => __('Free shipping'), 'text' => __('On orders over the minimum')],
-                ['title' => __('Easy returns'), 'text' => __('7-day exchange policy')],
-                ['title' => __('Secure payment'), 'text' => __('Protected checkout')],
-                ['title' => __('Support'), 'text' => __('Here to help, every day')],
+                ['n' => 1, 'title' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_1_title', __('Free shipping')), 'text' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_1_text', __('On orders over the minimum'))],
+                ['n' => 2, 'title' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_2_title', __('Easy returns')), 'text' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_2_text', __('7-day exchange policy'))],
+                ['n' => 3, 'title' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_3_title', __('Secure payment')), 'text' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_3_text', __('Protected checkout'))],
+                ['n' => 4, 'title' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_4_title', __('Support')), 'text' => \App\Support\SiteEditor::text('modern_ecommerce', 'trust_4_text', __('Here to help, every day'))],
             ] as $item)
                 <div class="flex flex-col gap-1.5">
-                    <span class="text-[0.65rem] font-black uppercase tracking-[0.25em] text-[var(--me-accent)]">{{ $item['title'] }}</span>
-                    <span class="text-sm font-medium text-gray-600">{{ $item['text'] }}</span>
+                    <span class="text-[0.65rem] font-black uppercase tracking-[0.25em] text-[var(--me-accent)]" {!! \App\Support\SiteEditor::attr('theme_modern_ecommerce_trust_'.$item['n'].'_title') !!}>{{ $item['title'] }}</span>
+                    <span class="text-sm font-medium text-gray-600" {!! \App\Support\SiteEditor::attr('theme_modern_ecommerce_trust_'.$item['n'].'_text') !!}>{{ $item['text'] }}</span>
                 </div>
             @endforeach
         </div>

@@ -183,9 +183,12 @@
             </a>
 
             @if ($promos !== [])
-                <div class="grid gap-4 xl:flex xl:flex-col {{ count($promos) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
+                <div class="grid gap-4 xl:flex xl:flex-col {{ count($promos) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}" {!! \App\Support\SiteEditor::list(\App\Support\SiteEditor::PROMO_KEY, 'promo tile', [
+                    ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+                    ['name' => 'link', 'label' => 'Link (e.g. /shop?category=tea)'],
+                ], 2, [], 'card', true) !!}>
                     @foreach ($promos as $promo)
-                        <a href="{{ $promo['url'] }}" {!! \App\Support\SiteEditor::image('home_promo_banner_'.$promo['n']) !!} class="group/promo relative block h-32 overflow-hidden rounded-card sm:h-44 lg:h-56 {{ count($promos) > 1 ? 'xl:h-1/2' : 'xl:h-full' }}">
+                        <a href="{{ $promo['url'] }}" {!! \App\Support\SiteEditor::row($promo['n'] - 1) !!} class="group/promo relative block h-32 overflow-hidden rounded-card sm:h-44 lg:h-56 {{ count($promos) > 1 ? 'xl:h-1/2' : 'xl:h-full' }}">
                             @if (filled($promo['image']))
                                 <img src="{{ $promo['image'] }}" alt="{{ $promo['label'] }}" loading="lazy" decoding="async" width="600" height="400" class="h-full w-full object-cover transition duration-500 group-hover/promo:scale-105">
                             @else

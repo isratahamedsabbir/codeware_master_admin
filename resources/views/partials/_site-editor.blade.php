@@ -108,6 +108,16 @@
         // Clicking text in Edit mode edits it; links and buttons around it do not fire.
         document.addEventListener('click', function (e) {
             if (!editing) return;
+            // A list marked data-edit-open (picture tiles with a link) opens its row's modal on a
+            // click anywhere on the tile, so the picture and the link are one step away.
+            var openRow = e.target.closest && e.target.closest('[data-edit-open] > [data-edit-row]');
+            if (openRow && !e.target.closest('[data-edit],[data-cw-pencil]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (current) finish(current, true);
+                openModal(openRow.parentNode.dataset.editList, parseInt(openRow.dataset.editRow, 10), openRow.parentNode);
+                return;
+            }
             var img = e.target.closest && e.target.closest('[data-edit-image]');
             var el = e.target.closest && e.target.closest('[data-edit],[data-edit-tag]');
             if (img && !el) {
@@ -279,89 +289,198 @@
         }
         decorateLists();
 
+        // The edit / add dialog for one row of a list.
+        var modalCss = false;
         function openModal(key, index, box) {
+            if (!modalCss) {
+                modalCss = true;
+                var m = document.createElement('style');
+                m.textContent =
+                    '@keyframes cw-se-fade{from{opacity:0}to{opacity:1}}' +
+                    '@keyframes cw-se-rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}' +
+                    '#cw-se-modal{animation:cw-se-fade .15s ease-out}#cw-se-modal form{animation:cw-se-rise .2s ease-out}' +
+                    '#cw-se-modal .cw-f{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d4d4d8;border-radius:10px;font:14px/1.4 system-ui,sans-serif;color:#18181b;background:#fff;transition:border-color .15s,box-shadow .15s;outline:0}' +
+                    '#cw-se-modal .cw-f:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.2)}' +
+                    '#cw-se-modal .cw-f::placeholder{color:#a1a1aa}' +
+                    '#cw-se-modal .cw-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;font:600 13px system-ui,sans-serif;transition:background .15s,opacity .15s}' +
+                    '#cw-se-modal .cw-b:focus-visible{box-shadow:0 0 0 3px rgba(99,102,241,.35)}' +
+                    '#cw-se-modal .cw-b[disabled]{opacity:.6;cursor:progress}' +
+                    '#cw-se-modal .cw-primary{background:#4f46e5;color:#fff}#cw-se-modal .cw-primary:hover{background:#4338ca}' +
+                    '#cw-se-modal .cw-ghost{background:#f4f4f5;color:#3f3f46}#cw-se-modal .cw-ghost:hover{background:#e4e4e7}' +
+                    '#cw-se-modal .cw-danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}#cw-se-modal .cw-danger:hover{background:#fef2f2}' +
+                    '#cw-se-modal .cw-soft{background:#eef2ff;color:#4338ca}#cw-se-modal .cw-soft:hover{background:#e0e7ff}';
+                document.head.appendChild(m);
+            }
+
             var list = lists[key];
             var existing = index === null ? null : (list.rows[index] || {});
             var defaults = {};
             try { defaults = JSON.parse(box.dataset.editDefaults || '{}'); } catch (x) {}
             var values = existing || defaults;
+            var title = (existing ? 'Edit ' : 'Add ') + list.label;
 
             var wrap = document.createElement('div');
             wrap.id = 'cw-se-modal';
-            wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483003;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font:14px system-ui,sans-serif';
-            var card = document.createElement('form');
-            card.style.cssText = 'background:#fff;color:#18181b;border-radius:14px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)';
-            var h = document.createElement('div');
-            h.textContent = (existing ? 'Edit ' : 'Add ') + list.label;
-            h.style.cssText = 'font-weight:700;font-size:18px;margin-bottom:14px';
-            card.appendChild(h);
+            wrap.setAttribute('role', 'dialog');
+            wrap.setAttribute('aria-modal', 'true');
+            wrap.setAttribute('aria-label', title);
+            wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483003;background:rgba(15,15,25,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font:14px system-ui,sans-serif';
 
+            var card = document.createElement('form');
+            card.style.cssText = 'background:#fff;color:#18181b;border-radius:16px;width:min(540px,100%);max-height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45)';
+
+            // Header: title, a line of help, and a close button.
+            var head = document.createElement('div');
+            head.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid #f0f0f2';
+            var heading = document.createElement('div');
+            var h = document.createElement('div');
+            h.textContent = title.charAt(0).toUpperCase() + title.slice(1);
+            h.style.cssText = 'font-weight:700;font-size:17px;line-height:1.3;color:#18181b';
+            var sub = document.createElement('div');
+            sub.textContent = existing ? 'Changes appear on the page as soon as you save.' : 'It starts from the values below; you can edit them any time.';
+            sub.style.cssText = 'margin-top:2px;font-size:12px;color:#71717a';
+            heading.appendChild(h);
+            heading.appendChild(sub);
+            var x = document.createElement('button');
+            x.type = 'button';
+            x.setAttribute('aria-label', 'Close');
+            x.textContent = '✕';
+            x.style.cssText = 'all:unset;cursor:pointer;flex:none;width:30px;height:30px;line-height:30px;text-align:center;border-radius:8px;color:#71717a;font:16px system-ui';
+            x.addEventListener('mouseenter', function () { x.style.background = '#f4f4f5'; });
+            x.addEventListener('mouseleave', function () { x.style.background = 'transparent'; });
+            head.appendChild(heading);
+            head.appendChild(x);
+            card.appendChild(head);
+
+            // Body: one block per field.
+            var body = document.createElement('div');
+            body.style.cssText = 'padding:18px 22px;overflow:auto;display:grid;gap:16px';
             var inputs = {};
             list.fields.forEach(function (f) {
+                var field = document.createElement('div');
                 var label = document.createElement('label');
-                label.style.cssText = 'display:block;margin-bottom:12px;font-weight:600;font-size:12px;color:#52525b';
                 label.textContent = f.label;
+                label.style.cssText = 'display:block;margin-bottom:6px;font-weight:600;font-size:12.5px;color:#3f3f46';
+                field.appendChild(label);
+
                 var input;
                 if (f.type === 'textarea') {
                     input = document.createElement('textarea');
                     input.rows = 4;
+                    input.style.resize = 'vertical';
                 } else {
                     input = document.createElement('input');
                     input.type = 'text';
                 }
+                input.className = 'cw-f';
                 input.value = values[f.name] || '';
-                input.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border:1px solid #d4d4d8;border-radius:8px;font:14px system-ui;color:#18181b;background:#fff';
-                label.appendChild(input);
-                if (f.type === 'media') {
-                    input.placeholder = 'Image URL, or choose from the gallery';
-                    var choose = btn('🖼 Choose from gallery', '#eef2ff', '#4338ca');
-                    choose.style.marginTop = '6px';
-                    choose.style.display = 'inline-block';
-                    choose.addEventListener('click', function (e) { e.preventDefault(); pickImage(function (url) { input.value = url; }); });
-                    label.appendChild(choose);
-                }
+                input.id = 'cw-se-f-' + f.name;
+                label.htmlFor = input.id;
                 inputs[f.name] = input;
-                card.appendChild(label);
-            });
 
+                if (f.type === 'media') {
+                    // A picture field is a preview with Choose / Remove, the URL tucked below it.
+                    var box2 = document.createElement('div');
+                    box2.style.cssText = 'display:flex;gap:14px;align-items:center;padding:10px;border:1px solid #e4e4e7;border-radius:12px;background:#fafafa';
+                    var thumb = document.createElement('div');
+                    thumb.style.cssText = 'flex:none;width:112px;height:72px;border-radius:8px;background:#e4e4e7 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-size:11px;font-weight:600;overflow:hidden';
+                    var paint = function () {
+                        var v = input.value.trim();
+                        thumb.style.backgroundImage = v ? 'url("' + v.replace(/"/g, '%22') + '")' : 'none';
+                        thumb.textContent = v ? '' : 'No image';
+                        remove.style.display = v ? '' : 'none';
+                        choose.textContent = v ? 'Change image' : 'Choose image';
+                    };
+                    var actions = document.createElement('div');
+                    actions.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;flex:1';
+                    var row = document.createElement('div');
+                    row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+                    var choose = document.createElement('button');
+                    choose.type = 'button';
+                    choose.className = 'cw-b cw-soft';
+                    var remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'cw-b cw-ghost';
+                    remove.textContent = 'Remove';
+                    choose.addEventListener('click', function () { pickImage(function (url) { input.value = url; paint(); }); });
+                    remove.addEventListener('click', function () { input.value = ''; paint(); });
+                    row.appendChild(choose);
+                    row.appendChild(remove);
+                    input.placeholder = 'Or paste an image address';
+                    input.style.cssText = 'font-size:12px;padding:7px 10px';
+                    input.addEventListener('input', paint);
+                    actions.appendChild(row);
+                    actions.appendChild(input);
+                    box2.appendChild(thumb);
+                    box2.appendChild(actions);
+                    field.appendChild(box2);
+                    paint();
+                } else {
+                    if (f.name === 'link' || f.name === 'button_url') input.placeholder = '/shop  or  https://…';
+                    field.appendChild(input);
+                }
+                body.appendChild(field);
+            });
+            card.appendChild(body);
+
+            // Footer: Delete on the left, Cancel / Save on the right.
             var bar = document.createElement('div');
-            bar.style.cssText = 'display:flex;gap:8px;justify-content:space-between;margin-top:6px';
+            bar.style.cssText = 'display:flex;gap:8px;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid #f0f0f2;background:#fafafa';
             var left = document.createElement('div');
             if (existing) {
-                var del = btn('Delete', '#fee2e2', '#b91c1c');
+                var del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'cw-b cw-danger';
+                del.textContent = 'Delete';
                 del.addEventListener('click', function () {
-                    ask('Delete this ' + list.label + '?', 'This cannot be undone.', 'Delete').then(function (yes) { if (yes) send({ delete: true }); });
+                    ask('Delete this ' + list.label + '?', 'This cannot be undone.', 'Delete').then(function (yes) { if (yes) send({ delete: true }, del); });
                 });
                 left.appendChild(del);
             }
             var right = document.createElement('div');
             right.style.cssText = 'display:flex;gap:8px';
-            var cancel = btn('Cancel', '#f4f4f5', '#3f3f46');
-            cancel.addEventListener('click', function () { wrap.remove(); });
-            var ok = btn('Save', '#4f46e5', '#fff');
+            var cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'cw-b cw-ghost';
+            cancel.textContent = 'Cancel';
+            var ok = document.createElement('button');
             ok.type = 'submit';
+            ok.className = 'cw-b cw-primary';
+            ok.textContent = existing ? 'Save changes' : 'Add ' + list.label;
             right.appendChild(cancel);
             right.appendChild(ok);
             bar.appendChild(left);
             bar.appendChild(right);
             card.appendChild(bar);
+
             wrap.appendChild(card);
             document.body.appendChild(wrap);
-            wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) wrap.remove(); });
-            var first = card.querySelector('input,textarea');
-            if (first) first.focus();
+
+            function close() { document.removeEventListener('keydown', onEsc, true); wrap.remove(); }
+            function onEsc(e) { if (e.key === 'Escape' && document.getElementById('cw-se-modal') === wrap && !document.querySelector('.swal2-container')) { e.stopPropagation(); close(); } }
+            document.addEventListener('keydown', onEsc, true);
+            x.addEventListener('click', close);
+            cancel.addEventListener('click', close);
+            wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
+            var first = card.querySelector('input.cw-f:not([style*="font-size"]),textarea.cw-f');
+            if (first) { first.focus(); first.select && first.select(); }
 
             card.addEventListener('submit', function (e) {
                 e.preventDefault();
                 var out = {};
                 Object.keys(inputs).forEach(function (n) { out[n] = inputs[n].value; });
-                send({ values: out });
+                send({ values: out }, ok);
             });
 
-            function send(extra) { sendRow(key, index, extra); }
+            function send(extra, trigger) {
+                if (trigger) { trigger.disabled = true; trigger.textContent = 'Saving…'; }
+                sendRow(key, index, extra, function () {
+                    if (trigger) { trigger.disabled = false; trigger.textContent = existing ? 'Save changes' : 'Add ' + list.label; }
+                });
+            }
         }
 
-        function sendRow(key, index, extra) {
+        function sendRow(key, index, extra, failed) {
             var body = Object.assign({ key: key, row: index }, extra);
             say('Saving…');
             fetch(rowUrl, {
@@ -377,7 +496,7 @@
                 var m = document.getElementById('cw-se-modal');
                 if (m) m.remove();
                 return refresh().then(function () { say(extra && extra.delete ? 'Deleted ✓' : 'Saved ✓'); });
-            }).catch(function () { say('Could not save', true); });
+            }).catch(function () { say('Could not save', true); if (failed) failed(); });
         }
 
         // Re-read the page and swap only the parts that can have changed (lists, chip rows,

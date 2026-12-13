@@ -33,6 +33,12 @@ class SiteEditor
     /** The ecommerce hero slider: a site-wide list setting (Settings, not a theme file). */
     public const HERO_KEY = 'home_hero_slides';
 
+    /**
+     * The two promo tiles beside the ecommerce hero. Each tile is a slot (0 or 1): its picture is
+     * the site-wide `home_promo_banner_{n}` setting, its link the active theme's `promo_{n}_link`.
+     */
+    public const PROMO_KEY = 'home_promos';
+
     /** The fields of one card of a CMS section (Pages → sections), in the order a modal asks for them. */
     public const CMS_CARD_FIELDS = ['image', 'title', 'subtitle', 'description', 'button_label', 'button_url', 'text_color'];
 
@@ -107,7 +113,7 @@ class SiteEditor
      * @param  array<int, array<string, mixed>>  $fields  name, label, optional type (text|textarea|media), placeholder
      * @param  array<string, string>  $defaults  values a new row starts with
      */
-    public static function list(string $key, string $label, array $fields, int $max = 12, array $defaults = [], string $tile = 'card'): string
+    public static function list(string $key, string $label, array $fields, int $max = 12, array $defaults = [], string $tile = 'card', bool $open = false): string
     {
         if (! static::active(request())) {
             return '';
@@ -115,7 +121,7 @@ class SiteEditor
 
         static::$lists[$key] ??= ['label' => $label, 'fields' => $fields, 'max' => $max];
 
-        return ' data-edit-list="'.e($key).'" data-edit-defaults="'.e(json_encode((object) $defaults)).'"'.($tile === 'pill' ? ' data-edit-tile="pill"' : '');
+        return ' data-edit-list="'.e($key).'" data-edit-defaults="'.e(json_encode((object) $defaults)).'"'.($tile === 'pill' ? ' data-edit-tile="pill"' : '').($open ? ' data-edit-open' : '');
     }
 
     /** Marks a row of chips that live in one comma-separated field (a project's tech stack). */
@@ -153,6 +159,13 @@ class SiteEditor
     {
         if ($key === self::HERO_KEY) {
             return HeroSlides::stored();
+        }
+
+        if ($key === self::PROMO_KEY) {
+            return array_map(fn (int $n) => [
+                'image' => (string) Setting::get('home_promo_banner_'.$n, ''),
+                'link' => ThemeSettings::text($slug, 'theme_'.$slug.'_promo_'.$n.'_link'),
+            ], [1, 2]);
         }
 
         if ($section = static::cmsSection($key)) {
@@ -205,6 +218,10 @@ class SiteEditor
     public static function saveRow(string $key, ?int $row, array $values, bool $delete): bool
     {
         $slug = Themes::active();
+        if ($key === self::PROMO_KEY) {
+            return static::savePromo($slug, $row, $values, $delete);
+        }
+
         $hero = $key === self::HERO_KEY;
         $cms = static::cmsSection($key);
 
@@ -265,6 +282,30 @@ class SiteEditor
         }
 
         return ThemeSettings::merge($slug, [$key => array_values($rows)]);
+    }
+
+    /** Writes one promo slot (see PROMO_KEY); a delete empties the slot, an add fills the first empty one. */
+    private static function savePromo(string $slug, ?int $row, array $values, bool $delete): bool
+    {
+        $rows = static::rowsOf($slug, self::PROMO_KEY);
+
+        if ($row === null && ! $delete) {
+            $row = collect($rows)->search(fn (array $r) => $r['image'] === '');
+        }
+
+        if (! is_int($row) || ! isset($rows[$row])) {
+            return false;
+        }
+
+        $n = $row + 1;
+        $new = $delete ? ['image' => '', 'link' => ''] : [
+            'image' => mb_substr(trim((string) ($values['image'] ?? $rows[$row]['image'])), 0, 2000),
+            'link' => mb_substr(trim((string) ($values['link'] ?? $rows[$row]['link'])), 0, 2000),
+        ];
+
+        Setting::set('home_promo_banner_'.$n, $new['image']);
+
+        return ThemeSettings::merge($slug, ['theme_'.$slug.'_promo_'.$n.'_link' => $new['link']]);
     }
 
     /** Source of the theme's admin forms: what they declare is what the editor may write. */

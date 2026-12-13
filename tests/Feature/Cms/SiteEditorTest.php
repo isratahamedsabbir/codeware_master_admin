@@ -275,8 +275,7 @@ it('lets the classic theme hero slider and promo tiles be edited on the page', f
     $this->get('/')->assertOk()
         ->assertSee('data-edit-list="home_hero_slides"', false)
         ->assertSee('data-edit-tile="pill"', false)
-        ->assertSee('data-edit-image="home_promo_banner_1"', false)
-        ->assertSee('data-edit-image="home_promo_banner_2"', false);
+        ->assertSee('data-edit-list="home_promos"', false);
 
     $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['image' => '/storage/media/a.jpg', 'title' => 'Sale', 'junk' => 'x']])
         ->assertOk()->assertJsonPath('rows.0.title', 'Sale');
@@ -388,3 +387,58 @@ it('renders CMS sections on every theme, with editor markers only while editing'
 
     expect($marked)->toBeGreaterThan(0);
 })->with(['classic_ecommerce', 'modern_ecommerce', 'news', 'portfolio']);
+
+it('edits a classic promo tile picture and link together', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()
+        ->assertSee('data-edit-list="home_promos"', false)
+        ->assertSee('data-edit-row="0"', false)
+        ->assertSee('data-edit-row="1"', false)
+        ->assertSee('data-edit-open', false);
+
+    $this->postJson('/_site-editor/row', ['key' => 'home_promos', 'row' => 1, 'values' => ['image' => '/storage/media/b.jpg', 'link' => '/shop?category=tea']])
+        ->assertOk()->assertJsonPath('rows.1.link', '/shop?category=tea');
+
+    expect(Setting::get('home_promo_banner_2'))->toBe('/storage/media/b.jpg')
+        ->and(\App\Support\ThemeSettings::text('classic_ecommerce', 'theme_classic_ecommerce_promo_2_link'))->toBe('/shop?category=tea');
+
+    // The saved tile renders with its own link.
+    $this->get('/')->assertSee('/shop?category=tea', false);
+
+    // Only slots 0 and 1 exist; a delete empties the slot.
+    $this->postJson('/_site-editor/row', ['key' => 'home_promos', 'row' => 2, 'values' => ['image' => 'x']])->assertStatus(422);
+    $this->postJson('/_site-editor/row', ['key' => 'home_promos', 'row' => 1, 'delete' => true])->assertOk();
+    expect(Setting::get('home_promo_banner_2'))->toBe('');
+});
+
+it('edits the home section headings on the classic and modern themes', function (string $theme, array $keys) {
+    Setting::set('site_theme', $theme);
+    Themes::forget();
+    $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+
+    // Products so the sections render.
+    foreach (range(1, 3) as $n) {
+        $product = \App\Models\Product::factory()->published()->create();
+        pairPageFor($product, 'product', 'item-'.$n, User::factory()->create()->id);
+    }
+
+    $this->get(SiteEditor::enterUrl());
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach ($keys as $key) {
+        expect($html)->toContain('data-edit="theme_'.$theme.'_'.$key.'"');
+        $this->postJson('/_site-editor/save', ['key' => 'theme_'.$theme.'_'.$key, 'value' => 'Custom '.$key])->assertOk();
+    }
+
+    $this->get('/_site-editor/exit');
+    $after = $this->get('/')->assertOk()->getContent();
+    foreach ($keys as $key) {
+        expect($after)->toContain('Custom '.$key);
+    }
+})->with([
+    'classic' => ['classic_ecommerce', ['home_new_title']],
+    'modern' => ['modern_ecommerce', ['new_arrival_title', 'view_all_label', 'trust_1_title', 'trust_3_text']],
+]);

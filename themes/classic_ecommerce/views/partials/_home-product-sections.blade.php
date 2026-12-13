@@ -1,7 +1,8 @@
 @if ($featured->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         @include('theme-classic_ecommerce::partials._section-heading', [
-            'title' => __('Featured products'),
+            'title' => \App\Support\SiteEditor::text('classic_ecommerce', 'home_featured_title', __('Featured products')),
+            'titleAttr' => \App\Support\SiteEditor::attr('theme_classic_ecommerce_home_featured_title'),
         ])
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
             @foreach ($featured as $product)
@@ -14,7 +15,8 @@
 @if ($bestSellers->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         @include('theme-classic_ecommerce::partials._section-heading', [
-            'title' => __('Best sellers'),
+            'title' => \App\Support\SiteEditor::text('classic_ecommerce', 'home_best_title', __('Best sellers')),
+            'titleAttr' => \App\Support\SiteEditor::attr('theme_classic_ecommerce_home_best_title'),
         ])
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 xl:grid-cols-5">
             @foreach ($bestSellers as $product)
@@ -40,7 +42,7 @@
             x-init="$nextTick(() => { update(); new ResizeObserver(() => update()).observe($refs.track); })">
             <div class="mb-4 flex items-end justify-between gap-4">
                 <div class="min-w-0">
-                    <h2 class="text-xl font-bold tracking-tight text-sf-text md:text-2xl">{{ __('New arrivals') }}</h2>
+                    <h2 class="text-xl font-bold tracking-tight text-sf-text md:text-2xl" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_home_new_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'home_new_title', __('New arrivals')) }}</h2>
                     <span class="mt-2 block h-1 w-12 rounded-full bg-brand"></span>
                 </div>
                 <div class="flex shrink-0 gap-2" x-cloak x-show="overflow">

@@ -275,6 +275,27 @@
                 </div>
             </flux:field>
             <flux:field>
+                <flux:label>Home — "Featured products" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_featured_title" placeholder="Featured products" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_featured_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Home — "Best sellers" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_best_title" placeholder="Best sellers" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_best_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Home — "New arrivals" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_new_title" placeholder="New arrivals" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_home_new_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
                 <flux:label>Footer — links heading</flux:label>
                 <div class="grid gap-2 sm:grid-cols-2">
                     <flux:input wire:model="settings.theme_classic_ecommerce_footer_links_title" placeholder="Quick Links" />
