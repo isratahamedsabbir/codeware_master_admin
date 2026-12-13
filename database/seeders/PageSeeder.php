@@ -24,6 +24,14 @@ class PageSeeder extends Seeder
         // the one SEO record every theme can point a page at, and the only page the
         // "default" theme lists in its Page Settings. Its SEO is the default SEO.
         ['file' => 'default', 'sort_order' => 5, 'status' => 'inactive'],
+        // The blog feed (/blog) is a route, not a page anyone edits content for, so
+        // it is inactive (never a nav link, never a standalone page); the row only
+        // carries the SEO the feed presents, editable from /admin/pages.
+        ['file' => 'blog',    'sort_order' => 6, 'status' => 'inactive'],
+        // Same for the other public listing routes: they carry SEO only.
+        ['file' => 'shop',        'sort_order' => 7, 'status' => 'inactive'],
+        ['file' => 'careers',     'sort_order' => 8, 'status' => 'inactive'],
+        ['file' => 'flash-deals', 'sort_order' => 9, 'status' => 'inactive'],
     ];
 
     public function run(): void

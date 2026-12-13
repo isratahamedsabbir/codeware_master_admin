@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Themes\Concerns;
 
 use App\Models\CmsSection;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Setting;
@@ -47,6 +48,9 @@ trait RendersBlog
         return $this->view('blog', [
             'posts' => $posts->paginate(Setting::perPage())->withQueryString(),
             'categories' => $categories,
+            // The "blog" page's SEO (Pages → Blog) speaks for the feed; without that
+            // row the site-wide defaults apply.
+            'page' => Page::ofType('page')->where('slug', 'blog')->first(),
             'title' => __('Blog'),
             'currentSlug' => 'blog',
         ]);

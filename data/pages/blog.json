@@ -1,0 +1,7 @@
+{
+  "title": "Blog",
+  "description": "Latest news and articles.",
+  "root": { "props": {} },
+  "content": [],
+  "cms": []
+}

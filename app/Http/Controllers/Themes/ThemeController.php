@@ -69,13 +69,24 @@ class ThemeController extends Controller
     {
         return $data + [
             'title' => Setting::translated('seo_meta_title') ?: Setting::get('site_name'),
-            'page' => null,
+            // A listing route (shop, blog, careers…) speaks with the SEO of the page
+            // that has its name, when the owner has one (Pages screen).
+            'page' => $this->routePage(),
             'sections' => collect(),
             'navPages' => Frontend::navPages(),
             'menuItems' => Frontend::menuItems(),
             'showVendorLogin' => Frontend::showVendorLogin(),
             'showDeliveryLogin' => Frontend::showDeliveryLogin(),
         ];
+    }
+
+    private function routePage(): ?\App\Models\Page
+    {
+        $name = request()->route()?->getName();
+
+        return isset(Themes::ROUTE_PAGES[$name])
+            ? \App\Models\Page::ofType('page')->where('slug', $name)->first()
+            : null;
     }
 
     /**

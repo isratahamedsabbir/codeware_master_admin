@@ -31,6 +31,14 @@ class Themes
      * A name absent from this map isn't a themed storefront page at all (the
      * customer login, /admin's legacy bounce, an API path) and is always kept.
      */
+    /** Page slug => template of the listing route it carries SEO for (these pages are routes, not standalone pages). */
+    public const ROUTE_PAGES = [
+        'blog' => 'blog',
+        'shop' => 'shop',
+        'careers' => 'careers',
+        'flash-deals' => 'flash-deals',
+    ];
+
     private const ROUTE_TEMPLATES = [
         'home' => 'index',
         'page' => 'page',
@@ -860,17 +868,27 @@ class Themes
     {
         $manifest = static::manifest($theme ?? static::active());
 
-        if ($manifest['groups'] !== null) {
-            return array_column($manifest['groups'], 'key');
+        $listed = $manifest['groups'] !== null ? array_column($manifest['groups'], 'key') : $manifest['pages'];
+
+        // Pages the theme ships itself (themes/{slug}/data/pages/*.json) are its pages too.
+        $shipped = array_map(fn ($file) => basename($file, '.json'), glob(static::path().'/'.($theme ?? static::active()).'/data/pages/*.json') ?: []);
+
+        if ($listed === null && $shipped === []) {
+            return null;
         }
 
-        return $manifest['pages'];
+        return array_values(array_unique([...($listed ?? []), ...$shipped]));
     }
 
     /** Whether the theme (default: the active one) has a page at this slug. "home" always exists. */
     public static function hasPage(string $slug, ?string $theme = null): bool
     {
         $slugs = static::pageSlugs($theme);
+
+        // The blog feed is a route of its own: it exists wherever the theme ships its template.
+        if (isset(static::ROUTE_PAGES[$slug])) {
+            return static::hasTemplateFor($theme ?? static::active(), static::ROUTE_PAGES[$slug]);
+        }
 
         return $slugs === null || $slug === 'home' || in_array($slug, $slugs, true);
     }
