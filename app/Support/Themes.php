@@ -847,6 +847,33 @@ class Themes
      * A name ROUTE_TEMPLATES doesn't map is not a themed page at all, so there is
      * nothing here to answer and it counts as renderable.
      */
+    /**
+     * The slugs of the standalone pages a theme has, or null when it does not
+     * say (its templates then decide). A theme lists them in theme.json `pages`,
+     * either as plain slugs or as groups (home / about / faq…). The Pages screen
+     * holds a row for every page; only the ones named here exist on this theme's
+     * site, the rest answer 404.
+     *
+     * @return ?array<int, string>
+     */
+    public static function pageSlugs(?string $theme = null): ?array
+    {
+        $manifest = static::manifest($theme ?? static::active());
+
+        if ($manifest['groups'] !== null) {
+            return array_column($manifest['groups'], 'key');
+        }
+
+        return $manifest['pages'];
+    }
+
+    /** Whether the theme (default: the active one) has a page at this slug. "home" always exists. */
+    public static function hasPage(string $slug, ?string $theme = null): bool
+    {
+        $slugs = static::pageSlugs($theme);
+
+        return $slugs === null || $slug === 'home' || in_array($slug, $slugs, true);
+    }
     public static function activeThemeCanRender(string $name): bool
     {
         $template = static::templateForRoute($name);

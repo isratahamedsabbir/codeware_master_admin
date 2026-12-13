@@ -482,6 +482,10 @@ class ThemeSettings
 
         $page = $id > 0 ? (clone $pages)->find($id) : null;
 
+        // No pick: the page with the group's own slug (group "about" → the About
+        // page) speaks for it, so a theme page uses its page's SEO automatically.
+        $page ??= (clone $pages)->whereHas('slugRecord', fn ($q) => $q->where('slug', $group))->first();
+
         $page ??= (clone $pages)->whereHas('slugRecord', fn ($q) => $q->where('slug', 'default'))->first();
 
         // The SEO the owner sees on that page's own form, not whatever that page

@@ -330,6 +330,7 @@ final class Sitemap
             ->where('slug', '!=', 'home')
             ->indexable()
             ->get(['id', 'updated_at'])
+            ->filter(fn (Page $page) => Themes::hasPage($page->slug))
             ->map(fn (Page $page) => self::entry(self::loc($page->slug), $page->updated_at, 'page'))
             ->all();
     }

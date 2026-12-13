@@ -206,6 +206,9 @@
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $typeColors[$page->type] ?? $typeColors['page'] }}">
                                     {{ \App\Livewire\Admin\Pages\Index::TYPES[$page->type] ?? $page->type }}
                                 </span>
+                                @if ($page->type === 'page' && ! \App\Support\Themes::hasPage((string) $page->slug))
+                                    <span class="mt-1 block text-[11px] text-red-600" title="The active theme has no such page, so this address shows a 404.">Not in active theme (404)</span>
+                                @endif
                             </td>
 
                             {{-- Status --}}
