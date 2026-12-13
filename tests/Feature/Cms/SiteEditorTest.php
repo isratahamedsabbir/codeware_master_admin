@@ -77,7 +77,7 @@ it('marks text as editable only while editing, and saves an in-place edit', func
 
     // A key no admin form declares cannot be written from the page.
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_undeclared', 'value' => 'x'])->assertStatus(422);
-    $this->postJson('/_site-editor/save', ['key' => 'site_name', 'value' => 'x'])->assertStatus(422);
+    $this->postJson('/_site-editor/save', ['key' => 'mail_password', 'value' => 'x'])->assertStatus(422);
 });
 
 it('writes a list field back to the row it was rendered from', function () {
@@ -180,3 +180,211 @@ it('keeps a list intact when a section heading is saved beside it', function () 
     expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['title'])->toBe('Keep me')
         ->and(\App\Support\ThemeSettings::text('portfolio', 'theme_portfolio_section_projects_title'))->toBe('My work');
 });
+
+/*
+ * The same editing works on every theme: each marks the text and lists its own
+ * admin forms declare, and the save endpoints follow whichever theme is live.
+ */
+
+it('edits the default theme intro in place, even while it is empty', function () {
+    Setting::set('site_theme', 'default');
+    Themes::forget();
+
+    $this->get('/')->assertOk()->assertDontSee('data-edit=', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()
+        ->assertSee('data-edit="theme_default_intro_heading"', false)
+        ->assertSee('data-edit="theme_default_intro_text"', false);
+
+    $this->postJson('/_site-editor/save', ['key' => 'theme_default_intro_heading', 'value' => 'Welcome back'])->assertOk();
+    expect(\App\Support\ThemeSettings::text('default', 'theme_default_intro_heading'))->toBe('Welcome back');
+
+    // Another theme's keys are not writable while this one is live.
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => 'x'])->assertStatus(422);
+});
+
+it('edits the news theme tagline in place', function () {
+    Setting::set('site_theme', 'news');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()->assertSee('data-edit="theme_news_tagline"', false);
+
+    $this->postJson('/_site-editor/save', ['key' => 'theme_news_tagline', 'value' => 'All the news'])->assertOk();
+    expect(\App\Support\ThemeSettings::text('news', 'theme_news_tagline'))->toBe('All the news');
+});
+
+it('lets the modern theme add, edit and remove hero slides and promo tiles from the page', function () {
+    Setting::set('site_theme', 'modern_ecommerce');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()
+        ->assertSee('data-edit-list="theme_modern_ecommerce_hero_slides"', false)
+        ->assertSee('data-edit-list="theme_modern_ecommerce_promos"', false);
+
+    $slides = 'theme_modern_ecommerce_hero_slides';
+    $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => null, 'values' => ['title' => 'SUMMER', 'badge' => 'NEW']])->assertOk()
+        ->assertJsonPath('rows.0.title', 'SUMMER');
+
+    // The saved slide is now a real, editable row (sample slides carry no markers).
+    $this->get('/')->assertSee('data-edit="'.$slides.'|0|title"', false);
+    $this->postJson('/_site-editor/save', ['key' => $slides, 'row' => 0, 'field' => 'title', 'value' => 'WINTER'])->assertOk();
+    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides)[0]['title'])->toBe('WINTER');
+
+    $promos = 'theme_modern_ecommerce_promos';
+    $this->postJson('/_site-editor/row', ['key' => $promos, 'row' => null, 'values' => ['alt' => 'Sale', 'image' => '/storage/media/x.jpg']])->assertOk();
+    $this->get('/')->assertSee('data-edit-row="0"', false)->assertSee('/storage/media/x.jpg', false);
+
+    $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => 0, 'delete' => true])->assertOk();
+    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides))->toBe([]);
+});
+
+it('edits the classic theme footer, header and wording on the page', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Setting::set('contact_phone', '+880 1000');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach (['site_name', 'contact_phone', 'contact_email', 'contact_address', 'site_tagline', 'theme_classic_ecommerce_footer_links_title', 'theme_classic_ecommerce_benefit_1_title'] as $key) {
+        expect($html)->toContain('data-edit="'.$key.'"');
+    }
+
+    // Site-wide contact details are written to Settings...
+    $this->postJson('/_site-editor/save', ['key' => 'contact_phone', 'value' => '+880 2000'])->assertOk();
+    expect(Setting::get('contact_phone'))->toBe('+880 2000');
+
+    // ...but only the ones a storefront prints.
+    $this->postJson('/_site-editor/save', ['key' => 'mail_password', 'value' => 'x'])->assertStatus(422);
+
+    // Built-in wording is replaced by the owner's copy.
+    $this->postJson('/_site-editor/save', ['key' => 'theme_classic_ecommerce_benefit_1_title', 'value' => 'Cash on delivery'])->assertOk();
+    $this->get('/')->assertSee('Cash on delivery');
+    $this->get('/_site-editor/exit');
+    $this->get('/')->assertSee('Cash on delivery')->assertDontSee('data-edit=', false);
+});
+
+it('lets the classic theme hero slider and promo tiles be edited on the page', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()
+        ->assertSee('data-edit-list="home_hero_slides"', false)
+        ->assertSee('data-edit-tile="pill"', false)
+        ->assertSee('data-edit-image="home_promo_banner_1"', false)
+        ->assertSee('data-edit-image="home_promo_banner_2"', false);
+
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['image' => '/storage/media/a.jpg', 'title' => 'Sale', 'junk' => 'x']])
+        ->assertOk()->assertJsonPath('rows.0.title', 'Sale');
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['title' => 'No picture yet']])->assertOk();
+
+    // The page's slide 0 is stored slide 0; the picture-less slide does not shift it.
+    $this->get('/')->assertSee('data-edit="home_hero_slides|0|title"', false);
+    $this->postJson('/_site-editor/save', ['key' => 'home_hero_slides', 'row' => 0, 'field' => 'title', 'value' => 'Big sale'])->assertOk();
+    expect(\App\Support\HeroSlides::stored()[0]['title'])->toBe('Big sale')
+        ->and(\App\Support\HeroSlides::stored()[0])->not->toHaveKey('junk')
+        ->and(\App\Support\HeroSlides::stored())->toHaveCount(2);
+
+    $this->postJson('/_site-editor/save', ['key' => 'home_promo_banner_1', 'value' => '/storage/media/p.jpg'])->assertOk();
+    expect(Setting::get('home_promo_banner_1'))->toBe('/storage/media/p.jpg');
+
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => 1, 'delete' => true])->assertOk();
+    expect(\App\Support\HeroSlides::stored())->toHaveCount(1);
+
+    // Only the classic theme may write the site-wide hero list from the page... as long as it is live.
+    $this->get('/_site-editor/exit');
+    $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['title' => 'x']])->assertForbidden();
+});
+
+it('edits the sections of a CMS page card by card, and the section heading', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+
+    $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
+    $section = \App\Models\CmsSection::create([
+        'page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active',
+        'cards' => [
+            ['title' => 'Intro', 'description' => 'We are a store.'],
+            ['title' => 'What We Do', 'description' => 'We source things.'],
+        ],
+    ]);
+    $key = 'cms_section_'.$section->id;
+
+    $this->get('/about')->assertOk()->assertDontSee('data-edit', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/about')->assertOk()
+        ->assertSee('data-edit-list="'.$key.'"', false)
+        ->assertSee('data-edit="'.$key.'_name"', false)
+        ->assertSee('data-edit="'.$key.'|1|title"', false)
+        ->assertSee('data-edit-row="1"', false);
+
+    $this->postJson('/_site-editor/save', ['key' => $key.'_name', 'value' => 'Who we are'])->assertOk();
+    $this->postJson('/_site-editor/save', ['key' => $key, 'row' => 1, 'field' => 'title', 'value' => 'What we do'])->assertOk();
+    $this->postJson('/_site-editor/save', ['key' => $key, 'row' => 1, 'field' => 'bogus', 'value' => 'x'])->assertStatus(422);
+
+    $this->postJson('/_site-editor/row', ['key' => $key, 'row' => null, 'values' => ['title' => 'Our promise', 'description' => 'Made right.', 'junk' => 'x']])
+        ->assertOk()->assertJsonPath('rows.2.title', 'Our promise');
+
+    $fresh = $section->fresh();
+    expect($fresh->name)->toBe('Who we are')
+        ->and($fresh->cards[1]['title'])->toBe('What we do')
+        ->and($fresh->cards)->toHaveCount(3)
+        ->and($fresh->cards[2])->not->toHaveKey('junk');
+
+    $this->postJson('/_site-editor/row', ['key' => $key, 'row' => 0, 'delete' => true])->assertOk();
+    expect($section->fresh()->cards)->toHaveCount(2);
+
+    // A section that does not exist cannot be written.
+    $this->postJson('/_site-editor/row', ['key' => 'cms_section_999999', 'row' => null, 'values' => ['title' => 'x']])->assertStatus(422);
+});
+
+it('renders CMS sections on every theme, with editor markers only while editing', function (string $theme) {
+    Setting::set('site_theme', $theme);
+    Themes::forget();
+
+    $home = Page::where('slug', 'home')->first() ?? Page::factory()->published()->create(['slug' => 'home']);
+    $sections = [];
+    foreach (['home' => $home] + collect(['about', 'faq', 'terms'])->mapWithKeys(fn ($slug) => [$slug => Page::factory()->published()->create(['title' => ['en' => ucfirst($slug), 'bn' => ''], 'slug' => $slug])])->all() as $slug => $page) {
+        $sections[$slug] = \App\Models\CmsSection::create([
+            'page_id' => $page->id, 'name' => 'Section '.$slug, 'sort_order' => 0, 'status' => 'active',
+            'cards' => [['title' => 'First '.$slug, 'description' => 'Body one '.$slug], ['title' => 'Second '.$slug, 'description' => 'Body two', 'subtitle' => 'Sub']],
+        ]);
+    }
+
+    $missing = [];
+    foreach (['/' => 'home', '/about' => 'about', '/faq' => 'faq', '/terms' => 'terms'] as $url => $slug) {
+        $res = $this->get($url);
+        if ($res->status() === 404 || ($theme === 'news' && $url === '/')) {
+            continue; // this theme has no page of that kind (the news home is the post feed)
+        }
+        $res->assertOk();
+        if (! str_contains($res->getContent(), 'Body one '.$slug)) {
+            $missing[] = $url;
+        }
+        $res->assertDontSee('data-edit-list', false);
+    }
+
+    expect($missing)->toBe([]);
+
+    $this->get(SiteEditor::enterUrl());
+
+    $marked = 0;
+    foreach (['/' => 'home', '/about' => 'about', '/faq' => 'faq', '/terms' => 'terms'] as $url => $slug) {
+        $res = $this->get($url);
+        if ($res->status() === 404 || ($theme === 'news' && $url === '/')) {
+            continue;
+        }
+        $res->assertOk();
+        if (str_contains($res->getContent(), 'data-edit-list="cms_section_'.$sections[$slug]->id.'"')) {
+            $marked++;
+            $res->assertSee('data-edit="cms_section_'.$sections[$slug]->id.'|0|', false);
+        }
+    }
+
+    expect($marked)->toBeGreaterThan(0);
+})->with(['classic_ecommerce', 'modern_ecommerce', 'news', 'portfolio']);

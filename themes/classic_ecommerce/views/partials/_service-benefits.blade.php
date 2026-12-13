@@ -8,8 +8,8 @@
                 </svg>
             </span>
             <span class="min-w-0">
-                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading">{{ __('COD Payment') }}</span>
-                <span class="mt-0.5 block text-xs leading-4 text-zinc-500">{{ __('Pay when your order arrives') }}</span>
+                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_1_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_1_title', __('COD Payment')) }}</span>
+                <span class="mt-0.5 block text-xs leading-4 text-zinc-500" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_1_text') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_1_text', __('Pay when your order arrives')) }}</span>
             </span>
         </div>
 
@@ -21,8 +21,8 @@
                 </svg>
             </span>
             <span class="min-w-0">
-                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading">{{ __('Shop With Confidence') }}</span>
-                <span class="mt-0.5 block text-xs leading-4 text-zinc-500">{{ __('A smooth and simple shopping experience') }}</span>
+                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_2_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_2_title', __('Shop With Confidence')) }}</span>
+                <span class="mt-0.5 block text-xs leading-4 text-zinc-500" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_2_text') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_2_text', __('A smooth and simple shopping experience')) }}</span>
             </span>
         </div>
 
@@ -35,8 +35,8 @@
                 </svg>
             </span>
             <span class="min-w-0">
-                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading">{{ __('24/7 Help Center') }}</span>
-                <span class="mt-0.5 block text-xs leading-4 text-zinc-500">{{ __('Support whenever you need it') }}</span>
+                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_3_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_3_title', __('24/7 Help Center')) }}</span>
+                <span class="mt-0.5 block text-xs leading-4 text-zinc-500" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_3_text') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_3_text', __('Support whenever you need it')) }}</span>
             </span>
         </div>
 
@@ -50,8 +50,8 @@
                 </svg>
             </span>
             <span class="min-w-0">
-                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading">{{ __('Friendly Services') }}</span>
-                <span class="mt-0.5 block text-xs leading-4 text-zinc-500">{{ __('Helpful service from our team') }}</span>
+                <span class="block text-sm font-semibold leading-5 tracking-tight text-sf-heading" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_4_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_4_title', __('Friendly Services')) }}</span>
+                <span class="mt-0.5 block text-xs leading-4 text-zinc-500" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_benefit_4_text') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'benefit_4_text', __('Helpful service from our team')) }}</span>
             </span>
         </div>
     </div>

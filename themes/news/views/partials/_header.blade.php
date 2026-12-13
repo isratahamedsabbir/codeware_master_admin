@@ -24,8 +24,8 @@
     <div class="border-b border-zinc-100 bg-zinc-50">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-1.5 text-xs text-zinc-500 sm:px-6">
             <time datetime="{{ now()->toDateString() }}">{{ now()->setTimezone(display_timezone())->translatedFormat('l, j F Y') }}</time>
-            @if ($tagline)
-                <span class="hidden truncate sm:block">{{ $tagline }}</span>
+            @if ($tagline || \App\Support\SiteEditor::active(request()))
+                <span class="hidden truncate sm:block" {!! \App\Support\SiteEditor::attr('theme_news_tagline') !!}>{{ $tagline ?: __('Add a tagline') }}</span>
             @endif
         </div>
     </div>

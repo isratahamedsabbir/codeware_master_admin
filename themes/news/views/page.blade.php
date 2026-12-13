@@ -17,20 +17,20 @@
         @continue(blank($section->localizedCards()))
 
         <section id="{{ $section->name }}" class="mt-8">
-            <div class="grid gap-6 sm:grid-cols-2">
-                @foreach ($section->localizedCards() as $card)
-                    <div>
+            <div class="grid gap-6 sm:grid-cols-2" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!}>
                         @if ($card['image'])
                             <img src="{{ $card['image'] }}" alt="{{ $card['title'] ?? '' }}" class="mb-3 aspect-[16/10] w-full object-cover" loading="lazy">
                         @endif
                         @if ($card['title'])
-                            <h2 class="nw-serif text-xl font-bold text-zinc-900" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif>{{ $card['title'] }}</h2>
+                            <h2 class="nw-serif text-xl font-bold text-zinc-900" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h2>
                         @endif
                         @if ($card['subtitle'])
-                            <p class="text-xs font-medium text-zinc-500">{{ $card['subtitle'] }}</p>
+                            <p class="text-xs font-medium text-zinc-500" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'subtitle') !!}>{{ $card['subtitle'] }}</p>
                         @endif
                         @if ($card['description'])
-                            <p class="mt-1 text-zinc-600">{{ $card['description'] }}</p>
+                            <p class="mt-1 text-zinc-600" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>
                         @endif
                         @if ($card['button_label'] && $card['button_url'])
                             <a href="{{ \App\Support\HeroSlides::safeUrl($card['button_url']) ?: url('/') }}" class="mt-3 inline-block px-4 py-2 text-xs font-semibold text-white" style="background: var(--nw-accent)">{{ $card['button_label'] }}</a>

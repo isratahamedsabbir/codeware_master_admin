@@ -323,18 +323,18 @@
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))
         <section id="{{ $section->name }}" class="mt-12 border-t border-gray-100 pt-10">
-            <h2 class="mb-6 text-xl font-black uppercase tracking-tight text-[#1a1a1a]">{{ $section->name }}</h2>
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                @foreach ($section->localizedCards() as $card)
-                    <div class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+            <h2 class="mb-6 text-xl font-black uppercase tracking-tight text-[#1a1a1a]" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                         @if ($card['image'])
                             <div class="relative aspect-square overflow-hidden bg-gray-100">
                                 <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             </div>
                         @endif
                         <div class="p-4">
-                            @if ($card['title'])<h3 class="font-bold text-[#1a1a1a]">{{ $card['title'] }}</h3>@endif
-                            @if ($card['description'])<p class="mt-1.5 line-clamp-2 text-sm text-gray-500">{{ $card['description'] }}</p>@endif
+                            @if ($card['title'])<h3 class="font-bold text-[#1a1a1a]" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>@endif
+                            @if ($card['description'])<p class="mt-1.5 line-clamp-2 text-sm text-gray-500" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>@endif
                         </div>
                     </div>
                 @endforeach

@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-4 rounded-2xl border border-zinc-200/80 bg-white p-3 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.25)] sm:p-5 flex-row items-center gap-3 sm:gap-6">
         <div class="flex shrink-0 flex-col items-start justify-center border-r border-zinc-200 pr-3 sm:w-44 sm:pr-6">
             <div>
-                <h2 class="text-base font-extrabold tracking-tight text-zinc-900 sm:text-2xl">{{ __('Brands') }}</h2>
+                <h2 class="text-base font-extrabold tracking-tight text-zinc-900 sm:text-2xl" {!! \App\Support\SiteEditor::attr('theme_classic_ecommerce_brands_title') !!}>{{ \App\Support\SiteEditor::text('classic_ecommerce', 'brands_title', __('Brands')) }}</h2>
                 <span class="mt-2 block h-1 w-10 rounded-full bg-brand"></span>
             </div>
         </div>

@@ -32,6 +32,7 @@
     <x-admin-settings-nav class="lg:sticky lg:top-14 lg:self-start" :tabs="[
         'colors' => ['Colors', 'swatch'],
         'typography' => ['Typography', 'bars-3-bottom-left'],
+        'text' => ['Storefront text', 'language'],
     ]" />
 
     {{-- Both panels stay mounted (x-show, not x-if) so every media picker keeps
@@ -204,6 +205,105 @@
             </aside>
         </div>
     </div>
+
+    {{-- Storefront text — the wording the pages print that is not a product or a menu
+         item. Normally edited right on the site (Edit on site); the fields here are
+         the same values, and blank means the built-in wording. English first, then Bangla. --}}
+    <section role="tabpanel" x-show="tab === 'text'" x-cloak class="rounded-xl bg-white p-5 dark:bg-zinc-900">
+        <div class="grid gap-4">
+            <flux:field>
+                <flux:label>Benefit 1 — title</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_1_title" placeholder="COD Payment" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_1_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 1 — text</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_1_text" placeholder="Pay when your order arrives" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_1_text_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 2 — title</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_2_title" placeholder="Shop With Confidence" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_2_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 2 — text</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_2_text" placeholder="A smooth and simple shopping experience" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_2_text_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 3 — title</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_3_title" placeholder="24/7 Help Center" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_3_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 3 — text</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_3_text" placeholder="Support whenever you need it" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_3_text_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 4 — title</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_4_title" placeholder="Friendly Services" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_4_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Benefit 4 — text</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_4_text" placeholder="Helpful service from our team" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_benefit_4_text_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Brands heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_brands_title" placeholder="Brands" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_brands_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — links heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_links_title" placeholder="Quick Links" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_links_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — contact heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_connect_title" placeholder="Connect with us" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_connect_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — newsletter heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_newsletter_title" placeholder="Newsletter" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_newsletter_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — note under contact</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_note" placeholder="We're always happy to hear from you." />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_footer_note_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+        </div>
+    </section>
 
     {{-- The face this theme's pages render in. Its own section rather than a
          field on Colors because a colour picker cannot show a typeface, and the

@@ -99,10 +99,10 @@
         @continue(blank($section->localizedCards()))
 
         <section id="{{ $section->name }}" class="border-t border-zinc-100 py-12">
-            <h2 class="mb-6 text-2xl font-bold text-sf-heading">{{ $section->name }}</h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($section->localizedCards() as $card)
-                    <div class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+            <h2 class="mb-6 text-2xl font-bold text-sf-heading" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                         @if ($card['image'])
                             <div class="aspect-[16/10] overflow-hidden bg-zinc-100">
                                 <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" width="800" height="500"
@@ -111,10 +111,10 @@
                         @endif
                         <div class="p-4">
                             @if ($card['title'])
-                                <h3 class="font-semibold text-sf-heading">{{ $card['title'] }}</h3>
+                                <h3 class="font-semibold text-sf-heading" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>
                             @endif
                             @if ($card['description'])
-                                <p class="mt-1.5 text-sm text-zinc-500 line-clamp-2">{{ $card['description'] }}</p>
+                                <p class="mt-1.5 text-sm text-zinc-500 line-clamp-2" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>
                             @endif
                         </div>
                     </div>

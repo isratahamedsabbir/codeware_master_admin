@@ -12,6 +12,11 @@
     // Hero slider (Theme Settings → Banners): each slide {image, title,
     // description, url}; older image-only data still renders.
     $heroSlides = \App\Support\HeroSlides::forStorefront();
+    $editing = \App\Support\SiteEditor::active(request());
+    // Each rendered slide's position in the saved list (blank-image slides are skipped on the
+    // page but still occupy a slot), so the editor writes to the right one.
+    $heroIdx = array_keys(array_filter(\App\Support\HeroSlides::stored(), fn ($slide) => $slide['image'] !== ''));
+    $heroKey = \App\Support\SiteEditor::HERO_KEY;
     $promoImage1 = \App\Models\Setting::get('home_promo_banner_1');
     $promoImage2 = \App\Models\Setting::get('home_promo_banner_2');
 
@@ -81,13 +86,20 @@
             // A promo tile with no uploaded image is left out rather than drawn as
             // an empty gradient block; with neither, the main banner takes the full
             // width. One tile alone fills the whole side column.
+            // While editing, both slots are drawn so an empty one can be given a picture.
             $promos = array_values(array_filter([
-                ['image' => $promoImage1, 'label' => __('New arrivals'), 'url' => $promoLink('theme_classic_ecommerce_promo_1_link')],
-                ['image' => $promoImage2, 'label' => __('Best deals'), 'url' => $promoLink('theme_classic_ecommerce_promo_2_link')],
-            ], fn ($promo) => filled($promo['image'])));
+                ['n' => 1, 'image' => $promoImage1, 'label' => __('New arrivals'), 'url' => $promoLink('theme_classic_ecommerce_promo_1_link')],
+                ['n' => 2, 'image' => $promoImage2, 'label' => __('Best deals'), 'url' => $promoLink('theme_classic_ecommerce_promo_2_link')],
+            ], fn ($promo) => $editing || filled($promo['image'])));
         @endphp
         <section class="mt-6 grid w-full grid-cols-1 gap-4 xl:h-[440px] {{ $promos !== [] ? 'xl:grid-cols-3' : '' }}">
             <a href="{{ $heroSlides[0]['url'] ?? route('shop') }}"
+                {!! \App\Support\SiteEditor::list($heroKey, 'slide', [
+                    ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+                    ['name' => 'title', 'label' => 'Title'],
+                    ['name' => 'description', 'label' => 'Description', 'type' => 'textarea'],
+                    ['name' => 'link', 'label' => 'Link (e.g. /shop)'],
+                ], \App\Support\HeroSlides::MAX, ['image' => 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2070&auto=format&fit=crop', 'title' => 'New slide', 'description' => 'Tell visitors what this slide is about.', 'link' => '/shop'], 'pill') !!}
                 @if (count($heroSlides) > 1)
                     :href="links[active]"
                     x-data="{
@@ -116,8 +128,8 @@
                 class="group/hero relative block aspect-[1200/440] touch-pan-y select-none cursor-grab overflow-hidden rounded-card xl:aspect-auto xl:h-full {{ $promos !== [] ? 'xl:col-span-2' : '' }}">
                 @if ($heroSlides !== [])
                     @foreach ($heroSlides as $i => $slide)
-                        @php $hasText = filled($slide['title']) || filled($slide['description']); @endphp
-                        <div
+                        @php $hasText = $editing || filled($slide['title']) || filled($slide['description']); @endphp
+                        <div {!! \App\Support\SiteEditor::row($heroIdx[$i] ?? 0) !!}
                             @if (count($heroSlides) > 1)
                                 :class="active === {{ $i }} ? '!opacity-100 z-[1]' : 'opacity-0'"
                                 :aria-hidden="active !== {{ $i }}"
@@ -134,11 +146,11 @@
                                 {{-- Text only gets a shade behind it when there's text to read. --}}
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"></div>
                                 <div class="absolute inset-x-0 bottom-0 p-3 pb-7 sm:p-6 sm:pb-12 md:p-10 md:pb-14">
-                                    @if (filled($slide['title']))
-                                        <h2 class="max-w-xl text-base font-bold leading-tight text-white drop-shadow sm:text-2xl md:text-4xl">{{ $slide['title'] }}</h2>
+                                    @if (filled($slide['title']) || $editing)
+                                        <h2 class="max-w-xl text-base font-bold leading-tight text-white drop-shadow sm:text-2xl md:text-4xl" {!! \App\Support\SiteEditor::attr($heroKey, $heroIdx[$i] ?? 0, 'title') !!}>{{ $slide['title'] ?: __('Add a title') }}</h2>
                                     @endif
-                                    @if (filled($slide['description']))
-                                        <p class="mt-1 line-clamp-2 max-w-lg text-xs text-white/90 drop-shadow sm:mt-2 sm:text-sm md:text-base">{{ $slide['description'] }}</p>
+                                    @if (filled($slide['description']) || $editing)
+                                        <p class="mt-1 line-clamp-2 max-w-lg text-xs text-white/90 drop-shadow sm:mt-2 sm:text-sm md:text-base" {!! \App\Support\SiteEditor::attr($heroKey, $heroIdx[$i] ?? 0, 'description') !!}>{{ $slide['description'] ?: __('Add a description') }}</p>
                                     @endif
                                 </div>
                             @endif
@@ -173,8 +185,12 @@
             @if ($promos !== [])
                 <div class="grid gap-4 xl:flex xl:flex-col {{ count($promos) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}">
                     @foreach ($promos as $promo)
-                        <a href="{{ $promo['url'] }}" class="group/promo relative block h-32 overflow-hidden rounded-card sm:h-44 lg:h-56 {{ count($promos) > 1 ? 'xl:h-1/2' : 'xl:h-full' }}">
-                            <img src="{{ $promo['image'] }}" alt="{{ $promo['label'] }}" loading="lazy" decoding="async" width="600" height="400" class="h-full w-full object-cover transition duration-500 group-hover/promo:scale-105">
+                        <a href="{{ $promo['url'] }}" {!! \App\Support\SiteEditor::image('home_promo_banner_'.$promo['n']) !!} class="group/promo relative block h-32 overflow-hidden rounded-card sm:h-44 lg:h-56 {{ count($promos) > 1 ? 'xl:h-1/2' : 'xl:h-full' }}">
+                            @if (filled($promo['image']))
+                                <img src="{{ $promo['image'] }}" alt="{{ $promo['label'] }}" loading="lazy" decoding="async" width="600" height="400" class="h-full w-full object-cover transition duration-500 group-hover/promo:scale-105">
+                            @else
+                                <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand to-emerald-800 text-sm font-semibold text-white/80">{{ $promo['label'] }}</div>
+                            @endif
                             <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                         </a>
                     @endforeach
@@ -239,10 +255,10 @@
         @continue(blank($section->localizedCards()))
 
         <section id="{{ $section->name }}" class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-            @include('theme-classic_ecommerce::partials._section-heading', ['title' => $section->name])
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
-                @foreach ($section->localizedCards() as $card)
-                    <div class="group overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md">
+            @include('theme-classic_ecommerce::partials._section-heading', ['title' => $section->name, 'titleAttr' => \App\Support\SiteEditor::cmsName($section)])
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md">
                         @if ($card['image'])
                             <div class="relative aspect-[4/3] overflow-hidden bg-zinc-100">
                                 <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async" width="800" height="600"
@@ -251,13 +267,13 @@
                         @endif
                         <div class="p-3">
                             @if ($card['title'])
-                                <h3 class="font-semibold text-sf-text" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif>{{ $card['title'] }}</h3>
+                                <h3 class="font-semibold text-sf-text" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>
                             @endif
                             @if ($card['subtitle'])
-                                <p class="text-xs font-medium text-zinc-500">{{ $card['subtitle'] }}</p>
+                                <p class="text-xs font-medium text-zinc-500" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'subtitle') !!}>{{ $card['subtitle'] }}</p>
                             @endif
                             @if ($card['description'])
-                                <p class="mt-1.5 text-sm text-zinc-500 line-clamp-2">{{ $card['description'] }}</p>
+                                <p class="mt-1.5 text-sm text-zinc-500 line-clamp-2" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>
                             @endif
                             @if ($card['button_label'] && $card['button_url'])
                                 <a href="{{ \App\Support\HeroSlides::safeUrl($card['button_url']) ?: url('/') }}"

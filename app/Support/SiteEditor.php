@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\CmsSection;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 
@@ -20,6 +22,19 @@ use Illuminate\Support\Facades\URL;
 class SiteEditor
 {
     public const SESSION_KEY = 'site_editor_until';
+
+    /**
+     * Site-wide settings (Settings → General) a theme prints in its header and footer.
+     * They belong to the site, not to a theme, so they are the one thing the editor
+     * may write outside `theme_{slug}_*`.
+     */
+    public const SITE_KEYS = ['site_name', 'site_tagline', 'contact_address', 'contact_phone', 'contact_email', 'home_promo_banner_1', 'home_promo_banner_2'];
+
+    /** The ecommerce hero slider: a site-wide list setting (Settings, not a theme file). */
+    public const HERO_KEY = 'home_hero_slides';
+
+    /** The fields of one card of a CMS section (Pages → sections), in the order a modal asks for them. */
+    public const CMS_CARD_FIELDS = ['image', 'title', 'subtitle', 'description', 'button_label', 'button_url', 'text_color'];
 
     /** How long the storefront stays in editing mode without re-entering. */
     private const TTL_MINUTES = 240;
@@ -71,6 +86,16 @@ class SiteEditor
         return ' data-edit="'.e($path).'"';
     }
 
+    /**
+     * A piece of theme text with a built-in wording: the owner's saved copy when
+     * there is one, else `$default` (usually a translated __() string). Pair it
+     * with attr('theme_{slug}_{name}') so it can be changed on the page.
+     */
+    public static function text(string $slug, string $name, string $default): string
+    {
+        return ThemeSettings::localized($slug, 'theme_'.$slug.'_'.$name) ?: $default;
+    }
+
     /** @var array<string, array{label: string, fields: array<int, array<string, mixed>>, max: int}> lists drawn on this request */
     private static array $lists = [];
 
@@ -82,7 +107,7 @@ class SiteEditor
      * @param  array<int, array<string, mixed>>  $fields  name, label, optional type (text|textarea|media), placeholder
      * @param  array<string, string>  $defaults  values a new row starts with
      */
-    public static function list(string $key, string $label, array $fields, int $max = 12, array $defaults = []): string
+    public static function list(string $key, string $label, array $fields, int $max = 12, array $defaults = [], string $tile = 'card'): string
     {
         if (! static::active(request())) {
             return '';
@@ -90,7 +115,7 @@ class SiteEditor
 
         static::$lists[$key] ??= ['label' => $label, 'fields' => $fields, 'max' => $max];
 
-        return ' data-edit-list="'.e($key).'" data-edit-defaults="'.e(json_encode((object) $defaults)).'"';
+        return ' data-edit-list="'.e($key).'" data-edit-defaults="'.e(json_encode((object) $defaults)).'"'.($tile === 'pill' ? ' data-edit-tile="pill"' : '');
     }
 
     /** Marks a row of chips that live in one comma-separated field (a project's tech stack). */
@@ -120,7 +145,56 @@ class SiteEditor
     {
         $slug = Themes::active();
 
-        return collect(static::$lists)->map(fn (array $list, string $key) => $list + ['rows' => ThemeSettings::rows($slug, $key)])->all();
+        return collect(static::$lists)->map(fn (array $list, string $key) => $list + ['rows' => static::rowsOf($slug, $key)])->all();
+    }
+
+    /** The saved rows of a list: the hero slider's own setting, else a theme setting. */
+    public static function rowsOf(string $slug, string $key): array
+    {
+        if ($key === self::HERO_KEY) {
+            return HeroSlides::stored();
+        }
+
+        if ($section = static::cmsSection($key)) {
+            return array_values(array_filter((array) ($section->cards ?? []), 'is_array'));
+        }
+
+        return ThemeSettings::rows($slug, $key);
+    }
+
+    /** The CMS section a `cms_section_{id}` list key points at. */
+    private static function cmsSection(string $key): ?CmsSection
+    {
+        return preg_match('/^cms_section_(\d+)$/', $key, $m) ? CmsSection::find((int) $m[1]) : null;
+    }
+
+    /**
+     * Makes a CMS section's cards editable on the page: the container of the cards
+     * (`cmsList($section)`), each card (`row($i)`), and each text in a card
+     * (`attr('cms_section_{id}', $i, 'title')`). The section's own heading is
+     * `attr('cms_section_{id}_name')`. Empty for ordinary visitors.
+     */
+    public static function cmsList(CmsSection $section, string $tile = 'card', array $defaults = []): string
+    {
+        return static::list('cms_section_'.$section->id, 'card', [
+            ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+            ['name' => 'title', 'label' => 'Title'],
+            ['name' => 'subtitle', 'label' => 'Subtitle'],
+            ['name' => 'description', 'label' => 'Description', 'type' => 'textarea'],
+            ['name' => 'button_label', 'label' => 'Button label'],
+            ['name' => 'button_url', 'label' => 'Button link'],
+            ['name' => 'text_color', 'label' => 'Text colour (e.g. #045b30)'],
+        ], 24, $defaults + ['title' => 'New card', 'description' => 'Write something about this.'], $tile);
+    }
+
+    public static function cmsName(CmsSection $section): string
+    {
+        return static::attr('cms_section_'.$section->id.'_name');
+    }
+
+    public static function cmsText(CmsSection $section, int $card, string $field): string
+    {
+        return static::attr('cms_section_'.$section->id, $card, $field);
     }
 
     /**
@@ -131,23 +205,34 @@ class SiteEditor
     public static function saveRow(string $key, ?int $row, array $values, bool $delete): bool
     {
         $slug = Themes::active();
+        $hero = $key === self::HERO_KEY;
+        $cms = static::cmsSection($key);
 
-        if (! preg_match('/^theme_'.preg_quote($slug, '/').'_[a-z0-9_]+$/', $key)) {
-            return false;
+        if (! $hero && ! $cms) {
+            if (! preg_match('/^theme_'.preg_quote($slug, '/').'_[a-z0-9_]+$/', $key)) {
+                return false;
+            }
+
+            $forms = static::forms($slug);
+
+            if (! str_contains($forms, 'setting-key="'.$key.'"')) {
+                return false;
+            }
         }
 
-        $forms = static::forms($slug);
-
-        if (! str_contains($forms, 'setting-key="'.$key.'"')) {
-            return false;
+        if ($hero) {
+            $max = HeroSlides::MAX;
+        } elseif ($cms) {
+            $max = 24;
+        } else {
+            $max = preg_match('/setting-key="'.preg_quote($key, '/').'"[^>]*?:max="(\d+)"/s', $forms, $m) ? (int) $m[1] : 24;
         }
 
-        $max = preg_match('/setting-key="'.preg_quote($key, '/').'"[^>]*?:max="(\d+)"/s', $forms, $m) ? (int) $m[1] : 24;
-        $rows = ThemeSettings::rows($slug, $key);
+        $rows = static::rowsOf($slug, $key);
 
         $clean = [];
         foreach ($values as $name => $value) {
-            if (is_string($name) && preg_match('/^[a-z_]+$/', $name) && is_scalar($value)) {
+            if (is_string($name) && preg_match('/^[a-z_]+$/', $name) && is_scalar($value) && (! $hero || array_key_exists($name, HeroSlides::blank())) && (! $cms || in_array($name, self::CMS_CARD_FIELDS, true))) {
                 $clean[$name] = mb_substr(trim((string) $value), 0, 5000);
             }
         }
@@ -167,6 +252,16 @@ class SiteEditor
                 return false;
             }
             $rows[$row] = $clean + $rows[$row];
+        }
+
+        if ($hero) {
+            Setting::set(self::HERO_KEY, json_encode(array_values(array_map(HeroSlides::normalize(...), $rows))));
+
+            return true;
+        }
+
+        if ($cms) {
+            return $cms->update(['cards' => array_values($rows)]);
         }
 
         return ThemeSettings::merge($slug, [$key => array_values($rows)]);
@@ -193,6 +288,43 @@ class SiteEditor
     public static function save(string $key, ?int $row, ?string $field, string $value): ?string
     {
         $slug = Themes::active();
+
+        if ($row === null && in_array($key, self::SITE_KEYS, true)) {
+            Setting::set($key, $value);
+
+            return $key;
+        }
+
+        if ($row === null && preg_match('/^cms_section_(\d+)_name$/', $key, $m)) {
+            $section = CmsSection::find((int) $m[1]);
+
+            return $section && $value !== '' && $section->update(['name' => mb_substr($value, 0, 255)]) ? $key : null;
+        }
+
+        if ($row !== null && $field !== null && in_array($field, self::CMS_CARD_FIELDS, true) && ($section = static::cmsSection($key))) {
+            $cards = array_values((array) ($section->cards ?? []));
+
+            if (! isset($cards[$row])) {
+                return null;
+            }
+
+            $cards[$row][$field] = $value;
+
+            return $section->update(['cards' => $cards]) ? $key : null;
+        }
+
+        if ($key === self::HERO_KEY && $row !== null && $field !== null && array_key_exists($field, HeroSlides::blank())) {
+            $slides = HeroSlides::stored();
+
+            if (! isset($slides[$row])) {
+                return null;
+            }
+
+            $slides[$row][$field] = $value;
+            Setting::set(self::HERO_KEY, json_encode($slides));
+
+            return $key;
+        }
 
         if (! preg_match('/^theme_'.preg_quote($slug, '/').'_[a-z0-9_]+$/', $key)) {
             return null;

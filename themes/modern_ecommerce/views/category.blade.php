@@ -41,16 +41,16 @@
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))
         <section id="{{ $section->name }}" class="mb-10">
-            <h2 class="mb-5 text-xl font-black uppercase tracking-tight text-[#1a1a1a]">{{ $section->name }}</h2>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($section->localizedCards() as $card)
-                    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:shadow-xl">
+            <h2 class="mb-5 text-xl font-black uppercase tracking-tight text-[#1a1a1a]" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!} class="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:shadow-xl">
                         @if ($card['image'])
                             <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
                         @endif
                         <div class="p-4">
-                            @if ($card['title'])<h3 class="font-bold text-[#1a1a1a]">{{ $card['title'] }}</h3>@endif
-                            @if ($card['description'])<p class="mt-1.5 line-clamp-2 text-sm text-gray-500">{{ $card['description'] }}</p>@endif
+                            @if ($card['title'])<h3 class="font-bold text-[#1a1a1a]" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>@endif
+                            @if ($card['description'])<p class="mt-1.5 line-clamp-2 text-sm text-gray-500" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>@endif
                         </div>
                     </div>
                 @endforeach

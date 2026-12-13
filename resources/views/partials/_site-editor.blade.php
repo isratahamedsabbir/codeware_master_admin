@@ -249,7 +249,14 @@
                         try { d = JSON.parse(box.dataset.editDefaults || '{}'); } catch (x) {}
                         if (Object.keys(d).length) { say('Adding…'); sendRow(key, null, { values: d }); } else { openModal(key, null, box); }
                     });
-                    if (last && last.classList.contains('pf-timeline-item')) {
+                    if (box.dataset.editTile === 'pill') {
+                        // A list whose rows are stacked on top of each other (a slider): the tile
+                        // is a small button in the corner instead of a card in the flow.
+                        t.innerHTML = '<span style="font-size:18px;line-height:1;margin-right:6px">+</span><span>Add ' + list.label + '</span>';
+                        t.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:12px;top:12px;z-index:6;display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#4f46e5;color:#fff;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+                        if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+                        box.appendChild(t);
+                    } else if (last && last.classList.contains('pf-timeline-item')) {
                         // A timeline row is indented past its dot: the tile takes the same
                         // indent, so it lines up under the cards instead of under the line.
                         var slot = document.createElement('div');
@@ -366,7 +373,7 @@
                 if (!r.ok) throw new Error(r.status);
                 return r.json();
             }).then(function (j) {
-                if (j && j.lists) lists = j.lists;
+                if (j && j.rows && lists[key]) lists[key].rows = j.rows;
                 var m = document.getElementById('cw-se-modal');
                 if (m) m.remove();
                 return refresh().then(function () { say(extra && extra.delete ? 'Deleted ✓' : 'Saved ✓'); });

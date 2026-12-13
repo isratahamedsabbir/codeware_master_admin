@@ -61,17 +61,17 @@
         @continue(blank($section->localizedCards()))
 
         <section class="mx-auto mt-12 max-w-6xl border-t border-zinc-200 px-4 pt-10 sm:px-6">
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($section->localizedCards() as $card)
-                    <div>
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!}>
                         @if ($card['image'])
                             <img src="{{ $card['image'] }}" alt="{{ $card['title'] ?? '' }}" class="mb-3 aspect-[16/10] w-full object-cover" loading="lazy">
                         @endif
                         @if ($card['title'])
-                            <h3 class="nw-serif text-lg font-bold text-zinc-900">{{ $card['title'] }}</h3>
+                            <h3 class="nw-serif text-lg font-bold text-zinc-900" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>
                         @endif
                         @if ($card['description'])
-                            <p class="mt-1 text-sm text-zinc-600">{{ $card['description'] }}</p>
+                            <p class="mt-1 text-sm text-zinc-600" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>
                         @endif
                     </div>
                 @endforeach

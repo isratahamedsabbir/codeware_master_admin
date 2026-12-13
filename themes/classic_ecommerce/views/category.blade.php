@@ -40,9 +40,9 @@
         @continue(blank($section->localizedCards()))
 
         <section id="{{ $section->name }}" class="mb-10">
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
-                @foreach ($section->localizedCards() as $card)
-                    <div class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                @foreach ($section->localizedCards() as $ci => $card)
+                    <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm">
                         @if ($card['image'])
                             <div class="relative aspect-square overflow-hidden bg-zinc-100">
                                 <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover">
@@ -50,10 +50,10 @@
                         @endif
                         <div class="p-4">
                             @if ($card['title'])
-                                <h3 class="font-semibold text-sf-heading">{{ $card['title'] }}</h3>
+                                <h3 class="font-semibold text-sf-heading" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>
                             @endif
                             @if ($card['description'])
-                                <p class="mt-1 text-sm text-zinc-500">{{ $card['description'] }}</p>
+                                <p class="mt-1 text-sm text-zinc-500" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'description') !!}>{{ $card['description'] }}</p>
                             @endif
                         </div>
                     </div>

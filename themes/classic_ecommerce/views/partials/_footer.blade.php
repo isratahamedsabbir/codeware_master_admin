@@ -4,6 +4,10 @@
     $contactAddress = \App\Models\Setting::get('contact_address');
     $contactPhone = \App\Models\Setting::get('contact_phone');
     $contactEmail = \App\Models\Setting::get('contact_email');
+    $editing = \App\Support\SiteEditor::active(request());
+    $tx = fn (string $name, string $default) => \App\Support\SiteEditor::text('classic_ecommerce', $name, $default);
+    $ex = fn (string $name) => \App\Support\SiteEditor::attr('theme_classic_ecommerce_'.$name);
+    $site = fn (string $key) => \App\Support\SiteEditor::attr($key);
     $googlePlayUrl = \App\Models\MobileApp::url('google_play');
     $appStoreUrl = \App\Models\MobileApp::url('app_store');
 
@@ -46,13 +50,13 @@
                 @if (\App\Models\Setting::get('site_icon'))
                     <img src="{{ \App\Models\Setting::get('site_icon') }}" alt="{{ $siteName }}" class="h-8 w-auto">
                 @endif
-                <span class="text-lg font-bold text-sf-footer-text">{{ $siteName }}</span>
+                <span class="text-lg font-bold text-sf-footer-text" {!! $site('site_name') !!}>{{ $siteName }}</span>
             </a>
-            @if ($siteTagline)
-                <p class="mt-2 text-sm text-sf-footer-text/70">{{ $siteTagline }}</p>
+            @if ($siteTagline || $editing)
+                <p class="mt-2 text-sm text-sf-footer-text/70" {!! $site('site_tagline') !!}>{{ $siteTagline ?: __('Add a tagline') }}</p>
             @endif
-            @if ($contactAddress)
-                <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-sf-footer-text/70">{{ __('Address') }}: {{ $contactAddress }}</p>
+            @if ($contactAddress || $editing)
+                <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-sf-footer-text/70">{{ __('Address') }}: <span {!! $site('contact_address') !!}>{{ $contactAddress ?: __('Add an address') }}</span></p>
             @endif
             @if ($socials->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-2.5">
@@ -116,7 +120,7 @@
         </div>
 
         <div>
-            <h3 class="mb-3 text-lg font-semibold text-sf-footer-text">{{ __('Quick Links') }}</h3>
+            <h3 class="mb-3 text-lg font-semibold text-sf-footer-text" {!! $ex('footer_links_title') !!}>{{ $tx('footer_links_title', __('Quick Links')) }}</h3>
             @if ($quickLinks->isNotEmpty() || $showCareers)
                 <ul class="space-y-2 text-sm">
                     @foreach ($quickLinks as $menuItem)
@@ -132,23 +136,23 @@
         </div>
 
         <div>
-            <h3 class="mb-3 text-lg font-semibold text-sf-footer-text">{{ __('Connect with us') }}</h3>
-            @if ($contactPhone || $contactEmail)
+            <h3 class="mb-3 text-lg font-semibold text-sf-footer-text" {!! $ex('footer_connect_title') !!}>{{ $tx('footer_connect_title', __('Connect with us')) }}</h3>
+            @if ($contactPhone || $contactEmail || $editing)
                 <div class="flex flex-col gap-2 text-sm text-sf-footer-text/70">
-                    @if ($contactPhone)
+                    @if ($contactPhone || $editing)
                         <a href="tel:{{ $contactPhone }}" class="inline-flex items-center gap-2 transition-colors hover:text-sf-footer-text">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                             </svg>
-                            {{ $contactPhone }}
+                            <span {!! $site('contact_phone') !!}>{{ $contactPhone ?: __('Add a phone number') }}</span>
                         </a>
                     @endif
-                    @if ($contactEmail)
+                    @if ($contactEmail || $editing)
                         <a href="mailto:{{ $contactEmail }}" class="inline-flex items-center gap-2 transition-colors hover:text-sf-footer-text">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                             </svg>
-                            {{ $contactEmail }}
+                            <span {!! $site('contact_email') !!}>{{ $contactEmail ?: __('Add an email') }}</span>
                         </a>
                     @endif
                 </div>
@@ -159,8 +163,8 @@
                  than a distinct thing you can do. --}}
             @if (\App\Support\Features::enabled('newsletter'))
                 <div class="mt-5 border-t border-sf-footer-text/10 pt-5">
-                    <h3 class="mb-2 text-sm font-semibold text-sf-footer-text">{{ __('Newsletter') }}</h3>
-                    <p class="mb-3 text-sm text-sf-footer-text/70">{{ __('We\'re always happy to hear from you.') }}</p>
+                    <h3 class="mb-2 text-sm font-semibold text-sf-footer-text" {!! $ex('footer_newsletter_title') !!}>{{ $tx('footer_newsletter_title', __('Newsletter')) }}</h3>
+                    <p class="mb-3 text-sm text-sf-footer-text/70" {!! $ex('footer_note') !!}>{{ $tx('footer_note', __('We\'re always happy to hear from you.')) }}</p>
 
                     {{-- Three columns instead of four (since the Information
                          column was retired) leave this one wide enough for the
@@ -170,14 +174,14 @@
                     <livewire:frontend.newsletter-subscribe :key="'footer-newsletter'" />
                 </div>
             @else
-                <p class="mt-3 text-sm text-sf-footer-text/70">{{ __('We\'re always happy to hear from you.') }}</p>
+                <p class="mt-3 text-sm text-sf-footer-text/70" {!! $ex('footer_note') !!}>{{ $tx('footer_note', __('We\'re always happy to hear from you.')) }}</p>
             @endif
         </div>
     </div>
 
     <div class="bg-sf-footer-bottom py-3">
         <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-sm text-sf-footer-text/80 sm:flex-row sm:px-6">
-            <p>&copy; {{ now()->setTimezone(display_timezone())->year }} {{ $siteName }}. {{ __('All rights reserved.') }}</p>
+            <p>&copy; {{ now()->setTimezone(display_timezone())->year }} <span {!! $site('site_name') !!}>{{ $siteName }}</span>. {{ __('All rights reserved.') }}</p>
             <a href="https://codewarelimited.com" target="_blank" rel="noopener" class="font-semibold text-[#f7941d] hover:underline">
                 {{ __('Developed by Codeware Limited') }}
             </a>

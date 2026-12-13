@@ -339,7 +339,7 @@ Route::post('/_site-editor/row', function (Illuminate\Http\Request $request) {
 
     abort_unless($ok, 422, 'That list cannot be changed here.');
 
-    return response()->json(['saved' => true]);
+    return response()->json(['saved' => true, 'rows' => App\Support\SiteEditor::rowsOf(App\Support\Themes::active(), $data['key'])]);
 })->name('site-editor.row');
 Route::get('/_site-editor/exit', function (Illuminate\Http\Request $request) {
     App\Support\SiteEditor::leave($request);

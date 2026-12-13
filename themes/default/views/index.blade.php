@@ -18,16 +18,17 @@
         // beside this file. See default/settings.blade.php for the admin side.
         $introHeading = \App\Support\ThemeSettings::localized('default', 'theme_default_intro_heading');
         $introText = \App\Support\ThemeSettings::localized('default', 'theme_default_intro_text');
+        $editing = \App\Support\SiteEditor::active(request());
     @endphp
 
     <div class="flex flex-col items-center gap-8 text-center">
-        @if ($introHeading || $introText)
+        @if ($introHeading || $introText || $editing)
             <div class="max-w-md space-y-2">
-                @if ($introHeading)
-                    <h1 class="text-2xl font-bold text-white">{{ $introHeading }}</h1>
+                @if ($introHeading || $editing)
+                    <h1 class="text-2xl font-bold text-white" {!! \App\Support\SiteEditor::attr('theme_default_intro_heading') !!}>{{ $introHeading ?: __('Add a heading') }}</h1>
                 @endif
-                @if ($introText)
-                    <p class="text-sm text-white/70">{{ $introText }}</p>
+                @if ($introText || $editing)
+                    <p class="text-sm text-white/70" {!! \App\Support\SiteEditor::attr('theme_default_intro_text') !!}>{{ $introText ?: __('Add a short description') }}</p>
                 @endif
             </div>
         @endif
