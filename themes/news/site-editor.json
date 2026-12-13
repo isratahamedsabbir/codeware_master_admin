@@ -1,0 +1,15 @@
+{
+  "colors": [
+    {
+      "key": "accent_color",
+      "group": "Accent",
+      "label": "Accent colour",
+      "hint": "Section rules, links and highlights",
+      "default": "#b91c1c",
+      "var": [
+        "--nw-accent",
+        "--color-brand"
+      ]
+    }
+  ]
+}

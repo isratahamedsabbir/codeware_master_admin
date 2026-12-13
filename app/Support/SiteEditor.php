@@ -404,6 +404,15 @@ class SiteEditor
             return null;
         }
 
+        if ($row === null && in_array($key, array_column(static::colorFields($slug), 'name'), true)) {
+            // A colour is a hex value, or blank for "the theme's own".
+            if ($value !== '' && ! preg_match('/^#[0-9a-fA-F]{3,8}$/', $value)) {
+                return null;
+            }
+
+            return ThemeSettings::merge($slug, [$key => $value]) ? $key : null;
+        }
+
         $forms = static::forms($slug);
 
         if ($row === null) {
@@ -432,6 +441,56 @@ class SiteEditor
         $rows[$row][$field] = $value;
 
         return ThemeSettings::merge($slug, [$key => $rows]) ? $key : null;
+    }
+
+    /**
+     * The colours a theme lets its owner change, from the theme's own `site-editor.json`
+     * (`colors`: key, group, label, hint, default, var — the CSS custom property or
+     * properties that carry it). The theme declares them, so the editor needs no
+     * knowledge of any one theme, and a colour not listed there cannot be written.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function colorFields(?string $slug = null): array
+    {
+        $slug ??= Themes::active();
+        $file = Themes::path().'/'.$slug.'/site-editor.json';
+
+        if (! preg_match('/^[A-Za-z0-9_-]+$/', $slug) || ! is_file($file)) {
+            return [];
+        }
+
+        $fields = json_decode((string) file_get_contents($file), true)['colors'] ?? [];
+
+        return collect($fields)
+            ->filter(fn ($f) => is_array($f) && preg_match('/^[a-z0-9_]+$/', (string) ($f['key'] ?? '')) && preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) ($f['default'] ?? '')))
+            ->map(fn (array $f) => [
+                'name' => 'theme_'.$slug.'_'.$f['key'],
+                'group' => (string) ($f['group'] ?? 'Colours'),
+                'label' => (string) ($f['label'] ?? $f['key']),
+                'hint' => (string) ($f['hint'] ?? ''),
+                'default' => $f['default'],
+                'vars' => array_values(array_filter((array) ($f['var'] ?? []), fn ($v) => preg_match('/^--[a-z0-9-]+$/i', (string) $v))),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** Colour fields with the value each has right now ('' = the theme's default), for the editor's palette. */
+    public static function colorPicker(): ?array
+    {
+        $slug = Themes::active();
+        $fields = static::colorFields($slug);
+
+        if ($fields === []) {
+            return null;
+        }
+
+        return array_map(function (array $f) use ($slug) {
+            $v = ThemeSettings::text($slug, $f['name']);
+
+            return $f + ['value' => preg_match('/^#[0-9a-fA-F]{3,8}$/', $v) ? $v : ''];
+        }, $fields);
     }
 
     /**

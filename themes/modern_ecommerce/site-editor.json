@@ -1,0 +1,17 @@
+{
+  "colors": [
+    {
+      "key": "accent_color",
+      "group": "Accent",
+      "label": "Accent colour",
+      "hint": "Buttons, prices, badges and links",
+      "default": "#e63946",
+      "var": [
+        "--me-accent",
+        "--color-brand",
+        "--color-sf-price",
+        "--color-sf-button"
+      ]
+    }
+  ]
+}

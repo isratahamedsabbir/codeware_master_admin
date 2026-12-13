@@ -507,3 +507,38 @@ it('offers the theme font picker on the page and saves the pick', function (stri
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
     expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
 })->with(['portfolio', 'classic_ecommerce', 'modern_ecommerce', 'news']);
+
+it('lets the theme colours be changed on the page, within what the theme declares', function (string $theme, string $field, string $var) {
+    Setting::set('site_theme', $theme);
+    Themes::forget();
+
+    $this->get('/')->assertDontSee('cw-se-colors', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $html = $this->get('/')->assertOk()->assertSee('id="cw-se-colors"', false)->getContent();
+    $key = 'theme_'.$theme.'_'.$field;
+    expect($html)->toContain($key)->toContain($var);
+
+    $this->postJson('/_site-editor/save', ['key' => $key, 'value' => '#112233'])->assertOk();
+    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('#112233');
+    $this->get('/_site-editor/exit');
+    $this->get('/')->assertSee('#112233', false);
+
+    // Blank puts the theme's own colour back; anything that is not a hex colour is refused.
+    $this->get(SiteEditor::enterUrl());
+    $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
+    $this->postJson('/_site-editor/save', ['key' => $key, 'value' => 'red; background:url(x)'])->assertStatus(422);
+    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
+})->with([
+    'classic' => ['classic_ecommerce', 'header_bg_color', '--color-sf-header'],
+    'modern' => ['modern_ecommerce', 'accent_color', '--me-accent'],
+    'news' => ['news', 'accent_color', '--nw-accent'],
+]);
+
+it('offers no colour picker for a theme that declares no colours', function () {
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+    $this->get(SiteEditor::enterUrl());
+    $this->get('/')->assertOk()->assertDontSee('id="cw-se-colors"', false);
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_header_bg_color', 'value' => '#112233'])->assertStatus(422);
+});

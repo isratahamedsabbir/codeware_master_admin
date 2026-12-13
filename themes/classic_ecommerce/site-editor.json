@@ -1,0 +1,124 @@
+{
+  "colors": [
+    {
+      "key": "header_bg_color",
+      "group": "Header",
+      "label": "Background",
+      "hint": "Logo, search and account bar",
+      "default": "#045b30",
+      "var": "--color-sf-header"
+    },
+    {
+      "key": "header_text_color",
+      "group": "Header",
+      "label": "Text & icons",
+      "hint": "Site name, phone, icons",
+      "default": "#ffffff",
+      "var": "--color-sf-header-text"
+    },
+    {
+      "key": "nav_bg_color",
+      "group": "Menu bar",
+      "label": "Background",
+      "hint": "Categories / Brands / pages row",
+      "default": "#ffffff",
+      "var": "--color-sf-nav"
+    },
+    {
+      "key": "nav_text_color",
+      "group": "Menu bar",
+      "label": "Links",
+      "hint": "Menu link text",
+      "default": "#222222",
+      "var": "--color-sf-nav-text"
+    },
+    {
+      "key": "button_bg_color",
+      "group": "Buttons",
+      "label": "Background",
+      "hint": "Add to cart, Checkout, Place order",
+      "default": "#045b30",
+      "var": "--color-sf-button"
+    },
+    {
+      "key": "button_text_color",
+      "group": "Buttons",
+      "label": "Text",
+      "hint": "Button labels",
+      "default": "#ffffff",
+      "var": "--color-sf-button-text"
+    },
+    {
+      "key": "heading_color",
+      "group": "Text",
+      "label": "Headings",
+      "hint": "Titles, product names, totals",
+      "default": "#171717",
+      "var": "--color-sf-heading"
+    },
+    {
+      "key": "text_color",
+      "group": "Text",
+      "label": "Body text",
+      "hint": "Regular copy and labels",
+      "default": "#262626",
+      "var": "--color-sf-text"
+    },
+    {
+      "key": "price_color",
+      "group": "Text",
+      "label": "Prices",
+      "hint": "Prices on cards and product page",
+      "default": "#045b30",
+      "var": "--color-sf-price"
+    },
+    {
+      "key": "accent_color",
+      "group": "Accents",
+      "label": "Links & highlights",
+      "hint": "Links, badges, active states",
+      "default": "#045b30",
+      "var": "--color-brand"
+    },
+    {
+      "key": "sale_color",
+      "group": "Accents",
+      "label": "Sale badge",
+      "hint": "The \"-30%\" discount badge",
+      "default": "#c01616",
+      "var": "--color-sale"
+    },
+    {
+      "key": "page_bg_color",
+      "group": "Accents",
+      "label": "Page background",
+      "hint": "Behind every storefront page",
+      "default": "#f2f4f8",
+      "var": "--color-page-bg"
+    },
+    {
+      "key": "footer_bg_color",
+      "group": "Footer",
+      "label": "Background",
+      "hint": "Main footer area",
+      "default": "#045b30",
+      "var": "--color-sf-footer"
+    },
+    {
+      "key": "footer_text_color",
+      "group": "Footer",
+      "label": "Text",
+      "hint": "Headings, links, contact details",
+      "default": "#ffffff",
+      "var": "--color-sf-footer-text"
+    },
+    {
+      "key": "footer_bottom_color",
+      "group": "Footer",
+      "label": "Copyright bar",
+      "hint": "Thin strip at the very bottom",
+      "default": "#1d2327",
+      "var": "--color-sf-footer-bottom"
+    }
+  ]
+}

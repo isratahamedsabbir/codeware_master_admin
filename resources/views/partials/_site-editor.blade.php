@@ -10,6 +10,9 @@
             <button type="button" id="cw-se-view" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">View</button>
             <button type="button" id="cw-se-edit" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">✎ Edit</button>
         </div>
+        @if (! empty($colors))
+            <button type="button" id="cw-se-colors" title="Change the site's colours" style="all:unset;cursor:pointer;border-radius:999px;padding:6px 10px;background:#3f3f46;font-size:15px;line-height:1">🎨</button>
+        @endif
         @if (! empty($font))
             <button type="button" id="cw-se-font" title="Change the site's typeface" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 12px;background:#3f3f46;font:700 13px Georgia,serif">Aa</button>
         @endif
@@ -33,6 +36,7 @@
         var rowUrl = @json(route('site-editor.row'));
         var pickerUrl = @json(route('admin.site-editor.media-picker'));
         var fontCfg = @json($font ?? null);
+        var colorCfg = @json($colors ?? null);
 
         // SweetAlert2 stands in for the browser's confirm() and for the status line. It is
         // fetched once, from the CDN the site's CSP already allows; if that fails the
@@ -623,6 +627,92 @@
                 panel.appendChild(head);
                 panel.appendChild(listEl);
                 panel.appendChild(foot);
+                document.getElementById('cw-site-editor').appendChild(panel);
+            });
+        })();
+
+        // ── Colours: pick, see it on the page at once, save the ones that changed ──
+        (function () {
+            var open = document.getElementById('cw-se-colors');
+            if (!open || !colorCfg) return;
+            var saved = {}, draft = {}, panel = null, root = document.documentElement;
+            colorCfg.forEach(function (f) { saved[f.name] = f.value; draft[f.name] = f.value; });
+
+            function paint(f, value) {
+                // Inline on :root outranks the theme's own :root rule; removing it hands control back.
+                (f.vars || []).forEach(function (v) {
+                    if (value) root.style.setProperty(v, value); else root.style.removeProperty(v);
+                });
+            }
+            function shown(f) { return draft[f.name] || f.default; }
+            function close(revert) {
+                if (revert) colorCfg.forEach(function (f) { draft[f.name] = saved[f.name]; paint(f, saved[f.name]); });
+                if (panel) { panel.remove(); panel = null; }
+            }
+            function dirty() { return colorCfg.filter(function (f) { return draft[f.name] !== saved[f.name]; }); }
+
+            open.addEventListener('click', function () {
+                if (panel) { close(true); return; }
+                panel = document.createElement('div');
+                panel.style.cssText = 'position:absolute;right:0;bottom:56px;width:340px;max-height:min(75vh,600px);display:flex;flex-direction:column;background:#fff;color:#18181b;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);overflow:hidden;font:14px system-ui,sans-serif';
+                var head = document.createElement('div');
+                head.style.cssText = 'padding:14px 16px 10px;border-bottom:1px solid #f0f0f2';
+                head.innerHTML = '<div style="font-weight:700;font-size:15px">Colours</div><div style="margin-top:2px;font-size:12px;color:#71717a;font-weight:400">Changes show on the page straight away. Save to keep them.</div>';
+                var body = document.createElement('div');
+                body.style.cssText = 'overflow:auto;padding:6px 16px 10px';
+                var lastGroup = null;
+                colorCfg.forEach(function (f) {
+                    if (f.group !== lastGroup) {
+                        lastGroup = f.group;
+                        var g = document.createElement('div');
+                        g.textContent = f.group;
+                        g.style.cssText = 'margin:14px 0 4px;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#6366f1';
+                        body.appendChild(g);
+                    }
+                    var row = document.createElement('div');
+                    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:6px 0';
+                    var text = document.createElement('div');
+                    text.style.cssText = 'flex:1;min-width:0';
+                    var l = document.createElement('div'); l.textContent = f.label; l.style.cssText = 'font-weight:600;font-size:13px';
+                    var h = document.createElement('div'); h.textContent = f.hint; h.style.cssText = 'font-size:11px;color:#a1a1aa;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                    text.appendChild(l); if (f.hint) text.appendChild(h);
+                    var input = document.createElement('input');
+                    input.type = 'color';
+                    input.value = (/^#[0-9a-f]{6}$/i.test(shown(f)) ? shown(f) : '#000000');
+                    input.style.cssText = 'flex:none;width:38px;height:30px;padding:0;border:1px solid #d4d4d8;border-radius:8px;background:#fff;cursor:pointer';
+                    var reset = document.createElement('button');
+                    reset.type = 'button'; reset.textContent = '↺'; reset.title = 'Back to the theme colour';
+                    reset.style.cssText = 'all:unset;cursor:pointer;flex:none;width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;color:#71717a;font-size:15px';
+                    reset.addEventListener('click', function () { draft[f.name] = ''; paint(f, f.default); input.value = f.default; });
+                    input.addEventListener('input', function () { draft[f.name] = input.value; paint(f, input.value); });
+                    row.appendChild(text); row.appendChild(input); row.appendChild(reset);
+                    body.appendChild(row);
+                });
+                var foot = document.createElement('div');
+                foot.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #f0f0f2;background:#fafafa';
+                var cancel = btn('Cancel', '#f4f4f5', '#3f3f46');
+                var save = btn('Save colours', '#4f46e5', '#fff');
+                cancel.addEventListener('click', function () { close(true); });
+                save.addEventListener('click', function () {
+                    var todo = dirty();
+                    if (!todo.length) { close(false); return; }
+                    save.textContent = 'Saving…';
+                    var chain = Promise.resolve();
+                    todo.forEach(function (f) {
+                        chain = chain.then(function () {
+                            return fetch(saveUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                                body: JSON.stringify({ key: f.name, value: draft[f.name] }),
+                                credentials: 'same-origin'
+                            }).then(function (r) { if (!r.ok) throw new Error(r.status); saved[f.name] = draft[f.name]; });
+                        });
+                    });
+                    chain.then(function () { close(false); say('Colours saved ✓'); })
+                         .catch(function () { save.textContent = 'Save colours'; say('Could not save the colours', true); });
+                });
+                foot.appendChild(cancel); foot.appendChild(save);
+                panel.appendChild(head); panel.appendChild(body); panel.appendChild(foot);
                 document.getElementById('cw-site-editor').appendChild(panel);
             });
         })();

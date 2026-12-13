@@ -399,13 +399,6 @@
                                 </a>
                             @endif
 
-                            <a href="{{ route('admin.theme-settings.edit', $slug) }}" wire:navigate
-                                class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                                <flux:icon.cog-6-tooth class="size-4 shrink-0 text-zinc-400" />
-                                <span class="flex-1">Settings</span>
-                                <span class="text-[10px] text-zinc-400">global look</span>
-                            </a>
-
                             <button type="button" wire:click="downloadTheme('{{ $slug }}')"
                                 wire:loading.attr="disabled" wire:target="downloadTheme('{{ $slug }}')"
                                 class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:text-zinc-200 dark:hover:bg-zinc-800">
