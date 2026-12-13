@@ -20,6 +20,9 @@
     $footerSections = \Themes\Portfolio\Support\PortfolioProfile::menuItems()
         ->filter(fn ($item) => str_starts_with((string) $item->url, '#'))
         ->values();
+
+    $footer = \Themes\Portfolio\Support\PortfolioProfile::footer($siteName);
+    $fe = fn (string $key) => \App\Support\SiteEditor::attr($key);
 @endphp
 
 <footer class="border-t border-(--pf-border) px-6 pt-16 pb-8">
@@ -34,8 +37,8 @@
                     <span class="text-base font-bold tracking-tight">{{ $siteName }}</span>
                 </a>
 
-                <p class="mt-4 max-w-sm text-sm leading-relaxed text-(--pf-text-muted)">
-                    {{ \Themes\Portfolio\Support\PortfolioProfile::hero()['tagline'] }}
+                <p class="mt-4 max-w-sm text-sm leading-relaxed text-(--pf-text-muted)"{!! $fe('theme_portfolio_footer_about') !!}>
+                    {{ $footer['about'] }}
                 </p>
             </div>
 
@@ -43,7 +46,7 @@
                  way back to it. Same list the header uses. --}}
             @if ($footerSections->isNotEmpty())
                 <div>
-                    <h2 class="pf-mono text-[10px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">{{ __('Quick Links') }}</h2>
+                    <h2 class="pf-mono text-[10px] font-semibold tracking-wider text-(--pf-text-muted) uppercase"{!! $fe('theme_portfolio_footer_links_title') !!}>{{ $footer['links_title'] }}</h2>
                     <ul class="mt-4 space-y-2.5">
                         @foreach ($footerSections as $item)
                             <li>
@@ -71,7 +74,7 @@
             @if ($socials->isNotEmpty() || \App\Support\Features::enabled('newsletter'))
                 <div>
                     @if ($socials->isNotEmpty())
-                        <h2 class="pf-mono text-[10px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Elsewhere</h2>
+                        <h2 class="pf-mono text-[10px] font-semibold tracking-wider text-(--pf-text-muted) uppercase"{!! $fe('theme_portfolio_footer_elsewhere_title') !!}>{{ $footer['elsewhere_title'] }}</h2>
                         <div class="mt-4">
                             @include('theme-portfolio::partials._social-links', ['variant' => 'row'])
                         </div>
@@ -94,12 +97,12 @@
         </div>
 
         <div class="mt-14 flex flex-col items-center gap-4 border-t border-(--pf-border) pt-7 sm:flex-row sm:justify-between">
-            <p class="pf-mono text-[11px] text-(--pf-text-muted)">
-                &copy; {{ now()->setTimezone(display_timezone())->year }} {{ $siteName }}. {{ __('All rights reserved.') }}
+            <p class="pf-mono text-[11px] text-(--pf-text-muted)"{!! $fe('theme_portfolio_footer_copyright') !!}>
+                {{ $footer['copyright'] }}
             </p>
 
             <a href="#home" class="pf-mono inline-flex items-center gap-2 text-[11px] text-(--pf-text-muted) transition-colors hover:text-(--pf-primary)">
-                {{ __('Back to top') }}
+                <span{!! $fe('theme_portfolio_footer_top_label') !!}>{{ $footer['top_label'] }}</span>
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="12" y1="19" x2="12" y2="5" />
                     <polyline points="5 12 12 5 19 12" />

@@ -390,11 +390,20 @@
                             class="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
                             @php $blocked = \App\Support\Themes::undeletableBecause($slug); @endphp
 
+                            @if ($slug === $activeTheme)
+                                <a href="{{ route('admin.theme-settings.design', $slug) }}" target="_blank" rel="noopener"
+                                    class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-primary transition hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                                    <flux:icon.pencil-square class="size-4 shrink-0" />
+                                    <span class="flex-1">Edit on site</span>
+                                    <span class="text-[10px] text-zinc-400">opens the frontend</span>
+                                </a>
+                            @endif
+
                             <a href="{{ route('admin.theme-settings.edit', $slug) }}" wire:navigate
                                 class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
                                 <flux:icon.cog-6-tooth class="size-4 shrink-0 text-zinc-400" />
                                 <span class="flex-1">Settings</span>
-                                <span class="text-[10px] text-zinc-400">theme &amp; pages</span>
+                                <span class="text-[10px] text-zinc-400">global look</span>
                             </a>
 
                             <button type="button" wire:click="downloadTheme('{{ $slug }}')"

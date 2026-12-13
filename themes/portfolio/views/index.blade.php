@@ -33,6 +33,12 @@
         // screen; they are lists in the settings table now, so there is one place
         // to edit the portfolio and one place for it to go wrong.
         $profile = \Themes\Portfolio\Support\PortfolioProfile::hero();
+        // data-edit marker for the on-site editor; '' for ordinary visitors.
+        $edit = fn (string $key, ?int $row = null, ?string $field = null) => \App\Support\SiteEditor::attr($key, $row, $field);
+        // Same, for a list of rows: the container (with the fields a new row asks for) and each row.
+        $editList = fn (string $key, string $label, array $fields, int $max = 12, array $defaults = []) => \App\Support\SiteEditor::list($key, $label, $fields, $max, $defaults);
+        $editRow = fn (int $i) => \App\Support\SiteEditor::row($i);
+        $fT = fn (string $n, string $l, string $t = 'text') => ['name' => $n, 'label' => $l, 'type' => $t];
         $stats = \Themes\Portfolio\Support\PortfolioProfile::stats();
         $projects = \Themes\Portfolio\Support\PortfolioProfile::projects();
         $experience = \Themes\Portfolio\Support\PortfolioProfile::experiences();
@@ -113,23 +119,23 @@
                     @if ($profile['availability'])
                         <span class="pf-badge pf-mono pf-animate mb-7 px-4 py-2 text-[11px] font-medium tracking-wide" style="animation-delay:60ms">
                             <span class="pf-pulse-dot h-1.5 w-1.5 rounded-full"></span>
-                            {{ $profile['availability'] }}
+                            <span{!! $edit('theme_portfolio_availability') !!}>{{ $profile['availability'] }}</span>
                         </span>
                     @endif
 
                     <h1 class="pf-heading pf-animate text-4xl leading-[1.08] font-bold sm:text-5xl lg:text-6xl" style="animation-delay:140ms">
                         <span class="pf-mono block text-base font-normal text-(--pf-text-muted) sm:text-lg">Hi, I'm</span>
-                        <span class="pf-typewriter pf-gradient-text mt-2 block whitespace-nowrap">{{ $profile['name'] }}</span>
+                        <span class="pf-typewriter pf-gradient-text mt-2 block whitespace-nowrap"{!! $edit('theme_portfolio_name') !!}>{{ $profile['name'] }}</span>
                     </h1>
 
                     @if ($profile['role'])
-                        <p class="pf-animate pf-mono mt-5 text-sm font-medium tracking-wide text-(--pf-primary) sm:text-base" style="animation-delay:220ms">
+                        <p class="pf-animate pf-mono mt-5 text-sm font-medium tracking-wide text-(--pf-primary) sm:text-base" style="animation-delay:220ms"{!! $edit('theme_portfolio_hero_title') !!}>
                             {{ $profile['role'] }}
                         </p>
                     @endif
 
                     @if ($profile['tagline'])
-                        <p class="pf-animate mx-auto mt-6 max-w-xl text-base text-(--pf-text-muted) sm:text-lg lg:mx-0" style="animation-delay:300ms">
+                        <p class="pf-animate mx-auto mt-6 max-w-xl text-base text-(--pf-text-muted) sm:text-lg lg:mx-0" style="animation-delay:300ms"{!! $edit('theme_portfolio_hero_tagline') !!}>
                             {{ $profile['tagline'] }}
                         </p>
                     @endif
@@ -140,7 +146,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z" />
                                 <circle cx="12" cy="10" r="2.5" />
                             </svg>
-                            {{ $profile['location'] }}
+                            <span{!! $edit('theme_portfolio_location') !!}>{{ $profile['location'] }}</span>
                         </p>
                     @endif
 
@@ -159,7 +165,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
                                 </svg>
-                                {{ $profile['resume_label'] }}
+                                <span{!! $edit('theme_portfolio_resume_label') !!}>{{ $profile['resume_label'] }}</span>
                             </a>
                         @endif
 
@@ -178,7 +184,7 @@
                 <div class="pf-animate relative mx-auto w-full max-w-sm lg:max-w-none" style="animation-delay:240ms">
                     <div class="pf-glow pointer-events-none absolute inset-4 rounded-full opacity-70" aria-hidden="true"></div>
 
-                    <div class="pf-photo-frame relative aspect-4/5 overflow-hidden rounded-3xl">
+                    <div class="pf-photo-frame relative aspect-4/5 overflow-hidden rounded-3xl"{!! \App\Support\SiteEditor::image('theme_portfolio_photo') !!}>
                         @if ($profile['photo'])
                             <img src="{{ $profile['photo'] }}" alt="{{ $profile['name'] }}" width="480" height="600"
                                 class="h-full w-full object-cover" loading="eager" fetchpriority="high">
@@ -210,8 +216,8 @@
                     @if ($stats->isNotEmpty())
                         @php($leadStat = $stats->first())
                         <div class="pf-card absolute -bottom-5 -left-4 hidden rounded-xl px-5 py-3.5 sm:block">
-                            <div class="pf-heading text-2xl leading-none font-bold">{{ $leadStat['value'] }}</div>
-                            <div class="pf-mono mt-1.5 text-[10px] tracking-wide text-(--pf-text-muted)">{{ $leadStat['label'] }}</div>
+                            <div class="pf-heading text-2xl leading-none font-bold"{!! $edit('theme_portfolio_stats', $leadStat['_i'], 'value') !!}>{{ $leadStat['value'] }}</div>
+                            <div class="pf-mono mt-1.5 text-[10px] tracking-wide text-(--pf-text-muted)"{!! $edit('theme_portfolio_stats', $leadStat['_i'], 'label') !!}>{{ $leadStat['label'] }}</div>
                         </div>
                     @endif
                 </div>
@@ -221,11 +227,11 @@
                  of the row and a row missing either half is dropped upstream. --}}
             @if ($stats->isNotEmpty())
                 <div class="relative mx-auto mt-14 max-w-6xl">
-                    <div class="pf-card grid grid-cols-2 gap-y-8 rounded-2xl px-6 py-8 sm:grid-cols-4 sm:px-8">
+                    <div class="pf-card grid grid-cols-2 gap-y-8 rounded-2xl px-6 py-8 sm:grid-cols-4 sm:px-8"{!! $editList('theme_portfolio_stats', 'stat', [$fT('value', 'Value'), $fT('label', 'Label')], 4, ['value' => '0+', 'label' => 'New stat']) !!}>
                         @foreach ($stats as $stat)
-                            <div class="pf-stat px-2 text-center">
-                                <div class="pf-heading text-2xl font-bold sm:text-3xl">{{ $stat['value'] }}</div>
-                                <div class="pf-mono mt-2 text-[10px] tracking-wider text-(--pf-text-muted) uppercase">{{ $stat['label'] }}</div>
+                            <div class="pf-stat px-2 text-center"{!! $editRow($stat['_i']) !!}>
+                                <div class="pf-heading text-2xl font-bold sm:text-3xl"{!! $edit('theme_portfolio_stats', $stat['_i'], 'value') !!}>{{ $stat['value'] }}</div>
+                                <div class="pf-mono mt-2 text-[10px] tracking-wider text-(--pf-text-muted) uppercase"{!! $edit('theme_portfolio_stats', $stat['_i'], 'label') !!}>{{ $stat['label'] }}</div>
                             </div>
                         @endforeach
                     </div>
@@ -368,9 +374,9 @@
                         <p class="mt-4 text-(--pf-text-muted)">Selected projects showcasing scalable architecture, clean code, and thoughtful user experience.</p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+                    <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>
                     @foreach ($projects as $index => $project)
-                        <div data-pf-reveal class="pf-card pf-card-hover pf-card-rail group flex flex-col overflow-hidden rounded-2xl"
+                        <div data-pf-reveal{!! $editRow($project['_i']) !!} class="pf-card pf-card-hover pf-card-rail group flex flex-col overflow-hidden rounded-2xl"
                             style="--pf-reveal-delay: {{ ($index % 2) * 90 }}ms">
                             {{-- A screenshot is the single strongest thing a project
                                  card can carry, so it goes first and full-bleed. A
@@ -395,19 +401,19 @@
                                         <span class="pf-skill-mark text-2xl" aria-hidden="true">{{ $project['icon'] }}</span>
                                     @endif
                                     @if ($project['stats'])
-                                        <span class="pf-chip pf-mono px-3 py-1 text-[10px]">{{ $project['stats'] }}</span>
+                                        <span class="pf-chip pf-mono px-3 py-1 text-[10px]"{!! $edit('theme_portfolio_projects', $project['_i'], 'stats') !!}>{{ $project['stats'] }}</span>
                                     @endif
                                 </div>
 
-                                <h3 class="pf-heading mt-5 text-lg font-semibold">{{ $project['title'] }}</h3>
+                                <h3 class="pf-heading mt-5 text-lg font-semibold"{!! $edit('theme_portfolio_projects', $project['_i'], 'title') !!}>{{ $project['title'] }}</h3>
                                 @if ($project['description'])
-                                    <p class="mt-2.5 flex-1 text-sm leading-relaxed text-(--pf-text-muted)">{{ $project['description'] }}</p>
+                                    <p class="mt-2.5 flex-1 text-sm leading-relaxed text-(--pf-text-muted)"{!! $edit('theme_portfolio_projects', $project['_i'], 'description') !!}>{{ $project['description'] }}</p>
                                 @endif
 
-                                @if (filled($project['tech']))
-                                    <div class="mt-5 flex flex-wrap gap-1.5">
+                                @if (filled($project['tech']) || \App\Support\SiteEditor::active(request()))
+                                    <div class="mt-5 flex flex-wrap gap-1.5"{!! \App\Support\SiteEditor::tags('theme_portfolio_projects', $project['_i'], 'tech') !!}>
                                         @foreach ($project['tech'] as $tech)
-                                            <span class="pf-chip pf-mono px-2.5 py-1 text-[10px]">{{ $tech }}</span>
+                                            <span class="pf-chip pf-mono px-2.5 py-1 text-[10px]"{!! \App\Support\SiteEditor::tag() !!}>{{ $tech }}</span>
                                         @endforeach
                                     </div>
                                 @endif
@@ -476,26 +482,26 @@
                             <div data-pf-reveal>
                         <h3 class="pf-mono mb-7 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Work experience</h3>
 
-                        <div class="pf-timeline">
+                        <div class="pf-timeline"{!! $editList('theme_portfolio_experiences', 'role', [$fT('role', 'Role'), $fT('company', 'Company'), $fT('period', 'Period'), $fT('description', 'Description', 'textarea')], 12, ['role' => 'New role', 'company' => 'Company name', 'period' => '2024 — Present', 'description' => 'What you owned, and what it changed.']) !!}>
                         @foreach ($experience as $index => $item)
-                            <div class="pf-timeline-item {{ $index < $experience->count() - 1 ? 'pb-9' : '' }}">
+                            <div class="pf-timeline-item {{ $index < $experience->count() - 1 ? 'pb-9' : '' }}"{!! $editRow($item['_i']) !!}>
                                 <span class="pf-timeline-dot" aria-hidden="true"></span>
 
                                 <div class="pf-card pf-card-hover rounded-xl p-5">
                                     <div class="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                                         <h4 class="pf-heading font-semibold">
-                                            {{ $item['role'] }}
+                                            <span{!! $edit('theme_portfolio_experiences', $item['_i'], 'role') !!}>{{ $item['role'] }}</span>
                                             @if (filled($item['company']))
-                                                <span class="font-normal text-(--pf-text-muted)">@ {{ $item['company'] }}</span>
+                                                <span class="font-normal text-(--pf-text-muted)">@ <span{!! $edit('theme_portfolio_experiences', $item['_i'], 'company') !!}>{{ $item['company'] }}</span></span>
                                             @endif
                                         </h4>
                                         @if (filled($item['period']))
-                                            <span class="pf-mono shrink-0 text-[11px] text-(--pf-text-muted)">{{ $item['period'] }}</span>
+                                            <span class="pf-mono shrink-0 text-[11px] text-(--pf-text-muted)"{!! $edit('theme_portfolio_experiences', $item['_i'], 'period') !!}>{{ $item['period'] }}</span>
                                         @endif
                                     </div>
 
                                     @if (filled($item['description']))
-                                        <p class="mt-2.5 text-sm leading-relaxed text-(--pf-text-muted)">{{ $item['description'] }}</p>
+                                        <p class="mt-2.5 text-sm leading-relaxed text-(--pf-text-muted)"{!! $edit('theme_portfolio_experiences', $item['_i'], 'description') !!}>{{ $item['description'] }}</p>
                                     @endif
                                 </div>
                             </div>
@@ -514,17 +520,17 @@
                         @if ($education->isNotEmpty())
                             <div data-pf-reveal>
                                 <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Education</h3>
-                                <div class="space-y-3">
+                                <div class="space-y-3"{!! $editList('theme_portfolio_education', 'qualification', [$fT('title', 'Degree / Qualification'), $fT('period', 'Period'), $fT('description', 'Institution')], 8, ['title' => 'Degree / Qualification', 'period' => '2020 — 2024', 'description' => 'Institution name']) !!}>
                                     @foreach ($education as $item)
-                                        <div class="pf-card rounded-xl p-5">
+                                        <div class="pf-card rounded-xl p-5"{!! $editRow($item['_i']) !!}>
                                             <div class="flex items-start justify-between gap-4">
-                                                <h4 class="pf-heading text-sm font-semibold">{{ $item['degree'] }}</h4>
+                                                <h4 class="pf-heading text-sm font-semibold"{!! $edit('theme_portfolio_education', $item['_i'], 'title') !!}>{{ $item['degree'] }}</h4>
                                                 @if ($item['period'])
-                                                    <span class="pf-mono shrink-0 text-[10px] text-(--pf-text-muted)">{{ $item['period'] }}</span>
+                                                    <span class="pf-mono shrink-0 text-[10px] text-(--pf-text-muted)"{!! $edit('theme_portfolio_education', $item['_i'], 'period') !!}>{{ $item['period'] }}</span>
                                                 @endif
                                             </div>
                                             @if ($item['school'])
-                                                <p class="mt-1.5 text-sm text-(--pf-text-muted)">{{ $item['school'] }}</p>
+                                                <p class="mt-1.5 text-sm text-(--pf-text-muted)"{!! $edit('theme_portfolio_education', $item['_i'], 'description') !!}>{{ $item['school'] }}</p>
                                             @endif
                                         </div>
                                     @endforeach
@@ -535,17 +541,17 @@
                         @if ($certifications->isNotEmpty())
                             <div data-pf-reveal>
                                 <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Certifications</h3>
-                                <div class="space-y-3">
+                                <div class="space-y-3"{!! $editList('theme_portfolio_certifications', 'certification', [$fT('title', 'Certification'), $fT('period', 'Year'), $fT('description', 'Issuer')], 12, ['title' => 'Certification name', 'period' => '2024', 'description' => 'Issuer']) !!}>
                                     @foreach ($certifications as $item)
-                                        <div class="pf-card rounded-xl p-5">
+                                        <div class="pf-card rounded-xl p-5"{!! $editRow($item['_i']) !!}>
                                             <div class="flex items-start justify-between gap-4">
-                                                <h4 class="pf-heading text-sm font-semibold">{{ $item['title'] }}</h4>
+                                                <h4 class="pf-heading text-sm font-semibold"{!! $edit('theme_portfolio_certifications', $item['_i'], 'title') !!}>{{ $item['title'] }}</h4>
                                                 @if ($item['date'])
-                                                    <span class="pf-mono shrink-0 text-[10px] text-(--pf-text-muted)">{{ $item['date'] }}</span>
+                                                    <span class="pf-mono shrink-0 text-[10px] text-(--pf-text-muted)"{!! $edit('theme_portfolio_certifications', $item['_i'], 'period') !!}>{{ $item['date'] }}</span>
                                                 @endif
                                             </div>
                                             @if ($item['issuer'])
-                                                <p class="mt-1.5 text-sm text-(--pf-text-muted)">{{ $item['issuer'] }}</p>
+                                                <p class="mt-1.5 text-sm text-(--pf-text-muted)"{!! $edit('theme_portfolio_certifications', $item['_i'], 'description') !!}>{{ $item['issuer'] }}</p>
                                             @endif
                                         </div>
                                     @endforeach
@@ -576,14 +582,14 @@
                                 <span class="text-[11px] text-(--pf-text-muted)">{{ $skills->count() }}</span>
                             </div>
 
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"{!! $editList('theme_portfolio_skills', 'skill', [$fT('name', 'Skill'), $fT('group', 'Group'), $fT('icon', 'Icon'), $fT('description', 'Description')], 40, ['name' => 'New skill', 'icon' => '⭐', 'description' => 'Short description', 'group' => (string) $groupName]) !!}>
                                 @foreach ($skills as $skillIndex => $skill)
-                                    <div data-pf-reveal class="pf-skill" style="--pf-reveal-delay: {{ ($skillIndex % 3) * 60 }}ms">
+                                    <div data-pf-reveal{!! $editRow($skill['_i']) !!} class="pf-skill" style="--pf-reveal-delay: {{ ($skillIndex % 3) * 60 }}ms">
                                         <span class="pf-skill-mark" aria-hidden="true">{{ $skill['icon'] ?: '?' }}</span>
                                         <span class="min-w-0">
-                                            <span class="pf-heading block text-sm font-semibold">{{ $skill['name'] }}</span>
+                                            <span class="pf-heading block text-sm font-semibold"{!! $edit('theme_portfolio_skills', $skill['_i'], 'name') !!}>{{ $skill['name'] }}</span>
                                             @if (filled($skill['description']))
-                                                <span class="mt-0.5 block truncate text-[11px] text-(--pf-text-muted)">{{ $skill['description'] }}</span>
+                                                <span class="mt-0.5 block truncate text-[11px] text-(--pf-text-muted)"{!! $edit('theme_portfolio_skills', $skill['_i'], 'description') !!}>{{ $skill['description'] }}</span>
                                             @endif
                                         </span>
                                     </div>
@@ -609,9 +615,9 @@
                         <p class="mt-4 text-(--pf-text-muted)">The part of this page that is not my own description of me.</p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"{!! $editList('theme_portfolio_testimonials', 'testimonial', [$fT('quote', 'Quote', 'textarea'), $fT('name', 'Name'), $fT('role', 'Role / company'), $fT('rating', 'Rating (1-5)')], 12, ['quote' => 'What the client said about the work.', 'name' => 'Client name', 'role' => 'Role, Company', 'rating' => '5']) !!}>
                         @foreach ($testimonials as $index => $testimonial)
-                            <figure data-pf-reveal
+                            <figure data-pf-reveal{!! $editRow($testimonial['_i']) !!}
                                 class="pf-card pf-card-hover pf-testimonial flex flex-col rounded-2xl p-6"
                                 style="--pf-reveal-delay: {{ ($index % 3) * 90 }}ms">
                                 {{-- Stars only when a rating was actually given: an
@@ -630,7 +636,7 @@
                                 @endif
 
                                 <blockquote class="mt-5 flex-1 text-sm leading-relaxed text-(--pf-text-muted)">
-                                    &ldquo;{{ $testimonial['quote'] }}&rdquo;
+                                    &ldquo;<span{!! $edit('theme_portfolio_testimonials', $testimonial['_i'], 'quote') !!}>{{ $testimonial['quote'] }}</span>&rdquo;
                                 </blockquote>
 
                                 <figcaption class="mt-6 flex items-center gap-3 border-t border-(--pf-border) pt-5">
@@ -639,10 +645,10 @@
                                     </span>
                                     <span class="min-w-0">
                                         @if (filled($testimonial['name']))
-                                            <span class="pf-heading block text-sm font-semibold">{{ $testimonial['name'] }}</span>
+                                            <span class="pf-heading block text-sm font-semibold"{!! $edit('theme_portfolio_testimonials', $testimonial['_i'], 'name') !!}>{{ $testimonial['name'] }}</span>
                                         @endif
                                         @if (filled($testimonial['role']))
-                                            <span class="mt-0.5 block truncate text-[11px] text-(--pf-text-muted)">{{ $testimonial['role'] }}</span>
+                                            <span class="mt-0.5 block truncate text-[11px] text-(--pf-text-muted)"{!! $edit('theme_portfolio_testimonials', $testimonial['_i'], 'role') !!}>{{ $testimonial['role'] }}</span>
                                         @endif
                                     </span>
                                 </figcaption>

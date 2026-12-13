@@ -301,4 +301,50 @@ foreach (Themes::allRouteFiles() as $slug => $file) {
 // every real route (/login, /cart, /shop) always wins over a record that shares
 // its name. Unnamed, so the 'theme' guard passes it through and the controller
 // checks the active theme itself. See SlugController.
+// On-site editor: the signed link the panel mints (App\Support\SiteEditor::enterUrl())
+// switches this host's session into editing mode; /exit switches it off.
+Route::get('/_site-editor/enter', function (Illuminate\Http\Request $request) {
+    abort_unless($request->hasValidSignature(), 403);
+    App\Support\SiteEditor::enter($request);
+
+    return redirect('/');
+})->name('site-editor.enter');
+Route::post('/_site-editor/save', function (Illuminate\Http\Request $request) {
+    abort_unless(App\Support\SiteEditor::active($request), 403);
+
+    $data = $request->validate([
+        'key' => ['required', 'string', 'max:120'],
+        'row' => ['nullable', 'integer', 'min:0', 'max:500'],
+        'field' => ['nullable', 'string', 'max:60'],
+        'value' => ['nullable', 'string', 'max:5000'],
+    ]);
+
+    $saved = App\Support\SiteEditor::save($data['key'], $data['row'] ?? null, $data['field'] ?? null, trim((string) ($data['value'] ?? '')));
+
+    abort_if($saved === null, 422, 'That text cannot be edited here.');
+
+    return response()->json(['saved' => $saved]);
+})->name('site-editor.save');
+Route::post('/_site-editor/row', function (Illuminate\Http\Request $request) {
+    abort_unless(App\Support\SiteEditor::active($request), 403);
+
+    $data = $request->validate([
+        'key' => ['required', 'string', 'max:120'],
+        'row' => ['nullable', 'integer', 'min:0', 'max:500'],
+        'values' => ['nullable', 'array'],
+        'delete' => ['nullable', 'boolean'],
+    ]);
+
+    $ok = App\Support\SiteEditor::saveRow($data['key'], $data['row'] ?? null, $data['values'] ?? [], (bool) ($data['delete'] ?? false));
+
+    abort_unless($ok, 422, 'That list cannot be changed here.');
+
+    return response()->json(['saved' => true]);
+})->name('site-editor.row');
+Route::get('/_site-editor/exit', function (Illuminate\Http\Request $request) {
+    App\Support\SiteEditor::leave($request);
+
+    return redirect()->back(fallback: '/');
+})->name('site-editor.exit');
+
 Route::fallback(SlugController::class)->middleware('referral');

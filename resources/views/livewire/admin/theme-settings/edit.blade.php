@@ -121,16 +121,17 @@
                 </x-admin-section-card>
             @endif
 
-            {{-- ── Page Settings ──
-                 Content, as opposed to the Theme Settings card above (the global look:
-                 colours, typography): the pages the live theme serves on the left, and for
-                 the page you pick, its sections — title, subtitle, image, button, text
-                 colour — on the right. Same component state as the Theme Settings card, so the
-                 one Save Changes bar below saves both. --}}
-            <x-admin-section-card id="theme-page-settings" class="scroll-mt-24" plain header-border="border-zinc-100" icon="document-text" title="Page Settings"
-                description="The pages this theme serves. Pick a page to edit its sections — titles, subtitles, images, buttons and text colour.">
-                @include('livewire.admin.theme-settings.page-settings')
-            </x-admin-section-card>
+            {{-- Page content is not edited here any more: Site Design opens the live
+                 site, and each page is edited on the page itself (see
+                 App\Support\SiteEditor). This screen keeps the global look. --}}
+            @if ($selectedSlug === $activeTheme)
+                <x-admin-section-card plain header-border="border-zinc-100" icon="pencil-square" title="Page content"
+                    description="Titles, images, projects and the rest of a page's content are edited on the site itself.">
+                    <flux:button variant="primary" size="sm" icon="arrow-top-right-on-square" href="{{ route('admin.theme-settings.design', $selectedSlug) }}">
+                        Open the site to edit pages
+                    </flux:button>
+                </x-admin-section-card>
+            @endif
 
     <div class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-[5px] border border-zinc-200 bg-white/95 px-5 py-3.5 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/90 sm:flex-row sm:items-center sm:justify-between">
         <p class="text-xs text-zinc-400">Your changes apply to the public site once saved.</p>

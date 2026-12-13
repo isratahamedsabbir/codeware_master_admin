@@ -108,6 +108,7 @@
         <div class="space-y-8 p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_stats"
                 empty-title="No stats yet"
                 empty-hint="The strip is hidden until you add at least one."
@@ -140,6 +141,7 @@
         <div class="space-y-8 p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_projects"
                 empty-title="No projects yet"
                 empty-hint="The whole section stays hidden until you add one."
@@ -165,6 +167,7 @@
         <div class="space-y-8 p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_experiences"
                 empty-title="No experience yet"
                 empty-hint="The timeline stays hidden until you add one."
@@ -186,6 +189,7 @@
         <div class="p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_skills"
                 empty-title="No skills yet"
                 empty-hint="The whole section stays hidden until you add one."
@@ -207,6 +211,7 @@
         <div class="p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_testimonials"
                 empty-title="No testimonials yet"
                 empty-hint="The section stays hidden until you add one."
@@ -239,6 +244,7 @@
         <div class="p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_education"
                 empty-title="No education yet"
                 add-label="Add qualification"
@@ -260,6 +266,7 @@
         <div class="p-5">
             <x-admin-repeatable-fields
                 :repeaters="$repeaters"
+                :modal="true"
                 setting-key="theme_portfolio_certifications"
                 empty-title="No certifications yet"
                 add-label="Add certification"
@@ -270,6 +277,55 @@
                     ['name' => 'period', 'label' => 'Year', 'placeholder' => '2024', 'wide' => true],
                     ['name' => 'description', 'label' => 'Issuer', 'placeholder' => 'Amazon Web Services', 'wide' => true],
                 ]" />
+        </div>
+    </x-admin-collapse-section>
+    {{-- ══ Footer ═══════════════════════════════════════════════════════ --}}
+    <x-admin-collapse-section icon="rectangle-group" title="Footer" description="The words in the footer. Also editable on the site itself in Edit mode." :locales="['en', 'bn']">
+        <div class="p-5">
+            <x-admin-locale-panel code="en" class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+                    <flux:field class="sm:col-span-2">
+                        <flux:label badge="en">About text<x-field-hint text="Blank uses the hero tagline." /></flux:label>
+                        <flux:textarea wire:model="settings.theme_portfolio_footer_about" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="en">Quick links heading</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_links_title" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="en">Social links heading</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_elsewhere_title" />
+                    </flux:field>
+                    <flux:field class="sm:col-span-2">
+                        <flux:label badge="en">Copyright line<x-field-hint text="{year} and {name} are filled in automatically." /></flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_copyright" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="en">Back-to-top label</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_top_label" />
+                    </flux:field>
+            </x-admin-locale-panel>
+            <x-admin-locale-panel code="bn" class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+                    <flux:field class="sm:col-span-2">
+                        <flux:label badge="bn">About text<x-field-hint text="Blank uses the hero tagline." /></flux:label>
+                        <flux:textarea wire:model="settings.theme_portfolio_footer_about_bn" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="bn">Quick links heading</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_links_title_bn" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="bn">Social links heading</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_elsewhere_title_bn" />
+                    </flux:field>
+                    <flux:field class="sm:col-span-2">
+                        <flux:label badge="bn">Copyright line<x-field-hint text="{year} and {name} are filled in automatically." /></flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_copyright_bn" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label badge="bn">Back-to-top label</flux:label>
+                        <flux:input wire:model="settings.theme_portfolio_footer_top_label_bn" />
+                    </flux:field>
+            </x-admin-locale-panel>
         </div>
     </x-admin-collapse-section>
 </div>

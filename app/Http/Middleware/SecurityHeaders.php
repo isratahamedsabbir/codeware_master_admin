@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SiteEditor;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -23,7 +24,14 @@ class SecurityHeaders
         $headers = $response->headers;
 
         $headers->set('X-Content-Type-Options', 'nosniff');
-        $headers->set('X-Frame-Options', 'SAMEORIGIN');
+        // The panel's editor screen is framed by the storefront's on-site editor
+        // (a different host), so it alone drops X-Frame-Options; its CSP
+        // frame-ancestors below names the site instead.
+        if ($request->routeIs('admin.theme-settings.editor', 'admin.site-editor.media-picker')) {
+            $headers->remove('X-Frame-Options');
+        } else {
+            $headers->set('X-Frame-Options', 'SAMEORIGIN');
+        }
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', config('security.headers.permissions_policy'));
 
@@ -88,6 +96,23 @@ class SecurityHeaders
         );
     }
 
+    /**
+     * The site and panel origins, which frame each other for the on-site editor
+     * (App\Support\SiteEditor): the storefront frames the panel's editor screen.
+     *
+     * @return array<int, string>
+     */
+    private function siteEditorOrigins(): array
+    {
+        $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
+        $admin = config('app.admin_host');
+
+        return array_values(array_filter([
+            SiteEditor::origin((string) config('app.url')),
+            is_string($admin) && $admin !== '' ? $scheme.'://'.$admin : null,
+        ]));
+    }
+
     private function policy(string $nonce): string
     {
         $cfg = config('security.csp');
@@ -104,8 +129,8 @@ class SecurityHeaders
             'img-src' => ["'self'", 'data:', 'blob:', 'https:'],
             'media-src' => ["'self'", 'blob:', 'https:'],
             'connect-src' => ["'self'", ...$ws, ...$cfg['connect_src'], ...$dev],
-            'frame-src' => ["'self'", ...$cfg['frame_src']],
-            'frame-ancestors' => ["'self'"],
+            'frame-src' => ["'self'", ...$this->siteEditorOrigins(), ...$cfg['frame_src']],
+            'frame-ancestors' => ["'self'", ...$this->siteEditorOrigins()],
             'object-src' => ["'none'"],
             'base-uri' => ["'self'"],
             'form-action' => ["'self'"],

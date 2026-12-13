@@ -103,6 +103,30 @@ class PortfolioProfile
     }
 
     /**
+     * The footer's own words. Each falls back to the shipped copy, so an owner who
+     * never touches them gets the footer the theme was designed with. `{year}` and
+     * `{name}` in the copyright line are replaced on the way out.
+     *
+     * @return array{about: ?string, copyright: string, links_title: string, elsewhere_title: string, top_label: string}
+     */
+    public static function footer(string $siteName): array
+    {
+        $copyright = self::localized('theme_portfolio_footer_copyright')
+            ?: '© {year} {name}. '.__('All rights reserved.');
+
+        return [
+            'about' => self::localized('theme_portfolio_footer_about') ?: static::hero()['tagline'],
+            'copyright' => strtr($copyright, [
+                '{year}' => (string) now()->setTimezone(display_timezone())->year,
+                '{name}' => $siteName,
+            ]),
+            'links_title' => self::localized('theme_portfolio_footer_links_title') ?: __('Quick Links'),
+            'elsewhere_title' => self::localized('theme_portfolio_footer_elsewhere_title') ?: 'Elsewhere',
+            'top_label' => self::localized('theme_portfolio_footer_top_label') ?: __('Back to top'),
+        ];
+    }
+
+    /**
      * The hero's trust strip: a value and the label that gives it meaning.
      *
      * "5+" on its own is noise; "5+ Years shipping" is a claim a reader can weigh.
@@ -116,6 +140,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_stats', 'value')
             ->map(fn (array $row) => [
                 'value' => $row['value'],
+                '_i' => $row['_i'],
                 'label' => $row['label'] ?? '',
             ])
             // Both halves are required: "5+" alone is noise, and a bare label with
@@ -134,6 +159,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_education', 'title')
             ->map(fn (array $row) => [
                 'degree' => $row['title'],
+                '_i' => $row['_i'],
                 'school' => $row['description'] ?? '',
                 'period' => $row['period'] ?? '',
             ])
@@ -150,6 +176,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_certifications', 'title')
             ->map(fn (array $row) => [
                 'title' => $row['title'],
+                '_i' => $row['_i'],
                 'issuer' => $row['description'] ?? '',
                 'date' => $row['period'] ?? '',
             ])
@@ -177,6 +204,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_projects', 'title')
             ->map(fn (array $row) => [
                 'title' => $row['title'],
+                '_i' => $row['_i'],
                 'description' => $row['description'] ?? '',
                 'icon' => $row['icon'] ?? '',
                 'tech' => static::splitList($row['tech'] ?? ''),
@@ -198,6 +226,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_experiences', 'role')
             ->map(fn (array $row) => [
                 'role' => $row['role'],
+                '_i' => $row['_i'],
                 'company' => $row['company'] ?? '',
                 'period' => $row['period'] ?? '',
                 'description' => $row['description'] ?? '',
@@ -224,6 +253,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_skills', 'name')
             ->map(fn (array $row) => [
                 'name' => $row['name'],
+                '_i' => $row['_i'],
                 'group' => $row['group'] ?? '',
                 'icon' => $row['icon'] ?? '',
                 'description' => $row['description'] ?? '',
@@ -233,6 +263,7 @@ class PortfolioProfile
             ->map(fn (Collection $skills) => $skills
                 ->map(fn (array $skill) => [
                     'name' => $skill['name'],
+                    '_i' => $skill['_i'],
                     'icon' => $skill['icon'],
                     'description' => $skill['description'],
                 ])
@@ -254,6 +285,7 @@ class PortfolioProfile
         return static::rows('theme_portfolio_testimonials', 'quote')
             ->map(fn (array $row) => [
                 'quote' => $row['quote'],
+                '_i' => $row['_i'],
                 'name' => $row['name'] ?? '',
                 'role' => $row['role'] ?? '',
                 'rating' => static::rating($row['rating'] ?? ''),
@@ -313,7 +345,10 @@ class PortfolioProfile
      */
     private static function rows(string $key, string $identity): Collection
     {
+        // `_i` is the row's position in the saved list, kept through the blank-row
+        // filter below so the on-site editor can write a change to the right row.
         return collect(ThemeSettings::rows(self::SLUG, $key, $identity))
+            ->map(fn (array $row, int $i) => $row + ['_i' => $i])
             // The identity field is the row's own claim — a stat without a value,
             // a service without a title. A row with only its supporting fields
             // filled in has nothing to show, so it is not a row.

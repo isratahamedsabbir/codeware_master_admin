@@ -102,9 +102,10 @@ it('reads the trust strip, which is stored as value/label rather than a title', 
         ['value' => '40+', 'label' => 'Projects delivered'],
     ]);
 
+    // `_i` is the row's saved position, which the on-site editor writes back to.
     expect(PortfolioProfile::stats()->all())->toBe([
-        ['value' => '5+', 'label' => 'Years shipping'],
-        ['value' => '40+', 'label' => 'Projects delivered'],
+        ['value' => '5+', '_i' => 0, 'label' => 'Years shipping'],
+        ['value' => '40+', '_i' => 1, 'label' => 'Projects delivered'],
     ]);
 
     $this->get('/')

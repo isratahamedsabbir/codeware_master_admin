@@ -91,6 +91,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // the public API resolves its locale from the ?locale= query parameter instead.
         $middleware->appendToGroup('web', SetLocale::class);
 
+        // The on-site editor bar, for storefront pages in an editing session.
+        $middleware->appendToGroup('web', \App\Http\Middleware\InjectSiteEditor::class);
+
         // Security headers + CSP (report-only by default — see config/security.php).
         $middleware->appendToGroup('web', SecurityHeaders::class);
         $middleware->appendToGroup('api', SecurityHeaders::class);

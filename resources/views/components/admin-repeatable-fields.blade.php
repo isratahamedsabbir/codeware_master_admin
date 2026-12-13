@@ -54,6 +54,15 @@
      * card's own fields stack, so each input gets the card's full width.
      */
     'columns' => 1,
+    /**
+     * Edit each row in a modal instead of inline. The list shows one compact line
+     * per row (its first filled field, plus a second for context) with edit /
+     * reorder / remove buttons; "edit" opens the row's fields in a dialog. Suits
+     * long rows (projects, experience) that would otherwise stretch the page.
+     * The fields stay bound to the same `repeaters.{key}.{i}.{field}` paths, so
+     * saving is unchanged.
+     */
+    'modal' => false,
 ])
 
 <div class="space-y-3">
@@ -89,6 +98,99 @@
                 <code class="font-mono">theme.json</code>.
             </p>
         </div>
+    @else
+    @if ($modal)
+    @php $modalBase = 'repeater-'.$settingKey; @endphp
+    <div class="space-y-2">
+        @forelse ($rows as $i => $row)
+            @php
+                $filled = collect($fields)->map(fn ($f) => ($f['type'] ?? 'text') === 'media' ? null : trim((string) ($row[$f['name']] ?? '')))->filter()->values();
+                $titleText = $filled->get(0) ?: ($name.' '.($i + 1));
+                $subText = $filled->get(1);
+            @endphp
+            <div wire:key="repeater-row-{{ $settingKey }}-{{ $i }}"
+                class="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-800/40">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-zinc-100 font-mono text-[11px] font-semibold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300">{{ $i + 1 }}</span>
+                <button type="button" x-on:click="$flux.modal('{{ $modalBase }}-{{ $i }}').show()" class="min-w-0 flex-1 cursor-pointer text-left">
+                    <span class="block truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{{ \Illuminate\Support\Str::limit($titleText, 70) }}</span>
+                    @if ($subText)
+                        <span class="block truncate text-xs text-zinc-400">{{ \Illuminate\Support\Str::limit($subText, 90) }}</span>
+                    @endif
+                </button>
+                <div class="flex items-center gap-1">
+                    <button type="button" wire:click="moveRepeaterRow('{{ $settingKey }}', {{ $i }}, 'up')" @disabled($i === 0)
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-zinc-700" aria-label="Move up">
+                        <flux:icon.arrow-up class="size-3.5" />
+                    </button>
+                    <button type="button" wire:click="moveRepeaterRow('{{ $settingKey }}', {{ $i }}, 'down')" @disabled($i === $count - 1)
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-zinc-700" aria-label="Move down">
+                        <flux:icon.arrow-down class="size-3.5" />
+                    </button>
+                    <button type="button" x-on:click="$flux.modal('{{ $modalBase }}-{{ $i }}').show()"
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700" aria-label="Edit">
+                        <flux:icon.pencil-square class="size-3.5" />
+                    </button>
+                    <button type="button" wire:click="removeRepeaterRow('{{ $settingKey }}', {{ $i }})" wire:confirm="Remove this row?"
+                        class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-zinc-400 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-500/10" aria-label="Remove row">
+                        <flux:icon.trash class="size-3.5" />
+                    </button>
+                </div>
+
+                <flux:modal name="{{ $modalBase }}-{{ $i }}" class="w-full max-w-2xl" wire:key="repeater-modal-{{ $settingKey }}-{{ $i }}">
+                    <div class="space-y-5">
+                        <div>
+                            <flux:heading size="lg">{{ $name }} {{ $i + 1 }}</flux:heading>
+                            <flux:text class="mt-1">Changes are kept when you press Save Changes on the page.</flux:text>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @foreach ($fields as $field)
+                                @php
+                                    $fname = $field['name'];
+                                    $ftype = $field['type'] ?? 'text';
+                                    $fwide = $ftype === 'textarea' || $ftype === 'media' || ($field['wide'] ?? false);
+                                @endphp
+                                <div class="{{ $fwide ? 'sm:col-span-2' : '' }}">
+                                    <flux:label>{{ $field['label'] }}</flux:label>
+                                    @if ($ftype === 'textarea')
+                                        <flux:textarea wire:model="repeaters.{{ $settingKey }}.{{ $i }}.{{ $fname }}" class="h-24 resize-none" placeholder="{{ $field['placeholder'] ?? '' }}" />
+                                    @elseif ($ftype === 'media')
+                                        <x-media-picker
+                                            model="repeaters.{{ $settingKey }}.{{ $i }}.{{ $fname }}"
+                                            label="{{ $field['pickerLabel'] ?? $field['label'] }}"
+                                            @if (! empty($field['sizeHint'])) size-hint="{{ $field['sizeHint'] }}" @endif
+                                            :only-images="$field['onlyImages'] ?? true"
+                                            :maxSizeMb="$field['maxSizeMb'] ?? 2"
+                                            compact />
+                                    @else
+                                        <flux:input wire:model="repeaters.{{ $settingKey }}.{{ $i }}.{{ $fname }}" placeholder="{{ $field['placeholder'] ?? '' }}" />
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="flex justify-end">
+                            <flux:modal.close><flux:button variant="primary" type="button">Done</flux:button></flux:modal.close>
+                        </div>
+                    </div>
+                </flux:modal>
+            </div>
+        @empty
+            <div class="rounded-lg border border-dashed border-zinc-200 py-8 text-center dark:border-zinc-700">
+                <p class="text-sm font-medium text-zinc-500 dark:text-zinc-300">{{ $emptyTitle }}</p>
+                @if ($emptyHint)
+                    <p class="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{{ $emptyHint }}</p>
+                @endif
+            </div>
+        @endforelse
+    </div>
+
+    <flux:button type="button" size="sm" variant="outline" icon="plus"
+        x-on:click="$wire.addRepeaterRow('{{ $settingKey }}', {{ json_encode(array_column($fields, 'name')) }}).then(() => $nextTick(() => $flux.modal('{{ $modalBase }}-{{ $count }}').show()))"
+        :disabled="$count >= $max"
+        :tooltip="$addLabel" :aria-label="$addLabel"
+        class="w-full" />
+    @if ($count >= $max)
+        <p class="text-[11px] text-zinc-400">Up to {{ $max }} rows.</p>
+    @endif
     @else
     <div class="{{ $columns === 2 && $count > 0 ? 'grid gap-2.5 md:grid-cols-2' : 'space-y-2.5' }}">
         @forelse ($rows as $i => $row)
@@ -186,5 +288,6 @@
     @if ($count >= $max)
         <p class="text-[11px] text-zinc-400">Up to {{ $max }} rows.</p>
     @endif
-    @endif
+    @endif {{-- modal --}}
+    @endif {{-- rows === null --}}
 </div>
