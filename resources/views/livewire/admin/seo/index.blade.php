@@ -4,7 +4,7 @@
     <x-admin-section-card icon="magnifying-glass" title="Search Engine (SEO) Settings"
         icon-color="bg-sky-500/10 text-sky-600" body-class="px-6 py-5"
         description="What search engines show in results, and what appears when your site is shared on social media."
-        collapsible :collapsed="true">
+        collapsible :collapsed="false">
 
         {{-- These are the fallbacks every page without its own SEO copy inherits,
              and they are read in the reader's language: a Bengali visitor is

@@ -69,7 +69,7 @@
          page; the header still shows what it is and expands in one click. --}}
     <x-admin-section-card plain header-border="border-zinc-100" icon="swatch" title="Site Design"
         description="Preview each installed theme, pick one and press Save on its card to make it live."
-        collapsible :collapsed="true">
+        collapsible :collapsed="false">
 
         {{-- This card is where a theme is chosen and installed, so the question it
              draws is "how do I add one" — answered by the guide's creation
@@ -515,7 +515,7 @@
          flipping that switch does not also fold the card it sits in. --}}
     <x-admin-section-card plain header-border="border-zinc-100" icon="chat-bubble-left-right" title="Live Chat Widget"
         description="The support chat bubble on the public site. Visitors verify with an email code before chatting."
-        collapsible :collapsed="true">
+        collapsible :collapsed="false">
 
         <x-slot:actions>
             <flux:switch wire:model.live="settings.chat_widget_enabled" aria-label="Enable Live Chat" title="Enable Live Chat" />
@@ -647,7 +647,7 @@
          (App\Support\ContactButtons), so nothing typed here is ever used as a URL. --}}
     <x-admin-section-card plain header-border="border-zinc-100" icon="phone" title="Chat Buttons"
         description="Floating WhatsApp, Messenger, Telegram, Viber, call and email buttons on the public site. Fill in only the ones you use."
-        collapsible :collapsed="true">
+        collapsible :collapsed="false">
 
         <x-slot:actions>
             <flux:switch wire:model.live="settings.contact_buttons_enabled" aria-label="Show chat buttons" title="Show chat buttons" />
@@ -724,7 +724,7 @@
     {{-- ── Popup (announcement) ────────────────────────────────────────────── --}}
     <x-admin-section-card plain header-border="border-zinc-100" icon="megaphone" title="Popup"
         description="A one-time announcement popup for visitors: it appears on their first visit and, once closed, never bothers them again."
-        collapsible :collapsed="true">
+        collapsible :collapsed="false">
 
         <x-slot:actions>
             <flux:switch wire:model.live="settings.popup_enabled" aria-label="Show Announcement Popup" title="Show Announcement Popup" />

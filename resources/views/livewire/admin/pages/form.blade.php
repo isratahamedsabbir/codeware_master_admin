@@ -45,7 +45,7 @@
 
         {{-- ── Constant ── --}}
         <x-admin-section-card variant="postbox" persist-key="page-constant" title="Constant"
-            description="Freeform key/value pairs — custom flags or extra content." :collapsed="true">
+            description="Freeform key/value pairs — custom flags or extra content." :collapsed="false">
             <x-slot:titleActions>
                 {{-- Points into the Developer Guide rather than opening a copy of
                      it. This modal restated what the guide says about page
@@ -76,7 +76,7 @@
 
         @if ($pageId)
             <x-admin-section-card variant="postbox" persist-key="page-revisions" title="Revisions ({{ $revisionCount }})"
-                description="Every time this page's content or layout is saved or published, a version is kept here — newest first. Restoring one is itself recorded as a new version." :collapsed="true">
+                description="Every time this page's content or layout is saved or published, a version is kept here — newest first. Restoring one is itself recorded as a new version." :collapsed="false">
                 @forelse ($revisions as $revision)
                     <div wire:key="revision-{{ $revision->id }}" class="flex items-center justify-between gap-3 py-2 border-b border-zinc-100 last:border-0">
                         <div class="min-w-0">

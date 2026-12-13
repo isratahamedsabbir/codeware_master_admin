@@ -23,7 +23,7 @@
     {{-- Cards --}}
     <x-admin-section-card variant="postbox" persist-key="cms-cards" title="Cards"
         description="Repeatable image/title/description tiles for this section."
-        :collapsed="true">
+        :collapsed="false">
         <x-slot:titleActions>
             {{-- Into the Developer Guide rather than a copy of it. This modal said
                  a file constant "resolves to" its public URL when the picker
@@ -96,7 +96,7 @@
 
     {{-- Constant --}}
     <x-admin-section-card variant="postbox" persist-key="cms-constant" title="Constant"
-        description="Freeform key/value pairs — SEO tags, custom flags, or extra content." :collapsed="true">
+        description="Freeform key/value pairs — SEO tags, custom flags, or extra content." :collapsed="false">
         <x-slot:titleActions>
             {{-- Into the Developer Guide rather than a copy of it — this modal
                  carried the same stale "resolves to its public URL" claim and

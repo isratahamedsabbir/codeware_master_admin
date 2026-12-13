@@ -16,7 +16,7 @@
                       header and exposes `locale` to the content, so a field per language can
                       sit in <x-admin-locale-panel :code="'bn'"> (x-show="locale === 'bn'")
 --}}
-@props(['title', 'description' => null, 'icon' => 'rectangle-group', 'badge' => null, 'open' => false, 'locales' => []])
+@props(['title', 'description' => null, 'icon' => 'rectangle-group', 'badge' => null, 'open' => true, 'locales' => []])
 
 {{-- `validation-failed` is dispatched by a form whose save was refused: a card holding
      an error message opens, so the message is never hidden inside a folded card. --}}

@@ -170,7 +170,7 @@
         @if (\App\Support\Features::settingAvailable('additional_data_products_enabled') && \App\Models\Setting::productAdditionalDataEnabled())
             <x-admin-section-card variant="postbox" persist-key="product-additional-data" title="Additional Data"
                 description="Short description, rich-text description and specification for this product."
-                :collapsed="true">
+                :collapsed="false">
             <x-admin-locale-tabs>
                 @foreach (\App\Support\Locale::translatable() as $language)
                     <x-admin-locale-panel :code="$language->code" class="space-y-3">
@@ -207,7 +207,7 @@
         @if (\App\Support\Features::enabled('attributes'))
         <x-admin-section-card variant="postbox" persist-key="product-variations" title="Variations"
             description="Pick which attributes apply to this product, then check the values that matter (e.g. Color: Red, Blue + Size: Small) — a card for every combination appears automatically, each optionally overriding the base price/stock."
-            :collapsed="true">
+            :collapsed="false">
 
             {{-- Which attributes apply to this product --}}
             <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 mb-3">
@@ -354,7 +354,7 @@
         {{-- FAQ --}}
         <x-admin-section-card variant="postbox" persist-key="product-faq" title="FAQ"
             description="Product-specific questions and answers, shown in a FAQ section on the product page."
-            :collapsed="true">
+            :collapsed="false">
 
             <div class="space-y-3">
                 @forelse ($faqs as $i => $row)
@@ -493,7 +493,7 @@
             {{-- Brand — hidden while the 'brands' feature is off --}}
             @if (\App\Support\Features::enabled('brands'))
             <x-admin-section-card variant="postbox" persist-key="product-brand" title="Brand"
-                description="Optional — which brand this product belongs to." :collapsed="true">
+                description="Optional — which brand this product belongs to." :collapsed="false">
                 <select wire:model="brand_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="">No brand</option>
                     @foreach ($this->productBrands as $brand)
@@ -514,7 +514,7 @@
             {{-- Vendor — hidden entirely while the 'vendor' role is deactivated --}}
             @if ($this->vendorRoleActive)
                 <x-admin-section-card variant="postbox" persist-key="product-vendor" title="Vendor"
-                    description="Optional — which vendor supplies this product." :collapsed="true">
+                    description="Optional — which vendor supplies this product." :collapsed="false">
                     <select wire:model="vendor_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                         <option value="">No vendor</option>
                         @foreach ($this->productVendors as $vendor)
@@ -535,7 +535,7 @@
             {{-- Tags — product-typed and post-typed pools, no legacy (App\Models\Tag) --}}
             @if (\App\Support\Features::enabled('tags'))
             <x-admin-section-card variant="postbox" persist-key="product-tags" title="Tags"
-                description="Label this product for filtering and search." :collapsed="true">
+                description="Label this product for filtering and search." :collapsed="false">
                 <div
                     x-data="{
                         tagIds: @entangle('tag_ids'),
@@ -630,7 +630,7 @@
 
             {{-- Related Products — tag-style search picker over every other product --}}
             <x-admin-section-card variant="postbox" persist-key="product-related" title="Related Products"
-                description="Products shown alongside this one — pick them the same way as tags." :collapsed="true">
+                description="Products shown alongside this one — pick them the same way as tags." :collapsed="false">
                 <div
                     x-data="{
                         relatedIds: @entangle('related_product_ids'),
@@ -720,7 +720,7 @@
 
             {{-- Gallery --}}
             <x-admin-section-card variant="postbox" persist-key="product-gallery" title="Gallery"
-                description="Extra product photos, shown on the product page. Drag to reorder." :collapsed="true">
+                description="Extra product photos, shown on the product page. Drag to reorder." :collapsed="false">
                 <div
                     x-data="{
                         pickerId: @js($galleryPickerId),

@@ -79,7 +79,7 @@
         @if (\App\Support\Features::settingAvailable('additional_data_posts_enabled') && \App\Models\Setting::postAdditionalDataEnabled())
             <x-admin-section-card variant="postbox" persist-key="post-additional-data" title="Additional Data"
                 description="Short summary for blog listings, plus optional rich-text content for the post page. The full post body is built separately in the page builder."
-                :collapsed="true">
+                :collapsed="false">
                 <x-admin-locale-tabs>
                     @foreach (\App\Support\Locale::translatable() as $language)
                         <x-admin-locale-panel :code="$language->code" class="space-y-3">

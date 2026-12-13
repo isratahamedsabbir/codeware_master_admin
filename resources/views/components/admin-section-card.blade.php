@@ -13,7 +13,7 @@
     // default, so every other admin screen keeps its full framing.
     'plain' => false,
     'collapsible' => null,
-    'collapsed' => true,
+    'collapsed' => false,
     // 'default' = icon + description header; 'postbox' = WordPress-style metabox
     // (bordered title bar with the description under the title, collapsible unless
     // :collapsible="false" is passed).

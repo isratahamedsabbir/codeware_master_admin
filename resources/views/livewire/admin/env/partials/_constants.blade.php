@@ -2,7 +2,7 @@
             <div class="max-w-[1600px] space-y-5">
                 <x-admin-section-card header-border="border-zinc-100" icon="variable" title="Constant"
                     description="Freeform key/value pairs, available site-wide — not tied to any page or CMS section."
-                    collapsible :collapsed="true">
+                    collapsible :collapsed="false">
                     <x-slot:titleActions>
                         {{-- Points into the Developer Guide rather than opening a copy of
                              it. Everything this button used to explain - what a constant
