@@ -410,6 +410,13 @@
                                     class="text-[10px] text-zinc-400">Preparing…</span>
                             </button>
 
+                            <button type="button" wire:click="resetTheme('{{ $slug }}')"
+                                wire:confirm="Reset this theme to its default settings? Everything you saved in its Theme Settings and Page Settings is replaced."
+                                wire:loading.attr="disabled" wire:target="resetTheme('{{ $slug }}')"
+                                class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                                <flux:icon.arrow-path class="size-4 shrink-0 text-zinc-400" />
+                                <span class="flex-1">Reset to default</span>
+                            </button>
                             {{-- Delete, and the reason when there isn't one. Both come from
                                  Themes::undeletableBecause(), the same call deleteTheme()
                                  refuses on, so the menu cannot offer an action the server

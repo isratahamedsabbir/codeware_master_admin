@@ -1066,6 +1066,32 @@ class Index extends Component
     }
 
     /**
+     * Resets a theme to the settings it ships with: its theme.json defaults are
+     * copied over everything the owner saved (storage/themes/{slug}.json).
+     * `$slug` comes off the wire, so it is checked against the installed themes
+     * first, like downloadTheme() and deleteTheme().
+     */
+    public function resetTheme(string $slug): void
+    {
+        if (! Themes::isInstalled($slug)) {
+            $this->dispatch('notify', message: 'That theme is not installed.', type: 'error');
+
+            return;
+        }
+
+        if (! ThemeSettings::resetToDefaults($slug)) {
+            $this->dispatch('notify', message: 'The theme could not be reset — storage/themes is not writable.', type: 'error');
+
+            return;
+        }
+
+        AdminActivity::log('updated', "Theme \"{$slug}\" reset to its default settings");
+
+        // Reloaded so the open forms show the defaults instead of the old values.
+        session()->flash('success', 'Theme reset to its default settings.');
+        $this->redirectRoute('admin.theme-settings');
+    }
+    /**
      * Opens the confirmation for one theme, carrying the reason it cannot be
      * deleted along so the modal can explain a greyed-out Delete rather than the
      * owner having to work out why nothing happened.

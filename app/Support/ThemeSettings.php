@@ -363,6 +363,31 @@ class ThemeSettings
     }
 
     /**
+     * Put the theme back to what it ships with: whatever the owner saved is thrown
+     * away and the settings in theme.json are copied into the saved-values file
+     * (storage/themes/{slug}.json) in its place. Unlike moveToSaved() it
+     * overwrites an existing saved file.
+     */
+    public static function resetToDefaults(string $slug): bool
+    {
+        $overlay = static::overlayFile($slug);
+
+        if ($overlay === null || (is_file($overlay) && ! is_writable($overlay))) {
+            return false;
+        }
+
+        $settings = array_diff_key(static::readDefaults($slug), array_flip(self::MANIFEST_KEYS));
+
+        if (is_file($overlay) && ! @unlink($overlay)) {
+            return false;
+        }
+
+        static::forget($slug);
+
+        // A theme whose theme.json holds no settings is already at its defaults.
+        return $settings === [] || static::writeSaved($slug, $settings);
+    }
+    /**
      * The whole theme as one theme.json — defaults and saved values merged — for
      * the zip a downloaded theme is packed into, so it installs with its settings.
      */
