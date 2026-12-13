@@ -33,7 +33,6 @@ class Features
         'vouchers' => 'Gift Vouchers',
         'pages' => 'Pages',
         'cms' => 'CMS',
-        'builder' => 'Builder (drag-and-drop page designs)',
         'media-library' => 'Media Library',
         'file-manager' => 'File Manager',
         'chat' => 'Chat',
@@ -67,7 +66,6 @@ class Features
      */
     public const DEFAULT_ENABLED = [
         'attributes',
-        'builder',
         'blog',
         'pages',
         'media-library',
@@ -110,7 +108,6 @@ class Features
         'discounts' => 'products',
         'flash-deals' => 'products',
         'cms' => 'pages',
-        'builder' => 'pages',
         'password-generator' => 'advance',
         'json-formatter' => 'advance',
         'text-cleaner' => 'advance',

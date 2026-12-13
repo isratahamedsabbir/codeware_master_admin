@@ -129,7 +129,6 @@ class AdminMenuSeeder extends Seeder
             ['Applications', 'clipboard-document-check', 'admin.career-applications'],
         ]);
 
-        $this->standalone('Builder', 'paint-brush', 'admin.builders', 20);
         $this->standalone('Pages', 'document', 'admin.pages', 21);
 
         // No Portfolio group: projects, experience, skills and testimonials are

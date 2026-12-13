@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\BuilderAssetController;
 use App\Http\Controllers\Admin\CategoryExportController;
 use App\Http\Controllers\Admin\ChunkedUploadController;
 use App\Http\Controllers\Admin\ContactExportController;
@@ -37,7 +36,6 @@ use App\Livewire\Admin\Advance\Robots;
 use App\Livewire\Admin\Advance\Sitemap;
 use App\Livewire\Admin\Advance\TextCleaner;
 use App\Livewire\Admin\Auth\Login;
-use App\Livewire\Admin\Builders\Editor;
 use App\Livewire\Admin\Careers\Applications;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\DeveloperGuide;
@@ -144,11 +142,6 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::get('/pages/create', App\Livewire\Admin\Pages\Form::class)->name('pages.create');
         Route::get('/pages/{id}/edit', App\Livewire\Admin\Pages\Form::class)->name('pages.edit');
 
-        Route::middleware('feature:builder')->group(function () {
-            Route::post('/builders/assets', [BuilderAssetController::class, 'store'])->name('builders.assets');
-            Route::get('/builders/{id}/edit', Editor::class)->name('builders.edit');
-            Route::get('/builders', App\Livewire\Admin\Builders\Index::class)->name('builders');
-        });
     });
 
     // CMS — freeform titles/descriptions/buttons/cards/images sections, always scoped

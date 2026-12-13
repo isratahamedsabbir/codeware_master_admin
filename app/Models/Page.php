@@ -37,7 +37,7 @@ class Page extends Model
         'user_id', 'title', 'slug', 'content', 'description', 'puck_data', 'status',
         'template', 'type', 'product_id', 'post_id', 'service_id', 'category_id', 'sort_order', 'seo_page_id', 'seo_title', 'seo_description',
         'og_image', 'og_title', 'og_description',
-        'twitter_title', 'twitter_description', 'twitter_image', 'no_index', 'no_follow', 'custom_code_id', 'builder_id',
+        'twitter_title', 'twitter_description', 'twitter_image', 'no_index', 'no_follow', 'custom_code_id',
         'canonical_base', 'canonical_slug', 'constant',
     ];
 

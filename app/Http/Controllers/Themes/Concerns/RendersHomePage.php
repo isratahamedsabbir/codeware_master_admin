@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Themes\Concerns;
 
 use App\Models\Advertisement;
-use App\Models\BuilderDesign;
 use App\Models\CmsSection;
 use App\Support\Features;
 use App\Support\Frontend;
@@ -38,14 +37,6 @@ trait RendersHomePage
         // theme, not the class's own.
         $theme = Themes::active();
         $seoPage = Themes::manifest($theme)['groups'] !== null ? ThemeSettings::groupSeoPage($theme, 'home') : null;
-
-        // Pages → Home → Builder: a design picked on the home page is the site root,
-        // whether or not the theme has a home template of its own. With none picked
-        // the theme's template is shown, and with neither this is a 404 (the
-        // `theme` guard and Themes::viewOrFail() both enforce that).
-        if (Features::enabled('builder') && $homePage?->builder_id && ($design = BuilderDesign::find($homePage->builder_id))) {
-            return view('builders.show', ['design' => $design]);
-        }
 
         return $this->view('index', [
             'seoPage' => $seoPage,

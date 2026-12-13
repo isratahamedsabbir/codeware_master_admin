@@ -101,7 +101,6 @@ class MenuItem extends Model
         'admin.bookings' => 'services',
         'admin.advertisements' => 'advertisements',
         'admin.pages' => 'pages',
-        'admin.builders' => 'builder',
         'admin.cms' => 'cms',
         'admin.media-library' => 'media-library',
         'admin.file-manager' => 'file-manager',
