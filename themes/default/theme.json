@@ -18,9 +18,13 @@
         "home": {
             "label": "Home",
             "intro": {
-                "heading": "",
-                "text": ""
-            }
+                "heading": "wellcome Admin",
+                "text": "",
+                "heading_bn": "",
+                "text_bn": ""
+            },
+            "seo": 11,
+            "builder": ""
         }
     }
 }

@@ -14,17 +14,20 @@
     "pages": {
         "home": {
             "label": "Home",
-            "name": "Sabbir Hossain",
+            "name": "Sabbir  Ahamed",
             "photo": "",
             "hero": {
                 "title": "Full Stack Developer",
-                "tagline": "I build Laravel applications and the storefronts that talk to them — admin panels, REST APIs, and WordPress or WooCommerce work on top."
+                "tagline": "I build Laravel applications and the storefronts that talk to them — admin panels, REST APIs, and WordPress or WooCommerce work on top.",
+                "title_bn": "",
+                "tagline_bn": ""
             },
             "location": "Dhaka, Bangladesh",
             "availability": "Available for new projects",
             "resume": {
                 "url": "",
-                "label": "Download CV"
+                "label": "Download CV",
+                "label_bn": ""
             },
             "stats": [
                 {
@@ -36,8 +39,12 @@
                     "label": "Projects delivered"
                 },
                 {
-                    "value": "3",
-                    "label": "CMS & store migrations"
+                    "value": "0+",
+                    "label": "New stat"
+                },
+                {
+                    "value": "0+",
+                    "label": "New stat"
                 }
             ],
             "projects": [
@@ -80,6 +87,27 @@
                     "link": "",
                     "repo": "",
                     "image": ""
+                },
+                {
+                    "title": "New project",
+                    "icon": "🚀",
+                    "description": "Describe the problem it solved and your part in it.",
+                    "tech": "Laravel, MySQL",
+                    "stats": "In progress"
+                },
+                {
+                    "title": "New project",
+                    "icon": "🚀",
+                    "description": "Describe the problem it solved and your part in it.",
+                    "tech": "Laravel, MySQL, New tag",
+                    "stats": "In progress"
+                },
+                {
+                    "title": "New project",
+                    "icon": "🚀",
+                    "description": "Describe the problem it solved and your part in it.",
+                    "tech": "Laravel, MySQL",
+                    "stats": "In progress"
                 }
             ],
             "experiences": [
@@ -100,6 +128,18 @@
                     "company": "",
                     "period": "2020 — 2021",
                     "description": "Store builds, plugin work and migrations for small retailers — usually taking a site that had grown one plugin at a time and giving it a shape it could keep growing in."
+                },
+                {
+                    "role": "New role",
+                    "company": "Company name",
+                    "period": "2024 — Present",
+                    "description": "What you owned, and what it changed."
+                },
+                {
+                    "role": "New role",
+                    "company": "Company name",
+                    "period": "2024 — Present",
+                    "description": "What you owned, and what it changed."
                 }
             ],
             "skills": [
@@ -208,7 +248,7 @@
             ],
             "testimonials": [
                 {
-                    "quote": "Replace this with a real quote: what the client said about the work, in their own words. One or two sentences is plenty.",
+                    "quote": "Replace this with a real quote: what the client said about the work, in their own words. One or two sentences is plenty?.",
                     "name": "Client name",
                     "role": "Their role, Company",
                     "rating": "5"
@@ -236,6 +276,11 @@
                     "title": "Higher Secondary, Science",
                     "period": "2014 — 2016",
                     "description": "Example College"
+                },
+                {
+                    "title": "Degree / Qualification",
+                    "period": "2020 — 2024",
+                    "description": "Institution name"
                 }
             ],
             "certifications": [
@@ -249,7 +294,10 @@
                     "period": "2023",
                     "description": "Meta"
                 }
-            ]
+            ],
+            "name_bn": "",
+            "location_bn": "",
+            "availability_bn": ""
         }
     }
 }
