@@ -38,13 +38,29 @@
         <h3 class="mb-2 px-2 text-lg font-medium leading-tight text-gray-800">
             <a href="{{ $url }}" class="line-clamp-2 transition-colors hover:text-[var(--me-accent)]">{{ $product->name }}</a>
         </h3>
-        <div class="mt-1 flex items-center justify-center gap-3">
-            @if ($discount)
-                <span class="text-base text-gray-400 line-through">{{ format_money($product->price) }}</span>
-                <span class="text-xl font-bold" style="color: var(--me-accent)">{{ format_money($discount) }}</span>
-            @else
-                <span class="text-xl font-bold" style="color: var(--me-accent)">{{ format_money($product->price) }}</span>
+        {{-- With options the price follows the combination picked in the card (`variant-selected`). --}}
+        <div class="mt-1 flex items-center justify-center gap-3"
+            x-data="{ p: null, d: null }"
+            @if ($hasVariations ?? $product->hasVisibleVariations())
+                @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) { p = $event.detail.priceLabel; d = $event.detail.discountLabel; }"
             @endif
+        >
+            <template x-if="p !== null">
+                <span class="contents">
+                    <span x-show="d" class="text-base text-gray-400 line-through" x-text="p"></span>
+                    <span class="text-xl font-bold" style="color: var(--me-accent)" x-text="d || p"></span>
+                </span>
+            </template>
+            <template x-if="p === null">
+                <span class="contents">
+                    @if ($discount)
+                        <span class="text-base text-gray-400 line-through">{{ format_money($product->price) }}</span>
+                        <span class="text-xl font-bold" style="color: var(--me-accent)">{{ format_money($discount) }}</span>
+                    @else
+                        <span class="text-xl font-bold" style="color: var(--me-accent)">{{ format_money($product->price) }}</span>
+                    @endif
+                </span>
+            </template>
         </div>
         <div class="mt-4 w-full border-t border-gray-100 pt-3">
             <livewire:frontend.add-to-cart-button

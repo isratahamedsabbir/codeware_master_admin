@@ -75,13 +75,38 @@
             </a>
         </h3>
 
-        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5">
-            @if ($discount)
-                <span class="text-base font-bold text-sf-price">{{ $money($discount) }}</span>
-                <span class="text-xs text-zinc-400 line-through">{{ $money($product->price) }}</span>
-            @else
-                <span class="text-base font-bold text-sf-price">{{ $money($product->price) }}</span>
+        {{-- With options the price follows the combination picked in the card: the picker
+             announces `variant-selected` (this product's id) and p/d hold its price labels. --}}
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5"
+            x-data="{
+                p: null,
+                d: null,
+                money(text) {
+                    const cut = text.lastIndexOf(' ');
+                    const esc = (v) => v.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+                    return cut === -1 ? esc(text) : '<span class=&quot;text-[1.2em] font-black leading-none [-webkit-text-stroke:0.6px_currentColor]&quot;>' + esc(text.slice(0, cut)) + '</span> ' + esc(text.slice(cut + 1));
+                },
+            }"
+            @if ($hasVariations)
+                @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) { p = $event.detail.priceLabel; d = $event.detail.discountLabel; }"
             @endif
+        >
+            <template x-if="p !== null">
+                <span class="contents">
+                    <span class="text-base font-bold text-sf-price" x-html="money(d || p)"></span>
+                    <span x-show="d" class="text-xs text-zinc-400 line-through" x-html="money(p)"></span>
+                </span>
+            </template>
+            <template x-if="p === null">
+                <span class="contents">
+                    @if ($discount)
+                        <span class="text-base font-bold text-sf-price">{{ $money($discount) }}</span>
+                        <span class="text-xs text-zinc-400 line-through">{{ $money($product->price) }}</span>
+                    @else
+                        <span class="text-base font-bold text-sf-price">{{ $money($product->price) }}</span>
+                    @endif
+                </span>
+            </template>
 
             @if (($sold = $product->soldQuantity()) > 0)
                 <span class="ms-auto inline-flex items-center gap-1 text-xs text-zinc-500" title="{{ __('Units sold') }}">

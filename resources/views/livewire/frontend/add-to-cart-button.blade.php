@@ -149,8 +149,9 @@
             ? ($firstAvailableVariation['attributes'] ?? null)
             : ($variations[0]['attributes'] ?? null),
         'product_id' => $productId,
-        // Only the product page's inline picker drives the price / stock by the name.
-        'announce_stock' => $showPicker && ! $requiresOptions,
+        // The product page's inline picker drives the price / stock by the name, and a
+        // card's option picker drives the price on that card — both listen by productId.
+        'announce_stock' => $showPicker || $requiresOptions,
         'base_price_label' => $product !== null ? format_money($product->price) : null,
         'base_discount_label' => $pickerBaseDiscount,
         'base_stock_label' => ($product !== null && $product->inStock()) ? __('In stock') : __('Out of stock'),
