@@ -4,7 +4,7 @@
 <head>
     @include('partials._head')
     {{-- A 404 must never be indexed, so partials._seo-meta is deliberately absent. --}}
-    <meta name="robots" content="noindex, nofollow">
+    @include('partials._seo-meta-error')
     @include('partials._custom-code-head')
     @include('theme-news::partials._theme-tokens')
 </head>

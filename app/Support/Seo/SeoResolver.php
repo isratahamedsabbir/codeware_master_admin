@@ -69,7 +69,10 @@ final class SeoResolver
         $pageSeoTitle = self::pageValue($page, 'seo_title');
         $pageTitle = $pageSeoTitle
             ?: self::globalTitle($routeName)
-            ?: self::applyTitleTemplate($title);
+            ?: self::applyTitleTemplate($title)
+            // A page with no title of its own and no Page row (a 404, an error page)
+            // is titled by the Global SEO title, else the site name below.
+            ?: ($page === null ? (Setting::translated('seo_meta_title') ?: null) : null);
 
         $description = self::pageValue($page, 'seo_description')
             ?: Setting::translated('seo_meta_description')

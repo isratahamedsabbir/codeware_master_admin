@@ -7,7 +7,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction() }}">
 <head>
     @include('partials._head')
-    <meta name="robots" content="noindex, nofollow">
+    @include('partials._seo-meta-error')
     @include('partials._custom-code-head')
     @include('theme-modern_ecommerce::partials._theme-tokens')
 </head>

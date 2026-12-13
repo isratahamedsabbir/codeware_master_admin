@@ -31,7 +31,7 @@
     {{-- A 404 must never be indexed, and must never claim a canonical URL for a
          page that does not exist � so partials._seo-meta is deliberately absent
          here (it derives both from $page). --}}
-    <meta name="robots" content="noindex, nofollow">
+    @include('partials._seo-meta-error')
     <style>[x-cloak]{display:none!important}</style>
     @include('partials._custom-code-head')
 </head>
