@@ -82,7 +82,7 @@ class PortfolioProfile
      */
     public static function hero(): array
     {
-        $name = ThemeSettings::localized(self::SLUG, 'theme_portfolio_name') ?: (string) Setting::get('site_name', config('app.name'));
+        $name = ThemeSettings::localized(self::SLUG, 'theme_portfolio_name') ?: (string) (Setting::get('site_name') ?: config('app.name'));
         $email = trim((string) Setting::get('contact_email', '')) ?: null;
 
         return [

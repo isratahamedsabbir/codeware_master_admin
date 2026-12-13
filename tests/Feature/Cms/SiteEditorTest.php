@@ -442,3 +442,17 @@ it('edits the home section headings on the classic and modern themes', function 
     'classic' => ['classic_ecommerce', ['home_new_title']],
     'modern' => ['modern_ecommerce', ['new_arrival_title', 'view_all_label', 'trust_1_title', 'trust_3_text']],
 ]);
+
+it('never lets the site name be saved blank, and falls back to the app name if it is', function () {
+    Setting::set('site_theme', 'classic_ecommerce');
+    Setting::set('site_name', 'Acme');
+    Themes::forget();
+
+    $this->get(SiteEditor::enterUrl());
+    $this->postJson('/_site-editor/save', ['key' => 'site_name', 'value' => ''])->assertStatus(422);
+    expect(Setting::get('site_name'))->toBe('Acme');
+
+    // A blank already in the database (saved before this guard) still prints a name.
+    Setting::set('site_name', '');
+    $this->get('/')->assertOk()->assertSee(config('app.name'));
+});

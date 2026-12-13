@@ -10,7 +10,7 @@
     reads), so a colour or tagline shows up in the masthead before saving.
 --}}
 @php
-    $newsSiteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $newsSiteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
 
     // Brand colour presets: [hex, label]. The theme default comes first.
     $newsPresets = [

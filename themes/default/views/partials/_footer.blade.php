@@ -5,7 +5,7 @@
     shares it, so the markup lives in one place. Reads its own settings.
 --}}
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
 
     $socials = collect([
         'facebook' => 'Facebook',

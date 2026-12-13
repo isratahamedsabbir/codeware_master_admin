@@ -15,7 +15,7 @@
     @php
         // The header and footer partials are shared with the one-pager and both
         // read these, so they are resolved here rather than in each partial.
-        $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+        $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
         $siteIcon = \App\Models\Setting::get('site_icon_white') ?: \App\Models\Setting::get('site_icon');
         $socials = \Themes\Portfolio\Support\PortfolioSocials::all();
     @endphp

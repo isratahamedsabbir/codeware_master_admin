@@ -4,7 +4,7 @@
     so a dead link still leaves the reader a way back to the news.
 --}}
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
     $siteIcon = \App\Models\Setting::get('site_icon');
     $tagline = \App\Support\ThemeSettings::text('news', 'theme_news_tagline');
     $blogOn = \App\Support\Features::enabled('blog');

@@ -170,7 +170,7 @@
             class="w-full"
         >
             @if ($requiresOptions)
-                <div class="mt-2 space-y-1 rounded-xl bg-zinc-50/80 p-1.5">
+                <div class="mt-2 space-y-0.5 rounded-lg bg-zinc-50/80 p-1">
             @endif
             <template x-for="(values, attribute) in groups" :key="attribute">
                 <div class="{{ $requiresOptions ? 'flex min-w-0 items-center gap-1' : 'mt-4' }}">
@@ -204,7 +204,7 @@
                                 @pointercancel.window="dragging = false"
                                 @click.capture="if (moved) { $event.preventDefault(); $event.stopPropagation(); moved = false; }"
                                 :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
-                                class="no-scrollbar flex min-w-0 flex-1 select-none items-center gap-1.5 overflow-x-auto scroll-smooth">
+                                class="no-scrollbar flex min-w-0 flex-1 select-none items-center gap-1 overflow-x-auto scroll-smooth">
                                 <template x-for="value in values" :key="value">
                                     <button type="button" @click="selection[attribute] = value"
                                         :disabled="!canPick(attribute, value)"
@@ -214,7 +214,7 @@
                                             : (selection[attribute] === value
                                                 ? 'border-brand bg-brand text-white shadow-sm'
                                                 : 'border-zinc-200 bg-white text-zinc-700 hover:border-brand hover:bg-brand/5')"
-                                        class="shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-semibold transition"
+                                        class="shrink-0 whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-semibold leading-4 transition"
                                         x-text="value"></button>
                                 </template>
                             </div>

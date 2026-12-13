@@ -1,5 +1,5 @@
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
     $siteIcon = \App\Models\Setting::get('site_icon');
     $currentUrl = url()->current();
     $menuItems = \App\Support\Frontend::menuItems();

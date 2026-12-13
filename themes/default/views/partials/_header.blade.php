@@ -11,7 +11,7 @@
     optional, so a page that has no nav to show (the 404) still renders.
 --}}
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
     $siteIcon = \App\Models\Setting::get('site_icon');
 @endphp
 

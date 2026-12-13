@@ -1,5 +1,5 @@
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
     $siteTagline = \App\Models\Setting::get('site_tagline');
     $contactAddress = \App\Models\Setting::get('contact_address');
     $contactPhone = \App\Models\Setting::get('contact_phone');

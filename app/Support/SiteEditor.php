@@ -331,6 +331,11 @@ class SiteEditor
         $slug = Themes::active();
 
         if ($row === null && in_array($key, self::SITE_KEYS, true)) {
+            // The site name is what the header and footer print; blank would leave a hole.
+            if ($key === 'site_name' && $value === '') {
+                return null;
+            }
+
             Setting::set($key, $value);
 
             return $key;

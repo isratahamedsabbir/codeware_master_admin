@@ -23,7 +23,7 @@
 <body class="theme-portfolio antialiased">
 
     @php
-        $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+        $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
         $siteIcon = \App\Models\Setting::get('site_icon_white') ?: \App\Models\Setting::get('site_icon');
         $contactAddress = \App\Models\Setting::get('contact_address');
 

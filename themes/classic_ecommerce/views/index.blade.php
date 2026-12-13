@@ -8,7 +8,7 @@
 <body class="bg-page-bg font-storefront text-sf-text antialiased">
 
 @php
-    $siteName = \App\Models\Setting::get('site_name', config('app.name'));
+    $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
     // Hero slider (Theme Settings → Banners): each slide {image, title,
     // description, url}; older image-only data still renders.
     $heroSlides = \App\Support\HeroSlides::forStorefront();
