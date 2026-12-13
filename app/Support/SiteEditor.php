@@ -434,6 +434,36 @@ class SiteEditor
         return ThemeSettings::merge($slug, [$key => $rows]) ? $key : null;
     }
 
+    /**
+     * The typefaces this theme can be set in, for the editor's font picker: null when
+     * the theme's admin forms declare no font setting. Each option carries the CSS stack
+     * and @font-face sources it needs, so a pick can be previewed on the page before saving.
+     *
+     * @return array{key: string, value: string, options: list<array<string, mixed>>}|null
+     */
+    public static function fontPicker(): ?array
+    {
+        $slug = Themes::active();
+        $key = ThemeSettings::keyFor('font');
+
+        if (! str_contains(static::forms($slug), 'settings.'.$key.'"')) {
+            return null;
+        }
+
+        $stacks = ThemeFont::stacks();
+
+        return [
+            'key' => $key,
+            'value' => ThemeFont::normalize(ThemeSettings::text($slug, $key)),
+            'options' => collect(ThemeFont::options())->map(fn (string $label, string $value) => [
+                'value' => $value,
+                'label' => $label,
+                'stack' => ThemeFont::stackFor($value),
+                'faces' => ThemeFont::facesFor($value),
+            ])->values()->all(),
+        ];
+    }
+
     /** The panel screen the drawer shows, for the settings group of the current page. */
     public static function editorUrl(string $themeSlug, ?string $group): string
     {

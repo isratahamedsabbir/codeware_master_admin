@@ -46,6 +46,7 @@ class InjectSiteEditor
             'exitUrl' => route('site-editor.exit'),
             'adminUrl' => route('admin.theme-settings'),
             'lists' => SiteEditor::lists(),
+            'font' => SiteEditor::fontPicker(),
         ])->render();
 
         $response->setContent(substr($html, 0, $at).$bar.substr($html, $at));

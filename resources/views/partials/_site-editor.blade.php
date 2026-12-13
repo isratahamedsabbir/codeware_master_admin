@@ -10,6 +10,9 @@
             <button type="button" id="cw-se-view" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">View</button>
             <button type="button" id="cw-se-edit" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 14px">✎ Edit</button>
         </div>
+        @if (! empty($font))
+            <button type="button" id="cw-se-font" title="Change the site's typeface" style="all:unset;cursor:pointer;border-radius:999px;padding:7px 12px;background:#3f3f46;font:700 13px Georgia,serif">Aa</button>
+        @endif
         <a href="{{ $adminUrl }}" style="color:#d4d4d8;text-decoration:none;padding:0 8px">Admin</a>
         <a href="{{ $exitUrl }}" style="color:#d4d4d8;text-decoration:none;padding:0 10px 0 4px" title="Leave editing mode">✕</a>
     </div>
@@ -29,6 +32,7 @@
         var lists = @json((object) $lists);
         var rowUrl = @json(route('site-editor.row'));
         var pickerUrl = @json(route('admin.site-editor.media-picker'));
+        var fontCfg = @json($font ?? null);
 
         // SweetAlert2 stands in for the browser's confirm() and for the status line. It is
         // fetched once, from the CDN the site's CSP already allows; if that fails the
@@ -553,6 +557,75 @@
             }
             window.addEventListener('message', onMessage);
         }
+
+
+        // ── Typeface: pick from the theme's list, see it on the page, then save ──
+        (function () {
+            var open = document.getElementById('cw-se-font');
+            if (!open || !fontCfg) return;
+            var chosen = fontCfg.value, saved = fontCfg.value, panel = null;
+            var prev = document.createElement('style');
+            prev.id = 'cw-se-fontprev';
+            document.head.appendChild(prev);
+
+            function optionOf(v) { return fontCfg.options.filter(function (o) { return o.value === v; })[0]; }
+            function preview(v) {
+                var o = optionOf(v), css = '';
+                if (o && o.stack) {
+                    (o.faces || []).forEach(function (f) {
+                        css += "@font-face{font-family:'" + f.family + "';font-style:" + f.style + ';font-weight:' + f.weight + ';font-display:swap;src:url(' + f.url + ") format('" + f.format + "');" + (f.unicodeRange ? 'unicode-range:' + f.unicodeRange + ';' : '') + '}';
+                    });
+                    css += 'body{font-family:' + o.stack + ' !important}';
+                }
+                prev.textContent = css;   // "theme default" previews as no override at all
+            }
+            function close(revert) {
+                if (revert) { chosen = saved; preview(saved); }
+                if (panel) { panel.remove(); panel = null; }
+            }
+            open.addEventListener('click', function () {
+                if (panel) { close(true); return; }
+                panel = document.createElement('div');
+                panel.style.cssText = 'position:absolute;right:0;bottom:56px;width:300px;max-height:min(70vh,520px);display:flex;flex-direction:column;background:#fff;color:#18181b;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);overflow:hidden;font:14px system-ui,sans-serif';
+                var head = document.createElement('div');
+                head.style.cssText = 'padding:14px 16px 10px;border-bottom:1px solid #f0f0f2';
+                head.innerHTML = '<div style="font-weight:700;font-size:15px">Body font</div><div style="margin-top:2px;font-size:12px;color:#71717a;font-weight:400">Pick one to see it on this page, then save.</div>';
+                var listEl = document.createElement('div');
+                listEl.style.cssText = 'overflow:auto;padding:6px';
+                function draw() {
+                    listEl.innerHTML = '';
+                    fontCfg.options.forEach(function (o) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        var on = o.value === chosen;
+                        b.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:9px;font:' + (on ? '700' : '500') + ' 14px system-ui;background:' + (on ? '#eef2ff' : 'transparent') + ';color:' + (on ? '#4338ca' : '#27272a');
+                        b.innerHTML = '<span></span><span>' + (on ? '✓' : '') + '</span>';
+                        b.firstChild.textContent = o.label;
+                        b.addEventListener('mouseenter', function () { if (o.value !== chosen) b.style.background = '#f4f4f5'; });
+                        b.addEventListener('mouseleave', function () { if (o.value !== chosen) b.style.background = 'transparent'; });
+                        b.addEventListener('click', function () { chosen = o.value; preview(chosen); draw(); });
+                        listEl.appendChild(b);
+                    });
+                }
+                draw();
+                var foot = document.createElement('div');
+                foot.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #f0f0f2;background:#fafafa';
+                var cancel = btn('Cancel', '#f4f4f5', '#3f3f46');
+                var save = btn('Save font', '#4f46e5', '#fff');
+                cancel.addEventListener('click', function () { close(true); });
+                save.addEventListener('click', function () {
+                    if (chosen === saved) { close(false); return; }
+                    save.textContent = 'Saving…';
+                    saveValue({ key: fontCfg.key, value: chosen }, function () { saved = chosen; close(false); say('Font saved ✓'); }, null);
+                });
+                foot.appendChild(cancel);
+                foot.appendChild(save);
+                panel.appendChild(head);
+                panel.appendChild(listEl);
+                panel.appendChild(foot);
+                document.getElementById('cw-site-editor').appendChild(panel);
+            });
+        })();
 
         function btn(text, bg, color) {
             var b = document.createElement('button');

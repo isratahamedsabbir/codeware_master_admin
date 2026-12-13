@@ -488,3 +488,22 @@ it('edits story headlines, category names and the wording of the news theme on t
     $this->get('/_site-editor/exit');
     $this->get('/blog')->assertOk()->assertSee('Top stories')->assertSee('Breaking: new headline')->assertDontSee('data-edit', false);
 });
+
+it('offers the theme font picker on the page and saves the pick', function (string $theme) {
+    Setting::set('site_theme', $theme);
+    Themes::forget();
+
+    $this->get('/')->assertDontSee('cw-se-font', false);
+
+    $this->get(SiteEditor::enterUrl());
+    $key = 'theme_'.$theme.'_font';
+    $html = $this->get('/')->assertOk()->assertSee('id="cw-se-font"', false)->getContent();
+    expect($html)->toContain('"key":"'.$key.'"')->toContain('System font');
+
+    $this->postJson('/_site-editor/save', ['key' => $key, 'value' => 'system'])->assertOk();
+    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('system');
+
+    // "Theme default" is a real choice: blank is stored.
+    $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
+    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
+})->with(['portfolio', 'classic_ecommerce', 'modern_ecommerce', 'news']);
