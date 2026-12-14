@@ -1,12 +1,11 @@
 {{--
-    Home page — the featured categories, each with its product row, and the advertisement banner rows between them.
+    Home page — the featured categories, each with its product row, then one advertisement banner row after them all.
     Included by views/index.blade.php, which holds the page data; the variables it
     prepares ($heroSlides, $homeCategories, $sections, …) are in scope here.
 --}}
     @if ($homeCategories->isNotEmpty())
         @foreach ($homeCategories as $category)
             @continue($category->products->isEmpty())
-            @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 2 * ($shown = ($shown ?? -1) + 1)])
             <section class="mx-auto w-full min-w-0 max-w-7xl px-4 pt-10 sm:px-6" x-data="{
                 overflow: false,
                 update() { this.overflow = this.$refs.track.scrollWidth > this.$refs.track.clientWidth + 1; },
@@ -50,11 +49,4 @@
         @endforeach
     @endif
 
-    {{-- Banner rows the category sections did not use (more ads than sections, or no sections at all). --}}
-    @php
-        $usedRows = ($shown ?? -1) + 1;
-        $leftoverRows = max(\App\Support\HomeAdSlots::rows(), \App\Support\SiteEditor::active(request()) ? 1 : 0);
-    @endphp
-    @for ($row = $usedRows; $row < $leftoverRows; $row++)
-        @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 2 * $row])
-    @endfor
+    @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 0])

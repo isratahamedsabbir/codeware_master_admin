@@ -9,8 +9,8 @@ use Illuminate\Support\Collection;
 /**
  * Which advertisement sits in which banner slot of the home page.
  *
- * Banners are laid out two to a row (slot 0 and 1 are the first row, 2 and 3 the
- * second…). Until the owner picks one on the page (Site Editor → click a banner),
+ * The home page shows one row of two banners (slots 0 and 1), after the
+ * category sections. Until the owner picks one on the page (Site Editor → click a banner),
  * the running ads simply fill the slots in order. The first pick freezes that
  * order into the `home_ad_slots` setting — {"0": adId, "3": adId} — so changing
  * one slot never reshuffles the others; from then on a slot is exactly what is
@@ -89,14 +89,6 @@ class HomeAdSlots
     public static function get(int $slot): ?Advertisement
     {
         return self::filled()[$slot] ?? null;
-    }
-
-    /** Number of banner rows that hold at least one ad. */
-    public static function rows(): int
-    {
-        $filled = self::filled();
-
-        return $filled === [] ? 0 : intdiv(max(array_keys($filled)), 2) + 1;
     }
 
     /** Put an ad (or, with null, nothing) in a slot. False when the slot or ad is not valid. */

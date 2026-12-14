@@ -1,5 +1,5 @@
 {{--
-    A row of two banner slots between home sections ($firstSlot and $firstSlot + 1).
+    A row of two banner slots on the home page ($firstSlot and $firstSlot + 1).
     A slot holds the advertisement the owner picked (or, until they pick, the next
     running one — see App\Support\HomeAdSlots). Visitors see only filled slots; in
     the on-site editor an empty slot is a dashed box, and clicking any slot opens
