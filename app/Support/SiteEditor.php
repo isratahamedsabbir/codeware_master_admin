@@ -262,7 +262,7 @@ class SiteEditor
     public static function cmsList(CmsSection $section, string $tile = 'card', array $defaults = []): string
     {
         return static::list('cms_section_'.$section->id, 'card', [
-            ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+            ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'size' => [600, 400]],
             ['name' => 'title', 'label' => 'Title'],
             ['name' => 'subtitle', 'label' => 'Subtitle'],
             ['name' => 'description', 'label' => 'Description', 'type' => 'textarea'],

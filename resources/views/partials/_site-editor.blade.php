@@ -533,35 +533,81 @@
                     // A picture field is a preview with Choose / Remove, the URL tucked below it.
                     var box2 = document.createElement('div');
                     box2.style.cssText = 'display:flex;gap:14px;align-items:center;padding:10px;border:1px solid #e4e4e7;border-radius:12px;background:#fafafa';
+                    // The picture itself is the button: click it to pick another; the × in its corner clears it.
                     var thumb = document.createElement('div');
-                    thumb.style.cssText = 'flex:none;width:112px;height:72px;border-radius:8px;background:#e4e4e7 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-size:11px;font-weight:600;overflow:hidden';
+                    thumb.setAttribute('role', 'button');
+                    thumb.tabIndex = 0;
+                    thumb.style.cssText = 'position:relative;cursor:pointer;flex:none;width:112px;height:72px;border-radius:8px;background:#e4e4e7 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-size:11px;font-weight:600;overflow:hidden';
+                    var cap = document.createElement('span');
+                    cap.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(24,24,27,.55);color:#fff;font-size:11px;font-weight:600;opacity:0;transition:opacity .15s;pointer-events:none';
+                    var remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.title = 'Remove image';
+                    remove.setAttribute('aria-label', 'Remove image');
+                    remove.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+                    remove.style.cssText = 'all:unset;box-sizing:border-box;position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:999px;background:rgba(24,24,27,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1';
                     var paint = function () {
                         var v = input.value.trim();
                         thumb.style.backgroundImage = v ? 'url("' + v.replace(/"/g, '%22') + '")' : 'none';
-                        thumb.textContent = v ? '' : 'No image';
-                        remove.style.display = v ? '' : 'none';
-                        choose.textContent = v ? 'Change image' : 'Choose image';
+                        cap.textContent = v ? 'Change image' : 'Choose image';
+                        label0.textContent = v ? '' : 'Click to choose';
+                        remove.style.display = v ? 'flex' : 'none';
                     };
+                    var label0 = document.createElement('span');
                     var actions = document.createElement('div');
                     actions.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;flex:1';
-                    var row = document.createElement('div');
-                    row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-                    var choose = document.createElement('button');
-                    choose.type = 'button';
-                    choose.className = 'cw-b cw-soft';
-                    var remove = document.createElement('button');
-                    remove.type = 'button';
-                    remove.className = 'cw-b cw-ghost';
-                    remove.textContent = 'Remove';
-                    choose.addEventListener('click', function () { pickImage(function (url) { input.value = url; paint(); }); });
-                    remove.addEventListener('click', function () { input.value = ''; paint(); });
-                    row.appendChild(choose);
-                    row.appendChild(remove);
-                    input.placeholder = 'Or paste an image address';
-                    input.style.cssText = 'font-size:12px;padding:7px 10px';
-                    input.addEventListener('input', paint);
-                    actions.appendChild(row);
+                    var open = function () { pickImage(function (url) { input.value = url; paint(); }); };
+                    thumb.addEventListener('click', open);
+                    thumb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+                    thumb.addEventListener('mouseenter', function () { cap.style.opacity = '1'; });
+                    thumb.addEventListener('mouseleave', function () { cap.style.opacity = '0'; });
+                    thumb.addEventListener('focus', function () { cap.style.opacity = '1'; });
+                    thumb.addEventListener('blur', function () { cap.style.opacity = '0'; });
+                    remove.addEventListener('click', function (e) { e.stopPropagation(); input.value = ''; paint(); });
+                    thumb.appendChild(label0);
+                    thumb.appendChild(cap);
+                    thumb.appendChild(remove);
+                    // The address itself is never shown.
+                    input.type = 'hidden';
                     actions.appendChild(input);
+                    var want = Array.isArray(f.size) && f.size.length === 2 ? f.size : null;
+                    if (want) {
+                        var status = document.createElement('div');
+                        status.style.cssText = 'display:flex;gap:9px;align-items:flex-start;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid;font-size:12px;line-height:1.45';
+                        actions.appendChild(status);
+                        var ICON = {
+                            info: '<path d="M12 16v-4M12 8h.01"/><circle cx="12" cy="12" r="9"/>',
+                            warn: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+                            ok: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>'
+                        };
+                        var TONE = {
+                            info: ['#f4f4f5', '#e4e4e7', '#52525b'],
+                            warn: ['#fffbeb', '#fcd34d', '#92400e'],
+                            ok: ['#f0fdf4', '#86efac', '#166534']
+                        };
+                        var wantTxt = want[0] + ' × ' + want[1] + ' px';
+                        var show = function (tone, title, body) {
+                            var t = TONE[tone];
+                            status.style.background = t[0]; status.style.borderColor = t[1]; status.style.color = t[2];
+                            status.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px">' + ICON[tone] + '</svg>'
+                                + '<div style="min-width:0"><div style="font-weight:700">' + title + '</div>' + (body ? '<div style="opacity:.85">' + body + '</div>' : '') + '</div>';
+                        };
+                        var check = function () {
+                            var v = input.value.trim();
+                            show('info', 'Recommended size', wantTxt);
+                            if (!v) return;
+                            var probe = new Image();
+                            probe.onload = function () {
+                                if (input.value.trim() !== v) return;
+                                var w = probe.naturalWidth, h = probe.naturalHeight;
+                                if (w === want[0] && h === want[1]) show('ok', 'Perfect size', w + ' × ' + h + ' px');
+                                else show('warn', 'Size doesn\u2019t match', 'Your image is <b>' + w + ' × ' + h + ' px</b>; this spot needs <b>' + wantTxt + '</b>. It may look stretched or cropped.');
+                            };
+                            probe.src = v;
+                        };
+                        var basePaint = paint;
+                        paint = function () { basePaint(); check(); };
+                    }
                     box2.appendChild(thumb);
                     box2.appendChild(actions);
                     field.appendChild(box2);
@@ -613,7 +659,7 @@
             x.addEventListener('click', close);
             cancel.addEventListener('click', close);
             wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
-            var first = card.querySelector('input.cw-f:not([style*="font-size"]),textarea.cw-f');
+            var first = card.querySelector('input.cw-f:not([type="hidden"]),textarea.cw-f');
             if (first) { first.focus(); first.select && first.select(); }
 
             card.addEventListener('submit', function (e) {

@@ -28,7 +28,7 @@
                 ['name' => 'badge', 'label' => 'Badge', 'placeholder' => 'NEW ARRIVALS'],
                 ['name' => 'button', 'label' => 'Button label', 'placeholder' => 'SHOP NOW'],
                 ['name' => 'link', 'label' => 'Button link', 'placeholder' => '/shop or https://…'],
-                ['name' => 'image', 'label' => 'Background image', 'type' => 'media'],
+                ['name' => 'image', 'label' => 'Background image', 'type' => 'media', 'sizeHint' => '1920 × 600'],
             ]" />
     </x-admin-collapse-section>
 
@@ -44,7 +44,7 @@
             :fields="[
                 ['name' => 'alt', 'label' => 'Name', 'placeholder' => 'Summer sale'],
                 ['name' => 'link', 'label' => 'Link', 'placeholder' => '/shop or https://…'],
-                ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+                ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'sizeHint' => '800 × 450'],
             ]" />
     </x-admin-collapse-section>
 </div>

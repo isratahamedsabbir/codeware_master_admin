@@ -24,7 +24,7 @@
             ['name' => 'badge', 'label' => 'Badge'],
             ['name' => 'button', 'label' => 'Button label'],
             ['name' => 'link', 'label' => 'Button link'],
-            ['name' => 'image', 'label' => 'Background image', 'type' => 'media'],
+            ['name' => 'image', 'label' => 'Background image', 'type' => 'media', 'size' => [1920, 600]],
         ], 6, ['title' => 'NEW SLIDE', 'subtitle' => 'SECOND LINE', 'badge' => 'NEW', 'button' => 'SHOP NOW', 'link' => '/shop', 'image' => $sample]) !!}>
             @foreach ($heroSlides as $i => $slide)
                 <div x-show="active === {{ $i }}" @if ($i > 0) x-cloak @endif {!! ($slide['_i'] ?? null) === null ? '' : \App\Support\SiteEditor::row($slide['_i']) !!}>

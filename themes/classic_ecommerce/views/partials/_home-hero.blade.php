@@ -23,7 +23,7 @@
         <section class="mt-6 grid w-full grid-cols-1 gap-4 xl:h-[440px] {{ $promos !== [] ? 'xl:grid-cols-3' : '' }}">
             <a href="{{ $heroSlides[0]['url'] ?? route('shop') }}"
                 {!! \App\Support\SiteEditor::list($heroKey, 'slide', [
-                    ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+                    ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'size' => [1632, 880]],
                     ['name' => 'title', 'label' => 'Title'],
                     ['name' => 'description', 'label' => 'Description', 'type' => 'textarea'],
                     ['name' => 'link', 'label' => 'Link (e.g. /shop)'],
@@ -112,7 +112,7 @@
 
             @if ($promos !== [])
                 <div class="grid gap-4 xl:flex xl:flex-col {{ count($promos) > 1 ? 'grid-cols-2' : 'grid-cols-1' }}" {!! \App\Support\SiteEditor::list(\App\Support\SiteEditor::PROMO_KEY, 'promo tile', [
-                    ['name' => 'image', 'label' => 'Image', 'type' => 'media'],
+                    ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'size' => [800, 424]],
                     ['name' => 'link', 'label' => 'Link (e.g. /shop?category=tea)'],
                 ], 2, [], 'card', true) !!}>
                     @foreach ($promos as $promo)

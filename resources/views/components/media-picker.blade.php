@@ -23,6 +23,11 @@
     $uploadNote = $onlyImages ? 'Max '.$maxSizeMb.'MB · '.implode(', ', $formatLabels) : null;
     $dropHeightClass = $dropHeight ?: ($uploadNote ? 'h-28' : 'h-24');
     $dzHeading = $label ? $label.' Upload' : $uploadLabel;
+    // "600 × 400" in the size hint is the size this spot is drawn at; an image that isn't it gets a warning.
+    $wantW = $wantH = 0;
+    if ($sizeHint && ! preg_match('/roughly|about|approx/i', $sizeHint) && preg_match('/(\d{2,5})\s*[×xX]\s*(\d{2,5})/u', $sizeHint, $m)) {
+        [$wantW, $wantH] = [(int) $m[1], (int) $m[2]];
+    }
     $dzHint = $sizeHint ? 'Recommended: '.$sizeHint : ($hint ?: $dropHint);
 @endphp
 
@@ -36,8 +41,24 @@
     selectedUrl: @entangle($model).live,
     selectedTitle: null,
     selectedAlt: null,
+    sizeMsg: null,
+    checkSize(url) {
+        this.sizeMsg = null;
+        const w = {{ $wantW }}, h = {{ $wantH }};
+        if (!url || !w) return;
+        const probe = new Image();
+        probe.onload = () => {
+            if (this.selectedUrl !== url) return;
+            if (probe.naturalWidth !== w || probe.naturalHeight !== h) {
+                this.sizeMsg = probe.naturalWidth + ' × ' + probe.naturalHeight;
+            }
+        };
+        probe.src = url;
+    },
     init() {
         const self = this;
+        this.$watch('selectedUrl', (v) => this.checkSize(v));
+        this.checkSize(this.selectedUrl);
         const pId = '{{ $pickerId }}';
         const lKey = '__mpHandler_' + pId;
 
@@ -212,4 +233,17 @@
         @endunless
 
     </div>
+
+    @if ($wantW)
+        <div x-show="sizeMsg" x-cloak style="display:none"
+            class="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs leading-snug text-amber-800">
+            <svg class="mt-px h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            </svg>
+            <div>
+                <div class="font-bold">Size doesn’t match</div>
+                <div>Your image is <b x-text="sizeMsg + ' px'"></b>; this spot needs <b>{{ $wantW }} × {{ $wantH }} px</b>. It may look stretched or cropped.</div>
+            </div>
+        </div>
+    @endif
 </div>
