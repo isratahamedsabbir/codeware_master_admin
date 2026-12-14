@@ -79,9 +79,9 @@
 
     @include('theme-classic_ecommerce::partials._home-product-sections')
 
-    @include('theme-classic_ecommerce::partials._home-brands')
-
     @include('theme-classic_ecommerce::partials._home-category-sections')
+
+    @include('theme-classic_ecommerce::partials._home-brands')
 
     @include('theme-classic_ecommerce::partials._home-cms-sections')
 </main>
