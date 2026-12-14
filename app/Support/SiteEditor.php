@@ -6,7 +6,11 @@ use App\Models\CmsSection;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -20,10 +24,15 @@ use Illuminate\Support\Facades\URL;
  * (enterUrl()); following it flags *that host's* session as an editing session,
  * and from then on every storefront page carries the editor bar. The drawer itself
  * is an iframe of the panel's own editor screen, which has the real admin login.
+ *
+ * The flag is only a borrowed login: the link carries (encrypted) which admin and
+ * which panel session minted it, and editing lasts no longer than that session.
+ * Only the admin role may edit; logging out of the panel, letting the session
+ * expire, or losing that role ends it.
  */
 class SiteEditor
 {
-    public const SESSION_KEY = 'site_editor_until';
+    public const SESSION_KEY = 'site_editor';
 
     /**
      * Site-wide settings (Settings → General) a theme prints in its header and footer.
@@ -109,34 +118,79 @@ class SiteEditor
     /** How long the storefront stays in editing mode without re-entering. */
     private const TTL_MINUTES = 240;
 
-    /** Signed storefront link that switches editing mode on. Valid for two minutes. */
+    /** Where active() keeps its answer for the rest of one request: a page asks for it on every editable text. */
+    private const MEMO = 'site_editor_active';
+
+    /** Signed storefront link that switches editing mode on for the logged-in admin. Valid for two minutes. */
     public static function enterUrl(): string
     {
         $root = rtrim((string) config('app.url'), '/');
+        $grant = Crypt::encrypt(['user' => Auth::id(), 'session' => session()->getId()]);
 
         URL::forceRootUrl($root);
 
         try {
-            return URL::temporarySignedRoute('site-editor.enter', now()->addMinutes(2));
+            return URL::temporarySignedRoute('site-editor.enter', now()->addMinutes(2), ['grant' => $grant]);
         } finally {
             URL::forceRootUrl(null);
         }
     }
 
+    /** Call only for a request whose signature has been checked. */
     public static function enter(Request $request): void
     {
-        $request->session()->put(self::SESSION_KEY, now()->addMinutes(self::TTL_MINUTES)->getTimestamp());
+        $grant = Crypt::decrypt((string) $request->query('grant'));
+
+        $request->session()->put(self::SESSION_KEY, $grant + ['until' => now()->addMinutes(self::TTL_MINUTES)->getTimestamp()]);
+        $request->attributes->remove(self::MEMO);
     }
 
     public static function leave(Request $request): void
     {
         $request->session()->forget(self::SESSION_KEY);
+        $request->attributes->remove(self::MEMO);
     }
 
     public static function active(Request $request): bool
     {
-        return $request->hasSession()
-            && (int) $request->session()->get(self::SESSION_KEY, 0) > now()->getTimestamp();
+        if (! $request->hasSession()) {
+            return false;
+        }
+
+        if (! $request->attributes->has(self::MEMO)) {
+            $grant = $request->session()->get(self::SESSION_KEY);
+            $active = is_array($grant) && static::stillGranted($request, $grant);
+
+            if (! $active && $grant !== null) {
+                $request->session()->forget(self::SESSION_KEY);
+            }
+
+            $request->attributes->set(self::MEMO, $active);
+        }
+
+        return $request->attributes->get(self::MEMO);
+    }
+
+    /** Whether the admin who opened the editor is still logged in to the panel and still allowed there. */
+    private static function stillGranted(Request $request, array $grant): bool
+    {
+        if (($grant['until'] ?? 0) <= now()->getTimestamp() || empty($grant['user']) || empty($grant['session'])) {
+            return false;
+        }
+
+        // Logout and expiry both leave nothing to read under the panel's session id.
+        // Cloned because a handler remembers what it last read, and this one still
+        // has the visitor's own session to write.
+        if ((string) (clone $request->session()->getHandler())->read($grant['session']) === '') {
+            return false;
+        }
+
+        $user = User::find($grant['user']);
+
+        return $user !== null
+            && ! $user->is_blocked
+            && ! $user->hasInactiveRole()
+            && Gate::forUser($user)->allows('access-admin-system');
     }
 
     /**

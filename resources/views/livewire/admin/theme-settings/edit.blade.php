@@ -124,7 +124,7 @@
             {{-- Page content is not edited here any more: Site Design opens the live
                  site, and each page is edited on the page itself (see
                  App\Support\SiteEditor). This screen keeps the global look. --}}
-            @if ($selectedSlug === $activeTheme)
+            @if ($selectedSlug === $activeTheme && auth()->user()?->can('access-admin-system'))
                 <x-admin-section-card plain header-border="border-zinc-100" icon="pencil-square" title="Page content"
                     description="Titles, images, projects and the rest of a page's content are edited on the site itself.">
                     <flux:button variant="primary" size="sm" icon="arrow-top-right-on-square" href="{{ route('admin.theme-settings.design', $selectedSlug) }}">

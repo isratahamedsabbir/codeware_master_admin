@@ -31,12 +31,34 @@ it('rejects an unsigned entry link', function () {
 });
 
 it('switches the storefront into editing mode through the panel-minted signed link', function () {
-    $this->get(SiteEditor::enterUrl())->assertRedirect('/');
+    $this->get(siteEditorLink())->assertRedirect('/');
 
     $this->get('/')->assertOk()->assertSee('cw-site-editor', false)->assertSee('cw-se-edit', false);
 
     $this->get('/_site-editor/exit')->assertRedirect();
     $this->get('/')->assertDontSee('cw-site-editor', false);
+});
+
+it('stops editing once the admin logs out of the panel', function () {
+    $panel = str_repeat('a', 40);
+
+    $this->get(siteEditorLink(panelSession: $panel));
+    $this->get('/')->assertSee('cw-site-editor', false);
+
+    session()->getHandler()->destroy($panel);
+
+    $this->get('/')->assertOk()->assertDontSee('cw-site-editor', false)->assertDontSee('data-edit=', false);
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => 'x'])->assertForbidden();
+});
+
+it('stops editing when the admin is blocked', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = User::factory()->admin()->create();
+
+    $this->get(siteEditorLink($admin));
+    $admin->forceFill(['is_blocked' => true])->save();
+
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => 'x'])->assertForbidden();
 });
 
 it('mints the entry link only for an admin', function () {
@@ -51,6 +73,10 @@ it('mints the entry link only for an admin', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->withSession(['mfa.enrolment_skipped.'.\App\Support\Mfa::AUDIENCE_ADMIN => $admin->id]);
     $this->get($url)->assertRedirectContains('/_site-editor/enter');
+
+    $staff = User::factory()->staff()->create();
+    $this->actingAs($staff)->withSession(['mfa.enrolment_skipped.'.\App\Support\Mfa::AUDIENCE_ADMIN => $staff->id]);
+    $this->get($url)->assertForbidden();
 });
 
 it('renders one page group in the framed editor and tells the parent when saved', function () {
@@ -68,7 +94,7 @@ it('renders one page group in the framed editor and tells the parent when saved'
 it('marks text as editable only while editing, and saves an in-place edit', function () {
     $this->get('/')->assertDontSee('data-edit=', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit="theme_portfolio_hero_title"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => '  Backend Engineer '])
@@ -86,7 +112,7 @@ it('writes a list field back to the row it was rendered from', function () {
         ['title' => 'Shop', 'description' => 'Old'],
     ]]);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit="theme_portfolio_projects|1|description"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 1, 'field' => 'description', 'value' => 'New'])->assertOk();
@@ -101,7 +127,7 @@ it('refuses an in-place save outside an editing session', function () {
 it('adds, edits and deletes a list row from the page, within the form-declared limit', function () {
     \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'One', 'description' => 'a']]]);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit-list="theme_portfolio_projects"', false)->assertSee('data-edit-row="0"', false);
 
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'values' => ['title' => 'Two', 'tech' => 'Laravel']])->assertOk();
@@ -121,7 +147,7 @@ it('refuses list changes outside an editing session', function () {
 });
 
 it('lets the hero photo be replaced with a Media Library image', function () {
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit-image="theme_portfolio_photo"', false)
         ->assertSee('site-editor\\/media-picker', false);
 
@@ -130,7 +156,7 @@ it('lets the hero photo be replaced with a Media Library image', function () {
 });
 
 it('makes the footer text editable and renders what was saved', function () {
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit="theme_portfolio_footer_copyright"', false)->assertSee('data-edit="theme_portfolio_footer_about"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_footer_copyright', 'value' => '© {year} {name} — built in Dhaka'])->assertOk();
@@ -153,7 +179,7 @@ it('makes each tech chip and a "+ tag" target editable while editing', function 
 
     $this->get('/')->assertDontSee('data-edit-tags', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit-tags="theme_portfolio_projects|0|tech"', false)->assertSee('data-edit-tag', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'tech', 'value' => 'Laravel, Redis, New tag'])->assertOk();
@@ -163,7 +189,7 @@ it('makes each tech chip and a "+ tag" target editable while editing', function 
 it('makes each section heading editable and renders a saved one', function () {
     $this->get('/')->assertDontSee('theme_portfolio_section_projects_title', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit="theme_portfolio_section_projects_title"', false)->assertSee('Featured projects');
 
     foreach (['eyebrow', 'title', 'subtitle'] as $part) {
@@ -192,7 +218,7 @@ it('edits the default theme intro in place, even while it is empty', function ()
 
     $this->get('/')->assertOk()->assertDontSee('data-edit=', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-edit="theme_default_intro_heading"', false)
         ->assertSee('data-edit="theme_default_intro_text"', false);
@@ -208,7 +234,7 @@ it('edits the news theme tagline in place', function () {
     Setting::set('site_theme', 'news');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()->assertSee('data-edit="theme_news_tagline"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_news_tagline', 'value' => 'All the news'])->assertOk();
@@ -219,7 +245,7 @@ it('lets the modern theme add, edit and remove hero slides and promo tiles from 
     Setting::set('site_theme', 'modern_ecommerce');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-edit-list="theme_modern_ecommerce_hero_slides"', false)
         ->assertSee('data-edit-list="theme_modern_ecommerce_promos"', false);
@@ -246,7 +272,7 @@ it('edits the classic theme footer, header and wording on the page', function ()
     Setting::set('contact_phone', '+880 1000');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $html = $this->get('/')->assertOk()->getContent();
 
     foreach (['site_name', 'contact_phone', 'contact_email', 'contact_address', 'site_tagline', 'theme_classic_ecommerce_footer_links_title', 'theme_classic_ecommerce_benefit_1_title'] as $key) {
@@ -271,7 +297,7 @@ it('lets the classic theme hero slider and promo tiles be edited on the page', f
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-edit-list="home_hero_slides"', false)
         ->assertSee('data-edit-tile="pill"', false)
@@ -315,7 +341,7 @@ it('edits the sections of a CMS page card by card, and the section heading', fun
 
     $this->get('/about')->assertOk()->assertDontSee('data-edit', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/about')->assertOk()
         ->assertSee('data-edit-list="'.$key.'"', false)
         ->assertSee('data-edit="'.$key.'_name"', false)
@@ -370,7 +396,7 @@ it('renders CMS sections on every theme, with editor markers only while editing'
 
     expect($missing)->toBe([]);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
 
     $marked = 0;
     foreach (['/' => 'home', '/about' => 'about', '/faq' => 'faq', '/terms' => 'terms'] as $url => $slug) {
@@ -392,7 +418,7 @@ it('edits a classic promo tile picture and link together', function () {
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-edit-list="home_promos"', false)
         ->assertSee('data-edit-row="0"', false)
@@ -425,7 +451,7 @@ it('edits the home section headings on the classic and modern themes', function 
         pairPageFor($product, 'product', 'item-'.$n, User::factory()->create()->id);
     }
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $html = $this->get('/')->assertOk()->getContent();
 
     foreach ($keys as $key) {
@@ -448,7 +474,7 @@ it('never lets the site name be saved blank, and falls back to the app name if i
     Setting::set('site_name', 'Acme');
     Themes::forget();
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->postJson('/_site-editor/save', ['key' => 'site_name', 'value' => ''])->assertStatus(422);
     expect(Setting::get('site_name'))->toBe('Acme');
 
@@ -470,7 +496,7 @@ it('edits story headlines, category names and the wording of the news theme on t
 
     $this->get('/')->assertOk()->assertDontSee('data-edit', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()->assertSee('data-edit="post_'.$post->id.'_title"', false);
     $this->get('/original-headline')->assertOk()->assertSee('data-edit="post_'.$post->id.'_title"', false);
     $this->get('/blog')->assertOk()->assertSee('data-edit="theme_news_latest_title"', false);
@@ -495,7 +521,7 @@ it('offers the theme font picker on the page and saves the pick', function (stri
 
     $this->get('/')->assertDontSee('cw-se-font', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $key = 'theme_'.$theme.'_font';
     $html = $this->get('/')->assertOk()->assertSee('id="cw-se-font"', false)->getContent();
     expect($html)->toContain('"key":"'.$key.'"')->toContain('System font');
@@ -514,7 +540,7 @@ it('lets the theme colours be changed on the page, within what the theme declare
 
     $this->get('/')->assertDontSee('cw-se-colors', false);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $html = $this->get('/')->assertOk()->assertSee('id="cw-se-colors"', false)->getContent();
     $key = 'theme_'.$theme.'_'.$field;
     expect($html)->toContain($key)->toContain($var);
@@ -525,7 +551,7 @@ it('lets the theme colours be changed on the page, within what the theme declare
     $this->get('/')->assertSee('#112233', false);
 
     // Blank puts the theme's own colour back; anything that is not a hex colour is refused.
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => 'red; background:url(x)'])->assertStatus(422);
     expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
@@ -538,7 +564,7 @@ it('lets the theme colours be changed on the page, within what the theme declare
 it('offers no colour picker for a theme that declares no colours', function () {
     Setting::set('site_theme', 'portfolio');
     Themes::forget();
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/')->assertOk()->assertDontSee('id="cw-se-colors"', false);
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_header_bg_color', 'value' => '#112233'])->assertStatus(422);
 });
@@ -549,7 +575,7 @@ it('keeps a Bangla copy of list rows, slides and cards beside the English one', 
     \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
     \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
 
     // English first: the base copy.
     $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => null, 'values' => ['image' => '/storage/media/a.jpg', 'title' => 'Big sale', 'description' => 'Everything half price']])->assertOk();
@@ -580,7 +606,7 @@ it('reads a card in the visitor language and writes the other copy beside it', f
     $section = \App\Models\CmsSection::create(['page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active', 'cards' => [['title' => 'Hello', 'description' => 'We are a store.']]]);
     $key = 'cms_section_'.$section->id;
 
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $this->get('/about?lang=bn');
     $this->postJson('/_site-editor/save', ['key' => $key, 'row' => 0, 'field' => 'description', 'value' => 'আমরা একটি দোকান।'])->assertOk();
 
@@ -602,7 +628,7 @@ it('shows each language its own copy of a modern slide and a portfolio project',
     // Modern: a hero slide.
     Setting::set('site_theme', 'modern_ecommerce');
     Themes::forget();
-    $this->get(SiteEditor::enterUrl());
+    $this->get(siteEditorLink());
     $slides = 'theme_modern_ecommerce_hero_slides';
     $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => null, 'values' => ['title' => 'SUMMER SALE']])->assertOk();
     $this->get('/?lang=bn');

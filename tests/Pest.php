@@ -173,3 +173,28 @@ function themeSettingsRestore(array $snapshot): void
 
     ThemeSettings::forget();
 }
+
+/**
+ * The on-site editor's entry link as the panel mints it: for a logged-in admin,
+ * tied to their panel session. Pass `$panelSession` to end that session later.
+ * The test itself stays a storefront guest.
+ */
+function siteEditorLink(?App\Models\User $admin = null, ?string $panelSession = null): string
+{
+    if (! $admin) {
+        test()->seed(Database\Seeders\RolePermissionSeeder::class);
+        $admin = App\Models\User::factory()->admin()->create();
+    }
+
+    $panelSession ??= Illuminate\Support\Str::random(40);
+
+    session()->getHandler()->write($panelSession, 'panel');
+    session()->setId($panelSession);
+    Illuminate\Support\Facades\Auth::setUser($admin);
+
+    $url = App\Support\SiteEditor::enterUrl();
+
+    Illuminate\Support\Facades\Auth::forgetUser();
+
+    return $url;
+}

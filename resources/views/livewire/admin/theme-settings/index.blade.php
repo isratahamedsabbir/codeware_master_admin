@@ -390,7 +390,7 @@
                             class="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-lg border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
                             @php $blocked = \App\Support\Themes::undeletableBecause($slug); @endphp
 
-                            @if ($slug === $activeTheme)
+                            @if ($slug === $activeTheme && auth()->user()?->can('access-admin-system'))
                                 <a href="{{ route('admin.theme-settings.design', $slug) }}" target="_blank" rel="noopener" x-on:click.stop
                                     class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-primary transition hover:bg-zinc-100 dark:hover:bg-zinc-800">
                                     <flux:icon.pencil-square class="size-4 shrink-0" />
