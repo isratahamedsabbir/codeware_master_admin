@@ -23,6 +23,7 @@
         "livewire/livewire": "^4.1",
         "mantix/livewire-jodit-text-editor": "*",
         "mews/purifier": "^3.4",
+        "mpdf/mpdf": "*",
         "nwidart/laravel-modules": "*",
         "picqer/php-barcode-generator": "*",
         "predis/predis": "*",
