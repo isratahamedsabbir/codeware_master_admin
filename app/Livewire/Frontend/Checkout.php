@@ -82,6 +82,7 @@ class Checkout extends Component
             ->map(fn (ShippingMethod $method) => [
                 'id' => $method->id,
                 'name' => $method->name,
+                'is_default' => $method->is_default,
                 'cost' => (float) $method->cost,
                 'label' => $method->cost > 0
                     ? format_money($method->cost)
@@ -134,15 +135,29 @@ class Checkout extends Component
         // figure is computed on the discounted subtotal at order time.
         $this->vat = Setting::vatFor($this->subtotal);
 
-        // Default to the cheapest shipping method the first time the cart is
-        // non-empty, so the summary always has a concrete shipping figure.
+        // Pre-select the admin's default shipping method (the cheapest when
+        // none is marked), so the summary always has a concrete shipping figure.
         if ($this->shipping_method_id === null && ! empty($this->shippingMethods)) {
-            $this->shipping_method_id = $this->shippingMethods[0]['id'];
+            $default = collect($this->shippingMethods)->firstWhere('is_default', true);
+
+            $this->shipping_method_id = ($default ?? $this->shippingMethods[0])['id'];
         }
 
         [$this->shippingLabel, $this->shipping] = $this->currentShipping();
 
         $this->total = round($this->subtotal + $this->vat + (float) $this->shipping, 2);
+    }
+
+    /**
+     * A field's validation message goes away once the shopper fills it in;
+     * placing the order checks everything again.
+     */
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['customer_name', 'customer_email', 'customer_phone', 'shipping_address'], true)
+            && filled($this->{$property})) {
+            $this->resetValidation($property);
+        }
     }
 
     /**

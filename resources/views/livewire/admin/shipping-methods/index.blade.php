@@ -72,9 +72,10 @@
             <table class="w-full divide-y divide-gray-200" style="table-layout:fixed">
                 <colgroup>
                     <col style="width:8%">
-                    <col style="width:37%">
-                    <col style="width:20%">
+                    <col style="width:31%">
+                    <col style="width:17%">
                     <col style="width:15%">
+                    <col style="width:14%">
                     <col style="width:15%">
                 </colgroup>
                 <thead>
@@ -83,6 +84,7 @@
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Name</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Cost</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Status</th>
+                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Default</th>
                         <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
@@ -129,6 +131,17 @@
                                 @endif
                             </td>
 
+                            {{-- Default: only one method at a time --}}
+                            <td class="px-4 py-2">
+                                <button type="button" wire:click="toggleDefault({{ $method->id }})"
+                                    aria-pressed="{{ $method->is_default ? 'true' : 'false' }}"
+                                    title="{{ $method->is_default ? 'Remove as default' : 'Set as default' }}"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer {{ $method->is_default ? 'bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100' : 'bg-white text-zinc-500 border-zinc-200 hover:bg-zinc-50' }}">
+                                    <span class="w-3 h-3 rounded-full {{ $method->is_default ? 'border-4 border-indigo-600' : 'border border-zinc-400' }}"></span>
+                                    {{ $method->is_default ? 'Default' : 'Set default' }}
+                                </button>
+                            </td>
+
                             {{-- Actions --}}
                             <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
                                 <x-admin-row-actions :actions="[
@@ -140,7 +153,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-16 text-center">
+                            <td colspan="6" class="px-6 py-16 text-center">
                                 <svg class="w-10 h-10 text-zinc-200 mx-auto mb-3" viewBox="0 0 24 24" fill="none"
                                     stroke="currentColor" stroke-width="1.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6a1.5 1.5 0 0 1-3 0m-3 0h-3.75M15 18.75a1.5 1.5 0 0 1-3 0m3 0h3.75m-3.75 0h-6m9-13.5v6h6.75l-3-3.75h-3.75Zm-9 6.75v-9.75a.75.75 0 0 1 .75-.75h6.75v10.5H4.5Z" />

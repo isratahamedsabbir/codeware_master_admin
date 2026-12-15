@@ -60,7 +60,8 @@ class LandingOrder extends Component
             $this->quantities[$index] = $first && $first['index'] === $index ? 1 : 0;
         }
 
-        $this->shipping_method_id = $this->shippingMethods->first()?->id;
+        $this->shipping_method_id = ($this->shippingMethods->firstWhere('is_default', true)
+            ?? $this->shippingMethods->first())?->id;
 
         if ($user = auth()->user()) {
             $this->customer_name = $user->name;
@@ -117,6 +118,18 @@ class LandingOrder extends Component
                 'in_stock' => ! $product->is_upcoming && $product->variationInStock($attributes),
             ];
         });
+    }
+
+    /**
+     * A field's validation message goes away once the shopper fills it in;
+     * placing the order checks everything again.
+     */
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['customer_name', 'customer_email', 'customer_phone', 'shipping_address'], true)
+            && filled($this->{$property})) {
+            $this->resetValidation($property);
+        }
     }
 
     #[Computed]

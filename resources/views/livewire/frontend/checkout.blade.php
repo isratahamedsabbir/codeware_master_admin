@@ -20,16 +20,16 @@
                 {{-- 1. Contact details --}}
                 <x-storefront.card :step="1" :title="__('Contact details')" :subtitle="__('We use these to confirm and deliver your order.')">
                     <div class="grid gap-5 p-5 sm:grid-cols-2">
-                        <x-storefront.input name="customer_name" :label="__('Full name')" icon="user"
+                        <x-storefront.input name="customer_name" live :label="__('Full name')" icon="user"
                             autocomplete="name" :placeholder="__('e.g. Rahim Ahmed')" />
-                        <x-storefront.input name="customer_email" :label="__('Email address')" icon="mail"
+                        <x-storefront.input name="customer_email" live :label="__('Email address')" icon="mail"
                             type="email" autocomplete="email" placeholder="you@example.com" />
                         <div class="sm:col-span-2">
-                            <x-storefront.input name="customer_phone" :label="__('Phone number')" icon="phone"
+                            <x-storefront.input name="customer_phone" live :label="__('Phone number')" icon="phone"
                                 autocomplete="tel" placeholder="01XXXXXXXXX" />
                         </div>
                         <div class="sm:col-span-2">
-                            <x-storefront.input name="shipping_address" :label="__('Shipping address')" icon="map-pin" textarea
+                            <x-storefront.input name="shipping_address" live :label="__('Shipping address')" icon="map-pin" textarea
                                 autocomplete="street-address" :placeholder="__('House, street, area, city')" />
                         </div>
                     </div>

@@ -64,19 +64,19 @@
 
             <label class="block">
                 <span class="text-sm font-medium text-zinc-700">{{ __('Name') }} <span class="text-red-500">*</span></span>
-                <input type="text" wire:model="customer_name" autocomplete="name" placeholder="{{ __('Your name') }}"
+                <input type="text" wire:model.live.debounce.400ms="customer_name" autocomplete="name" placeholder="{{ __('Your name') }}"
                     class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5 focus:border-[#1448b8] focus:outline-none focus:ring-2 focus:ring-[#1448b8]/20">
                 @error('customer_name') <span class="mt-1 block text-xs font-medium text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="block">
                 <span class="text-sm font-medium text-zinc-700">{{ __('Mobile number') }} <span class="text-red-500">*</span></span>
-                <input type="tel" inputmode="tel" wire:model="customer_phone" autocomplete="tel" placeholder="{{ __('Enter your 11-digit mobile number') }}"
+                <input type="tel" inputmode="tel" wire:model.live.debounce.400ms="customer_phone" autocomplete="tel" placeholder="{{ __('Enter your 11-digit mobile number') }}"
                     class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5 focus:border-[#1448b8] focus:outline-none focus:ring-2 focus:ring-[#1448b8]/20">
                 @error('customer_phone') <span class="mt-1 block text-xs font-medium text-red-600">{{ $message }}</span> @enderror
             </label>
             <label class="block">
                 <span class="text-sm font-medium text-zinc-700">{{ __('Full address') }} <span class="text-red-500">*</span></span>
-                <textarea wire:model="shipping_address" rows="2" autocomplete="street-address" placeholder="{{ __('Write your full delivery address') }}"
+                <textarea wire:model.live.debounce.400ms="shipping_address" rows="2" autocomplete="street-address" placeholder="{{ __('Write your full delivery address') }}"
                     class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5 focus:border-[#1448b8] focus:outline-none focus:ring-2 focus:ring-[#1448b8]/20"></textarea>
                 @error('shipping_address') <span class="mt-1 block text-xs font-medium text-red-600">{{ $message }}</span> @enderror
             </label>

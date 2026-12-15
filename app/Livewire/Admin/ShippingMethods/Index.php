@@ -35,6 +35,20 @@ class Index extends Component
         $this->dispatch('notify', message: 'Shipping method status updated');
     }
 
+    public function toggleDefault(int $id): void
+    {
+        $method = ShippingMethod::findOrFail($id);
+
+        if ($method->is_default) {
+            $method->update(['is_default' => false]);
+        } else {
+            $method->makeDefault();
+        }
+
+        AdminActivity::log('updated', "Shipping Method: {$method->name} ".($method->is_default ? 'set as default' : 'removed as default'));
+        $this->dispatch('notify', message: $method->is_default ? 'Default shipping method updated' : 'Default shipping method removed');
+    }
+
     public function confirmDelete(int $id): void
     {
         $this->deletingId = $id;

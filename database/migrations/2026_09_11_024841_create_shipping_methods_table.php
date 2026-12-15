@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->decimal('cost', 10, 2)->default(0);
             $table->string('status', 20)->default('inactive');
+            $table->boolean('is_default')->default(false);
             $table->timestamps();
         });
     }
