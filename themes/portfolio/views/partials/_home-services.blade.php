@@ -8,6 +8,7 @@
              because the nav links to #services: a nav item whose target is
              absent is a dead link. Projects, Experience and Technology take the
              same approach. --}}
+        @php $bookingsOn = \App\Support\Features::enabled('bookings'); @endphp
         <section id="services" class="{{ $services->isNotEmpty() ? 'border-t border-(--pf-border) px-6 py-16 sm:py-20' : '' }}">
             {{-- `active` is the id of the service whose request popup is open, or
                  null. One piece of state for the whole section rather than one
@@ -74,6 +75,7 @@
                                 {{-- mt-auto pins the button to the card's foot, so a
                                      row of cards with descriptions of different
                                      lengths still lines its buttons up. --}}
+                                @if ($bookingsOn)
                                 <div class="mt-auto pt-6">
                                     <button type="button" class="pf-btn pf-btn-primary w-full"
                                         x-on:click="active = {{ $service->id }}"
@@ -85,6 +87,7 @@
                                         </svg>
                                     </button>
                                 </div>
+                                @endif
                             </div>
                         @endforeach
                     </div>
@@ -95,7 +98,7 @@
                          "fixed to the card", which would trap the overlay inside
                          it. x-cloak so none of them flash open before Alpine
                          boots. --}}
-                    @foreach ($services as $service)
+                    @foreach ($bookingsOn ? $services : [] as $service)
                         <div class="pf-modal" x-show="active === {{ $service->id }}" x-cloak
                             x-transition.opacity.duration.200ms
                             role="dialog" aria-modal="true" aria-labelledby="pf-modal-title-{{ $service->id }}">

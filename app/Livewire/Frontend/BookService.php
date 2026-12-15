@@ -4,6 +4,7 @@ namespace App\Livewire\Frontend;
 
 use App\Models\Booking;
 use App\Models\Service;
+use App\Support\Features;
 use Livewire\Component;
 
 /**
@@ -64,6 +65,8 @@ class BookService extends Component
 
     public function book(): void
     {
+        abort_unless(Features::enabled('bookings'), 404);
+
         $validated = $this->validate();
 
         $service = $this->service;

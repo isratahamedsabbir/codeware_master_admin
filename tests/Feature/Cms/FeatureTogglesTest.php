@@ -207,6 +207,20 @@ it('hides the Services link from the live sidebar once its feature is off', func
     $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('Services');
 });
 
+it('blocks the bookings route when its own feature is off, leaving services reachable', function () {
+    disableFeature('bookings');
+
+    $this->get(route('admin.bookings'))->assertNotFound();
+
+    $this->get(route('admin.services'))->assertOk();
+});
+
+it('takes bookings down with services', function () {
+    disableFeature('services');
+
+    $this->get(route('admin.bookings'))->assertNotFound();
+});
+
 it('blocks the comments route when its feature is off, leaving contacts reachable', function () {
     disableFeature('comments');
 

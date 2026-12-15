@@ -94,11 +94,10 @@ class MenuItem extends Model
         'admin.product-brands' => 'brands',
         'admin.product-vendors' => 'products',
         'admin.services' => 'services',
-        // A booking only exists because of a service, and its route sits behind the
-        // same feature:services middleware - so it has to be gated here too. Without
-        // this line the Bookings link survives the toggle, which keeps the Services
-        // group non-empty (an empty group is dropped) and advertises a page that 404s.
-        'admin.bookings' => 'services',
+        // Bookings has its own toggle (a child of services, see Features::PARENTS). The
+        // route sits behind feature:bookings, so the link has to be gated here too, or it
+        // survives the toggle and advertises a page that 404s.
+        'admin.bookings' => 'bookings',
         'admin.advertisements' => 'advertisements',
         'admin.pages' => 'pages',
         'admin.cms' => 'cms',

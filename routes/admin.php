@@ -282,7 +282,11 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         // empty inbox behind a dead-end nav item is just a broken link. No create
         // route, because a booking is a visitor's message rather than authored
         // content — see App\Livewire\Admin\Bookings\Index.
-        Route::get('/bookings', App\Livewire\Admin\Bookings\Index::class)->name('bookings');
+        // Own toggle (child of Services): the inbox and the storefront request form
+        // can be hidden while Services itself stays on.
+        Route::middleware('feature:bookings')->group(function () {
+            Route::get('/bookings', App\Livewire\Admin\Bookings\Index::class)->name('bookings');
+        });
     });
 
     // Advertisements — its own feature toggle; one active banner shows beside
