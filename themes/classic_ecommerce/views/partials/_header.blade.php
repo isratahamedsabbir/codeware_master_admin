@@ -61,7 +61,7 @@
                     @if ($siteIcon)
                         <img src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
                     @endif
-                    <span class="truncate text-lg font-bold text-sf-header-text" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
+                    <span class="truncate text-lg font-bold text-sf-header-text {{ $siteIcon ? 'hidden md:inline' : '' }}" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
                 </a>
             </div>
 
@@ -70,6 +70,14 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+                @if ($productsEnabled)
+                    {{-- Mobile only: the search box lives in the menu drawer, so this opens it. --}}
+                    <label for="mobile-menu" class="cursor-pointer rounded-full p-2 text-sf-header-text hover:bg-white/10 md:hidden" aria-label="{{ __('Search') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+                        </svg>
+                    </label>
+                @endif
                 @if ($contactPhone = \App\Models\Setting::get('contact_phone'))
                     <a href="tel:{{ $contactPhone }}"
                         class="hidden items-center gap-1.5 text-base font-semibold text-sf-header-text/80 transition-colors hover:text-sf-header-text lg:flex"
