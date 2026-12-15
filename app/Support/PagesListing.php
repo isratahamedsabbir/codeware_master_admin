@@ -21,10 +21,24 @@ class PagesListing
         'post_category' => 'Post Category',
     ];
 
+    /** Page type => Features key that must be on for the type to be listed. */
+    private const FEATURES = [
+        'post' => 'blog',
+        'post_category' => 'blog',
+        'product' => 'products',
+        'product_category' => 'products',
+        'service' => 'services',
+    ];
+
     public static function shown(string $type): bool
     {
         if (! array_key_exists($type, self::TYPES)) {
             return true;
+        }
+
+        // A type whose module is switched off under Features never belongs here.
+        if (isset(self::FEATURES[$type]) && ! Features::enabled(self::FEATURES[$type])) {
+            return false;
         }
 
         return filter_var(Setting::get('pages_list_'.$type, true), FILTER_VALIDATE_BOOLEAN);
