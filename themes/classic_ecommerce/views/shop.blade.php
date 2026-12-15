@@ -63,10 +63,10 @@
         : 'border-zinc-300 group-hover/row:border-zinc-400');
 @endphp
 
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6">
+<main class="mx-auto max-w-7xl px-4 pb-8 pt-2 sm:px-6">
     @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('Shop'), 'crumbs' => [['label' => __('Home'), 'url' => url('/')], ['label' => __('Shop'), 'url' => null]], 'icon' => 'M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z'])
 
-    <div class="grid gap-6 lg:grid-cols-[17.5rem_1fr]" x-data="{ filtersOpen: false }">
+    <div class="mt-5 grid gap-6 lg:grid-cols-[17.5rem_1fr]" x-data="{ filtersOpen: false }">
         {{-- Mobile filter toggle --}}
         <div class="lg:hidden">
             <button

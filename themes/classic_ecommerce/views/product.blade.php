@@ -311,11 +311,10 @@
                 @endif
             </div>
 
-            {{-- On a wide screen Share sits directly under the price; on a phone
-                 `order-last` drops it below Add to cart, so it doesn't push the
-                 buy button off the screen. --}}
-            <div class="flex flex-col lg:block">
-            <div class="order-last lg:order-none">
+            {{-- Share sits below Add to cart on every screen size (`order-last`), so it
+                 never pushes the buy button down. --}}
+            <div class="flex flex-col">
+            <div class="order-last">
                 @include('theme-classic_ecommerce::partials._share')
             </div>
 

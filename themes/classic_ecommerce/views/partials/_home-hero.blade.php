@@ -21,7 +21,7 @@
             ], fn ($promo) => $editing || filled($promo['image'])));
         @endphp
         <section class="mt-6 grid w-full grid-cols-1 gap-4 xl:h-[440px] {{ $promos !== [] ? 'xl:grid-cols-3' : '' }}">
-            <a href="{{ $heroSlides[0]['url'] ?? route('shop') }}"
+            <a href="{{ $heroSlides[0]['url'] ?? ($productsEnabled ? route('shop') : url('/')) }}"
                 {!! \App\Support\SiteEditor::list($heroKey, 'slide', [
                     ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'size' => [1632, 880]],
                     ['name' => 'title', 'label' => 'Title'],

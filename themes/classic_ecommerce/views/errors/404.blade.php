@@ -46,9 +46,11 @@
             <p class="mt-3 text-sf-text/70">{{ __('The page you requested could not be found. It may have been moved, renamed, or no longer in stock.') }}</p>
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                <a href="{{ route('shop') }}" class="rounded-card bg-sf-button px-6 py-3 text-sm font-semibold text-sf-button-text transition hover:opacity-90">
-                    {{ __('Browse the shop') }}
-                </a>
+                @if (\App\Support\Features::enabled('products'))
+                    <a href="{{ route('shop') }}" class="rounded-card bg-sf-button px-6 py-3 text-sm font-semibold text-sf-button-text transition hover:opacity-90">
+                        {{ __('Browse the shop') }}
+                    </a>
+                @endif
                 <a href="{{ url('/') }}" class="rounded-card border border-zinc-200 px-6 py-3 text-sm font-semibold text-sf-heading transition hover:bg-zinc-50">
                     {{ __('Back to homepage') }}
                 </a>

@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Support\PrintAssets;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Barryvdh\DomPDF\PDF as PdfDocument;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
@@ -13,6 +11,10 @@ use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
+use Mpdf\Mpdf;
+use Mpdf\Output\Destination;
 use Symfony\Component\HttpFoundation\Response;
 
 class InvoiceController extends Controller
@@ -24,7 +26,7 @@ class InvoiceController extends Controller
 
     public function download(Request $request, Order $order): Response
     {
-        return $this->buildPdf($order)->download("invoice-{$order->order_number}.pdf");
+        return $this->downloadPdf($order);
     }
 
     /**
@@ -48,7 +50,7 @@ class InvoiceController extends Controller
 
     public function publicDownload(Request $request, Order $order): Response
     {
-        return $this->buildPdf($order)->download("invoice-{$order->order_number}.pdf");
+        return $this->downloadPdf($order);
     }
 
     public function vendorShow(Request $request, Order $order): View
@@ -62,7 +64,7 @@ class InvoiceController extends Controller
     {
         $this->authorizeVendorOrder($order);
 
-        return $this->buildPdf($order)->download("invoice-{$order->order_number}.pdf");
+        return $this->downloadPdf($order);
     }
 
     /**
@@ -93,17 +95,57 @@ class InvoiceController extends Controller
         ]);
     }
 
-    private function buildPdf(Order $order): PdfDocument
+    /**
+     * Rendered with mPDF rather than DomPDF: DomPDF has no complex-script
+     * shaping, so Bangla names, addresses and product titles came out as boxes
+     * or broken conjuncts. mPDF shapes Bengali (OpenType layout) when the font
+     * carries the tables — Noto Sans Bengali, bundled in resources/fonts, does.
+     */
+    private function downloadPdf(Order $order): Response
     {
         $order->load(['items.product', 'transactions']);
 
-        return Pdf::loadView('invoices.show', [
+        $html = view('invoices.show', [
             'order' => $order,
             'qrCode' => $this->qrCode($order),
             'logo' => PrintAssets::logoDataUri(),
             'downloadUrl' => null,
             'forPdf' => true,
-        ])->setPaper('a4');
+        ])->render();
+
+        $fontDirs = (new ConfigVariables)->getDefaults()['fontDir'];
+        $fontData = (new FontVariables)->getDefaults()['fontdata'];
+
+        $tempDir = storage_path('app/mpdf');
+        if (! is_dir($tempDir)) {
+            mkdir($tempDir, 0775, true);
+        }
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'margin_left' => 12,
+            'margin_right' => 12,
+            'margin_top' => 12,
+            'margin_bottom' => 12,
+            'tempDir' => $tempDir,
+            'fontDir' => array_merge($fontDirs, [resource_path('fonts')]),
+            'fontdata' => $fontData + [
+                'hindsiliguri' => [
+                    'R' => 'HindSiliguri-Regular.ttf',
+                    'B' => 'HindSiliguri-Bold.ttf',
+                    'useOTL' => 0xFF,
+                ],
+            ],
+            'default_font' => 'hindsiliguri',
+        ]);
+
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output('', Destination::STRING_RETURN), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="invoice-'.$order->order_number.'.pdf"',
+        ]);
     }
 
     /**

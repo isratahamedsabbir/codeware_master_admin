@@ -25,7 +25,11 @@
     // from the ecommerce theme's own theme.json.
     $promoLink = fn (string $key): string => \App\Support\HeroSlides::safeUrl(\App\Support\ThemeSettings::text('classic_ecommerce', $key));
 
-    $featured = \App\Models\Product::active()
+    // Products off (Settings → Features): the home page carries no product
+    // sections, so skip the queries too and hand the partials empty lists.
+    $productsEnabled = \App\Support\Features::enabled('products');
+
+    $featured = ! $productsEnabled ? collect() : \App\Models\Product::active()
         ->featured()
         ->with(['categories.page', 'brand', 'tags', 'page', 'flashDeals'])
         ->withSoldQuantity()
@@ -33,7 +37,7 @@
         ->limit(10)
         ->get();
 
-    $homeCategories = \App\Models\ProductCategory::active()
+    $homeCategories = ! $productsEnabled ? collect() : \App\Models\ProductCategory::active()
         ->where('featured', true)
         ->with([
             'page',
@@ -50,12 +54,12 @@
         ->filter(fn ($category) => $category->page !== null)
         ->take(20);
 
-    $homeBrands = \App\Models\ProductBrand::active()
+    $homeBrands = ! $productsEnabled ? collect() : \App\Models\ProductBrand::active()
         ->orderBy('sort_order')
         ->take(10)
         ->get();
 
-    $newArrivals = \App\Models\Product::active()
+    $newArrivals = ! $productsEnabled ? collect() : \App\Models\Product::active()
         ->with(['categories.page', 'brand', 'tags', 'page', 'flashDeals'])
         ->withSoldQuantity()
         ->latest()
@@ -63,7 +67,7 @@
         ->get();
 
     // Ranked by total units sold on non-cancelled orders.
-    $bestSellers = \App\Models\Product::active()
+    $bestSellers = ! $productsEnabled ? collect() : \App\Models\Product::active()
         ->with(['categories.page', 'brand', 'tags', 'page', 'flashDeals'])
         ->withSoldQuantity()
         ->whereHas('orderItems', fn ($q) => $q->whereHas('order', fn ($o) => $o->where('status', '!=', 'cancelled')))
@@ -77,13 +81,15 @@
 <main>
     @include('theme-classic_ecommerce::partials._home-hero')
 
-    @include('theme-classic_ecommerce::partials._home-top-categories')
+    @if ($productsEnabled)
+        @include('theme-classic_ecommerce::partials._home-top-categories')
 
-    @include('theme-classic_ecommerce::partials._home-product-sections')
+        @include('theme-classic_ecommerce::partials._home-product-sections')
 
-    @include('theme-classic_ecommerce::partials._home-category-sections')
+        @include('theme-classic_ecommerce::partials._home-category-sections')
 
-    @include('theme-classic_ecommerce::partials._home-brands')
+        @include('theme-classic_ecommerce::partials._home-brands')
+    @endif
 
     @include('theme-classic_ecommerce::partials._home-cms-sections')
 </main>

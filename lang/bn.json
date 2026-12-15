@@ -123,5 +123,22 @@
     "Complete order": "অর্ডার সম্পন্ন করুন",
     "Get it for just :price": "মাত্র :price-তে পাচ্ছেন",
     "Call us now!": "এখনই কল করুন!",
-    "Product details": "পণ্যের বিবরণ"
+    "Product details": "পণ্যের বিবরণ",
+    "Invoice": "ইনভয়েস",
+    "Bill To": "বিল প্রাপক",
+    "Shipping Address": "ডেলিভারি ঠিকানা",
+    "Order Status": "অর্ডারের অবস্থা",
+    "Payment Method": "পেমেন্ট পদ্ধতি",
+    "Payment Status": "পেমেন্টের অবস্থা",
+    "Notes": "নোট",
+    "Item": "পণ্য",
+    "Unit Price": "একক মূল্য",
+    "Qty": "পরিমাণ",
+    "Line Total": "মোট মূল্য",
+    "Discount": "ছাড়",
+    "This is a computer-generated invoice for order :number.": "এটি অর্ডার :number-এর জন্য কম্পিউটারে তৈরি ইনভয়েস।",
+    "Scan to view online": "অনলাইনে দেখতে স্ক্যান করুন",
+    "All rights reserved.": "সর্বস্বত্ব সংরক্ষিত।",
+    "Print": "প্রিন্ট",
+    "Download PDF": "পিডিএফ ডাউনলোড"
 }

@@ -195,7 +195,7 @@
 
     {{-- Floating cart + slide-in panel. Left off the cart and checkout pages,
          which are the cart already, and off landing pages (see above). --}}
-    @unless (request()->routeIs('cart', 'checkout', 'checkout.confirmation'))
+    @if (\App\Support\Features::enabled('products') && ! request()->routeIs('cart', 'checkout', 'checkout.confirmation'))
         <livewire:frontend.cart-drawer :key="'cart-drawer'" />
-    @endunless
+    @endif
 @endunless

@@ -47,7 +47,7 @@
         && \App\Models\FlashDeal::live()->whereHas('products', fn ($q) => $q->active())->exists();
 @endphp
 
-<header class="sticky top-0 z-40">
+<header class="sticky top-0 z-40" x-data="{ searchOpen: false }" @keydown.escape.window="searchOpen = false">
     <div class="bg-sf-header text-sf-header-text">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             <div class="flex min-w-0 items-center gap-3">
@@ -61,7 +61,7 @@
                     @if ($siteIcon)
                         <img src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
                     @endif
-                    <span class="truncate text-lg font-bold text-sf-header-text {{ $siteIcon ? 'hidden md:inline' : '' }}" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
+                    <span class="truncate text-lg font-bold text-sf-header-text" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
                 </a>
             </div>
 
@@ -71,12 +71,14 @@
 
             <div class="flex shrink-0 items-center gap-1 sm:gap-2">
                 @if ($productsEnabled)
-                    {{-- Mobile only: the search box lives in the menu drawer, so this opens it. --}}
-                    <label for="mobile-menu" class="cursor-pointer rounded-full p-2 text-sf-header-text hover:bg-white/10 md:hidden" aria-label="{{ __('Search') }}">
+                    {{-- Mobile only: toggles just the search bar below the header (not the menu drawer). --}}
+                    <button type="button" class="cursor-pointer rounded-full p-2 text-sf-header-text hover:bg-white/10 md:hidden" aria-label="{{ __('Search') }}"
+                        :aria-expanded="searchOpen"
+                        @click="searchOpen = ! searchOpen; if (searchOpen) $nextTick(() => $refs.mobileSearch.querySelector('input')?.focus())">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
                         </svg>
-                    </label>
+                    </button>
                 @endif
                 @if ($contactPhone = \App\Models\Setting::get('contact_phone'))
                     <a href="tel:{{ $contactPhone }}"
@@ -161,6 +163,12 @@
             </div>
         </div>
     </div>
+
+    @if ($productsEnabled)
+        <div x-show="searchOpen" x-cloak x-transition.opacity x-ref="mobileSearch" class="border-b border-gray-100 bg-white px-4 py-3 md:hidden">
+            <livewire:frontend.header-search :on-dark="false" :key="'header-search-mobile-bar'" />
+        </div>
+    @endif
 
     @if ($menuItems->isNotEmpty() || $headerTopCategories->where('featured', true)->isNotEmpty() || $headerBrands->where('featured', true)->isNotEmpty() || $hasLiveFlashDeal)
         <nav class="hidden border-b border-gray-100 bg-sf-nav shadow-sm md:block">
@@ -300,10 +308,6 @@
 
     <input type="checkbox" id="mobile-menu" class="peer hidden">
     <div class="hidden border-b border-gray-100 bg-white px-4 py-4 peer-checked:block md:hidden">
-        <div class="relative mb-4">
-                @if ($productsEnabled)<livewire:frontend.header-search :on-dark="false" :key="'header-search-mobile'" />@endif
-            </div>
-
         <nav class="flex flex-col">
             {{-- Same items and order as the desktop nav: flash deal, menu links,
                  then the featured categories (each expandable into its featured

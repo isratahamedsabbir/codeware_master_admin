@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>Invoice {{ $order->order_number }}</title>
+    <title>{{ __('Invoice') }} {{ $order->order_number }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: DejaVu Sans, Helvetica, Arial, sans-serif;
+            font-family: {{ $forPdf ? 'hindsiliguri, dejavusans, sans-serif' : "'Noto Sans Bengali', 'Hind Siliguri', 'Segoe UI', Nirmala UI, DejaVu Sans, Helvetica, Arial, sans-serif" }};
             color: #1f2937;
             font-size: 13px;
             margin: 0;
-            padding: 32px;
+            padding: {{ $forPdf ? '0' : '32px' }};
         }
         table { border-collapse: collapse; width: 100%; }
         .head-table td { vertical-align: top; padding: 0; }
@@ -55,8 +55,8 @@
 
     @unless ($forPdf)
         <div class="actions no-print">
-            <button class="secondary" onclick="window.print()">Print</button>
-            <a class="primary" href="{{ $downloadUrl }}">Download PDF</a>
+            <button class="secondary" onclick="window.print()">{{ __('Print') }}</button>
+            <a class="primary" href="{{ $downloadUrl }}">{{ __('Download PDF') }}</a>
         </div>
     @endunless
 
@@ -64,7 +64,7 @@
         <tr>
             <td style="width: 55%;">
                 @if ($logo)
-                    <img class="logo" src="{{ $logo }}" alt="{{ \App\Models\Setting::get('site_name', 'Codeware') }}">
+                    <img class="logo" height="48" src="{{ $logo }}" alt="{{ \App\Models\Setting::get('site_name', 'Codeware') }}">
                 @endif
                 <div class="brand-name">{{ \App\Models\Setting::get('site_name', 'Codeware') }}</div>
                 @if ($email = \App\Models\Setting::get('contact_email'))
@@ -72,7 +72,7 @@
                 @endif
             </td>
             <td style="width: 45%;">
-                <div class="invoice-title">INVOICE</div>
+                <div class="invoice-title">{{ \Illuminate\Support\Str::upper(__('Invoice')) }}</div>
                 <div class="invoice-meta">
                     #{{ $order->order_number }}<br>
                     {{ $order->created_at->toDisplay('M d, Y') }}
@@ -86,14 +86,14 @@
     <table class="head-table">
         <tr>
             <td style="width: 55%;">
-                <div class="section-label">Bill To</div>
+                <div class="section-label">{{ __('Bill To') }}</div>
                 <div>{{ $order->customer_name }}</div>
                 <div style="color: #6b7280;">{{ $order->customer_email }}</div>
                 <div style="color: #6b7280;">{{ $order->customer_phone }}</div>
             </td>
             <td style="width: 45%;">
-                <div class="section-label">Shipping Address</div>
-                <div style="color: #374151; white-space: pre-line;">{{ $order->shipping_address }}</div>
+                <div class="section-label">{{ __('Shipping Address') }}</div>
+                <div style="color: #374151;">{!! nl2br(e($order->shipping_address)) !!}</div>
             </td>
         </tr>
     </table>
@@ -101,15 +101,15 @@
     <table class="head-table" style="margin-top: 18px;">
         <tr>
             <td style="width: 33%;">
-                <div class="section-label">Order Status</div>
+                <div class="section-label">{{ __('Order Status') }}</div>
                 <span class="badge">{{ $order->status }}</span>
             </td>
             <td style="width: 33%;">
-                <div class="section-label">Payment Method</div>
+                <div class="section-label">{{ __('Payment Method') }}</div>
                 <div>{{ \App\Support\PaymentMethods::label($order->payment_method) }}</div>
             </td>
             <td style="width: 34%;">
-                <div class="section-label">Payment Status</div>
+                <div class="section-label">{{ __('Payment Status') }}</div>
                 <span class="badge">{{ $order->payment_status }}</span>
             </td>
         </tr>
@@ -118,10 +118,10 @@
     <table class="items-table" style="margin-top: 24px;">
         <thead>
             <tr>
-                <th>Item</th>
-                <th class="text-right">Unit Price</th>
-                <th class="text-right">Qty</th>
-                <th class="text-right">Line Total</th>
+                <th>{{ __('Item') }}</th>
+                <th class="text-right">{{ __('Unit Price') }}</th>
+                <th class="text-right">{{ __('Qty') }}</th>
+                <th class="text-right">{{ __('Line Total') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -140,19 +140,19 @@
         <tr>
             <td style="width: 60%; vertical-align: bottom;">
                 @if ($order->notes)
-                    <div class="section-label">Notes</div>
+                    <div class="section-label">{{ __('Notes') }}</div>
                     <div style="color: #374151;">{{ $order->notes }}</div>
                 @endif
             </td>
             <td style="width: 40%;">
                 <table class="totals-table">
                     <tr>
-                        <td class="label">Subtotal</td>
+                        <td class="label">{{ __('Subtotal') }}</td>
                         <td class="value">{{ number_format((float) $order->subtotal, 2) }} {{ $order->currency }}</td>
                     </tr>
                     @if ((float) $order->discount > 0)
                         <tr>
-                            <td class="label">Discount</td>
+                            <td class="label">{{ __('Discount') }}</td>
                             <td class="value">-{{ number_format((float) $order->discount, 2) }} {{ $order->currency }}</td>
                         </tr>
                     @endif
@@ -164,12 +164,12 @@
                     @endif
                     @if ((float) $order->shipping_cost > 0)
                         <tr>
-                            <td class="label">Shipping{{ $order->shipping_method ? ' ('.$order->shipping_method.')' : '' }}</td>
+                            <td class="label">{{ __('Shipping') }}{{ $order->shipping_method ? ' ('.$order->shipping_method.')' : '' }}</td>
                             <td class="value">{{ number_format((float) $order->shipping_cost, 2) }} {{ $order->currency }}</td>
                         </tr>
                     @endif
                     <tr class="grand">
-                        <td class="label">Total</td>
+                        <td class="label">{{ __('Total') }}</td>
                         <td class="value">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</td>
                     </tr>
                 </table>
@@ -182,19 +182,19 @@
     <table>
         <tr>
             <td style="width: 70%; vertical-align: middle; color: #9ca3af; font-size: 11px;">
-                This is a computer-generated invoice for order {{ $order->order_number }}.
+                {{ __('This is a computer-generated invoice for order :number.', ['number' => $order->order_number]) }}
             </td>
             <td style="width: 30%;">
                 <div class="qr-box">
-                    <img src="{{ $qrCode }}" alt="QR code">
-                    <div class="qr-caption">Scan to view online</div>
+                    <img src="{{ $qrCode }}" alt="QR code" width="110" height="110">
+                    <div class="qr-caption">{{ __('Scan to view online') }}</div>
                 </div>
             </td>
         </tr>
     </table>
 
     <div class="footer">
-        &copy; {{ $order->created_at->toDisplay('Y') }} {{ \App\Models\Setting::get('site_name', 'Codeware') }}. All rights reserved.
+        &copy; {{ $order->created_at->toDisplay('Y') }} {{ \App\Models\Setting::get('site_name', 'Codeware') }}. {{ __('All rights reserved.') }}
     </div>
 
 </body>
