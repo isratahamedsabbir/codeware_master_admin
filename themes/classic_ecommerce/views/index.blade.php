@@ -77,6 +77,8 @@
 <main>
     @include('theme-classic_ecommerce::partials._home-hero')
 
+    @include('theme-classic_ecommerce::partials._home-top-categories')
+
     @include('theme-classic_ecommerce::partials._home-product-sections')
 
     @include('theme-classic_ecommerce::partials._home-category-sections')

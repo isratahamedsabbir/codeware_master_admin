@@ -21,6 +21,9 @@
                             </p>
                         </div>
                     </div>
+                    @if ($option['note'])
+                        <p class="mt-2 whitespace-pre-line break-words text-xs text-zinc-500">{{ $option['note'] }}</p>
+                    @endif
                     <div class="mt-3 flex items-center justify-between gap-2" wire:click.stop>
                         @if ($option['in_stock'])
                             <div class="flex items-center overflow-hidden rounded border border-zinc-300 bg-white text-sm">

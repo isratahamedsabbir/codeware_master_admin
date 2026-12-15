@@ -79,7 +79,7 @@ class LandingOrder extends Component
      * entry for a product with none. Rebuilt from the product on every request —
      * nothing here is trusted from the browser.
      *
-     * @return Collection<int, array{index: int, label: string, attributes: array<string, string>, price: float, regular: float, discounted: bool, image: ?string, in_stock: bool}>
+     * @return Collection<int, array{index: int, label: string, attributes: array<string, string>, price: float, regular: float, discounted: bool, image: ?string, note: ?string, in_stock: bool}>
      */
     #[Computed]
     public function options(): Collection
@@ -98,6 +98,7 @@ class LandingOrder extends Component
                 'regular' => (float) $product->price,
                 'discounted' => $discount !== null,
                 'image' => $product->featured_image,
+                'note' => null,
                 'in_stock' => ! $product->is_upcoming && $product->inStock(),
             ]]);
         }
@@ -115,6 +116,7 @@ class LandingOrder extends Component
                 'regular' => $regular,
                 'discounted' => $discount !== null,
                 'image' => filled($row['image'] ?? null) ? $row['image'] : $product->featured_image,
+                'note' => trim((string) ($row['note'] ?? '')) ?: null,
                 'in_stock' => ! $product->is_upcoming && $product->variationInStock($attributes),
             ];
         });

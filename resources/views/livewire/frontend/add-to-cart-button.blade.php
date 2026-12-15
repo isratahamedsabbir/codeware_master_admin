@@ -123,6 +123,7 @@
             'attributes' => $row['attributes'] ?? [],
             'key' => \App\Support\Cart::signature(array_map('strval', $row['attributes'] ?? [])),
             'sku' => ($row['sku'] ?? null) ?: null,
+            'note' => trim((string) ($row['note'] ?? '')) ?: null,
             'price_label' => format_money($row['price'] ?? $product->price),
             'discount_label' => ($rowDiscount = $product->sellDiscount(
                 (float) ($row['price'] ?? $product->price),
@@ -245,6 +246,10 @@
             </template>
             @if ($requiresOptions)
                 </div>
+            @else
+                {{-- The admin's note for the picked combination. --}}
+                <p x-cloak x-show="selected?.note" x-text="selected?.note"
+                    class="mt-3 whitespace-pre-line break-words rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-600"></p>
             @endif
 
             <template x-if="cartQty > 0">

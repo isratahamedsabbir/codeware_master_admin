@@ -311,10 +311,13 @@
                 @endif
             </div>
 
-            {{-- Share sits directly under the price, above the add-to-cart block:
-                 a visitor deciding about a product is still reading, not yet
-                 buying, and this is the row they come back to once they have. --}}
-            @include('theme-classic_ecommerce::partials._share')
+            {{-- On a wide screen Share sits directly under the price; on a phone
+                 `order-last` drops it below Add to cart, so it doesn't push the
+                 buy button off the screen. --}}
+            <div class="flex flex-col lg:block">
+            <div class="order-last lg:order-none">
+                @include('theme-classic_ecommerce::partials._share')
+            </div>
 
             {{-- The short description comes before the add-to-cart block, so it is
                  read before the buy decision rather than below it. --}}
@@ -355,6 +358,7 @@
                     :show-picker="$hasVariations"
                     :key="'add-to-cart-'.$product->id"
                 />
+            </div>
             </div>
 
             {{-- Product details as plain value pills — categories, brand, type,

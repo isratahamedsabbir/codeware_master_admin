@@ -77,6 +77,9 @@
                             <span class="text-xs text-zinc-400 line-through">{{ format_money($option['regular']) }}</span>
                         @endif
                     </p>
+                    @if ($option['note'])
+                        <p class="mt-1 whitespace-pre-line break-words text-xs text-zinc-500">{{ $option['note'] }}</p>
+                    @endif
                     @if (! $option['in_stock'])
                         <p class="text-xs font-semibold text-red-600">{{ __('Out of stock') }}</p>
                     @endif

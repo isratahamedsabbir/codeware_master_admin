@@ -275,6 +275,20 @@
                 </div>
             </flux:field>
             <flux:field>
+                <flux:label>Home — "Top categories" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_top_categories_title" placeholder="Top categories" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_top_categories_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Home — "Top categories" subtitle</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_classic_ecommerce_top_categories_subtitle" placeholder="Get your desired product from our top categories" />
+                    <flux:input wire:model="settings.theme_classic_ecommerce_top_categories_subtitle_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
                 <flux:label>Home — "Featured products" heading</flux:label>
                 <div class="grid gap-2 sm:grid-cols-2">
                     <flux:input wire:model="settings.theme_classic_ecommerce_home_featured_title" placeholder="Featured products" />

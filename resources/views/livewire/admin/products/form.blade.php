@@ -258,7 +258,7 @@
             @endif
 
             {{-- Cards --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 @forelse ($variations as $i => $row)
                     <div wire:key="variation-{{ $i }}"
                         class="group/var relative flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 {{ ($row['visible'] ?? true) ? 'border-zinc-200 hover:border-violet-200 hover:shadow-md' : 'border-zinc-100 bg-zinc-50/40 opacity-60 hover:opacity-80' }}">
@@ -319,7 +319,7 @@
                             <div class="col-span-3 -mt-2.5">
                                 <div class="mb-1 flex items-center gap-1">
                                     <span class="text-[11px] font-medium text-zinc-500">Note</span>
-                                    <x-field-hint text="Internal note for this variant (won't be shown on the storefront)." />
+                                    <x-field-hint text="Shown to shoppers on the product page when they pick this variant." />
                                 </div>
                                 <flux:textarea rows="2" size="sm" wire:model="variations.{{ $i }}.note"
                                     placeholder="Optional note…" class="resize-none" />
@@ -339,7 +339,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="sm:col-span-2 xl:col-span-3 rounded-xl border-2 border-dashed border-zinc-200 py-10 px-6 text-center">
+                    <div class="sm:col-span-2 rounded-xl border-2 border-dashed border-zinc-200 py-10 px-6 text-center">
                         <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-violet-500/10 text-violet-500">
                             <flux:icon.adjustments-horizontal class="size-5" />
                         </div>
