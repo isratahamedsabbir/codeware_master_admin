@@ -283,6 +283,53 @@ class Product extends Model
     }
 
     /**
+     * "-X%" for a regular price and the price it actually sells at, or null when there
+     * is no sale. Every storefront badge goes through this so they agree.
+     */
+    public static function percentOff(float $regular, ?float $sale): ?int
+    {
+        return $sale !== null && $regular > 0 && $sale < $regular
+            ? (int) round(($regular - $sale) / $regular * 100)
+            : null;
+    }
+
+    /**
+     * What one variation row sells at, when that is below its own price — the same
+     * rule the option picker uses (the row's sale price, or a live flash deal).
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public function variationRowDiscount(array $row): ?float
+    {
+        $price = (float) ($row['price'] ?? $this->price);
+        $own = isset($row['price'], $row['discount_price']) && (float) $row['discount_price'] < (float) $row['price']
+            ? (float) $row['discount_price']
+            : null;
+
+        return $this->sellDiscount($price, $own);
+    }
+
+    /**
+     * The "-X%" badge a product card shows before anything is picked. A product with
+     * options is judged by the combination the picker opens on (the first one in
+     * stock, else the first) — the same one whose price the card prints — because a
+     * variant product usually carries its sale prices on the combinations, not on
+     * the base price.
+     */
+    public function discountPercent(): ?int
+    {
+        $rows = $this->visibleVariations();
+
+        if ($rows === []) {
+            return static::percentOff((float) $this->price, $this->effectiveDiscount());
+        }
+
+        $row = collect($rows)->first(fn (array $r) => (int) ($r['quantity'] ?? 0) > 0) ?? $rows[0];
+
+        return static::percentOff((float) ($row['price'] ?? $this->price), $this->variationRowDiscount($row));
+    }
+
+    /**
      * A blank/null quantity means out of stock, same as an explicit 0.
      */
     public function inStock(): bool

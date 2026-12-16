@@ -22,6 +22,7 @@
                         inStock: this.selected ? this.selected.in_stock : null,
                         priceLabel: this.selected ? this.selected.price_label : this.base_price_label,
                         discountLabel: this.selected ? this.selected.discount_label : this.base_discount_label,
+                        discountPercent: this.selected ? this.selected.discount_percent : this.base_discount_percent,
                         sku: this.selected ? this.selected.sku : null,
                     },
                 }));
@@ -30,6 +31,7 @@
             },
             base_price_label: data.base_price_label,
             base_discount_label: data.base_discount_label,
+            base_discount_percent: data.base_discount_percent,
             base_stock_label: data.base_stock_label,
 
             toggle(attribute, value) {
@@ -131,6 +133,7 @@
                     ? (float) $row['discount_price']
                     : null,
             )) !== null ? format_money($rowDiscount) : null,
+            'discount_percent' => \App\Models\Product::percentOff((float) ($row['price'] ?? $product->price), $product->variationRowDiscount($row)),
             'in_stock' => (int) ($row['quantity'] ?? 0) > 0,
             'stock_label' => (int) ($row['quantity'] ?? 0) > 0
                 ? __('In stock')
@@ -155,6 +158,7 @@
         'announce_stock' => $showPicker || $requiresOptions,
         'base_price_label' => $product !== null ? format_money($product->price) : null,
         'base_discount_label' => $pickerBaseDiscount,
+        'base_discount_percent' => $product !== null ? \App\Models\Product::percentOff((float) $product->price, $product->effectiveDiscount()) : null,
         'base_stock_label' => ($product !== null && $product->inStock()) ? __('In stock') : __('Out of stock'),
     ]);
 @endphp

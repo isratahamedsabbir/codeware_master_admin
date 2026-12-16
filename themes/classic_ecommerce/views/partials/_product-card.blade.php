@@ -16,9 +16,9 @@
     $inStock = $product->inStock();
     $hasVariations = $product->hasVisibleVariations();
     $discount = $product->effectiveDiscount();
-    $discountPercent = $discount && (float) $product->price > 0
-        ? round((1 - $discount / (float) $product->price) * 100)
-        : null;
+    // Judged by the combination the picker opens on when the product has options, and kept
+    // in step with the one picked (variant-selected) — see Product::discountPercent().
+    $discountPercent = $product->discountPercent();
 
     // Small eyebrow above the name: the brand when there is one, else the first category.
     $eyebrow = $product->brand?->name ?: $product->categories->first()?->name;
@@ -38,7 +38,13 @@
             </div>
         @endif
 
-        @if ($discountPercent)
+        @if ($hasVariations)
+            <span x-data="{ pct: @js($discountPercent) }" x-show="pct" @unless ($discountPercent) x-cloak @endunless
+                @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) pct = $event.detail.discountPercent"
+                class="absolute left-2.5 top-2.5 rounded-md bg-sale px-2 py-1 text-xs font-bold leading-none tracking-wide text-white shadow-sm">
+                -<span x-text="pct">{{ $discountPercent }}</span>%
+            </span>
+        @elseif ($discountPercent)
             <span class="absolute left-2.5 top-2.5 rounded-md bg-sale px-2 py-1 text-xs font-bold leading-none tracking-wide text-white shadow-sm">
                 -{{ $discountPercent }}%
             </span>

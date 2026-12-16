@@ -3,14 +3,20 @@
     $isUpcoming = $product->is_upcoming;
     $hasVariations = $product->hasVisibleVariations();
     $discount = $product->effectiveDiscount();
-    $discountPercent = $discount && (float) $product->price > 0
-        ? round((1 - $discount / (float) $product->price) * 100)
-        : null;
+    $discountPercent = $product->discountPercent();
     $url = \App\Support\UrlStructure::url('product', $product->slug);
 @endphp
 
 <div class="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition-all duration-300 hover:shadow-xl">
-    @if ($discountPercent)
+    @if ($hasVariations)
+        {{-- Follows the combination picked in the card (variant-selected). --}}
+        <div x-data="{ pct: @js($discountPercent) }" x-show="pct" @unless ($discountPercent) x-cloak @endunless
+            @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) pct = $event.detail.discountPercent"
+            class="absolute left-3 top-3 z-10 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[#222] text-[0.75rem] font-bold leading-none text-white shadow-md">
+            <span>-<span x-text="pct">{{ $discountPercent }}</span>%</span>
+            <span class="mt-0.5 text-[0.6rem] font-normal">{{ __('off') }}</span>
+        </div>
+    @elseif ($discountPercent)
         <div class="absolute left-3 top-3 z-10 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[#222] text-[0.75rem] font-bold leading-none text-white shadow-md">
             <span>-{{ $discountPercent }}%</span>
             <span class="mt-0.5 text-[0.6rem] font-normal">{{ __('off') }}</span>

@@ -49,9 +49,8 @@
     $baseDiscount = $product->effectiveDiscount();
     $baseDiscountLabel = $baseDiscount !== null ? format_money($baseDiscount) : null;
 
-    $discountPercent = (! $hasVariations && $baseDiscount !== null && (float) $product->price > 0)
-        ? (int) round(((float) $product->price - $baseDiscount) / (float) $product->price * 100)
-        : null;
+    // The "-X%" badge follows the shown price: the combination picked (variant-selected), else the one
+    // the page opens on — see $initial['discountPercent'].
 
     $rating = null;
     if (\App\Support\Features::enabled('reviews') && $product->averageRating() !== null) {
@@ -173,18 +172,20 @@
                                     : null,
                         )) !== null ? format_money($firstVariationDiscount) : null,
                         'sku' => ($firstVariation['sku'] ?? null) ?: null,
+                        'discountPercent' => \App\Models\Product::percentOff((float) $variantPrice, $firstVariationDiscount),
                     ]
                     : [
                         'inStock' => $product->inStock(),
                         'priceLabel' => format_money($product->price),
                         'discountLabel' => $baseDiscountLabel,
+                        'discountPercent' => \App\Models\Product::percentOff((float) $product->price, $baseDiscount),
                         'sku' => $product->sku ?: null,
                     ];
             @endphp
 
-            <div x-data="{ selected: true, inStock: @js($initial['inStock']), priceLabel: @js($initial['priceLabel']), discountLabel: @js($initial['discountLabel']), sku: @js($initial['sku']) }"
+            <div x-data="{ selected: true, inStock: @js($initial['inStock']), priceLabel: @js($initial['priceLabel']), discountLabel: @js($initial['discountLabel']), discountPercent: @js($initial['discountPercent']), sku: @js($initial['sku']) }"
                 @if ($hasVariations)
-                    @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) { selected = $event.detail.selected; inStock = $event.detail.inStock; priceLabel = $event.detail.priceLabel; discountLabel = $event.detail.discountLabel; sku = $event.detail.sku; }"
+                    @variant-selected.window="if ($event.detail.productId === {{ $product->id }}) { selected = $event.detail.selected; inStock = $event.detail.inStock; priceLabel = $event.detail.priceLabel; discountLabel = $event.detail.discountLabel; discountPercent = $event.detail.discountPercent; sku = $event.detail.sku; }"
                 @endif>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h1 class="text-2xl font-black uppercase tracking-tight text-[#1a1a1a] sm:text-3xl">{{ $product->name }}</h1>
@@ -212,9 +213,8 @@
                 <div class="mt-5 flex items-baseline gap-3">
                     <span class="text-3xl font-black" style="color: var(--me-accent)" x-text="discountLabel || priceLabel">{{ $initial['discountLabel'] ?: $initial['priceLabel'] }}</span>
                     <span x-show="discountLabel" @unless ($initial['discountLabel']) x-cloak @endunless class="text-lg font-medium text-gray-400 line-through" x-text="priceLabel">{{ $initial['priceLabel'] }}</span>
-                    @if ($discountPercent !== null)
-                        <span class="rounded-full bg-[var(--me-accent)]/10 px-2.5 py-1 text-xs font-black text-[var(--me-accent)]">-{{ $discountPercent }}%</span>
-                    @endif
+                    <span x-show="discountPercent" @unless ($initial['discountPercent']) x-cloak @endunless
+                        class="rounded-full bg-[var(--me-accent)]/10 px-2.5 py-1 text-xs font-black text-[var(--me-accent)]">-<span x-text="discountPercent">{{ $initial['discountPercent'] }}</span>%</span>
                 </div>
 
                 <p x-show="sku" @unless ($initial['sku']) x-cloak @endunless class="mt-2 text-[0.65rem] font-bold uppercase tracking-widest text-gray-400">
