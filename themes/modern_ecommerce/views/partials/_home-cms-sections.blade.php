@@ -12,7 +12,7 @@
                 @foreach ($section->localizedCards() as $ci => $card)
                     <div {!! \App\Support\SiteEditor::row($ci) !!} class="overflow-hidden rounded-2xl border border-gray-100 bg-white transition hover:shadow-xl">
                         @if ($card['image'])
-                            <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
+                            <img decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
                         @endif
                         <div class="p-4">
                             @if ($card['title'])<h3 class="font-bold text-gray-900" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>@endif

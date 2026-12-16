@@ -19,7 +19,7 @@
     <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="{{ url('/') }}" class="flex items-center gap-2">
             @if ($siteIcon)
-                <img src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-8 w-auto">
+                <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-8 w-auto">
             @endif
             <span class="text-lg font-bold text-zinc-900">{{ $siteName }}</span>
         </a>

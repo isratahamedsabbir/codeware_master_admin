@@ -78,7 +78,7 @@
                             <li class="flex items-center gap-4 py-4">
                                 <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-100 bg-zinc-50 text-zinc-300">
                                     @if ($image)
-                                        <img src="{{ $image }}" alt="{{ $item->item_name }}" class="h-full w-full object-cover">
+                                        <img loading="lazy" decoding="async" src="{{ $image }}" alt="{{ $item->item_name }}" class="h-full w-full object-cover">
                                     @else
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 7 9-5 9 5 0 10-9 5-9-5V7Zm0 0 9 5m0 0 9-5m-9 5v10" />

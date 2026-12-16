@@ -77,13 +77,13 @@
                 </div>
 
                 {{-- Portrait. A photo when one is set, the owner's initials when
-                     not � never a broken <img> and never a stock silhouette. --}}
+                     not � never a broken <img decoding="async"> and never a stock silhouette. --}}
                 <div class="pf-animate relative mx-auto w-full max-w-sm lg:max-w-none" style="animation-delay:240ms">
                     <div class="pf-glow pointer-events-none absolute inset-4 rounded-full opacity-70" aria-hidden="true"></div>
 
                     <div class="pf-photo-frame relative aspect-4/5 overflow-hidden rounded-3xl"{!! \App\Support\SiteEditor::image('theme_portfolio_photo') !!}>
                         @if ($profile['photo'])
-                            <img src="{{ $profile['photo'] }}" alt="{{ $profile['name'] }}" width="480" height="600"
+                            <img decoding="async" src="{{ $profile['photo'] }}" alt="{{ $profile['name'] }}" width="480" height="600"
                                 class="h-full w-full object-cover" loading="eager" fetchpriority="high">
                         @else
                             {{-- No photo: a Laravel code window instead of bare initials. Decorative. --}}

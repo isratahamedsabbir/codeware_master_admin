@@ -82,7 +82,7 @@
         @if ($galleryImages->isNotEmpty())
             <div class="mx-auto mt-8 flex max-w-5xl snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:justify-center sm:gap-4">
                 @foreach ($galleryImages->take(3) as $image)
-                    <img src="{{ $image }}" alt="{{ $product->name }}" @if (! $loop->first) loading="lazy" @endif
+                    <img loading="lazy" decoding="async" src="{{ $image }}" alt="{{ $product->name }}" @if (! $loop->first) loading="lazy" @endif
                         class="aspect-square w-[72%] shrink-0 snap-center rounded-xl object-cover shadow-xl ring-1 ring-white/20 sm:w-[calc((100%-2rem)/3)]">
                 @endforeach
             </div>
@@ -113,7 +113,7 @@
                     @endif
                 </div>
                 @if ($galleryImages->isNotEmpty())
-                    <img src="{{ $galleryImages->get(1) ?? $galleryImages->first() }}" alt="{{ $product->name }}" loading="lazy" class="mx-auto max-h-96 w-full max-w-sm rounded-2xl object-contain">
+                    <img decoding="async" src="{{ $galleryImages->get(1) ?? $galleryImages->first() }}" alt="{{ $product->name }}" loading="lazy" class="mx-auto max-h-96 w-full max-w-sm rounded-2xl object-contain">
                 @endif
             </div>
         </section>

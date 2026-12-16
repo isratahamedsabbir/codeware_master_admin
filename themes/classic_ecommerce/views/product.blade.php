@@ -149,7 +149,7 @@
                                             ? 'border-brand ring-2 ring-brand/20'
                                             : 'border-zinc-200 opacity-70 hover:border-zinc-300 hover:opacity-100'"
                                         class="aspect-square w-18 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition duration-200 sm:w-full">
-                                        <img :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
+                                        <img decoding="async" :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
                                     </button>
                                 </template>
                             </div>
@@ -166,7 +166,7 @@
                             class="relative aspect-square overflow-hidden rounded-card border border-zinc-100 bg-zinc-50 shadow-sm"
                         >
                             <template x-for="(image, index) in images" :key="index">
-                                <img :src="image" alt="{{ $product->name }}"
+                                <img decoding="async" :src="image" alt="{{ $product->name }}"
                                     x-show="active === index"
                                     x-transition:enter="transition-opacity duration-300 ease-out"
                                     x-transition:enter-start="opacity-0"
@@ -176,7 +176,7 @@
 
                             {{-- The zoom layer: the active image scaled up, its
                                  origin following the cursor. Scale eases in/out. --}}
-                            <img x-ref="zoomImg" :src="images[active]" alt="" aria-hidden="true"
+                            <img loading="lazy" decoding="async" x-ref="zoomImg" :src="images[active]" alt="" aria-hidden="true"
                                 :style="zooming ? 'transform: scale(2.2); opacity: 1' : 'transform: scale(1); opacity: 0'"
                                 class="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform [transition:transform_450ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_ease-out]">
 
@@ -467,7 +467,7 @@
                 rel="noopener noreferrer nofollow" class="group block overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
                 <span class="relative block">
                     @if ($advertisement->image)
-                        <img src="{{ $advertisement->image }}" alt="{{ $advertisement->name }}" loading="lazy"
+                        <img decoding="async" src="{{ $advertisement->image }}" alt="{{ $advertisement->name }}" loading="lazy"
                             @class([
                                 'w-full object-cover transition duration-500 group-hover:scale-[1.02]',
                                 $hasProductDetails ? 'aspect-[16/9] lg:aspect-[4/3]' : 'aspect-[21/8]',
@@ -536,7 +536,7 @@
                     <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                         @if ($card['image'])
                             <div class="relative aspect-square overflow-hidden bg-zinc-100">
-                                <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}"
+                                <img loading="lazy" decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] }}"
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             </div>
                         @endif

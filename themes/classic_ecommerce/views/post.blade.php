@@ -69,7 +69,7 @@
 
         @if ($post->featured_image)
             <div class="mt-8 overflow-hidden rounded-card border border-zinc-100 shadow-sm">
-                    <img src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1600" height="900"
+                    <img decoding="async" src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1600" height="900"
                         class="aspect-[16/9] w-full object-cover">
 
             </div>

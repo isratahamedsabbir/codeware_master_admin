@@ -136,7 +136,7 @@
                         ])>
                             @if ($card['image'])
                                 <div class="relative -mx-5 -mt-5 mb-4 aspect-square overflow-hidden bg-zinc-100">
-                                    <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}"
+                                    <img loading="lazy" decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] }}"
                                         class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                                 </div>
                             @endif

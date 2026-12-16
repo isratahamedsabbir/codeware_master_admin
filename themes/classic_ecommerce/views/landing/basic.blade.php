@@ -60,7 +60,7 @@
             x-init="start()">
             <div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-zinc-200">
                 @forelse ($galleryImages as $image)
-                    <img src="{{ $image }}" alt="{{ $product->name }}" @if (! $loop->first) loading="lazy" @endif
+                    <img loading="lazy" decoding="async" src="{{ $image }}" alt="{{ $product->name }}" @if (! $loop->first) loading="lazy" @endif
                         x-show="active === {{ $loop->index }}" @if (! $loop->first) x-cloak @endif
                         x-transition:enter="transition-opacity duration-300" x-transition:enter-start="opacity-0"
                         class="absolute inset-0 h-full w-full object-contain p-3">

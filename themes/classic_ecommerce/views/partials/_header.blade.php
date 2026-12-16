@@ -59,7 +59,7 @@
 
                 <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2">
                     @if ($siteIcon)
-                        <img src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
+                        <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
                     @endif
                     <span class="truncate text-lg font-bold text-sf-header-text" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
                 </a>
@@ -130,7 +130,7 @@
                             class="flex cursor-pointer list-none rounded-full ring-2 ring-white/70 transition hover:ring-white group-open:ring-white [&::-webkit-details-marker]:hidden"
                             aria-label="{{ __('My account') }}" title="{{ auth()->user()->name }}">
                             @if (auth()->user()->photo_url)
-                                <img src="{{ auth()->user()->photo_url }}" alt="{{ auth()->user()->name }}" class="h-9 w-9 rounded-full object-cover">
+                                <img decoding="async" src="{{ auth()->user()->photo_url }}" alt="{{ auth()->user()->name }}" class="h-9 w-9 rounded-full object-cover">
                             @else
                                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-bold uppercase text-brand">
                                     {{ auth()->user()->initials() }}

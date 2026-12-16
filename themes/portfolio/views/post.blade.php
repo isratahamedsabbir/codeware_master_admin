@@ -56,7 +56,7 @@
                          very often this page's largest contentful paint. It wants
                          eager + high priority rather than the lazy loading used
                          for the cards further down. --}}
-                    <img src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1200" height="675"
+                    <img decoding="async" src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1200" height="675"
                         class="mt-10 aspect-[16/9] w-full rounded-2xl object-cover">
                 @endif
 

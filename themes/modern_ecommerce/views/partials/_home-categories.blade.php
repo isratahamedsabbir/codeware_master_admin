@@ -22,7 +22,7 @@
                     <a href="{{ route('shop', ['category' => $category->slug]) }}"
                         class="group/cat relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl bg-[#f1f2f4] p-5 sm:aspect-[4/3] lg:aspect-[3/4]">
                         @if ($tile)
-                            <img src="{{ $tile }}" alt="{{ $category->name }}" loading="lazy"
+                            <img decoding="async" src="{{ $tile }}" alt="{{ $category->name }}" loading="lazy"
                                 class="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover/cat:scale-110">
                         @endif
                         <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></span>

@@ -119,7 +119,7 @@
                                     <button type="button" @click="show(index)" @mouseenter="show(index)"
                                         :class="active === index ? 'border-[var(--me-accent)]' : 'border-gray-200 opacity-70 hover:opacity-100'"
                                         class="aspect-square w-18 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition sm:w-full">
-                                        <img :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
+                                        <img decoding="async" :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
                                     </button>
                                 </template>
                             </div>
@@ -131,9 +131,9 @@
                             :class="zooming ? 'cursor-zoom-out' : (canZoom ? 'cursor-zoom-in' : '')"
                             class="relative aspect-square overflow-hidden rounded-2xl border border-gray-100 bg-[#f8f9fa]">
                             <template x-for="(image, index) in images" :key="index">
-                                <img :src="image" alt="{{ $product->name }}" x-show="active === index" class="absolute inset-0 h-full w-full object-cover">
+                                <img decoding="async" :src="image" alt="{{ $product->name }}" x-show="active === index" class="absolute inset-0 h-full w-full object-cover">
                             </template>
-                            <img x-ref="zoomImg" :src="images[active]" alt="" aria-hidden="true"
+                            <img loading="lazy" decoding="async" x-ref="zoomImg" :src="images[active]" alt="" aria-hidden="true"
                                 :style="zooming ? 'transform: scale(2.2); opacity: 1' : 'transform: scale(1); opacity: 0'"
                                 class="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform [transition:transform_450ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_ease-out]">
                         </div>
@@ -329,7 +329,7 @@
                     <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                         @if ($card['image'])
                             <div class="relative aspect-square overflow-hidden bg-gray-100">
-                                <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                <img loading="lazy" decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             </div>
                         @endif
                         <div class="p-4">

@@ -48,7 +48,7 @@
         <div>
             <a href="{{ url('/') }}" class="flex items-center gap-2">
                 @if (\App\Models\Setting::get('site_icon'))
-                    <img src="{{ \App\Models\Setting::get('site_icon') }}" alt="{{ $siteName }}" class="h-8 w-auto">
+                    <img loading="lazy" decoding="async" src="{{ \App\Models\Setting::get('site_icon') }}" alt="{{ $siteName }}" class="h-8 w-auto">
                 @endif
                 <span class="text-lg font-bold text-sf-footer-text" {!! $site('site_name') !!}>{{ $siteName }}</span>
             </a>

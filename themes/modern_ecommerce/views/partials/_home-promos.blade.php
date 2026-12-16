@@ -13,7 +13,7 @@
             ], 3, ['alt' => 'New promo', 'link' => '/shop', 'image' => $sample]) !!}>
                 @foreach ($promos as $promo)
                     <a href="{{ $promo['link'] }}" {!! ($promo['_i'] ?? null) === null ? '' : \App\Support\SiteEditor::row($promo['_i']) !!} class="group/promo relative block aspect-[16/9] overflow-hidden rounded-2xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
-                        <img src="{{ $promo['image'] }}" alt="{{ ($promo['alt'] ?? '') !== '' ? $promo['alt'] : __('Promotion').' '.$loop->iteration }}" loading="lazy"
+                        <img decoding="async" src="{{ $promo['image'] }}" alt="{{ ($promo['alt'] ?? '') !== '' ? $promo['alt'] : __('Promotion').' '.$loop->iteration }}" loading="lazy"
                             class="h-full w-full object-cover transition-transform duration-700 group-hover/promo:scale-110">
                         <span class="absolute inset-0 bg-black/5 transition-colors duration-300 group-hover/promo:bg-black/0"></span>
                     </a>

@@ -38,7 +38,7 @@
         </header>
 
         @if (filled($post->featured_image))
-            <img src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1200" height="675"
+            <img decoding="async" src="{{ $post->featured_image }}" alt="{{ $post->title }}" fetchpriority="high" width="1200" height="675"
                 class="mt-8 aspect-[16/9] w-full object-cover">
         @endif
 
@@ -65,7 +65,7 @@
                 @foreach ($section->localizedCards() as $ci => $card)
                     <div {!! \App\Support\SiteEditor::row($ci) !!}>
                         @if ($card['image'])
-                            <img src="{{ $card['image'] }}" alt="{{ $card['title'] ?? '' }}" class="mb-3 aspect-[16/10] w-full object-cover" loading="lazy">
+                            <img decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] ?? '' }}" class="mb-3 aspect-[16/10] w-full object-cover" loading="lazy">
                         @endif
                         @if ($card['title'])
                             <h3 class="nw-serif text-lg font-bold text-zinc-900" {!! \App\Support\SiteEditor::cmsText($section, $ci, 'title') !!}>{{ $card['title'] }}</h3>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\MobileApp;
 use App\Models\Page;
 use App\Models\ProductCategory;
 use App\Models\Service;
@@ -27,6 +28,9 @@ it('orphans every key built from the old content version when busted', function 
 });
 
 it('serves the frontend nav pages from cache and refreshes them after a page write', function () {
+    // The default theme ships no `page` template, so navPages() is empty there by design.
+    Setting::set('site_theme', 'classic_ecommerce');
+
     Page::factory()->published()->create(['type' => 'page', 'slug' => 'about']);
 
     expect(Frontend::navPages()->pluck('slug')->all())->toContain('about');
@@ -85,7 +89,7 @@ it('caches the public settings payload and refreshes it when a setting is saved'
 
     $this->getJson('/api/v1/settings/public')->assertJsonPath('data.general.site_name', 'Cached Site');
 
-    expect(Cache::has('settings:public:'.Locale::default().':v'.Setting::cacheVersion()))->toBeTrue();
+    expect(Cache::has('settings:public:'.Locale::default().':v'.Setting::cacheVersion().':m'.MobileApp::cacheVersion()))->toBeTrue();
 
     Setting::set('site_name', 'Updated Site');
 

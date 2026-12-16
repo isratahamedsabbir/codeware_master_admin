@@ -63,7 +63,7 @@
                                 :aria-hidden="active !== {{ $i }}"
                             @endif
                             class="absolute inset-0 transition-opacity duration-1000 ease-out {{ $i === 0 ? '' : 'opacity-0' }}">
-                            <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] ?: $siteName }}" @if ($i > 0) loading="lazy" @else fetchpriority="high" @endif
+                            <img decoding="async" src="{{ $slide['image'] }}" alt="{{ $slide['title'] ?: $siteName }}" @if ($i > 0) loading="lazy" @else fetchpriority="high" @endif
                                 width="1200" height="440"
                                 @if (count($heroSlides) > 1)
                                     :class="active === {{ $i }} ? 'scale-100' : 'scale-105'"

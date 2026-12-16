@@ -164,7 +164,7 @@
                     <div class="lp-float relative aspect-square overflow-hidden rounded-[2rem] bg-white/10 shadow-2xl shadow-black/40 ring-4 ring-white/30">
                         @if ($galleryImages->isNotEmpty())
                             <template x-for="(image, index) in images" :key="index">
-                                <img :src="image" alt="{{ $product->name }}" x-show="active === index"
+                                <img loading="lazy" decoding="async" :src="image" alt="{{ $product->name }}" x-show="active === index"
                                     x-transition:enter="transition-opacity duration-300" x-transition:enter-start="opacity-0"
                                     class="absolute inset-0 h-full w-full object-cover">
                             </template>
@@ -191,7 +191,7 @@
                             <button type="button" @click="active = index" :aria-label="`{{ __('Image') }} ${index + 1}`"
                                 :class="active === index ? 'scale-110 ring-[#d7ff1f] opacity-100' : 'ring-white/30 opacity-70'"
                                 class="h-14 w-14 overflow-hidden rounded-xl ring-2 transition">
-                                <img :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
+                                <img decoding="async" :src="image" alt="" loading="lazy" class="h-full w-full object-cover">
                             </button>
                         </template>
                     </div>

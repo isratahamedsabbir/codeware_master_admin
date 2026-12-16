@@ -45,7 +45,7 @@
                     <div {!! \App\Support\SiteEditor::row($ci) !!} class="group overflow-hidden rounded-card border border-zinc-100 bg-white shadow-sm">
                         @if ($card['image'])
                             <div class="relative aspect-square overflow-hidden bg-zinc-100">
-                                <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover">
+                                <img loading="lazy" decoding="async" src="{{ $card['image'] }}" alt="{{ $card['title'] }}" class="h-full w-full object-cover">
                             </div>
                         @endif
                         <div class="p-4">
