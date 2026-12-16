@@ -75,7 +75,7 @@
         <span class="block h-4 truncate text-[11px] font-semibold uppercase leading-4 tracking-wider text-zinc-400">{{ $eyebrow }}</span>
 
         <h3 class="mt-1 text-sm font-semibold leading-snug text-sf-text">
-            <a href="{{ \App\Support\UrlStructure::url('product', $product->slug) }}" title="{{ $product->name }}" class="line-clamp-2 min-h-[2.5rem] transition-colors hover:text-brand">
+            <a href="{{ \App\Support\UrlStructure::url('product', $product->slug) }}" title="{{ $product->name }}" class="block truncate transition-colors hover:text-brand">
                 {{ $product->name }}
             </a>
         </h3>

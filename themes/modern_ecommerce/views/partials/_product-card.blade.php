@@ -42,7 +42,7 @@
 
     <div class="flex flex-1 flex-col items-center p-4 text-center">
         <h3 class="mb-2 px-2 text-lg font-medium leading-tight text-gray-800">
-            <a href="{{ $url }}" class="line-clamp-2 transition-colors hover:text-[var(--me-accent)]">{{ $product->name }}</a>
+            <a href="{{ $url }}" class="block truncate transition-colors hover:text-[var(--me-accent)]">{{ $product->name }}</a>
         </h3>
         {{-- With options the price follows the combination picked in the card (`variant-selected`). --}}
         <div class="mt-1 flex items-center justify-center gap-3"
