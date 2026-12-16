@@ -1,10 +1,10 @@
 {{--
-    Home page — "Top Categories": the featured categories as a row of picture
+    Home page — "Top Categories": the categories flagged "Top category" as a row of picture
     cards, sliding when they don't all fit. The picture is the category's icon
     (Admin → Categories); without one the card shows the name's first letter.
-    Uses $homeCategories from views/index.blade.php.
+    Uses $topCategories from views/index.blade.php.
 --}}
-@if ($homeCategories->isNotEmpty())
+@if ($topCategories->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         @include('theme-classic_ecommerce::partials._section-heading', [
             'title' => \App\Support\SiteEditor::text('classic_ecommerce', 'top_categories_title', __('Top categories')),
@@ -20,7 +20,7 @@
                 },
             }" x-init="$nextTick(() => { update(); new ResizeObserver(() => update()).observe($refs.track); })">
             <div x-ref="track" class="no-scrollbar grid grid-flow-col auto-cols-[calc(33.333333%_-_8px)] gap-3 overflow-x-auto overscroll-x-contain scroll-smooth py-1 sm:auto-cols-[calc(25%_-_9px)] md:auto-cols-[calc(16.666667%_-_13.333px)] md:gap-4 xl:auto-cols-[calc(12.5%_-_14px)]">
-                @foreach ($homeCategories as $category)
+                @foreach ($topCategories as $category)
                     <a href="{{ route('shop', ['category' => $category->slug]) }}"
                         class="group flex min-w-0 flex-col items-center gap-3 rounded-xl border border-zinc-200/80 bg-white px-2 py-4 text-center transition hover:border-brand/40 hover:shadow-md">
                         <span class="flex h-20 w-20 items-center justify-center overflow-hidden">

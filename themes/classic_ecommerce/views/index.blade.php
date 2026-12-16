@@ -37,6 +37,16 @@
         ->limit(10)
         ->get();
 
+    // Top categories: the picture-card row near the top. Its own flag (Admin → Categories →
+    // "Top category"), separate from Featured, which drives the product rows further down.
+    $topCategories = ! $productsEnabled ? collect() : \App\Models\ProductCategory::active()
+        ->where('top_category', true)
+        ->with('page')
+        ->orderBy('sort_order')
+        ->get()
+        ->filter(fn ($category) => $category->page !== null);
+
+    // Featured categories: every one of them gets a product row after the advertisement.
     $homeCategories = ! $productsEnabled ? collect() : \App\Models\ProductCategory::active()
         ->where('featured', true)
         ->with([
@@ -51,8 +61,7 @@
         ->withCount(['products' => fn ($q) => $q->active()])
         ->orderBy('sort_order')
         ->get()
-        ->filter(fn ($category) => $category->page !== null)
-        ->take(20);
+        ->filter(fn ($category) => $category->page !== null);
 
     $homeBrands = ! $productsEnabled ? collect() : \App\Models\ProductBrand::active()
         ->orderBy('sort_order')
@@ -79,19 +88,9 @@
 @include('theme-classic_ecommerce::partials._header')
 
 <main>
-    @include('theme-classic_ecommerce::partials._home-hero')
-
-    @if ($productsEnabled)
-        @include('theme-classic_ecommerce::partials._home-top-categories')
-
-        @include('theme-classic_ecommerce::partials._home-product-sections')
-
-        @include('theme-classic_ecommerce::partials._home-category-sections')
-
-        @include('theme-classic_ecommerce::partials._home-brands')
-    @endif
-
-    @include('theme-classic_ecommerce::partials._home-cms-sections')
+    @foreach (\App\Support\HomeSections::views('classic_ecommerce') as $homeSectionView)
+        @include($homeSectionView)
+    @endforeach
 </main>
 
 @include('theme-classic_ecommerce::partials._footer')

@@ -50,7 +50,7 @@ class Category extends Model
 
     public array $translatable = ['name', 'description'];
 
-    protected $fillable = ['kind', 'type_id', 'parent_id', 'name', 'description', 'icon', 'banner', 'sort_order', 'status', 'featured'];
+    protected $fillable = ['kind', 'type_id', 'parent_id', 'name', 'description', 'icon', 'banner', 'sort_order', 'status', 'featured', 'top_category'];
 
     protected static function booted(): void
     {
@@ -78,6 +78,7 @@ class Category extends Model
     {
         return [
             'featured' => 'boolean',
+            'top_category' => 'boolean',
         ];
     }
 

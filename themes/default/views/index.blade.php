@@ -22,8 +22,8 @@
     @endphp
 
     <div class="flex flex-col items-center gap-8 text-center">
-        @include('theme-default::partials._home-intro')
-
-        @include('theme-default::partials._home-panels')
+        @foreach (\App\Support\HomeSections::views('default') as $homeSectionView)
+            @include($homeSectionView)
+        @endforeach
     </div>
 </x-layouts::auth>

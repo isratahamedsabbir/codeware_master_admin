@@ -34,12 +34,13 @@ class ProductCategory extends Model
 
     public array $translatable = ['name'];
 
-    protected $fillable = ['kind', 'type_id', 'parent_id', 'name', 'icon', 'sort_order', 'status', 'featured'];
+    protected $fillable = ['kind', 'type_id', 'parent_id', 'name', 'icon', 'sort_order', 'status', 'featured', 'top_category'];
 
     protected function casts(): array
     {
         return [
             'featured' => 'boolean',
+            'top_category' => 'boolean',
         ];
     }
 

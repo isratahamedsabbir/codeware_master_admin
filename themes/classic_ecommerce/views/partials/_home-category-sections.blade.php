@@ -1,5 +1,5 @@
 {{--
-    Home page — the featured categories, each with its product row, then one advertisement banner row after them all.
+    Home page — the featured categories, each with its product row, each one a row of its products. The advertisement row before them is its own section.
     Included by views/index.blade.php, which holds the page data; the variables it
     prepares ($heroSlides, $homeCategories, $sections, …) are in scope here.
 --}}
@@ -49,4 +49,3 @@
         @endforeach
     @endif
 
-    @include('theme-classic_ecommerce::partials._advertisement-row', ['firstSlot' => 0])

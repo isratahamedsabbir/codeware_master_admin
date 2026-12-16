@@ -33,6 +33,7 @@ return new class extends Migration
             // Featured product categories surface on the storefront homepage's
             // "Shop by category" grid (see the ecommerce home view).
             $table->boolean('featured')->default(false);
+            $table->boolean('top_category')->default(false);
             // Brand soft-deletes only — see the ProductBrand model.
             $table->softDeletes();
             $table->timestamps();

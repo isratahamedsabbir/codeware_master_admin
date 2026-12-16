@@ -85,17 +85,9 @@
 @include('theme-modern_ecommerce::partials._header')
 
 <main>
-    @include('theme-modern_ecommerce::partials._home-hero')
-
-    @include('theme-modern_ecommerce::partials._home-promos')
-
-    @include('theme-modern_ecommerce::partials._home-categories')
-
-    @include('theme-modern_ecommerce::partials._home-product-rows')
-
-    @include('theme-modern_ecommerce::partials._home-trust')
-
-    @include('theme-modern_ecommerce::partials._home-cms-sections')
+    @foreach (\App\Support\HomeSections::views('modern_ecommerce') as $homeSectionView)
+        @include($homeSectionView)
+    @endforeach
 </main>
 
 @include('theme-modern_ecommerce::partials._footer')

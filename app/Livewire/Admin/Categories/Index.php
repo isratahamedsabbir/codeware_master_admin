@@ -90,6 +90,15 @@ class Index extends Component
         $this->dispatch('notify', message: $category->featured ? 'Category added to homepage' : 'Category removed from homepage');
     }
 
+    public function toggleTopCategory(int $id): void
+    {
+        $category = Category::findOrFail($id);
+        $category->update(['top_category' => ! $category->top_category]);
+
+        AdminActivity::log('updated', "Category: {$category->name} ".($category->top_category ? 'added to' : 'removed from').' top categories');
+        $this->dispatch('notify', message: $category->top_category ? 'Category added to Top categories' : 'Category removed from Top categories');
+    }
+
     public function confirmDelete(int $id): void
     {
         $this->deletingId = $id;
