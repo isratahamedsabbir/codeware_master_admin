@@ -9,7 +9,6 @@ use App\Services\OrderPlacement;
 use App\Support\Cart;
 use App\Support\PaymentMethods;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;

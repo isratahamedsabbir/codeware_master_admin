@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Page;
+use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Setting;
 use App\Models\User;
@@ -27,7 +28,7 @@ it('keeps Top categories and Featured categories separate, with every featured c
     $make = function (string $name, string $slug, array $flags) use ($user) {
         $category = ProductCategory::factory()->create(['name' => ['en' => $name, 'bn' => ''], 'status' => 'active'] + $flags);
         pairPageFor($category, 'product_category', $slug, $user->id);
-        $product = \App\Models\Product::factory()->published()->create(['name' => ['en' => "$name Item", 'bn' => ''], 'sort_order' => 0]);
+        $product = Product::factory()->published()->create(['name' => ['en' => "$name Item", 'bn' => ''], 'sort_order' => 0]);
         pairPageFor($product, 'product', $slug.'-item', $user->id);
         $product->categories()->attach($category);
 

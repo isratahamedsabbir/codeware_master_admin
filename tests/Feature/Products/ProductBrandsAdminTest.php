@@ -4,8 +4,10 @@ use App\Livewire\Admin\ProductBrands\Form as ProductBrandForm;
 use App\Livewire\Admin\ProductBrands\Index as ProductBrandIndex;
 use App\Models\Product;
 use App\Models\ProductBrand;
+use App\Models\Setting;
 use App\Models\Type;
 use App\Models\User;
+use App\Support\Themes;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
 
@@ -172,8 +174,8 @@ it('toggles a brand as featured from the index', function () {
 });
 
 it('lists only featured brands in the storefront header, after the categories', function () {
-    \App\Models\Setting::set('site_theme', 'classic_ecommerce');
-    \App\Support\Themes::forget();
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
 
     ProductBrand::factory()->create(['name' => ['en' => 'Shown Brand', 'bn' => ''], 'featured' => true]);
     ProductBrand::factory()->create(['name' => ['en' => 'Hidden Brand', 'bn' => ''], 'featured' => false]);

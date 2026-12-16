@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Themes;
 
+use App\Models\JobPost;
 use App\Models\Page;
 use App\Models\ProductBrand;
-use App\Models\JobPost;
 use App\Models\SlugRecord;
 use App\Models\Tag;
 use App\Support\Features;

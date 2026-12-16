@@ -25,8 +25,11 @@ use App\Http\Controllers\TestController;
 use App\Http\Controllers\Themes\SlugController;
 use App\Http\Controllers\VoucherController;
 use App\Models\Setting;
+use App\Support\HomeAdSlots;
 use App\Support\Seo\Sitemap;
+use App\Support\SiteEditor;
 use App\Support\Themes;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Password reset, by emailed code rather than by Fortify's token link. The
@@ -303,14 +306,14 @@ foreach (Themes::allRouteFiles() as $slug => $file) {
 // checks the active theme itself. See SlugController.
 // On-site editor: the signed link the panel mints (App\Support\SiteEditor::enterUrl())
 // switches this host's session into editing mode; /exit switches it off.
-Route::get('/_site-editor/enter', function (Illuminate\Http\Request $request) {
+Route::get('/_site-editor/enter', function (Request $request) {
     abort_unless($request->hasValidSignature(), 403);
-    App\Support\SiteEditor::enter($request);
+    SiteEditor::enter($request);
 
     return redirect('/');
 })->name('site-editor.enter');
-Route::post('/_site-editor/save', function (Illuminate\Http\Request $request) {
-    abort_unless(App\Support\SiteEditor::active($request), 403);
+Route::post('/_site-editor/save', function (Request $request) {
+    abort_unless(SiteEditor::active($request), 403);
 
     $data = $request->validate([
         'key' => ['required', 'string', 'max:120'],
@@ -319,14 +322,14 @@ Route::post('/_site-editor/save', function (Illuminate\Http\Request $request) {
         'value' => ['nullable', 'string', 'max:5000'],
     ]);
 
-    $saved = App\Support\SiteEditor::save($data['key'], $data['row'] ?? null, $data['field'] ?? null, trim((string) ($data['value'] ?? '')));
+    $saved = SiteEditor::save($data['key'], $data['row'] ?? null, $data['field'] ?? null, trim((string) ($data['value'] ?? '')));
 
     abort_if($saved === null, 422, 'That text cannot be edited here.');
 
     return response()->json(['saved' => $saved]);
 })->name('site-editor.save');
-Route::post('/_site-editor/row', function (Illuminate\Http\Request $request) {
-    abort_unless(App\Support\SiteEditor::active($request), 403);
+Route::post('/_site-editor/row', function (Request $request) {
+    abort_unless(SiteEditor::active($request), 403);
 
     $data = $request->validate([
         'key' => ['required', 'string', 'max:120'],
@@ -335,31 +338,31 @@ Route::post('/_site-editor/row', function (Illuminate\Http\Request $request) {
         'delete' => ['nullable', 'boolean'],
     ]);
 
-    $ok = App\Support\SiteEditor::saveRow($data['key'], $data['row'] ?? null, $data['values'] ?? [], (bool) ($data['delete'] ?? false));
+    $ok = SiteEditor::saveRow($data['key'], $data['row'] ?? null, $data['values'] ?? [], (bool) ($data['delete'] ?? false));
 
     abort_unless($ok, 422, 'That list cannot be changed here.');
 
-    return response()->json(['saved' => true, 'rows' => App\Support\SiteEditor::rowsOf(App\Support\Themes::active(), $data['key'])]);
+    return response()->json(['saved' => true, 'rows' => SiteEditor::rowsOf(Themes::active(), $data['key'])]);
 })->name('site-editor.row');
-Route::get('/_site-editor/ads', function (Illuminate\Http\Request $request) {
-    abort_unless(App\Support\SiteEditor::active($request), 403);
+Route::get('/_site-editor/ads', function (Request $request) {
+    abort_unless(SiteEditor::active($request), 403);
 
-    return response()->json(['ads' => App\Support\HomeAdSlots::choices()]);
+    return response()->json(['ads' => HomeAdSlots::choices()]);
 })->name('site-editor.ads');
-Route::post('/_site-editor/ad', function (Illuminate\Http\Request $request) {
-    abort_unless(App\Support\SiteEditor::active($request), 403);
+Route::post('/_site-editor/ad', function (Request $request) {
+    abort_unless(SiteEditor::active($request), 403);
 
     $data = $request->validate([
-        'slot' => ['required', 'integer', 'min:0', 'max:'.App\Support\HomeAdSlots::PRODUCT_SLOT],
+        'slot' => ['required', 'integer', 'min:0', 'max:'.HomeAdSlots::PRODUCT_SLOT],
         'ad' => ['nullable', 'integer'],
     ]);
 
-    abort_unless(App\Support\HomeAdSlots::save($data['slot'], $data['ad'] ?? null), 422, 'That advertisement cannot be placed here.');
+    abort_unless(HomeAdSlots::save($data['slot'], $data['ad'] ?? null), 422, 'That advertisement cannot be placed here.');
 
     return response()->json(['saved' => true]);
 })->name('site-editor.ad');
-Route::get('/_site-editor/exit', function (Illuminate\Http\Request $request) {
-    App\Support\SiteEditor::leave($request);
+Route::get('/_site-editor/exit', function (Request $request) {
+    SiteEditor::leave($request);
 
     return redirect()->back(fallback: '/');
 })->name('site-editor.exit');

@@ -5,8 +5,8 @@ namespace App\Livewire\Admin\ThemeSettings;
 use App\Livewire\Admin\ThemeSettings\Concerns\ManagesPageSettings;
 use App\Models\Setting;
 use App\Support\AdminActivity;
-use App\Support\ContactButtons;
 use App\Support\CodeInstall;
+use App\Support\ContactButtons;
 use App\Support\HeroSlides;
 use App\Support\SafeUpload;
 use App\Support\ThemePages;
@@ -1091,6 +1091,7 @@ class Index extends Component
         session()->flash('success', 'Theme reset to its default settings.');
         $this->redirectRoute('admin.theme-settings');
     }
+
     /**
      * Opens the confirmation for one theme, carrying the reason it cannot be
      * deleted along so the modal can explain a greyed-out Delete rather than the

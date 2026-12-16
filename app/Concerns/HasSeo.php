@@ -2,8 +2,8 @@
 
 namespace App\Concerns;
 
-use App\Models\Seo;
 use App\Models\Page;
+use App\Models\Seo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;

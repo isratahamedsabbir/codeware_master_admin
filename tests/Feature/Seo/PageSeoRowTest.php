@@ -4,6 +4,7 @@ use App\Models\Page;
 use App\Models\Seo;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Schema;
 
 /*
  * Every page's search/social metadata lives in its own `seos` row (one per page,
@@ -40,7 +41,7 @@ it('keeps a page\'s SEO in a seos row of its own, not on the page', function () 
         ->and($row->getTranslations('seo_title'))->toEqual(['en' => 'About Codeware', 'bn' => 'কোডওয়্যার'])
         ->and($row->og_image)->toBe('media/og.jpg')
         ->and($row->no_index)->toBeTrue()
-        ->and(\Illuminate\Support\Facades\Schema::hasColumn('pages', 'seo_title'))->toBeFalse()
+        ->and(Schema::hasColumn('pages', 'seo_title'))->toBeFalse()
         // Still readable on the page, exactly as when these were columns.
         ->and($page->fresh()->seo_title)->toBe('About Codeware')
         ->and($page->fresh()->no_index)->toBeTrue()

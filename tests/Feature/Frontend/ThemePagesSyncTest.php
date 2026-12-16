@@ -4,8 +4,8 @@ use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\ThemePages;
-use App\Support\ThemeSettings;
 use App\Support\Themes;
+use App\Support\ThemeSettings;
 use Illuminate\Support\Facades\File;
 
 afterEach(function () {

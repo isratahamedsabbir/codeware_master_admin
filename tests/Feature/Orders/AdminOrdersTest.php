@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\PaymentMethods;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -258,7 +259,7 @@ describe('send custom email', function () {
 it('lets an admin create an order on behalf of a customer', function () {
     Mail::fake();
     $product = Product::factory()->published()->create(['price' => 100]);
-    $method = array_key_first(\App\Support\PaymentMethods::available());
+    $method = array_key_first(PaymentMethods::available());
 
     Livewire::test(OrdersIndex::class)
         ->set('newName', 'Walk In')

@@ -1,10 +1,12 @@
 <?php
 
+use App\Livewire\Admin\Advance\ImageEditor;
 use App\Livewire\Admin\DeveloperGuide;
 use App\Livewire\Admin\Features\Index as FeaturesIndex;
 use App\Livewire\Admin\Menu\Index;
 use App\Models\Feature;
 use App\Models\Language;
+use App\Models\MediaLibrary;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Setting;
@@ -707,12 +709,12 @@ it('serves the Image Editor once its feature is on, and saves an edited image to
 
     Storage::fake('public');
 
-    Livewire::test(\App\Livewire\Admin\Advance\ImageEditor::class)
+    Livewire::test(ImageEditor::class)
         ->set('upload', UploadedFile::fake()->image('edit.png', 40, 30))
         ->call('saveToLibrary', 'My edit')
         ->assertHasNoErrors();
 
-    $media = \App\Models\MediaLibrary::latest('id')->first();
+    $media = MediaLibrary::latest('id')->first();
     expect($media->original_filename)->toBe('My edit.png')
         ->and($media->file_type)->toBe('image')
         ->and($media->metadata['width'])->toBe(40);
@@ -724,7 +726,7 @@ it('opens the Image Editor on a gallery image from the Media Library', function 
     Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
     Cache::forget('features:enabled-map');
 
-    $media = \App\Models\MediaLibrary::create([
+    $media = MediaLibrary::create([
         'filename' => 'pic.png', 'original_filename' => 'pic.png', 'mime_type' => 'image/png',
         'file_type' => 'image', 'file_size' => 10, 'disk' => 'public', 'path' => 'media/pic.png',
     ]);

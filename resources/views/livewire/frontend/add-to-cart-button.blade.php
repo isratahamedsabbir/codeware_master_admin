@@ -176,7 +176,8 @@
             class="w-full"
         >
             @if ($requiresOptions)
-                <div class="mt-2 space-y-0.5 rounded-lg bg-zinc-50/80 p-1">
+                {{-- `card-options`: the hook a theme's product card styles to give the chips a fixed-height zone. --}}
+                <div class="card-options mt-2 space-y-0.5 rounded-lg bg-zinc-50/80 p-1">
             @endif
             <template x-for="(values, attribute) in groups" :key="attribute">
                 <div class="{{ $requiresOptions ? 'flex min-w-0 items-center gap-1' : 'mt-4' }}">

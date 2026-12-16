@@ -3,8 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Models\Page;
-use App\Support\Features;
-use App\Support\Frontend;
 use App\Support\Themes;
 use Closure;
 use Illuminate\Http\Request;

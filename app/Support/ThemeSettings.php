@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Page;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
@@ -387,6 +388,7 @@ class ThemeSettings
         // A theme whose theme.json holds no settings is already at its defaults.
         return $settings === [] || static::writeSaved($slug, $settings);
     }
+
     /**
      * The whole theme as one theme.json — defaults and saved values merged — for
      * the zip a downloaded theme is packed into, so it installs with its settings.
@@ -500,10 +502,10 @@ class ThemeSettings
      * are what the group's public page says about itself. The group is a name,
      * not a row, so the page returned is only ever the *source* of that SEO.
      */
-    public static function groupSeoPage(string $slug, string $group): ?\App\Models\Page
+    public static function groupSeoPage(string $slug, string $group): ?Page
     {
         $id = (int) static::text($slug, $group.'_seo');
-        $pages = \App\Models\Page::ofType('page');
+        $pages = Page::ofType('page');
 
         $page = $id > 0 ? (clone $pages)->find($id) : null;
 

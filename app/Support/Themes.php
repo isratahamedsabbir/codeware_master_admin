@@ -892,6 +892,7 @@ class Themes
 
         return $slugs === null || $slug === 'home' || in_array($slug, $slugs, true);
     }
+
     public static function activeThemeCanRender(string $name): bool
     {
         $template = static::templateForRoute($name);

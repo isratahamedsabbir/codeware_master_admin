@@ -1,11 +1,17 @@
 <?php
 
 use App\Livewire\Admin\ThemeSettings\Editor;
+use App\Models\CmsSection;
+use App\Models\Language;
 use App\Models\Page;
+use App\Models\Post;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
-use App\Support\SiteEditor;
+use App\Support\HeroSlides;
+use App\Support\Mfa;
 use App\Support\Themes;
+use App\Support\ThemeSettings;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
 use Themes\Portfolio\Database\Seeders\MenuSeeder as PortfolioMenuSeeder;
@@ -71,11 +77,11 @@ it('mints the entry link only for an admin', function () {
     expect($this->get($url)->headers->get('Location'))->not->toContain('/_site-editor/enter');
 
     $admin = User::factory()->admin()->create();
-    $this->actingAs($admin)->withSession(['mfa.enrolment_skipped.'.\App\Support\Mfa::AUDIENCE_ADMIN => $admin->id]);
+    $this->actingAs($admin)->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => $admin->id]);
     $this->get($url)->assertRedirectContains('/_site-editor/enter');
 
     $staff = User::factory()->staff()->create();
-    $this->actingAs($staff)->withSession(['mfa.enrolment_skipped.'.\App\Support\Mfa::AUDIENCE_ADMIN => $staff->id]);
+    $this->actingAs($staff)->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => $staff->id]);
     $this->get($url)->assertForbidden();
 });
 
@@ -99,7 +105,7 @@ it('marks text as editable only while editing, and saves an in-place edit', func
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => '  Backend Engineer '])
         ->assertOk();
-    expect(\App\Support\ThemeSettings::text('portfolio', 'theme_portfolio_hero_title'))->toBe('Backend Engineer');
+    expect(ThemeSettings::text('portfolio', 'theme_portfolio_hero_title'))->toBe('Backend Engineer');
 
     // A key no admin form declares cannot be written from the page.
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_undeclared', 'value' => 'x'])->assertStatus(422);
@@ -107,7 +113,7 @@ it('marks text as editable only while editing, and saves an in-place edit', func
 });
 
 it('writes a list field back to the row it was rendered from', function () {
-    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [
+    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [
         ['title' => '', 'description' => 'blank-titled, hidden'],
         ['title' => 'Shop', 'description' => 'Old'],
     ]]);
@@ -117,7 +123,7 @@ it('writes a list field back to the row it was rendered from', function () {
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 1, 'field' => 'description', 'value' => 'New'])->assertOk();
 
-    expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[1]['description'])->toBe('New');
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[1]['description'])->toBe('New');
 });
 
 it('refuses an in-place save outside an editing session', function () {
@@ -125,7 +131,7 @@ it('refuses an in-place save outside an editing session', function () {
 });
 
 it('adds, edits and deletes a list row from the page, within the form-declared limit', function () {
-    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'One', 'description' => 'a']]]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'One', 'description' => 'a']]]);
 
     $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit-list="theme_portfolio_projects"', false)->assertSee('data-edit-row="0"', false);
@@ -133,11 +139,11 @@ it('adds, edits and deletes a list row from the page, within the form-declared l
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'values' => ['title' => 'Two', 'tech' => 'Laravel']])->assertOk();
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'row' => 0, 'values' => ['title' => 'One!']])->assertOk();
 
-    $rows = \App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects');
+    $rows = ThemeSettings::rows('portfolio', 'theme_portfolio_projects');
     expect($rows)->toHaveCount(2)->and($rows[0]['title'])->toBe('One!')->and($rows[0]['description'])->toBe('a')->and($rows[1]['tech'])->toBe('Laravel');
 
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'row' => 0, 'delete' => true])->assertOk();
-    expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects'))->toHaveCount(1);
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects'))->toHaveCount(1);
 
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_undeclared', 'values' => ['title' => 'x']])->assertStatus(422);
 });
@@ -152,7 +158,7 @@ it('lets the hero photo be replaced with a Media Library image', function () {
         ->assertSee('site-editor\\/media-picker', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_photo', 'value' => '/storage/media/me.jpg'])->assertOk();
-    expect(\App\Support\ThemeSettings::text('portfolio', 'theme_portfolio_photo'))->toBe('/storage/media/me.jpg');
+    expect(ThemeSettings::text('portfolio', 'theme_portfolio_photo'))->toBe('/storage/media/me.jpg');
 });
 
 it('makes the footer text editable and renders what was saved', function () {
@@ -166,7 +172,7 @@ it('makes the footer text editable and renders what was saved', function () {
 it('serves the Media Library picker page to an admin, frameable by the site', function () {
     $this->seed(RolePermissionSeeder::class);
     $admin = User::factory()->admin()->create();
-    $this->actingAs($admin)->withSession(['mfa.enrolment_skipped.'.\App\Support\Mfa::AUDIENCE_ADMIN => $admin->id]);
+    $this->actingAs($admin)->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => $admin->id]);
 
     $res = $this->get(route('admin.site-editor.media-picker'))->assertOk();
 
@@ -175,7 +181,7 @@ it('serves the Media Library picker page to an admin, frameable by the site', fu
 });
 
 it('makes each tech chip and a "+ tag" target editable while editing', function () {
-    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Shop', 'tech' => 'Laravel, MySQL']]]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Shop', 'tech' => 'Laravel, MySQL']]]);
 
     $this->get('/')->assertDontSee('data-edit-tags', false);
 
@@ -183,7 +189,7 @@ it('makes each tech chip and a "+ tag" target editable while editing', function 
     $this->get('/')->assertSee('data-edit-tags="theme_portfolio_projects|0|tech"', false)->assertSee('data-edit-tag', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'tech', 'value' => 'Laravel, Redis, New tag'])->assertOk();
-    expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['tech'])->toBe('Laravel, Redis, New tag');
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['tech'])->toBe('Laravel, Redis, New tag');
 });
 
 it('makes each section heading editable and renders a saved one', function () {
@@ -201,10 +207,10 @@ it('makes each section heading editable and renders a saved one', function () {
 
 it('keeps a list intact when a section heading is saved beside it', function () {
     // Page-group settings nest on their first word: a heading key must not share it with a list.
-    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Keep me']], 'theme_portfolio_section_projects_title' => 'My work']);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Keep me']], 'theme_portfolio_section_projects_title' => 'My work']);
 
-    expect(\App\Support\ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['title'])->toBe('Keep me')
-        ->and(\App\Support\ThemeSettings::text('portfolio', 'theme_portfolio_section_projects_title'))->toBe('My work');
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['title'])->toBe('Keep me')
+        ->and(ThemeSettings::text('portfolio', 'theme_portfolio_section_projects_title'))->toBe('My work');
 });
 
 /*
@@ -224,7 +230,7 @@ it('edits the default theme intro in place, even while it is empty', function ()
         ->assertSee('data-edit="theme_default_intro_text"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_default_intro_heading', 'value' => 'Welcome back'])->assertOk();
-    expect(\App\Support\ThemeSettings::text('default', 'theme_default_intro_heading'))->toBe('Welcome back');
+    expect(ThemeSettings::text('default', 'theme_default_intro_heading'))->toBe('Welcome back');
 
     // Another theme's keys are not writable while this one is live.
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_hero_title', 'value' => 'x'])->assertStatus(422);
@@ -238,7 +244,7 @@ it('edits the news theme tagline in place', function () {
     $this->get('/')->assertOk()->assertSee('data-edit="theme_news_tagline"', false);
 
     $this->postJson('/_site-editor/save', ['key' => 'theme_news_tagline', 'value' => 'All the news'])->assertOk();
-    expect(\App\Support\ThemeSettings::text('news', 'theme_news_tagline'))->toBe('All the news');
+    expect(ThemeSettings::text('news', 'theme_news_tagline'))->toBe('All the news');
 });
 
 it('lets the modern theme add, edit and remove hero slides and promo tiles from the page', function () {
@@ -257,14 +263,14 @@ it('lets the modern theme add, edit and remove hero slides and promo tiles from 
     // The saved slide is now a real, editable row (sample slides carry no markers).
     $this->get('/')->assertSee('data-edit="'.$slides.'|0|title"', false);
     $this->postJson('/_site-editor/save', ['key' => $slides, 'row' => 0, 'field' => 'title', 'value' => 'WINTER'])->assertOk();
-    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides)[0]['title'])->toBe('WINTER');
+    expect(ThemeSettings::rows('modern_ecommerce', $slides)[0]['title'])->toBe('WINTER');
 
     $promos = 'theme_modern_ecommerce_promos';
     $this->postJson('/_site-editor/row', ['key' => $promos, 'row' => null, 'values' => ['alt' => 'Sale', 'image' => '/storage/media/x.jpg']])->assertOk();
     $this->get('/')->assertSee('data-edit-row="0"', false)->assertSee('/storage/media/x.jpg', false);
 
     $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => 0, 'delete' => true])->assertOk();
-    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides))->toBe([]);
+    expect(ThemeSettings::rows('modern_ecommerce', $slides))->toBe([]);
 });
 
 it('edits the classic theme footer, header and wording on the page', function () {
@@ -310,15 +316,15 @@ it('lets the classic theme hero slider and promo tiles be edited on the page', f
     // The page's slide 0 is stored slide 0; the picture-less slide does not shift it.
     $this->get('/')->assertSee('data-edit="home_hero_slides|0|title"', false);
     $this->postJson('/_site-editor/save', ['key' => 'home_hero_slides', 'row' => 0, 'field' => 'title', 'value' => 'Big sale'])->assertOk();
-    expect(\App\Support\HeroSlides::stored()[0]['title'])->toBe('Big sale')
-        ->and(\App\Support\HeroSlides::stored()[0])->not->toHaveKey('junk')
-        ->and(\App\Support\HeroSlides::stored())->toHaveCount(2);
+    expect(HeroSlides::stored()[0]['title'])->toBe('Big sale')
+        ->and(HeroSlides::stored()[0])->not->toHaveKey('junk')
+        ->and(HeroSlides::stored())->toHaveCount(2);
 
     $this->postJson('/_site-editor/save', ['key' => 'home_promo_banner_1', 'value' => '/storage/media/p.jpg'])->assertOk();
     expect(Setting::get('home_promo_banner_1'))->toBe('/storage/media/p.jpg');
 
     $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => 1, 'delete' => true])->assertOk();
-    expect(\App\Support\HeroSlides::stored())->toHaveCount(1);
+    expect(HeroSlides::stored())->toHaveCount(1);
 
     // Only the classic theme may write the site-wide hero list from the page... as long as it is live.
     $this->get('/_site-editor/exit');
@@ -330,7 +336,7 @@ it('edits the sections of a CMS page card by card, and the section heading', fun
     Themes::forget();
 
     $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
-    $section = \App\Models\CmsSection::create([
+    $section = CmsSection::create([
         'page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active',
         'cards' => [
             ['title' => 'Intro', 'description' => 'We are a store.'],
@@ -375,7 +381,7 @@ it('renders CMS sections on every theme, with editor markers only while editing'
     $home = Page::where('slug', 'home')->first() ?? Page::factory()->published()->create(['slug' => 'home']);
     $sections = [];
     foreach (['home' => $home] + collect(['about', 'faq', 'terms'])->mapWithKeys(fn ($slug) => [$slug => Page::factory()->published()->create(['title' => ['en' => ucfirst($slug), 'bn' => ''], 'slug' => $slug])])->all() as $slug => $page) {
-        $sections[$slug] = \App\Models\CmsSection::create([
+        $sections[$slug] = CmsSection::create([
             'page_id' => $page->id, 'name' => 'Section '.$slug, 'sort_order' => 0, 'status' => 'active',
             'cards' => [['title' => 'First '.$slug, 'description' => 'Body one '.$slug], ['title' => 'Second '.$slug, 'description' => 'Body two', 'subtitle' => 'Sub']],
         ]);
@@ -429,7 +435,7 @@ it('edits a classic promo tile picture and link together', function () {
         ->assertOk()->assertJsonPath('rows.1.link', '/shop?category=tea');
 
     expect(Setting::get('home_promo_banner_2'))->toBe('/storage/media/b.jpg')
-        ->and(\App\Support\ThemeSettings::text('classic_ecommerce', 'theme_classic_ecommerce_promo_2_link'))->toBe('/shop?category=tea');
+        ->and(ThemeSettings::text('classic_ecommerce', 'theme_classic_ecommerce_promo_2_link'))->toBe('/shop?category=tea');
 
     // The saved tile renders with its own link.
     $this->get('/')->assertSee('/shop?category=tea', false);
@@ -443,11 +449,11 @@ it('edits a classic promo tile picture and link together', function () {
 it('edits the home section headings on the classic and modern themes', function (string $theme, array $keys) {
     Setting::set('site_theme', $theme);
     Themes::forget();
-    $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+    $this->seed(RolePermissionSeeder::class);
 
     // Products so the sections render.
     foreach (range(1, 3) as $n) {
-        $product = \App\Models\Product::factory()->published()->create();
+        $product = Product::factory()->published()->create();
         pairPageFor($product, 'product', 'item-'.$n, User::factory()->create()->id);
     }
 
@@ -487,7 +493,7 @@ it('edits story headlines, category names and the wording of the news theme on t
     Setting::set('site_theme', 'news');
     Themes::forget();
 
-    $post = \App\Models\Post::factory()->published()->create([
+    $post = Post::factory()->published()->create([
         'title' => ['en' => 'Original headline', 'bn' => ''],
         'description' => ['en' => 'Body text of the story.', 'bn' => ''],
         'published_at' => now(),
@@ -527,11 +533,11 @@ it('offers the theme font picker on the page and saves the pick', function (stri
     expect($html)->toContain('"key":"'.$key.'"')->toContain('System font');
 
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => 'system'])->assertOk();
-    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('system');
+    expect(ThemeSettings::text($theme, $key))->toBe('system');
 
     // "Theme default" is a real choice: blank is stored.
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
-    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
+    expect(ThemeSettings::text($theme, $key))->toBe('');
 })->with(['portfolio', 'classic_ecommerce', 'modern_ecommerce', 'news']);
 
 it('lets the theme colours be changed on the page, within what the theme declares', function (string $theme, string $field, string $var) {
@@ -546,7 +552,7 @@ it('lets the theme colours be changed on the page, within what the theme declare
     expect($html)->toContain($key)->toContain($var);
 
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => '#112233'])->assertOk();
-    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('#112233');
+    expect(ThemeSettings::text($theme, $key))->toBe('#112233');
     $this->get('/_site-editor/exit');
     $this->get('/')->assertSee('#112233', false);
 
@@ -554,7 +560,7 @@ it('lets the theme colours be changed on the page, within what the theme declare
     $this->get(siteEditorLink());
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => ''])->assertOk();
     $this->postJson('/_site-editor/save', ['key' => $key, 'value' => 'red; background:url(x)'])->assertStatus(422);
-    expect(\App\Support\ThemeSettings::text($theme, $key))->toBe('');
+    expect(ThemeSettings::text($theme, $key))->toBe('');
 })->with([
     'classic' => ['classic_ecommerce', 'header_bg_color', '--color-sf-header'],
     'modern' => ['modern_ecommerce', 'accent_color', '--me-accent'],
@@ -572,8 +578,8 @@ it('offers no colour picker for a theme that declares no colours', function () {
 it('keeps a Bangla copy of list rows, slides and cards beside the English one', function () {
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
-    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
-    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+    Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
 
     $this->get(siteEditorLink());
 
@@ -585,7 +591,7 @@ it('keeps a Bangla copy of list rows, slides and cards beside the English one', 
     $this->postJson('/_site-editor/save', ['key' => 'home_hero_slides', 'row' => 0, 'field' => 'title', 'value' => 'বড় ছাড়'])->assertOk();
     $this->postJson('/_site-editor/row', ['key' => 'home_hero_slides', 'row' => 0, 'values' => ['description_bn' => 'সবকিছু অর্ধেক দামে', 'image_bn' => 'x', 'junk_bn' => 'x']])->assertOk();
 
-    $slide = \App\Support\HeroSlides::stored()[0];
+    $slide = HeroSlides::stored()[0];
     expect($slide['title'])->toBe('Big sale')
         ->and($slide['title_bn'])->toBe('বড় ছাড়')
         ->and($slide['description_bn'])->toBe('সবকিছু অর্ধেক দামে')
@@ -600,10 +606,10 @@ it('keeps a Bangla copy of list rows, slides and cards beside the English one', 
 it('reads a card in the visitor language and writes the other copy beside it', function () {
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
-    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
-    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+    Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
     $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
-    $section = \App\Models\CmsSection::create(['page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active', 'cards' => [['title' => 'Hello', 'description' => 'We are a store.']]]);
+    $section = CmsSection::create(['page_id' => $page->id, 'name' => 'Our Story', 'sort_order' => 0, 'status' => 'active', 'cards' => [['title' => 'Hello', 'description' => 'We are a store.']]]);
     $key = 'cms_section_'.$section->id;
 
     $this->get(siteEditorLink());
@@ -622,8 +628,8 @@ it('reads a card in the visitor language and writes the other copy beside it', f
 });
 
 it('shows each language its own copy of a modern slide and a portfolio project', function () {
-    \App\Models\Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
-    \App\Models\Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
+    Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
+    Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
 
     // Modern: a hero slide.
     Setting::set('site_theme', 'modern_ecommerce');
@@ -633,14 +639,14 @@ it('shows each language its own copy of a modern slide and a portfolio project',
     $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => null, 'values' => ['title' => 'SUMMER SALE']])->assertOk();
     $this->get('/?lang=bn');
     $this->postJson('/_site-editor/save', ['key' => $slides, 'row' => 0, 'field' => 'title', 'value' => 'গ্রীষ্মের ছাড়'])->assertOk();
-    expect(\App\Support\ThemeSettings::rows('modern_ecommerce', $slides)[0])->toMatchArray(['title' => 'SUMMER SALE', 'title_bn' => 'গ্রীষ্মের ছাড়']);
+    expect(ThemeSettings::rows('modern_ecommerce', $slides)[0])->toMatchArray(['title' => 'SUMMER SALE', 'title_bn' => 'গ্রীষ্মের ছাড়']);
     $this->get('/?lang=bn')->assertSee('গ্রীষ্মের ছাড়');
     $this->get('/?lang=en')->assertSee('SUMMER SALE')->assertDontSee('গ্রীষ্মের ছাড়');
 
     // Portfolio: a project.
     Setting::set('site_theme', 'portfolio');
     Themes::forget();
-    \App\Support\ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Hotel Booking', 'description' => 'Rooms online']]]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Hotel Booking', 'description' => 'Rooms online']]]);
     $this->get('/?lang=bn');
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'title', 'value' => 'হোটেল বুকিং'])->assertOk();
     $this->get('/?lang=bn')->assertSee('হোটেল বুকিং');

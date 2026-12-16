@@ -3,6 +3,7 @@
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\UrlStructure;
 
 use function Pest\Laravel\get;
 
@@ -49,7 +50,7 @@ it('shows the badge on a variant product card and on its page, following the pic
     $card = view("theme-{$theme}::partials._product-card", ['product' => $product->load('categories', 'brand')])->render();
     expect($card)->toContain('pct: 30')->toContain('x-text="pct"');
 
-    get(\App\Support\UrlStructure::path('product', $product->slug))
+    get(UrlStructure::path('product', $product->slug))
         ->assertOk()
         ->assertSee('discountPercent: 30', false)
         ->assertSee('x-text="discountPercent"', false);

@@ -70,12 +70,11 @@
         :key="'wishlist-'.$product->id"
     />
 
-    <div class="flex flex-1 flex-col gap-1 p-3.5">
-        @if ($eyebrow)
-            <span class="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{{ $eyebrow }}</span>
-        @endif
+    <div class="flex flex-1 flex-col p-4">
+        {{-- Always one line tall, so titles start at the same height across a row of cards. --}}
+        <span class="block h-4 truncate text-[11px] font-semibold uppercase leading-4 tracking-wider text-zinc-400">{{ $eyebrow }}</span>
 
-        <h3 class="text-sm font-semibold leading-snug text-sf-text">
+        <h3 class="mt-1 text-sm font-semibold leading-snug text-sf-text">
             <a href="{{ \App\Support\UrlStructure::url('product', $product->slug) }}" title="{{ $product->name }}" class="line-clamp-2 min-h-[2.5rem] transition-colors hover:text-brand">
                 {{ $product->name }}
             </a>
@@ -83,7 +82,7 @@
 
         {{-- With options the price follows the combination picked in the card: the picker
              announces `variant-selected` (this product's id) and p/d hold its price labels. --}}
-        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1.5"
+        <div class="mt-3 flex min-h-[2rem] flex-wrap items-baseline gap-x-2 gap-y-0.5"
             x-data="{
                 p: null,
                 d: null,
@@ -121,19 +120,23 @@
             @endif
         </div>
 
-        @unless ($hasVariations)
-            <div class="mt-2 flex min-h-[4.25rem] items-center gap-2.5 text-xs">
-                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-                    <flux:icon.check class="size-4" />
-                </span>
-                <div class="min-w-0">
-                    <p class="font-semibold text-zinc-700">{{ __('Standard item') }}</p>
-                    <p class="mt-0.5 text-zinc-500">{{ __('No options to select') }}</p>
+        {{-- Footer: an options zone of one fixed height (the picker's chips, or the "Standard
+             item" note), then the button — so the divider, the options and the button line
+             up across every card in a row whatever the product has. --}}
+        <div class="mt-auto border-t border-zinc-100 pt-3.5">
+            @unless ($hasVariations)
+                <div class="mb-2 flex min-h-[3.5rem] items-center gap-2.5 text-xs">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                        <flux:icon.check class="size-4" />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-zinc-700">{{ __('Standard item') }}</p>
+                        <p class="mt-0.5 text-zinc-500">{{ __('No options to select') }}</p>
+                    </div>
                 </div>
-            </div>
-        @endunless
+            @endunless
 
-        <div class="mt-auto border-t border-zinc-100 pt-3">
+            <div class="[&_.card-options]:mt-0 [&_.card-options]:flex [&_.card-options]:min-h-[3.5rem] [&_.card-options]:flex-col [&_.card-options]:justify-center [&_.card-options]:p-1.5">
             <livewire:frontend.add-to-cart-button
                 :product-id="$product->id"
                 :slug="$product->slug"
@@ -143,6 +146,7 @@
                 :has-variations="$hasVariations"
                 :key="'add-to-cart-'.$product->id"
             />
+            </div>
         </div>
     </div>
 </div>

@@ -7,7 +7,7 @@ use App\Models\CmsSection;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Support\Favorites;
-use App\Support\Features;
+use App\Support\HomeAdSlots;
 use App\Support\LandingTriggers;
 use App\Support\Themes;
 
@@ -78,7 +78,7 @@ trait RendersProduct
             'page' => $product->page,
             'title' => $product->page?->seo_title ?: $product->name,
             'currentSlug' => $product->slug,
-            'advertisement' => \App\Support\HomeAdSlots::productAd(),
+            'advertisement' => HomeAdSlots::productAd(),
         ]);
     }
 

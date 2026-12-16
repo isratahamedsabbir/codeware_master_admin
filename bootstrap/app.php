@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureActiveTheme;
 use App\Http\Middleware\EnsureMfaEnforced;
 use App\Http\Middleware\EnsureTokenScope;
 use App\Http\Middleware\EnsureUserIsNotBlocked;
+use App\Http\Middleware\InjectSiteEditor;
 use App\Http\Middleware\LogAdminActivity;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectToCanonicalHost;
@@ -92,7 +93,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', SetLocale::class);
 
         // The on-site editor bar, for storefront pages in an editing session.
-        $middleware->appendToGroup('web', \App\Http\Middleware\InjectSiteEditor::class);
+        $middleware->appendToGroup('web', InjectSiteEditor::class);
 
         // Security headers + CSP (report-only by default — see config/security.php).
         $middleware->appendToGroup('web', SecurityHeaders::class);

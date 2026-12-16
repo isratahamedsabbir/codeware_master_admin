@@ -263,7 +263,6 @@ class Form extends Component
         $rules['constant.*.type'] = 'nullable|in:textarea,file';
         $rules['constant.*.value'] = 'nullable|string|max:1000';
 
-
         $this->validate($rules);
 
         $data = [

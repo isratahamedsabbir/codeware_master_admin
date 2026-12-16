@@ -15,7 +15,7 @@ class RobotsController extends Controller
     {
         $headers = [
             'Content-Type' => 'text/plain; charset=UTF-8',
-            'Link' => '<' . url('/favicon.ico') . '>; rel="icon"',
+            'Link' => '<'.url('/favicon.ico').'>; rel="icon"',
         ];
 
         return response($this->body(), 200, $headers);

@@ -44,7 +44,9 @@ use App\Livewire\Admin\Posts\Form;
 use App\Livewire\Admin\Posts\Index;
 use App\Livewire\Admin\Profile;
 use App\Livewire\Admin\ThemeSettings\Edit;
+use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Livewire\Security\MfaRequired;
+use App\Support\SiteEditor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -184,11 +186,11 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::get('/theme-settings', App\Livewire\Admin\ThemeSettings\Index::class)->name('theme-settings');
             Route::get('/theme-settings/{slug}', Edit::class)->where('slug', '[A-Za-z0-9_-]+')->name('theme-settings.edit');
             // The page editor the storefront's on-site editor frames (see App\Support\SiteEditor).
-            Route::get('/theme-settings/{slug}/editor', App\Livewire\Admin\ThemeSettings\Editor::class)->where('slug', '[A-Za-z0-9_-]+')->name('theme-settings.editor');
+            Route::get('/theme-settings/{slug}/editor', Editor::class)->where('slug', '[A-Za-z0-9_-]+')->name('theme-settings.editor');
             // The Media Library picker, framed by the storefront's on-site editor to choose an image.
             Route::view('/site-editor/media-picker', 'site-editor.media-picker')->name('site-editor.media-picker');
             // Site Design → open the live site in editing mode.
-            Route::get('/theme-settings/{slug}/design', fn () => redirect()->away(App\Support\SiteEditor::enterUrl()))->where('slug', '[A-Za-z0-9_-]+')->middleware('can:access-admin-system')->name('theme-settings.design');
+            Route::get('/theme-settings/{slug}/design', fn () => redirect()->away(SiteEditor::enterUrl()))->where('slug', '[A-Za-z0-9_-]+')->middleware('can:access-admin-system')->name('theme-settings.design');
         });
         Route::get('/seo', App\Livewire\Admin\Seo\Index::class)->name('seo');
         Route::get('/social', App\Livewire\Admin\Social\Index::class)->name('social');

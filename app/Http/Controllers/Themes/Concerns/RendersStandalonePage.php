@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Themes\Concerns;
 
 use App\Models\CmsSection;
 use App\Models\Page;
-use App\Support\Features;
 use App\Support\Themes;
 
 /**

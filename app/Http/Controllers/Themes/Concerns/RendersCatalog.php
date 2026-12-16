@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Themes\Concerns;
 use App\Models\CmsSection;
 use App\Models\ProductCategory;
 use App\Models\Setting;
+use App\Support\Features;
 use App\Support\Locale;
 use App\Support\ProductCatalog;
 use Illuminate\Database\Eloquent\Builder;
@@ -163,7 +164,7 @@ trait RendersCatalog
      */
     public function tag(string $slug)
     {
-        abort_unless(\App\Support\Features::enabled('tags'), 404);
+        abort_unless(Features::enabled('tags'), 404);
 
         $tag = $this->resolveTag($slug);
 

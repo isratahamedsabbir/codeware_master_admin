@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Setting;
 use App\Support\Themes;
+use App\Support\UrlStructure;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Cache;
 
@@ -261,7 +262,7 @@ final class Sitemap
             ->with(['page:id,post_id,updated_at,seo_page_id', 'page.seo:id,page_id,no_index', 'page.seoSource.seo:id,page_id,no_index'])
             ->get()
             ->flatMap(fn (Post $post) => self::child(
-                \App\Support\UrlStructure::path('post', (string) ($post->page?->slug ?? '')),
+                UrlStructure::path('post', (string) ($post->page?->slug ?? '')),
                 $post->page?->no_index ?? false,
                 self::newest($post->updated_at, $post->page?->updated_at),
                 'post',
@@ -282,7 +283,7 @@ final class Sitemap
             ->with(['page:id,product_id,updated_at,seo_page_id', 'page.seo:id,page_id,no_index', 'page.seoSource.seo:id,page_id,no_index'])
             ->get()
             ->flatMap(fn (Product $product) => self::child(
-                \App\Support\UrlStructure::path('product', (string) ($product->page?->slug ?? '')),
+                UrlStructure::path('product', (string) ($product->page?->slug ?? '')),
                 $product->page?->no_index ?? false,
                 self::newest($product->updated_at, $product->page?->updated_at),
                 'product',

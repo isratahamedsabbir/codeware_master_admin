@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Livewire\Admin\ThemeSettings\Index;
 use App\Models\Page;
 use App\Models\Setting;
@@ -421,7 +422,7 @@ it('shows every declared portfolio list on one admin screen, and no separate CRU
     //
     // The lists are the home page's content, so they live under the theme's own
     // settings page → Page Settings → Home (themes/portfolio/page-settings.blade.php).
-    $component = Livewire::test(\App\Livewire\Admin\ThemeSettings\Editor::class, ['slug' => 'portfolio']);
+    $component = Livewire::test(Editor::class, ['slug' => 'portfolio']);
 
     foreach ([
         'theme_portfolio_projects' => 'title',

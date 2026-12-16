@@ -85,6 +85,21 @@ Public API supports `?locale=en|bn` query parameter for translated fields, and `
 **Public URLs (`/slug`)**: `Route::fallback` → `App\Http\Controllers\Themes\SlugController` serves `/{slug}` and `/{prefix}/{slug}` by looking the slug up in `slugs` and running the active theme's own controller (a fallback, not a `/{slug}` route: Laravel keys routes by method+URI, so a second `/{slug}` would overwrite the themes' `page` route; for the same reason the route table holds only the last theme's `blog/{slug}`, so the controller is found by theme namespace, not by route lookup). What the site *links to* is Settings → General → URL structure (`url_prefix_{product,post,service}`, group `urls`, read through `App\Support\UrlStructure`; empty prefix = bare `/slug`). Link to records with `UrlStructure::url()`/`path()`, not `route('products.show')`; the themes' own `/products/{slug}` / `/blog/{slug}` routes are unchanged and keep working.
 
 
+### Storefront conventions
+
+- **Category flags.** `categories.featured` and `categories.top_category` are independent switches (Admin → Categories, one toggle column each). *Top category* feeds the picture-card **Top categories** row near the top of the classic home page; *Featured* gives a category its own **product row** further down (every featured category with products gets one, no limit). Classic home order: hero → top categories → featured/new/best-selling products → advertisement → featured-category rows → brands → CMS sections. The partials are `themes/classic_ecommerce/views/partials/_home-*.blade.php`; `views/index.blade.php` only prepares data and `@include`s them in that order.
+- **Discount badge.** Never compute "-X%" in a template. Use `Product::discountPercent()` (the combination the card opens on, for products with options) and `Product::percentOff($regular, $sale)`. The option picker announces `discountPercent` in its `variant-selected` event so cards and product pages update when an option is picked.
+- **Product card footer** (classic): divider → options zone of fixed height (the picker's chips, or the "Standard item" note) → button. The picker's chip box carries the hook class `card-options`; a theme sets its height from outside with `[&_.card-options]:…` instead of the shared picker view knowing about any theme. New Tailwind classes need `npm run build`.
+- **Images:** `loading="lazy"` + `decoding="async"` on everything below the fold; never lazy-load the header logo, hero or product gallery's first image.
+
+### Demo data (seeders)
+
+`php artisan migrate:fresh --seed` fills every screen with fake data. `DatabaseSeeder` runs the real-content seeders first (roles, settings, pages, menus…), then `DemoContentSeeder` (products, posts, services), `OrderSeeder`, and finally `DemoExtrasSeeder`, which covers everything else (FAQs, reviews, wishlists, chat, contacts, calendar, media, documents…) and tops up every Featured/Top category to at least four products. Each block of `DemoExtrasSeeder` only fills a table that is still empty, so `php artisan db:seed --class=DemoExtrasSeeder` is safe on an existing database. Fake data only — skip on a real deploy's first seed.
+
+### Code style
+
+`composer lint` (Pint) fixes style, `composer lint:check` is what CI runs and must pass. Run `composer lint` before committing; do not hand-format imports or spacing.
+
 ### Plugins
 
 Modular plugins live in `plugins/{slug}/` (registry: `App\Support\Plugins`, wiring: `PluginServiceProvider`). Each needs `plugin.json` (name, version, description, author, icon, `default`) and `index.blade.php` (its management screen, rendered at `admin.plugins.show` inside the admin layout with `$plugin` in scope). Optional: `routes.php` (mounted at `/plugins/{slug}/…`, names `admin.plugins.{slug}.*`), `migrations/`, extra views (`plugin-{slug}::name`). Install/activate/remove at Plugins → Plugin Settings (`admin.plugin-settings`); active slugs are stored in the `plugins_active` setting. `"default": true` plugins are always on and undeletable. The sidebar "Plugins" dropdown is built at runtime by `Plugins::extendMenu()` (not stored in `menu_items`).

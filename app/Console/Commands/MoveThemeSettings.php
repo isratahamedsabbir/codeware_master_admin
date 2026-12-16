@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Support\ThemeSettings;
 use App\Support\Themes;
+use App\Support\ThemeSettings;
 use Illuminate\Console\Command;
 
 /**

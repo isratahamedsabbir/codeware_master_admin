@@ -2,7 +2,10 @@
 
 namespace Themes\Portfolio\Support;
 
+use App\Models\MenuItem;
 use App\Models\Setting;
+use App\Support\Frontend;
+use App\Support\SiteEditor;
 use App\Support\ThemeSettings;
 use Illuminate\Support\Collection;
 
@@ -44,11 +47,11 @@ class PortfolioProfile
      * one-pager's section anchors ("#projects", "#skills", ...), kept apart from
      * the shared Frontend menu because they only mean anything on this theme.
      *
-     * @return Collection<int, \App\Models\MenuItem>
+     * @return Collection<int, MenuItem>
      */
     public static function menuItems(): Collection
     {
-        return \App\Support\Frontend::groupItems('portfolio-menu', 'portfolio');
+        return Frontend::groupItems('portfolio-menu', 'portfolio');
     }
 
     /**
@@ -376,7 +379,7 @@ class PortfolioProfile
         // `_i` is the row's position in the saved list, kept through the blank-row
         // filter below so the on-site editor can write a change to the right row.
         return collect(ThemeSettings::rows(self::SLUG, $key, $identity))
-            ->map(fn (array $row, int $i) => \App\Support\SiteEditor::localizeRow($row) + ['_i' => $i])
+            ->map(fn (array $row, int $i) => SiteEditor::localizeRow($row) + ['_i' => $i])
             // The identity field is the row's own claim — a stat without a value,
             // a service without a title. A row with only its supporting fields
             // filled in has nothing to show, so it is not a row.

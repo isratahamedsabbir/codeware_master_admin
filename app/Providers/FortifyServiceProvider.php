@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -109,7 +110,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         // Any theme that ships an account area gets it; no theme is named here,
         // so deleting one can never break the redirect.
-        return Themes::has('account.dashboard') && \Illuminate\Support\Facades\Route::has('account.dashboard')
+        return Themes::has('account.dashboard') && Route::has('account.dashboard')
             ? route('account.dashboard')
             : config('fortify.home');
     }

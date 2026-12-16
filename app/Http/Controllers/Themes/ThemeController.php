@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Themes;
 
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductBrand;
@@ -11,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Tag;
 use App\Models\Type;
 use App\Support\ContentCache;
+use App\Support\Features;
 use App\Support\Frontend;
 use App\Support\Slug;
 use App\Support\Themes;
@@ -80,12 +82,12 @@ class ThemeController extends Controller
         ];
     }
 
-    private function routePage(): ?\App\Models\Page
+    private function routePage(): ?Page
     {
         $name = request()->route()?->getName();
 
         return isset(Themes::ROUTE_PAGES[$name])
-            ? \App\Models\Page::ofType('page')->where('slug', $name)->first()
+            ? Page::ofType('page')->where('slug', $name)->first()
             : null;
     }
 
@@ -136,7 +138,7 @@ class ThemeController extends Controller
 
     protected function shopTags(): Collection
     {
-        if (! \App\Support\Features::enabled('tags')) {
+        if (! Features::enabled('tags')) {
             return new Collection;
         }
 

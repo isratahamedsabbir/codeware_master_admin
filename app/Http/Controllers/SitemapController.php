@@ -16,7 +16,7 @@ class SitemapController extends Controller
 
         $headers = [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Link' => '<' . url('/favicon.ico') . '>; rel="icon"',
+            'Link' => '<'.url('/favicon.ico').'>; rel="icon"',
         ];
 
         return response(Sitemap::xml($group), 200, $headers);

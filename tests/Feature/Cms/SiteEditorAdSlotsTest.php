@@ -4,7 +4,6 @@ use App\Models\Advertisement;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Support\HomeAdSlots;
-use App\Support\SiteEditor;
 use App\Support\Themes;
 
 /*

@@ -3,6 +3,7 @@
 use App\Livewire\Admin\Posts\Index as PostsIndex;
 use App\Livewire\Admin\Products\Index as ProductsIndex;
 use App\Livewire\Admin\Services\Index as ServicesIndex;
+use App\Livewire\Admin\Settings\Index;
 use App\Models\User;
 use App\Support\UrlStructure;
 use Database\Seeders\RolePermissionSeeder;
@@ -32,5 +33,5 @@ it('rejects a reserved prefix or one another kind of page already uses', functio
 });
 
 it('keeps the URL prefixes off the Settings screen', function () {
-    Livewire::test(App\Livewire\Admin\Settings\Index::class)->assertDontSee('URL structure');
+    Livewire::test(Index::class)->assertDontSee('URL structure');
 });

@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Language;
 use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Livewire\Admin\Products\Index as ProductsIndex;
 use App\Livewire\Frontend\LandingOrder;
+use App\Models\Language;
 use App\Models\Order;
 use App\Models\Page;
 use App\Models\Product;
@@ -13,9 +13,8 @@ use App\Models\User;
 use App\Support\LandingTriggers;
 use App\Support\Themes;
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
-
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\get;
 

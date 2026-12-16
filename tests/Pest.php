@@ -1,11 +1,17 @@
 <?php
 
 use App\Models\Page;
+use App\Models\User;
+use App\Support\SiteEditor;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -48,13 +54,13 @@ pest()->extend(TestCase::class)
         // The owner's saved theme values live in storage/themes; tests write to a
         // throwaway folder instead, emptied around every test.
         $saved = sys_get_temp_dir().DIRECTORY_SEPARATOR.'theme-saved-'.getmypid();
-        \Illuminate\Support\Facades\File::deleteDirectory($saved);
+        File::deleteDirectory($saved);
         ThemeSettings::useOverlayPath($saved);
         $snapshot = themeSettingsSnapshot();
     })
     ->afterEach(function () use (&$snapshot) {
         themeSettingsRestore($snapshot ?? []);
-        \Illuminate\Support\Facades\File::deleteDirectory(sys_get_temp_dir().DIRECTORY_SEPARATOR.'theme-saved-'.getmypid());
+        File::deleteDirectory(sys_get_temp_dir().DIRECTORY_SEPARATOR.'theme-saved-'.getmypid());
         Cache::flush();
     })
     ->in('Feature');
@@ -179,22 +185,22 @@ function themeSettingsRestore(array $snapshot): void
  * tied to their panel session. Pass `$panelSession` to end that session later.
  * The test itself stays a storefront guest.
  */
-function siteEditorLink(?App\Models\User $admin = null, ?string $panelSession = null): string
+function siteEditorLink(?User $admin = null, ?string $panelSession = null): string
 {
     if (! $admin) {
-        test()->seed(Database\Seeders\RolePermissionSeeder::class);
-        $admin = App\Models\User::factory()->admin()->create();
+        test()->seed(RolePermissionSeeder::class);
+        $admin = User::factory()->admin()->create();
     }
 
-    $panelSession ??= Illuminate\Support\Str::random(40);
+    $panelSession ??= Str::random(40);
 
     session()->getHandler()->write($panelSession, 'panel');
     session()->setId($panelSession);
-    Illuminate\Support\Facades\Auth::setUser($admin);
+    Auth::setUser($admin);
 
-    $url = App\Support\SiteEditor::enterUrl();
+    $url = SiteEditor::enterUrl();
 
-    Illuminate\Support\Facades\Auth::forgetUser();
+    Auth::forgetUser();
 
     return $url;
 }

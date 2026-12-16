@@ -4,6 +4,7 @@ namespace App\Livewire\Frontend;
 
 use App\Models\Setting;
 use App\Support\Cart;
+use App\Support\UrlStructure;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -44,7 +45,7 @@ class CartPage extends Component
             'options_label' => Cart::optionsLabel($line['attributes']),
             'product_id' => $line['product_id'],
             'name' => $line['product']->name,
-            'url' => \App\Support\UrlStructure::url('product', $line['product']->slug),
+            'url' => UrlStructure::url('product', $line['product']->slug),
             'image' => $line['product']->featured_image,
             'unit_price_label' => format_money($line['unit_price']),
             'discount_label' => $line['discount_price'] !== null
