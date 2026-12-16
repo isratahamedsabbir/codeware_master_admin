@@ -88,9 +88,21 @@
 @include('theme-classic_ecommerce::partials._header')
 
 <main>
-    @foreach (\App\Support\HomeSections::views('classic_ecommerce') as $homeSectionView)
-        @include($homeSectionView)
-    @endforeach
+    @include('theme-classic_ecommerce::partials._home-hero')
+
+    @if ($productsEnabled)
+        @include('theme-classic_ecommerce::partials._home-top-categories')
+
+        @include('theme-classic_ecommerce::partials._home-product-sections')
+
+        @include('theme-classic_ecommerce::partials._home-advertisement')
+
+        @include('theme-classic_ecommerce::partials._home-category-sections')
+
+        @include('theme-classic_ecommerce::partials._home-brands')
+    @endif
+
+    @include('theme-classic_ecommerce::partials._home-cms-sections')
 </main>
 
 @include('theme-classic_ecommerce::partials._footer')

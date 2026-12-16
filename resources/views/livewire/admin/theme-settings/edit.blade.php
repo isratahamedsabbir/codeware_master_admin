@@ -121,11 +121,6 @@
                 </x-admin-section-card>
             @endif
 
-            {{-- The home page's sections, as a list to drag into order or switch off — one
-                 partial file each, listed in the theme's sections.php (App\Support\HomeSections).
-                 Saves on drop, so it sits outside the Save bar's form state. --}}
-            <livewire:admin.theme-settings.home-sections :theme="$selectedSlug" :key="'home-sections-'.$selectedSlug" />
-
             {{-- Page content is not edited here any more: Site Design opens the live
                  site, and each page is edited on the page itself (see
                  App\Support\SiteEditor). This screen keeps the global look. --}}

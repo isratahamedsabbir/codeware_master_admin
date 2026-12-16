@@ -16,9 +16,11 @@
 
 <main class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
     @if ($lead)
-        @foreach (\App\Support\HomeSections::views('news') as $homeSectionView)
-            @include($homeSectionView)
-        @endforeach
+        @include('theme-news::partials._home-lead')
+
+        @include('theme-news::partials._home-latest')
+
+        @include('theme-news::partials._home-category-sections')
     @else
         @include('theme-news::partials._home-empty')
     @endif

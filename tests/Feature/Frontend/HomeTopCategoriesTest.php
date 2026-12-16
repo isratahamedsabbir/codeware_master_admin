@@ -50,14 +50,3 @@ it('keeps Top categories and Featured categories separate, with every featured c
     expect($rows)->toContain('Rowcat One Item')->toContain('Rowcat Two Item')->toContain('Rowcat Three Item')
         ->and($rows)->not->toContain('<h2 class="truncate text-xl font-bold tracking-tight text-sf-text capitalize md:text-2xl">Topcat');
 });
-
-it('places a new theme section after its predecessor in a saved order', function () {
-    \App\Support\HomeSections::save('classic_ecommerce', ['hero', 'top-categories', 'product-sections', 'category-sections', 'brands', 'cms-sections']);
-    // Pretend the owner's saved order predates the advertisement section.
-    \App\Support\ThemeSettings::merge('classic_ecommerce', [
-        'theme_classic_ecommerce_home_sections' => array_map(fn ($k) => ['key' => $k, 'enabled' => true], ['hero', 'top-categories', 'product-sections', 'category-sections', 'brands', 'cms-sections']),
-    ]);
-
-    expect(array_column(\App\Support\HomeSections::ordered('classic_ecommerce'), 'key'))
-        ->toBe(['hero', 'top-categories', 'product-sections', 'advertisement', 'category-sections', 'brands', 'cms-sections']);
-});

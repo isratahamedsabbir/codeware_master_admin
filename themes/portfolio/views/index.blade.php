@@ -109,9 +109,23 @@
     @include('theme-portfolio::partials._header')
 
     <main>
-        @foreach (\App\Support\HomeSections::views('portfolio') as $homeSectionView)
-            @include($homeSectionView)
-        @endforeach
+        @include('theme-portfolio::partials._home-hero')
+
+        @include('theme-portfolio::partials._home-services')
+
+        @include('theme-portfolio::partials._home-projects')
+
+        @include('theme-portfolio::partials._home-experience')
+
+        @include('theme-portfolio::partials._home-technology')
+
+        @include('theme-portfolio::partials._home-testimonials')
+
+        @include('theme-portfolio::partials._home-cms-sections')
+
+        @include('theme-portfolio::partials._home-contact')
+
+        @include('theme-portfolio::partials._home-writing')
     </main>
 
     @include('theme-portfolio::partials._footer')
