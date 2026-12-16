@@ -72,7 +72,7 @@ class DatabaseSeeder extends Seeder
         // Fake demo data (products, blog, orders) — not real content, safe for
         // local/dev seeding but skip this on a real deploy's first seed.
         $this->call(DemoContentSeeder::class);
-        // $this->call(OrderSeeder::class);
+        $this->call(OrderSeeder::class);
         // After OrderSeeder, so the demo rider gets a few orders assigned.
         $this->call(DeliveryBoySeeder::class);
         $this->call(CommentSeeder::class);
@@ -82,5 +82,8 @@ class DatabaseSeeder extends Seeder
         $this->call(FlashDealSeeder::class);
         $this->call(VoucherSeeder::class);
         $this->call(VoucherPurchaseSeeder::class);
+        // Fills every screen the seeders above leave empty (FAQs, reviews, chat, wishlists,
+        // contacts, calendar…) and tops up the products under each Featured / Top category.
+        $this->call(DemoExtrasSeeder::class);
     }
 }

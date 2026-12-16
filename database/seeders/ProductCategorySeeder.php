@@ -35,9 +35,10 @@ class ProductCategorySeeder extends Seeder
                     'type_id' => Type::idFor(Type::PRODUCT),
                     'sort_order' => $cat['sort_order'],
                     'featured' => true,
+                    'top_category' => true,
                 ]);
-            if (! $category->featured) {
-                $category->update(['featured' => true]);
+            if (! $category->featured || ! $category->top_category) {
+                $category->update(['featured' => true, 'top_category' => true]);
             }
 
             Page::updateOrCreate(
