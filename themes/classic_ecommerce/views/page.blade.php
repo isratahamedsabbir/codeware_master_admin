@@ -13,7 +13,7 @@
 @include('theme-classic_ecommerce::partials._breadcrumbs', [
     'crumbs' => [
         ['label' => __('Home'), 'url' => url('/')],
-        ['label' => $page->getTranslation('title', 'en', false), 'url' => null],
+        ['label' => $page->getTranslation('title', app()->getLocale(), true), 'url' => null],
     ],
 ])
 @endunless
@@ -32,9 +32,8 @@
                 'title' => $page->getTranslation('title', app()->getLocale(), true),
                 'crumbs' => [
                     ['label' => __('Home'), 'url' => url('/')],
-                    ['label' => $page->getTranslation('title', 'en', false), 'url' => null],
+                    ['label' => $page->getTranslation('title', app()->getLocale(), true), 'url' => null],
                 ],
-                'icon' => $page->slug === 'faq' ? 'M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z' : 'M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z',
             ])
         </div>
     @endif

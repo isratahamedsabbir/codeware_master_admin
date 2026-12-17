@@ -15,7 +15,7 @@
                 @enderror
 
                 {{-- The guest notice (what happens to their email) lives in the
-                     page banner on the right — see theme checkout.blade.php. --}}
+                     page header — see the theme's checkout.blade.php. --}}
 
                 {{-- 1. Contact details --}}
                 <x-storefront.card :step="1" :title="__('Contact details')" :subtitle="__('We use these to confirm and deliver your order.')">
