@@ -167,8 +167,14 @@ it('keeps one account across several guest orders from the same email', function
 
     $account = User::where('email', 'jane@example.com')->sole();
 
+    // The first order opened the account. Nobody has proven the address yet, so the
+    // second waits unowned until the customer claims it.
     expect(Order::count())->toBe(2)
-        ->and(Order::pluck('user_id')->unique()->all())->toBe([$account->id]);
+        ->and(Order::oldest('id')->pluck('user_id')->all())->toBe([$account->id, null]);
+
+    $account->forceFill(['email_verified_at' => now()])->save();
+
+    expect(Order::pluck('user_id')->unique()->all())->toBe([$account->id]);
 });
 
 it('shows a guest order in the account history of the account it created', function () {

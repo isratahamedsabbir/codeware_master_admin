@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Rules\Recaptcha as RecaptchaRule;
 use App\Rules\Turnstile;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -69,12 +70,20 @@ class Recaptcha
     }
 
     /**
-     * Whether the active provider has both keys saved � the condition for
+     * Whether the active provider has both keys saved — the condition for
      * making the captcha mandatory on public forms (no role switch involved).
      */
     public static function configured(): bool
     {
         return self::hasKeys(self::provider());
+    }
+
+    /** The token an API client sent, under any of the names the widgets use. */
+    public static function tokenFrom(Request $request): mixed
+    {
+        return $request->input('captcha_token')
+            ?? $request->input('g-recaptcha-response')
+            ?? $request->input('cf-turnstile-response');
     }
 
     private static function hasKeys(string $provider): bool
@@ -86,11 +95,9 @@ class Recaptcha
     /**
      * Whether this particular account has to answer the challenge.
      *
-     * Null is a deliberate answer, not a shrug. The captcha is asked ahead of the
-     * password check, so that an address with no account behind it and a wrong
-     * password produce the same "credentials are wrong" — a stranger gets no
-     * captcha to solve, and so learns nothing about which addresses exist or
-     * whether they are behind a role that wants one.
+     * Every login asks this only after the password has checked out, so an unknown
+     * address and a wrong password both answer "credentials are wrong" and a
+     * stranger learns nothing about which addresses exist.
      */
     public static function requiredFor(?User $user): bool
     {

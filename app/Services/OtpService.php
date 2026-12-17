@@ -11,13 +11,9 @@ use Throwable;
  * One-time codes emailed to an address and redeemed once, scoped by purpose so
  * two unrelated flows can never spend each other's codes.
  *
- * This is the hardened of the project's two hand-rolled code flows, and the one
- * the softer of them is a candidate to be rewritten onto: the delivery code
- * (App\Livewire\Delivery\Orders\Show) stores a hash, counts wrong guesses and
- * burns the code after a handful, while the chat widget's code sits in the cache
- * in plaintext with no attempt limit at all. Everything here follows the
- * delivery flow's behaviour, and the account password reset (see
- * PasswordResetService) is the first caller to use it as a service.
+ * Used by the account password reset (PasswordResetService), the email second
+ * factor and the guest chat (App\Support\ChatOtp). The delivery code
+ * (App\Livewire\Delivery\Orders\Show) behaves the same way but keeps its own copy.
  *
  * The three properties that matter:
  *

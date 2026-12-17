@@ -156,13 +156,18 @@ class Order extends Model
      * (user_id), plus any still-unattached order carrying their email. That
      * second clause is a backstop, not the main path: orders placed by a guest
      * are attached at placement (App\Services\OrderPlacement), so it only
-     * reaches orders that predate that, or were imported with no owner.
+     * reaches orders that predate that, were imported with no owner, or whose
+     * email belonged to an unverified account at the time.
+     *
+     * An email match only counts once the account has proven the address: anyone
+     * can register with, or switch to, an address that isn't theirs.
      */
     public function scopeForCustomer(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $q) use ($user) {
             $q->where('user_id', $user->id)
-                ->orWhere(fn (Builder $q2) => $q2->whereNull('user_id')->where('customer_email', $user->email));
+                ->when($user->hasVerifiedEmail(), fn (Builder $q1) => $q1
+                    ->orWhere(fn (Builder $q2) => $q2->whereNull('user_id')->where('customer_email', $user->email)));
         });
     }
 
@@ -174,7 +179,7 @@ class Order extends Model
     public function belongsToCustomer(User $user): bool
     {
         return $this->user_id === $user->id
-            || ($this->user_id === null && strcasecmp((string) $this->customer_email, (string) $user->email) === 0);
+            || ($this->user_id === null && $user->hasVerifiedEmail() && strcasecmp((string) $this->customer_email, (string) $user->email) === 0);
     }
 
     /**

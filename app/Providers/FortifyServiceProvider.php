@@ -37,6 +37,14 @@ class FortifyServiceProvider extends ServiceProvider
     public const LOGIN_MAX_ATTEMPTS = 3;
 
     /**
+     * Sign-up submissions allowed per IP. The hourly one leaves room for a shared
+     * connection (an office, a mobile carrier).
+     */
+    public const REGISTER_PER_MINUTE = 6;
+
+    public const REGISTER_PER_HOUR = 30;
+
+    /**
      * Requests one address+IP pair may make within OTP_QUOTA_HOURS.
      *
      * Deliberately looser than OtpService::MAX_ISSUES_PER_HOUR, and the two are
@@ -126,6 +134,13 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureAuthentication();
         $this->configureTwoFactorChallenge();
         $this->configurePasskeys();
+
+        // Fortify throttles its login route but not this one, and has no setting for it.
+        $this->app->booted(function (): void {
+            $routes = Route::getRoutes();
+            $routes->refreshNameLookups();
+            $routes->getByName('register.store')?->middleware('throttle:register');
+        });
     }
 
     /**
@@ -185,7 +200,7 @@ class FortifyServiceProvider extends ServiceProvider
 
     /**
      * Replaces Fortify's default credential check with the same email+password
-     * lookup, plus a reCAPTCHA verification in front of it. Only enforced when
+     * lookup, plus a reCAPTCHA verification behind it. Only enforced when
      * the account's role has reCAPTCHA switched on (Admin → Roles) and a secret
      * key is set (Settings → Env → reCAPTCHA) — otherwise this behaves exactly
      * like Fortify's default.
@@ -195,18 +210,20 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where(Fortify::username(), $request->{Fortify::username()})->first();
 
-            // Asked after the lookup and before the password check, for the same
-            // reason as the admin login: the requirement belongs to the role, and
-            // a captcha error thrown at an address with no account behind it
-            // would be a way of finding out which addresses are real.
-            if (RecaptchaSupport::requiredFor($user)) {
+            if (! $user || ! Hash::check($request->password, $user->password)) {
+                return null;
+            }
+
+            // Only after the password: a captcha error on a wrong one would tell a
+            // stranger the address has an account. Fortify runs this callback twice
+            // per login, and a captcha token can only be verified once, so the pass
+            // is remembered on the request.
+            if (RecaptchaSupport::requiredFor($user) && ! $request->attributes->get('captcha_passed')) {
                 $request->validate([
                     'g-recaptcha-response' => ['required', RecaptchaSupport::rule()],
                 ]);
-            }
 
-            if (! $user || ! Hash::check($request->password, $user->password)) {
-                return null;
+                $request->attributes->set('captcha_passed', true);
             }
 
             // A blocked account (Admin → Users) is locked out immediately,
@@ -316,6 +333,23 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             // 3 wrong-password attempts locks the email+IP pair out for 5 minutes.
             return Limit::perMinutes(5, self::LOGIN_MAX_ATTEMPTS)->by(self::loginThrottleKey($request));
+        });
+
+        RateLimiter::for('register', function (Request $request) {
+            $tooMany = function (Request $request, array $headers) {
+                $message = __('Too many sign-up attempts. Please try again later.');
+
+                return $request->expectsJson()
+                    ? response()->json(['message' => $message], 429, $headers)
+                    : back()
+                        ->withInput($request->except('password', 'password_confirmation'))
+                        ->withErrors(['email' => $message]);
+            };
+
+            return [
+                Limit::perMinute(self::REGISTER_PER_MINUTE)->by('register:m:'.$request->ip())->response($tooMany),
+                Limit::perHour(self::REGISTER_PER_HOUR)->by('register:h:'.$request->ip())->response($tooMany),
+            ];
         });
 
         RateLimiter::for('otp-request', function (Request $request) {

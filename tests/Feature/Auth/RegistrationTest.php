@@ -2,6 +2,7 @@
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Providers\FortifyServiceProvider;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -54,4 +55,22 @@ test('registered email is stored lowercase regardless of input case', function (
     ])->assertSessionHasNoErrors();
 
     expect(User::where('name', 'John Doe')->sole()->email)->toBe('test@example.com');
+});
+
+test('sign-ups from one address are limited', function () {
+    $attempt = fn (int $i) => $this->from(route('register'))->post(route('register.store'), [
+        'name' => 'John Doe',
+        'email' => "person{$i}@example.com",
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    foreach (range(1, FortifyServiceProvider::REGISTER_PER_MINUTE) as $i) {
+        $attempt($i);
+        auth()->logout();
+    }
+
+    $attempt(99)->assertRedirect(route('register'))->assertSessionHasErrors('email');
+
+    expect(User::where('email', 'person99@example.com')->exists())->toBeFalse();
 });

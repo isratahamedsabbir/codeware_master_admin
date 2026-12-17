@@ -3,16 +3,14 @@
 namespace App\Livewire\Frontend;
 
 use App\Events\MessageSent;
-use App\Mail\ChatOtpMail;
 use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\ChatImage;
+use App\Support\ChatOtp;
 use App\Support\ChatWelcome;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -80,18 +78,11 @@ class ChatWidget extends Component
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        if (Cache::has($this->cooldownKey())) {
-            $this->addError('email', __('Please wait a moment before requesting another code.'));
+        if ($error = ChatOtp::send($this->email, $this->name)) {
+            $this->addError('email', $error);
 
             return;
         }
-
-        $code = (string) random_int(100000, 999999);
-
-        Cache::put($this->otpKey(), $code, now()->addMinutes(10));
-        Cache::put($this->cooldownKey(), true, now()->addSeconds(45));
-
-        Mail::to($this->email)->send(new ChatOtpMail($code, $this->name));
 
         $this->step = 'otp';
     }
@@ -117,14 +108,6 @@ class ChatWidget extends Component
             'otp' => ['required', 'digits:6'],
         ]);
 
-        $expected = Cache::get($this->otpKey());
-
-        if (! $expected || ! hash_equals($expected, $this->otp)) {
-            $this->addError('otp', __('That code is incorrect or has expired.'));
-
-            return;
-        }
-
         $admin = User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->oldest()->first();
 
         if (! $admin) {
@@ -133,14 +116,21 @@ class ChatWidget extends Component
             return;
         }
 
-        Cache::forget($this->otpKey());
+        // Last, because a right code is spent by checking it.
+        if ($error = ChatOtp::verify($this->email, $this->otp)) {
+            $this->addError('otp', $error);
+
+            return;
+        }
 
         $guest = User::firstOrCreate(
             ['email' => $this->email],
             ['name' => $this->name, 'password' => Str::random(40)],
         );
 
-        if (! $guest->email_verified_at) {
+        // Only for an account made here. One that already existed unverified may have
+        // been opened by somebody else, whose password would still get in.
+        if ($guest->wasRecentlyCreated) {
             $guest->forceFill(['email_verified_at' => now()])->save();
         }
 
@@ -244,16 +234,6 @@ class ChatWidget extends Component
             ->get()
             ->sortBy('id')
             ->values();
-    }
-
-    private function otpKey(): string
-    {
-        return 'chat-widget-otp:'.strtolower($this->email);
-    }
-
-    private function cooldownKey(): string
-    {
-        return 'chat-widget-otp-cooldown:'.strtolower($this->email);
     }
 
     public function render()

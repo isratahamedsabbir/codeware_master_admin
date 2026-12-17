@@ -89,6 +89,14 @@ class User extends Authenticatable implements PasskeyUser
             if ($user->wasChanged('password')) {
                 $user->tokens()->delete();
             }
+
+            // Guest orders placed with an address nobody had proven yet were left
+            // unowned (OrderPlacement::resolveGuestBuyer()); now they have an owner.
+            if ($user->wasChanged('email_verified_at') && $user->hasVerifiedEmail()) {
+                Order::whereNull('user_id')
+                    ->where('customer_email', $user->email)
+                    ->update(['user_id' => $user->id]);
+            }
         });
     }
 

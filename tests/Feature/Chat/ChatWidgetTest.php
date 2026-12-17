@@ -7,7 +7,7 @@ use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
+use App\Services\OtpService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -88,7 +88,7 @@ it('verifying the correct otp creates a real account and starts a conversation w
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $code = Cache::get('chat-widget-otp:jane@example.com');
+    $code = Mail::sent(ChatOtpMail::class)->last()->code;
     expect($code)->not->toBeNull();
 
     $component->set('otp', $code)
@@ -117,7 +117,7 @@ it('does not let chat support start when no admin account exists', function () {
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $code = Cache::get('chat-widget-otp:jane@example.com');
+    $code = Mail::sent(ChatOtpMail::class)->last()->code;
 
     $component->set('otp', $code)
         ->call('verifyOtp')
@@ -246,4 +246,41 @@ it('does not let a visitor point the widget at another conversation from the bro
         ->toThrow(Exception::class, 'Cannot update locked property');
 
     $widget->assertDontSee('private');
+});
+
+it('burns the code after too many wrong guesses', function () {
+    Mail::fake();
+
+    $component = Livewire::test(ChatWidget::class)
+        ->set('name', 'Jane Doe')
+        ->set('email', 'jane@example.com')
+        ->call('requestOtp');
+
+    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $wrong = $code === '111111' ? '222222' : '111111';
+
+    foreach (range(1, OtpService::MAX_ATTEMPTS) as $_) {
+        $component->set('otp', $wrong)->call('verifyOtp')->assertHasErrors('otp');
+    }
+
+    $component->set('otp', $code)->call('verifyOtp')->assertHasErrors('otp');
+
+    expect(User::where('email', 'jane@example.com')->exists())->toBeFalse();
+});
+
+it('does not vouch for an unverified account that already had the email', function () {
+    // It may have been opened by a stranger who still knows its password.
+    $existing = User::factory()->unverified()->create(['email' => 'jane@example.com']);
+    Mail::fake();
+
+    $component = Livewire::test(ChatWidget::class)
+        ->set('name', 'Jane Doe')
+        ->set('email', 'jane@example.com')
+        ->call('requestOtp');
+
+    $component->set('otp', Mail::sent(ChatOtpMail::class)->last()->code)
+        ->call('verifyOtp')
+        ->assertSet('step', 'chat');
+
+    expect($existing->fresh()->hasVerifiedEmail())->toBeFalse();
 });

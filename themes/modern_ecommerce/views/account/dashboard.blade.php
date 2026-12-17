@@ -25,6 +25,7 @@
         @include('theme-modern_ecommerce::account.partials._account-nav')
 
         <div class="min-w-0 flex-1 space-y-8">
+            @include('frontend.partials._verify-email-notice')
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
                     <span class="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--me-accent)]/10 text-[var(--me-accent)]">

@@ -25,6 +25,7 @@
             @include('theme-classic_ecommerce::account.partials._account-nav')
 
             <div class="min-w-0 flex-1">
+                @include('frontend.partials._verify-email-notice')
                 @if ($orders->isEmpty())
                     <div class="rounded-card border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-zinc-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

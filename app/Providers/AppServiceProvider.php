@@ -12,6 +12,7 @@ use App\Support\WindowsSafeFilesystem;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Translation\Loader;
@@ -168,6 +169,14 @@ class AppServiceProvider extends ServiceProvider
         // Guests favorite products in session (App\Support\Favorites) — the
         // moment they sign in, those favorites become real per-user rows.
         Event::listen(Login::class, fn () => Favorites::mergeSessionIntoDatabase());
+
+        // Fired by the website's register form only (the API sends its own). A mail
+        // failure must not fail a sign-up; the account pages offer a re-send.
+        Event::listen(Registered::class, function (Registered $event): void {
+            if ($event->user instanceof User && ! $event->user->hasVerifiedEmail()) {
+                rescue(fn () => $event->user->sendEmailVerificationNotification());
+            }
+        });
 
         // Fortify::redirects('login') is a getter (config('fortify.home') is the
         // actual default, currently '/dashboard' — see config/fortify.php), not a

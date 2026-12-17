@@ -91,7 +91,53 @@ class Frontend
     {
         $rows = ContentCache::remember($cacheKey, fn () => MenuItem::where('group', $group)->where('is_active', true)->orderBy('sort_order')->get()->map->getAttributes()->all());
 
-        return MenuItem::hydrate($rows);
+        return static::localizeLabels(MenuItem::hydrate($rows));
+    }
+
+    /**
+     * Shows each link in the visitor's language. A menu label is one plain
+     * string, written in the primary locale, so in any other locale a link to a
+     * page takes that page's own translated title; a link with none falls back
+     * to a translation of the label itself (Localization → Translations), then
+     * to the label as typed.
+     *
+     * Done on the rehydrated items, not in the cached rows, because the locale
+     * is per-request.
+     *
+     * @param  Collection<int, MenuItem>  $items
+     * @return Collection<int, MenuItem>
+     */
+    private static function localizeLabels(Collection $items): Collection
+    {
+        $locale = app()->getLocale();
+
+        if ($locale === Locale::primary()) {
+            return $items;
+        }
+
+        $titles = ContentCache::remember('menu-page-titles', fn () => Page::ofType('page')->with('slugRecord')->get()
+            ->mapWithKeys(fn (Page $page) => [$page->slug => $page->getTranslations('title')])
+            ->all());
+
+        return $items->each(function (MenuItem $item) use ($titles, $locale) {
+            $url = (string) $item->url;
+
+            // "#projects" is a section of the current page, and another site's
+            // address is not ours to name.
+            $host = parse_url($url, PHP_URL_HOST);
+            $ownPage = ! str_starts_with($url, '#') && (! $host || $host === parse_url((string) config('app.url'), PHP_URL_HOST));
+            $slug = ! $ownPage ? null : (trim((string) parse_url($url, PHP_URL_PATH), '/') ?: 'home');
+            $title = $slug !== null ? ($titles[$slug][$locale] ?? null) : null;
+
+            if (filled($title)) {
+                $item->label = $title;
+
+                return;
+            }
+
+            $translated = __($item->label);
+            $item->label = is_string($translated) ? $translated : $item->label;
+        });
     }
 
     /**

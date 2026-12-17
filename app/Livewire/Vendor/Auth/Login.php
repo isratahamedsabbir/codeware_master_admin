@@ -57,14 +57,17 @@ class Login extends Component
             'password' => ['required', 'string'],
         ]);
 
-        // Looked up before the captcha is judged because the requirement belongs to the
-        // role, not to the form. Ahead of Auth::attempt() so a captcha error at an
-        // address with no account behind it is never a way of finding out which
-        // addresses are real.
-        $this->ensureRecaptchaPasses(User::where('email', $this->email)->first());
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        $credentials = ['email' => $this->email, 'password' => $this->password];
+
+        // Checked without signing in, so a right password still owes its captcha
+        // before Auth::attempt() opens a session.
+        if (Auth::validate($credentials)) {
+            $this->ensureRecaptchaPasses(User::where('email', $this->email)->first());
+        }
+
+        if (! Auth::attempt($credentials, $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -173,7 +176,9 @@ class Login extends Component
 
     /**
      * Whether this account's role asked for a reCAPTCHA — see
-     * App\Support\Recaptcha.
+     * App\Support\Recaptcha. Called once the password is known to be right: a
+     * captcha error on a wrong one would tell a stranger the address is real. It
+     * counts as an attempt, so guessing without a token still runs into the limit.
      *
      * @throws ValidationException
      */
@@ -182,6 +187,8 @@ class Login extends Component
         if (! RecaptchaSupport::requiredFor($user)) {
             return;
         }
+
+        RateLimiter::hit($this->throttleKey());
 
         $this->validate([
             'recaptchaToken' => ['required', RecaptchaSupport::rule()],

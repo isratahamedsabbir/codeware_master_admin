@@ -322,7 +322,7 @@ it('lets a customer back in once the hour has passed', function () {
     Mail::fake();
     $user = User::factory()->create();
 
-    foreach (range(1, FortifyServiceProvider::OTP_MAX_REQUESTS) as $_) {
+    foreach (range(1, OtpService::MAX_ISSUES_PER_HOUR) as $_) {
         $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasNoErrors();
         $this->travel(OtpService::RESEND_COOLDOWN_SECONDS + 1)->seconds();
     }

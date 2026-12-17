@@ -289,6 +289,16 @@ it('edits the classic theme footer, header and wording on the page', function ()
     $this->postJson('/_site-editor/save', ['key' => 'contact_phone', 'value' => '+880 2000'])->assertOk();
     expect(Setting::get('contact_phone'))->toBe('+880 2000');
 
+    // A text cannot be emptied on the page: it would vanish with nothing left to click.
+    foreach (['contact_phone', 'contact_email', 'theme_classic_ecommerce_benefit_1_title'] as $key) {
+        $this->postJson('/_site-editor/save', ['key' => $key, 'value' => '  '])->assertStatus(422);
+    }
+    expect(Setting::get('contact_phone'))->toBe('+880 2000');
+
+    // One left blank in Settings still has a place to type it, in both the header and the footer.
+    Setting::set('contact_phone', '');
+    expect(substr_count($this->get('/')->getContent(), 'data-edit="contact_phone"'))->toBe(2);
+
     // ...but only the ones a storefront prints.
     $this->postJson('/_site-editor/save', ['key' => 'mail_password', 'value' => 'x'])->assertStatus(422);
 

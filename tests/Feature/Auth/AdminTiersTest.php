@@ -141,5 +141,8 @@ it('hides the Users link from the rendered sidebar for a staff user', function (
 
     $this->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertDontSee('Users', false);
+        // The visible text, not the raw HTML: the dashboard's Livewire payload
+        // carries a `totalUsers` property name (left at 0 for staff).
+        ->assertDontSeeText('Users')
+        ->assertDontSee('href="'.route('admin.users').'"', false);
 });

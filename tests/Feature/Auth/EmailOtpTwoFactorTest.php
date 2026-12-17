@@ -28,9 +28,7 @@ it('counts the emailed code as a second factor', function () {
     $user->forceFill(['email_otp_enabled_at' => now()])->save();
 
     expect(Mfa::emailOtpEnabledFor($user))->toBeTrue()
-        ->and(Mfa::hasFactorFor($user))->toBeTrue()
-        // The API challenge has no way to send or type a mailed code.
-        ->and(Mfa::hasApiFactorFor($user))->toBeFalse();
+        ->and(Mfa::hasFactorFor($user))->toBeTrue();
 });
 
 it('mails a code to the challenged account and signs them in with it', function () {

@@ -190,7 +190,7 @@ class OrderPlacement
      * when there isn't one yet.
      *
      * @param  array{customer_name: string, customer_email: string}  $customer
-     * @return array{id: int, created: bool, email: ?string}
+     * @return array{id: ?int, created: bool, email: ?string}
      */
     private function resolveBuyer(array $customer, ?int $signedInId): array
     {
@@ -218,7 +218,10 @@ class OrderPlacement
      * admin panel only.
      *
      * @param  array{customer_name: string, customer_email: string}  $customer
-     * @return array{id: int, created: bool, email: string}
+     *                                                                          An account that exists but never proved the address may belong to somebody
+     *                                                                          else who merely typed it, so the order stays unowned (id null) until the
+     *                                                                          address is verified — User::booted() attaches it at that moment.
+     * @return array{id: ?int, created: bool, email: string}
      */
     private function resolveGuestBuyer(array $customer): array
     {
@@ -231,7 +234,7 @@ class OrderPlacement
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            return ['id' => $user->id, 'created' => false, 'email' => $email];
+            return ['id' => $user->hasVerifiedEmail() ? $user->id : null, 'created' => false, 'email' => $email];
         }
 
         try {

@@ -60,14 +60,9 @@ class Login extends Component
             'password' => ['required', 'string'],
         ]);
 
-        // The account is looked up before the captcha is judged because "does this role
-        // want a reCAPTCHA" is a question about the account, not the form. Still
-        // ahead of the password check, and the same generic auth.failed comes
-        // out either way, so asking first costs nothing in enumeration.
-        $user = User::where(Fortify::username(), $this->email)->first();
-
-        $this->ensureRecaptchaPasses($user);
         $this->ensureIsNotRateLimited();
+
+        $user = User::where(Fortify::username(), $this->email)->first();
 
         if (! $user || ! Hash::check($this->password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
@@ -76,6 +71,8 @@ class Login extends Component
                 'email' => trans('auth.failed'),
             ]);
         }
+
+        $this->ensureRecaptchaPasses($user);
 
         // A blocked account (Admin → Users) is locked out immediately, even
         // with the correct password.
@@ -171,9 +168,9 @@ class Login extends Component
 
     /**
      * Whether this account's role asked for a reCAPTCHA — see
-     * App\Support\Recaptcha. Null (an address with no account behind it) is not
-     * asked to answer one: the password below is about to fail anyway, and a
-     * captcha error there would leak which addresses exist.
+     * App\Support\Recaptcha. Called once the password is known to be right: a
+     * captcha error on a wrong one would tell a stranger the address is real. It
+     * counts as an attempt, so guessing without a token still runs into the limit.
      *
      * @throws ValidationException
      */
@@ -182,6 +179,8 @@ class Login extends Component
         if (! RecaptchaSupport::requiredFor($user)) {
             return;
         }
+
+        RateLimiter::hit($this->throttleKey());
 
         $this->validate([
             'recaptchaToken' => ['required', RecaptchaSupport::rule()],

@@ -47,4 +47,17 @@ trait ProfileValidationRules
                 : Rule::unique(User::class)->ignore($userId),
         ];
     }
+
+    /**
+     * The account's email is where a password reset goes, so changing it takes the
+     * current password: a borrowed session must not be enough to keep the account.
+     *
+     * @return array<int, string>
+     */
+    protected function emailChangePasswordRules(bool $emailChanged, string $guard = 'web'): array
+    {
+        return $emailChanged
+            ? ['required', 'string', "current_password:{$guard}"]
+            : ['nullable', 'string'];
+    }
 }

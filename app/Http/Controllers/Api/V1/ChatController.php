@@ -4,17 +4,15 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
-use App\Mail\ChatOtpMail;
 use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Support\ChatImage;
+use App\Support\ChatOtp;
 use App\Support\ChatWelcome;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -23,7 +21,7 @@ use Throwable;
  * Public guest-chat API: the REST equivalent of the Frontend\ChatWidget Livewire
  * component (name/email -> OTP -> chat), for clients that can't run Livewire
  * (e.g. the Next.js frontend). It rides the same Conversation/ChatMessage/
- * MessageSent machinery and the same cache-backed OTP keys, so a code requested
+ * MessageSent machinery and the same codes (ChatOtp), so a code requested
  * from one surface can be verified from the other.
  *
  * Guests aren't issued a Sanctum token — verifyOtp returns an encrypted token
@@ -39,20 +37,9 @@ class ChatController extends Controller
             'email' => ['required', 'email', 'max:255'],
         ]);
 
-        $email = strtolower($validated['email']);
-
-        if (Cache::has($this->cooldownKey($email))) {
-            throw ValidationException::withMessages([
-                'email' => 'Please wait a moment before requesting another code.',
-            ]);
+        if ($error = ChatOtp::send($validated['email'], $validated['name'])) {
+            throw ValidationException::withMessages(['email' => $error]);
         }
-
-        $code = (string) random_int(100000, 999999);
-
-        Cache::put($this->otpKey($email), $code, now()->addMinutes(10));
-        Cache::put($this->cooldownKey($email), true, now()->addSeconds(45));
-
-        Mail::to($validated['email'])->send(new ChatOtpMail($code, $validated['name']));
 
         return response()->json([
             'message' => 'A verification code has been sent to your email.',
@@ -67,15 +54,6 @@ class ChatController extends Controller
             'otp' => ['required', 'digits:6'],
         ]);
 
-        $email = strtolower($validated['email']);
-        $expected = Cache::get($this->otpKey($email));
-
-        if (! $expected || ! hash_equals($expected, $validated['otp'])) {
-            throw ValidationException::withMessages([
-                'otp' => 'That code is incorrect or has expired.',
-            ]);
-        }
-
         $admin = User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->oldest()->first();
 
         if (! $admin) {
@@ -84,14 +62,19 @@ class ChatController extends Controller
             ], 503);
         }
 
-        Cache::forget($this->otpKey($email));
+        // Last, because a right code is spent by checking it.
+        if ($error = ChatOtp::verify($validated['email'], $validated['otp'])) {
+            throw ValidationException::withMessages(['otp' => $error]);
+        }
 
         $guest = User::firstOrCreate(
             ['email' => $validated['email']],
             ['name' => $validated['name'], 'password' => Str::random(40)],
         );
 
-        if (! $guest->email_verified_at) {
+        // Only for an account made here. One that already existed unverified may have
+        // been opened by somebody else, whose password would still get in.
+        if ($guest->wasRecentlyCreated) {
             $guest->forceFill(['email_verified_at' => now()])->save();
         }
 
@@ -198,15 +181,5 @@ class ChatController extends Controller
             'created_at' => $message->created_at?->toIso8601String(),
             'created_at_display' => $message->created_at?->toDisplay(),
         ];
-    }
-
-    private function otpKey(string $email): string
-    {
-        return 'chat-widget-otp:'.$email;
-    }
-
-    private function cooldownKey(string $email): string
-    {
-        return 'chat-widget-otp-cooldown:'.$email;
     }
 }

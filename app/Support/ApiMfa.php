@@ -63,6 +63,9 @@ final class ApiMfa
      */
     public const METHOD_RECOVERY_CODE = 'recovery_code';
 
+    /** A code mailed on request (POST /auth/mfa/email-code), answered as `email_code`. */
+    public const METHOD_EMAIL_OTP = 'email_otp';
+
     /**
      * Whether this login has to be challenged before a token is issued.
      *
@@ -77,7 +80,7 @@ final class ApiMfa
      */
     public static function isRequiredFor(User $user): bool
     {
-        return Mfa::isRequiredFor($user) && Mfa::hasApiFactorFor($user);
+        return Mfa::mustChallenge($user);
     }
 
     /**
@@ -98,6 +101,10 @@ final class ApiMfa
 
         if (Mfa::hasPasskeyFor($user)) {
             $methods[] = self::METHOD_PASSKEY;
+        }
+
+        if (Mfa::emailOtpEnabledFor($user)) {
+            $methods[] = self::METHOD_EMAIL_OTP;
         }
 
         return $methods;
@@ -167,7 +174,7 @@ final class ApiMfa
         // The account may also have lost its factor since the challenge was
         // minted (a revoked passkey, TOTP disabled from another device). There is
         // then nothing that could legitimately answer this token.
-        return Mfa::hasApiFactorFor($user) ? $user : null;
+        return Mfa::hasFactorFor($user) ? $user : null;
     }
 
     /**

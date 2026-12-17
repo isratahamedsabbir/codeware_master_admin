@@ -110,6 +110,7 @@
         </label>
         <input id="current_password" wire:model="current_password" type="password" autocomplete="current-password"
             class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-sf-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20">
+        <p class="mt-0.5 text-xs text-zinc-500">{{ __('Needed to change your email or password.') }}</p>
         @error('current_password')
             <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
         @enderror

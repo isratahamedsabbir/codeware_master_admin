@@ -22,12 +22,8 @@ class VerifyCaptcha
             return $next($request);
         }
 
-        $token = $request->input('captcha_token')
-            ?? $request->input('g-recaptcha-response')
-            ?? $request->input('cf-turnstile-response');
-
         $validator = Validator::make(
-            ['captcha_token' => $token],
+            ['captcha_token' => Recaptcha::tokenFrom($request)],
             ['captcha_token' => ['required', 'string', Recaptcha::rule()]],
         );
 

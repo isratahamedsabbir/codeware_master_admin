@@ -25,6 +25,7 @@
         @include('theme-modern_ecommerce::account.partials._account-nav')
 
         <div class="min-w-0 flex-1">
+            @include('frontend.partials._verify-email-notice')
             @if ($orders->isEmpty())
                 <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white py-20 text-center">
                     <span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--me-accent)]/10 text-[var(--me-accent)]">

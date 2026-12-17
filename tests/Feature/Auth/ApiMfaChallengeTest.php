@@ -1,16 +1,20 @@
 <?php
 
+use App\Mail\MfaOtpMail;
 use App\Models\User;
 use App\Support\ApiMfa;
 use App\Support\Mfa;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Fortify\Features;
+use Laravel\Passkeys\Actions\VerifyPasskey;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
 use ParagonIE\ConstantTime\Base64UrlSafe;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
+use Webauthn\PublicKeyCredentialRequestOptions;
 
 /*
 |--------------------------------------------------------------------------
@@ -393,6 +397,87 @@ it('refreshes the ceremony for an account that has a passkey', function () {
     // answering with the original would verify the assertion against the
     // expired challenge it was minted with.
     expect($response->json('data.mfa_token'))->not->toBe($original);
+});
+
+it('asks an account whose only factor is the emailed code for that code', function () {
+    Mail::fake();
+    $user = User::factory()->create(['password' => 'secret123']);
+    $user->assignRole('customer');
+    $user->forceFill(['email_otp_enabled_at' => now()])->save();
+
+    $login = $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'secret123'])
+        ->assertOk()
+        ->assertJsonMissingPath('data.token')
+        ->assertJsonPath('data.methods', [ApiMfa::METHOD_EMAIL_OTP]);
+    $token = $login->json('data.mfa_token');
+
+    $this->postJson('/api/v1/auth/mfa/email-code', ['mfa_token' => $token])->assertOk();
+
+    $code = null;
+    Mail::assertSent(MfaOtpMail::class, function (MfaOtpMail $mail) use (&$code, $user) {
+        $code = $mail->code;
+
+        return $mail->hasTo($user->email);
+    });
+
+    $wrong = $code === '123456' ? '654321' : '123456';
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'email_code' => $wrong])->assertUnprocessable();
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'email_code' => $code])
+        ->assertOk()->assertJsonStructure(['data' => ['token']]);
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'email_code' => $code])->assertUnprocessable();
+});
+
+it('mails no code to an account that has not switched that on', function () {
+    Mail::fake();
+    $user = customerWithTotp();
+    $token = apiChallengeFor($this, $user);
+
+    $this->postJson('/api/v1/auth/mfa/email-code', ['mfa_token' => $token])->assertUnprocessable();
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'email_code' => '123456'])->assertUnprocessable();
+
+    Mail::assertNothingSent();
+});
+
+it('spends a recovery code on use', function () {
+    $user = customerWithTotp();
+    $token = apiChallengeFor($this, $user);
+
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'recovery_code' => 'recovery-one'])->assertOk();
+    $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'recovery_code' => 'recovery-one'])->assertUnprocessable();
+
+    expect($user->fresh()->recoveryCodes())->toHaveCount(2)->toContain('recovery-two')->not->toContain('recovery-one');
+});
+
+it('hands a passkey answer to the verifier with the options the challenge was minted with', function () {
+    $this->skipUnlessFortifyHas(Features::passkeys());
+
+    $user = attachFakePasskey(customerWithTotp(), 'verify-passkey');
+    $token = apiChallengeFor($this, $user);
+
+    // The signature check is the package's own business; what is proved here is
+    // that the answer reaches it, for the right account.
+    $this->mock(VerifyPasskey::class)
+        ->shouldReceive('__invoke')
+        ->once()
+        ->withArgs(fn ($credential, $options, $who) => $options instanceof PublicKeyCredentialRequestOptions && $who->is($user))
+        ->andReturn($user->passkeys()->first());
+
+    $id = Base64UrlSafe::encodeUnpadded('verify-passkey');
+
+    $this->postJson('/api/v1/auth/mfa/verify', [
+        'mfa_token' => $token,
+        'credential' => [
+            'id' => $id,
+            'rawId' => $id,
+            'type' => 'public-key',
+            'response' => [
+                'clientDataJSON' => Base64UrlSafe::encodeUnpadded(json_encode(['type' => 'webauthn.get', 'challenge' => 'YQ', 'origin' => 'https://example.com'])),
+                'authenticatorData' => Base64UrlSafe::encodeUnpadded(str_repeat("\0", 32)."\x01".str_repeat("\0", 4)),
+                'signature' => Base64UrlSafe::encodeUnpadded('signature'),
+                'userHandle' => null,
+            ],
+        ],
+    ])->assertOk()->assertJsonStructure(['data' => ['token']]);
 });
 
 // ── The social door ────────────────────────────────────────────────────────

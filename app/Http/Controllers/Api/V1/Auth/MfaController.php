@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\MfaOtpMail;
 use App\Models\User;
+use App\Services\OtpService;
 use App\Support\ApiMfa;
 use App\Support\ApiToken;
 use App\Support\ApiUser;
 use App\Support\Mfa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
@@ -20,6 +23,7 @@ use Laravel\Passkeys\Actions\VerifyPasskey;
 use Laravel\Passkeys\Support\WebAuthn;
 use Throwable;
 use Webauthn\PublicKeyCredential;
+use Webauthn\PublicKeyCredentialRequestOptions;
 
 /**
  * Answers the API's second-factor challenge — the stateless counterpart to
@@ -79,16 +83,55 @@ class MfaController extends Controller
     }
 
     /**
+     * Mail a sign-in code to the challenged account, when it has switched the
+     * emailed code on. OtpService owns the cooldown and the hourly quota.
+     */
+    public function sendEmailCode(Request $request, OtpService $otp): JsonResponse
+    {
+        $request->validate(['mfa_token' => ['required', 'string']]);
+
+        $user = $this->challengedUser($request->input('mfa_token'));
+
+        if (! Mfa::emailOtpEnabledFor($user)) {
+            throw ValidationException::withMessages([
+                'mfa_token' => [__('This account cannot be verified with an emailed code.')],
+            ]);
+        }
+
+        $outcome = $otp->issue(
+            $user->email,
+            Mfa::OTP_PURPOSE_LOGIN,
+            fn (string $code) => Mail::to($user->email)->send(new MfaOtpMail($code, $user->name)),
+        );
+
+        if ($outcome === OtpService::RATE_LIMITED) {
+            throw ValidationException::withMessages([
+                'mfa_token' => [__('Too many codes requested. Try again later.')],
+            ])->status(429);
+        }
+
+        if ($outcome === OtpService::FAILED) {
+            throw ValidationException::withMessages([
+                'mfa_token' => [__('We could not send the email. Try again, or use another method.')],
+            ]);
+        }
+
+        // THROTTLED means a code sent under a minute ago is still good.
+        return response()->json(['data' => ['message' => __('We emailed you a 6-digit code.')]]);
+    }
+
+    /**
      * Verify a second factor and, if it holds, hand back the token the caller
      * came for.
      */
-    public function store(Request $request, VerifyPasskey $verify, TwoFactorAuthenticationProvider $provider): JsonResponse
+    public function store(Request $request, VerifyPasskey $verify, TwoFactorAuthenticationProvider $provider, OtpService $otp): JsonResponse
     {
         $request->validate([
             'mfa_token' => ['required', 'string'],
-            'code' => ['nullable', 'string', 'required_without_all:recovery_code,credential'],
-            'recovery_code' => ['nullable', 'string', 'required_without_all:code,credential'],
-            'credential' => ['nullable', 'array', 'required_without_all:code,recovery_code'],
+            'code' => ['nullable', 'string', 'required_without_all:recovery_code,credential,email_code'],
+            'recovery_code' => ['nullable', 'string', 'required_without_all:code,credential,email_code'],
+            'email_code' => ['nullable', 'string', 'required_without_all:code,recovery_code,credential'],
+            'credential' => ['nullable', 'array', 'required_without_all:code,recovery_code,email_code'],
             'credential.id' => ['required_with:credential', 'string'],
             'credential.rawId' => ['required_with:credential', 'string'],
             'credential.type' => ['required_with:credential', 'string', 'in:public-key'],
@@ -100,6 +143,8 @@ class MfaController extends Controller
         $verified = match (true) {
             filled($request->input('credential')) => $this->verifyPasskey($request, $verify, $user),
             filled($request->input('recovery_code')) => $this->verifyRecoveryCode($request, $user),
+            filled($request->input('email_code')) => Mfa::emailOtpEnabledFor($user)
+                && $otp->verify($user->email, Mfa::OTP_PURPOSE_LOGIN, (string) $request->input('email_code')) === OtpService::VERIFIED,
             default => $this->verifyTotp($request, $user, $provider),
         };
 
@@ -109,7 +154,7 @@ class MfaController extends Controller
             // listening expects the web flow to report here too.
             event(new TwoFactorAuthenticationFailed($user));
 
-            // One message for all three methods, naming none of them. Telling the
+            // One message for every method, naming none of them. Telling the
             // caller which method was close is free information for someone
             // probing an account they do not hold the password for.
             throw ValidationException::withMessages([
@@ -170,13 +215,8 @@ class MfaController extends Controller
      * One of the printed recovery codes, compared in constant time against the
      * stored set.
      *
-     * Note what is *not* here: no invalidation of the code just used. Fortify
-     * makes recovery codes single-use by regenerating the whole set, which is
-     * driven from the profile screen — so a code redeemed over the API stays
-     * valid until it is regenerated there, exactly as it would if the same code
-     * were typed into a browser. Regenerating on redemption instead would mean
-     * the API could invalidate codes the web flow still considers live, with
-     * nothing in the browser to notice.
+     * Single-use, as on the web: Fortify's own challenge swaps the code it just
+     * accepted for a fresh one, and so does this.
      */
     private function verifyRecoveryCode(Request $request, User $user): bool
     {
@@ -186,8 +226,16 @@ class MfaController extends Controller
 
         $submitted = (string) $request->input('recovery_code');
 
-        return collect($user->recoveryCodes())
-            ->contains(fn (string $code) => hash_equals($code, $submitted));
+        $code = collect($user->recoveryCodes())
+            ->first(fn (string $code) => hash_equals($code, $submitted));
+
+        if ($code === null) {
+            return false;
+        }
+
+        $user->replaceRecoveryCode($code);
+
+        return true;
     }
 
     /**

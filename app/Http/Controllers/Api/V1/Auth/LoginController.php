@@ -7,9 +7,11 @@ use App\Models\User;
 use App\Support\ApiMfa;
 use App\Support\ApiToken;
 use App\Support\ApiUser;
+use App\Support\Recaptcha;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
@@ -27,6 +29,15 @@ class LoginController extends Controller
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
+        }
+
+        // The role's captcha switch holds here too, or the API would be the way
+        // around it. After the password, like the other logins.
+        if (Recaptcha::requiredFor($user)) {
+            Validator::make(
+                ['captcha_token' => Recaptcha::tokenFrom($request)],
+                ['captcha_token' => ['required', 'string', Recaptcha::rule()]],
+            )->validate();
         }
 
         // Same lockouts as the web login (FortifyServiceProvider) — a correct

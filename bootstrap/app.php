@@ -84,6 +84,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Nothing but the API answers on the API host.
         $middleware->append(RestrictApiHost::class);
 
+        // A changed password ends every other web session of the account, the way
+        // User::booted() already ends its API tokens.
+        $middleware->authenticateSessions();
+
         // Per-host session cookie name — see the middleware for why host-only
         // cookies alone weren't enough. Prepended so it runs before StartSession.
         $middleware->prependToGroup('web', ScopeSessionCookieToHost::class);

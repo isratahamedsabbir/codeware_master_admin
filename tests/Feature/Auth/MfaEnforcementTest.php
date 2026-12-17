@@ -32,6 +32,7 @@ use App\Livewire\Admin\Auth\Login as AdminLogin;
 use App\Livewire\Admin\Roles\Index as RolesIndex;
 use App\Livewire\Admin\Settings\Index as SettingsIndex;
 use App\Livewire\Delivery\Auth\Login as DeliveryLogin;
+use App\Livewire\Security\MfaRequired;
 use App\Livewire\Vendor\Auth\Login as VendorLogin;
 use App\Models\ProductVendor;
 use App\Models\Setting;
@@ -44,6 +45,9 @@ use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
+
+    // tests/Pest.php opts every other test out of admin enrolment.
+    config(['security.require_admin_mfa' => true]);
 });
 
 /**
@@ -150,24 +154,44 @@ test('with 2FA switched off on every role, nothing is enforced and the panel ans
         ->assertOk();
 });
 
-test('an admin with no factor is not held: 2FA is opt-in from the profile, and the screen still answers', function () {
+test('an admin with no factor is sent to enrolment, and can skip it for this login', function () {
     $admin = User::factory()->admin()->create();
 
     requireMfaFor(Mfa::AUDIENCE_ADMIN);
 
     $host = config('app.admin_host');
 
-    // Switching 2FA on for a role does not trap anyone who has not set one up.
     $this->actingAs($admin)
         ->get('http://'.$host.'/')
-        ->assertOk();
+        ->assertRedirect(route('admin.mfa.required'));
 
-    // The enrolment screen is still reachable for anyone who goes there.
+    // The screen it is sent to has to answer, or the policy is a lockout.
     $this->actingAs($admin)
         ->get('http://'.$host.'/mfa-required')
         ->assertOk()
         ->assertSee('Set up one method below to continue', false)
         ->assertDontSee('Continue to dashboard');
+
+    Livewire::actingAs($admin)
+        ->test(MfaRequired::class)
+        ->call('skip')
+        ->assertRedirect(route('admin.dashboard'));
+
+    $this->actingAs($admin)
+        ->get('http://'.$host.'/')
+        ->assertOk();
+});
+
+test('REQUIRE_ADMIN_MFA off stops holding admins, but not the other roles', function () {
+    config(['security.require_admin_mfa' => false]);
+    activateRoles('staff');
+    requireMfaFor(Mfa::AUDIENCE_ADMIN);
+
+    $staff = User::factory()->create();
+    $staff->assignRole('staff');
+
+    expect(Mfa::needsEnrolmentFor(User::factory()->admin()->create()))->toBeFalse()
+        ->and(Mfa::needsEnrolmentFor($staff))->toBeTrue();
 });
 
 test('the profile answers while enforcement is on, because that is where the panel lives', function () {
@@ -198,7 +222,7 @@ test('a passkey-only admin is let through too', function () {
         ->assertOk();
 });
 
-test('a vendor with no factor is not held on the vendor host either', function () {
+test('a vendor with no factor is sent to enrolment on the vendor host', function () {
     activateRoles('vendor');
 
     $user = User::factory()->create();
@@ -209,7 +233,7 @@ test('a vendor with no factor is not held on the vendor host either', function (
 
     $this->actingAs($user)
         ->get('http://'.config('app.vendor_host').'/')
-        ->assertOk();
+        ->assertRedirect(route('vendor.mfa.required'));
 
     $this->actingAs($user)
         ->get('http://'.config('app.vendor_host').'/mfa-required')

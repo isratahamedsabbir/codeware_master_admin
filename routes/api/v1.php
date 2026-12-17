@@ -54,6 +54,7 @@ Route::prefix('auth')->name('auth.')->group(function () {
     // expired ceremony, so it is the cheaper of the two to hammer.
     Route::prefix('/mfa')->name('mfa.')->middleware('throttle:6,1')->group(function () {
         Route::post('/options', [MfaController::class, 'options'])->name('options');
+        Route::post('/email-code', [MfaController::class, 'sendEmailCode'])->name('email-code');
         Route::post('/verify', [MfaController::class, 'store'])->name('verify');
     });
     // Password reset by emailed code, the same flow the storefront runs (see

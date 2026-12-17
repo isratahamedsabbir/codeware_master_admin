@@ -225,6 +225,12 @@ class Form extends Component
             "User: {$user->email}",
         );
 
+        // Changing your own password here must not count as somebody else changing
+        // it: the session is checked against the signed-in user's password hash.
+        if ($user->is(auth()->user())) {
+            auth()->setUser($user);
+        }
+
         // Only active roles can be assigned — an inactive one ("Your account
         // access has been disabled") would lock the user out immediately.
         $user->syncRoles(Role::whereIn('name', $this->selectedRoles)->where('status', 'active')->pluck('name')->all());

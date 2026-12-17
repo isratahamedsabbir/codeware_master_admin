@@ -144,16 +144,6 @@ final class Mfa
         return $user->email_otp_enabled_at !== null && filled($user->email);
     }
 
-    /**
-     * Whether the account can answer with something other than a mailbox, which
-     * is all the stateless API challenge can verify (see App\Support\ApiMfa) —
-     * it has no page to send or type an emailed code on.
-     */
-    public static function hasApiFactorFor(User $user): bool
-    {
-        return self::totpEnabledFor($user) || self::hasPasskeyFor($user);
-    }
-
     /** The OtpService purpose for the code mailed at sign-in. */
     public const OTP_PURPOSE_LOGIN = 'mfa-login';
 
@@ -227,7 +217,13 @@ final class Mfa
         // Every role with MFA enabled follows the same enrolment flow, on its
         // own portal. Users can defer setup for the current login, then see the
         // prompt again after logging in next time.
-        return self::isRequiredFor($user) && ! self::hasFactorFor($user);
+        //
+        // The admin role's switch only counts while security.require_admin_mfa
+        // (REQUIRE_ADMIN_MFA) is on; any other role's switch stands on its own.
+        $enforced = self::adminMustHaveFactor($user)
+            || $user->roles()->where('name', '!=', 'admin')->where('mfa_enabled', true)->exists();
+
+        return $enforced && ! self::hasFactorFor($user);
     }
 
     /**

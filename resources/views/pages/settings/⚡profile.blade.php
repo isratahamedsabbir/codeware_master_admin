@@ -2,8 +2,10 @@
 
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -13,6 +15,7 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public string $current_password = '';
 
     /**
      * Mount the component.
@@ -30,15 +33,26 @@ new #[Title('Profile settings')] class extends Component {
     {
         $user = Auth::user();
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $emailChanged = Str::lower(trim($this->email)) !== $user->email;
 
-        $user->fill($validated);
+        $validated = $this->validate([
+            ...$this->profileRules($user->id),
+            'current_password' => $this->emailChangePasswordRules($emailChanged),
+        ]);
+
+        $user->fill(Arr::only($validated, ['name', 'email']));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
+
+        if ($emailChanged) {
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
+
+        $this->reset('current_password');
 
         $this->dispatch('profile-updated', name: $user->name);
     }
@@ -64,7 +78,7 @@ new #[Title('Profile settings')] class extends Component {
     #[Computed]
     public function hasUnverifiedEmail(): bool
     {
-        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
+        return ! Auth::user()->hasVerifiedEmail();
     }
 
     #[Computed]
@@ -105,6 +119,8 @@ new #[Title('Profile settings')] class extends Component {
                     </div>
                 @endif
             </div>
+
+            <flux:input wire:model="current_password" :label="__('Current password')" :description="__('Needed to change your email.')" type="password" autocomplete="current-password" viewable />
 
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">

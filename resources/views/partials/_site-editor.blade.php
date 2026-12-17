@@ -314,6 +314,14 @@
                 return;
             }
 
+            // A blank text is hidden by most templates, leaving nothing to click to
+            // bring it back, so the old wording returns instead.
+            if (value === '') {
+                el.textContent = el.dataset.cwOriginal;
+                say(@json(__('Text cannot be empty — the old text was kept')), true);
+                return;
+            }
+
             var parts = el.dataset.edit.split('|');
             var body = { key: parts[0], value: value };
             if (parts.length === 3) { body.row = parseInt(parts[1], 10); body.field = parts[2]; }

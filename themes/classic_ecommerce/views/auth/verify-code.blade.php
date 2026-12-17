@@ -2,7 +2,7 @@
     $title = __('Enter your code');
     $page = null;
     $navPages = \App\Models\Page::ofType('page')->published()->orderBy('sort_order')->get();
-    $menuItems = \App\Models\MenuItem::where('group', 'frontend')->where('is_active', true)->orderBy('sort_order')->get();
+    $menuItems = \App\Support\Frontend::menuItems();
 @endphp
 
 <!DOCTYPE html>

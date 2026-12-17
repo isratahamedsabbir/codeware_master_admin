@@ -32,6 +32,7 @@ use App\Models\ProductVendor;
 use App\Models\User;
 use App\Support\Recaptcha;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -124,9 +125,6 @@ it('demands the captcha from an account whose own role does ask', function () {
 });
 
 it('demands nothing when there is no account behind the address', function () {
-    // Checked before the password on purpose: asking a stranger to solve a
-    // captcha before telling them the password is wrong would be both a worse
-    // error and a way of testing which addresses are real.
     Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
 
     expect(Recaptcha::requiredFor(User::where('email', 'nobody@example.test')->first()))->toBeFalse();
@@ -222,11 +220,8 @@ it('a door whose role has no switch does not ask for a token', function () {
 });
 
 it('never asks an address with no account behind it', function () {
-    // Asked ahead of the password check on purpose, so the interesting question
-    // is what a stranger at a fake address gets. Nothing: they are told the
-    // credentials are wrong, exactly as they would be if the address were real.
-    // Asking a stranger to solve a captcha first would answer "does this address
-    // exist, and does it want a captcha?" in two separate error messages.
+    // A stranger at a fake address is told the credentials are wrong, exactly as
+    // for a wrong password at a real one (see the next test).
     Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
 
     Livewire::test(VendorLogin::class)
@@ -251,4 +246,75 @@ it('every login form renders the widget once any role asks, since the account is
     $this->get('http://'.config('app.delivery_host').'/login')
         ->assertOk()
         ->assertSee('g-recaptcha-response', false);
+});
+
+it('a wrong password at a real address looks the same as an unknown address', function (string $component, string $role) {
+    activateRoles($role);
+    $user = User::factory()->create(['password' => 'password']);
+    $user->assignRole($role);
+    Role::where('name', $role)->update(['recaptcha_enabled' => true]);
+
+    Livewire::test($component)
+        ->set('email', $user->email)
+        ->set('password', 'wrong')
+        ->call('authenticate')
+        ->assertHasErrors('email')
+        ->assertHasNoErrors('recaptchaToken');
+})->with([
+    'admin' => [AdminLogin::class, 'admin'],
+    'vendor' => [VendorLogin::class, 'vendor'],
+    'delivery' => [DeliveryLogin::class, 'delivery_boy'],
+]);
+
+/** A customer whose role asks for the captcha. */
+function captchaCustomer(): User
+{
+    activateRoles('customer');
+
+    $user = User::factory()->create(['password' => 'password']);
+    $user->assignRole('customer');
+
+    Role::where('name', 'customer')->update(['recaptcha_enabled' => true]);
+
+    return $user;
+}
+
+it('a wrong password at the customer login never mentions the captcha', function () {
+    $this->post('/login', ['email' => captchaCustomer()->email, 'password' => 'wrong'])
+        ->assertSessionHasErrors('email')
+        ->assertSessionDoesntHaveErrors('g-recaptcha-response');
+});
+
+it('spends the captcha token once per customer login', function () {
+    // Google refuses a token it has already verified, and Fortify checks the
+    // credentials twice on the way in.
+    Http::fakeSequence('www.google.com/*')
+        ->push(['success' => true, 'score' => 0.9])
+        ->push(['success' => false, 'error-codes' => ['timeout-or-duplicate']]);
+
+    $this->post('/login', [
+        'email' => captchaCustomer()->email,
+        'password' => 'password',
+        'g-recaptcha-response' => 'token',
+    ])->assertSessionHasNoErrors();
+
+    expect(auth()->check())->toBeTrue();
+    Http::assertSentCount(1);
+});
+
+it('the API login asks for the captcha too', function () {
+    Http::fake(['www.google.com/*' => Http::response(['success' => true, 'score' => 0.9])]);
+    $login = ['email' => captchaCustomer()->email, 'password' => 'password'];
+
+    $this->postJson('/api/v1/auth/login', $login)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('captcha_token');
+
+    $this->postJson('/api/v1/auth/login', [...$login, 'password' => 'wrong'])
+        ->assertUnprocessable()
+        ->assertJsonMissingValidationErrors('captcha_token');
+
+    $this->postJson('/api/v1/auth/login', [...$login, 'captcha_token' => 'token'])
+        ->assertOk()
+        ->assertJsonStructure(['data' => ['token']]);
 });

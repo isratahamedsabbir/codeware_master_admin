@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -21,11 +23,15 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $validated = $request->validate($this->profileRules($user->id));
+        // User::email() lowercases on write, so a change of case alone is no change.
+        $emailChanged = Str::lower(trim((string) $request->input('email'))) !== $user->email;
 
-        $emailChanged = $validated['email'] !== $user->email;
+        $validated = $request->validate([
+            ...$this->profileRules($user->id),
+            'current_password' => $this->emailChangePasswordRules($emailChanged, 'sanctum'),
+        ]);
 
-        $user->fill($validated);
+        $user->fill(Arr::only($validated, ['name', 'email']));
 
         if ($emailChanged) {
             $user->email_verified_at = null;

@@ -4,7 +4,6 @@ namespace App\Livewire\Frontend\Account;
 
 use App\Concerns\ProfileValidationRules;
 use App\Support\SafeUpload;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
@@ -65,11 +64,15 @@ class Profile extends Component
     {
         $user = Auth::user();
 
+        $emailChanged = Str::lower(trim($this->email)) !== $user->email;
+
         $validated = $this->validate([
             'photo' => $this->photoRules(),
             'name' => $this->nameRules(),
             'email' => $this->emailRules($user->id),
-            'current_password' => ['nullable', 'required_with:password', 'string', 'current_password:web'],
+            'current_password' => $emailChanged
+                ? $this->emailChangePasswordRules(true)
+                : ['nullable', 'required_with:password', 'string', 'current_password:web'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -89,6 +92,11 @@ class Profile extends Component
         $user->photo = $this->persistPhoto($user->photo);
 
         $user->save();
+
+        if ($emailChanged) {
+            // The change is saved either way; the notice on this page re-sends.
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
 
         $this->reset('current_password', 'password', 'password_confirmation', 'photo', 'removePhoto');
 
@@ -143,7 +151,7 @@ class Profile extends Component
 
     public function hasUnverifiedEmail(): bool
     {
-        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
+        return ! Auth::user()->hasVerifiedEmail();
     }
 
     public function render()

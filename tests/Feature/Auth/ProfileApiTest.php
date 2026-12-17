@@ -40,6 +40,7 @@ it('resets verification and resends the email when the customer changes their em
     $this->putJson('/api/v1/profile', [
         'name' => $user->name,
         'email' => 'new@example.com',
+        'current_password' => 'password',
     ])->assertOk()->assertJsonPath('data.email', 'new@example.com');
 
     $fresh = $user->fresh();
@@ -59,3 +60,17 @@ it('rejects a profile update with an email already taken by another user', funct
         'email' => 'taken@example.com',
     ])->assertUnprocessable()->assertJsonValidationErrors(['email']);
 });
+
+it('refuses to change the email without the current password', function (array $extra) {
+    $user = User::factory()->create(['email' => 'old@example.com']);
+    Sanctum::actingAs($user);
+
+    $this->putJson('/api/v1/profile', ['name' => $user->name, 'email' => 'new@example.com', ...$extra])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['current_password']);
+
+    expect($user->fresh()->email)->toBe('old@example.com');
+})->with([
+    'missing' => [[]],
+    'wrong' => [['current_password' => 'not-it']],
+]);

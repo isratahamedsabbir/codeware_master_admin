@@ -469,8 +469,9 @@ class SiteEditor
         $slug = Themes::active();
 
         if ($row === null && in_array($key, self::SITE_KEYS, true)) {
-            // The site name is what the header and footer print; blank would leave a hole.
-            if ($key === 'site_name' && $value === '') {
+            // A blank text disappears from the page with nothing left to click to
+            // bring it back. Only a banner picture may be cleared.
+            if ($value === '' && ! str_starts_with($key, 'home_promo_banner_')) {
                 return null;
             }
 
@@ -541,6 +542,11 @@ class SiteEditor
 
         if ($row === null) {
             if (! str_contains($forms, 'settings.'.$key.'"') && ! str_contains($forms, 'upload-key="'.$key.'"')) {
+                return null;
+            }
+
+            // As above: a text stays filled; a picture or the font may go back to the theme's own.
+            if ($value === '' && $key !== ThemeSettings::keyFor('font') && ! str_contains($forms, 'upload-key="'.$key.'"')) {
                 return null;
             }
 
