@@ -364,6 +364,7 @@ class Index extends Component
                 ->when($this->search, fn ($q) => $q
                     ->where('name->en', 'like', "%{$this->search}%")
                     ->orWhere('name->bn', 'like', "%{$this->search}%")
+                    ->orWhere('code', 'like', "%{$this->search}%")
                     ->orWhereHas('page', fn ($p) => $p->where('slug', 'like', "%{$this->search}%")))
                 ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
                 ->orderBy('sort_order')

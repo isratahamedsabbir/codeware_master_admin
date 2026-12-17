@@ -80,7 +80,7 @@ class OrderController extends Controller
         $order = $this->persistOrder($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency);
 
         return response()->json([
-            'data' => $this->formatOrder($order->load('items')),
+            'data' => $this->formatOrder($order->load('items.product')),
         ], 201);
     }
 
@@ -198,7 +198,7 @@ class OrderController extends Controller
             'email' => 'required|email',
         ]);
 
-        $order = Order::with(['items', 'transactions'])
+        $order = Order::with(['items.product', 'transactions'])
             ->where('order_number', $orderNumber)
             ->where('customer_email', $validated['email'])
             ->first();
@@ -231,6 +231,7 @@ class OrderController extends Controller
             'created_at' => $order->created_at?->toIso8601String(),
             'created_at_display' => $order->created_at?->toDisplay(),
             'items' => $order->items->map(fn ($item) => [
+                'product_code' => $item->product?->code,
                 'item_name' => $item->item_name,
                 'sku' => $item->sku,
                 'variations' => $item->variations ?: null,

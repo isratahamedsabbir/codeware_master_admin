@@ -74,7 +74,10 @@ class ProductController extends Controller
 
         $product = Product::active()
             ->with(['categories.page', 'brand', 'tags', 'gallery', 'page.seo', 'page.seoSource.seo', 'faqs', 'flashDeals', 'relatedProducts.page.seo', 'relatedProducts.categories.page', 'relatedProducts.brand', 'relatedProducts.tags', 'relatedProducts.flashDeals'])
-            ->whereHas('page', fn ($q) => $q->where('slug', $slug))
+            // {slug} also takes the PRD- code, which survives a slug change.
+            ->where(fn ($q) => $q
+                ->whereHas('page', fn ($p) => $p->where('slug', $slug))
+                ->orWhere('code', $slug))
             ->firstOrFail();
 
         // Manually linked related products (picked from the product form) win;
@@ -108,6 +111,8 @@ class ProductController extends Controller
     {
         $data = [
             'id' => $product->id,
+            // Stable public reference for outside systems (see HasUniqueCode).
+            'code' => $product->code,
             'slug' => $product->slug,
             'name' => $product->getTranslation('name', $locale, useFallbackLocale: true),
             'price' => (float) $product->price,

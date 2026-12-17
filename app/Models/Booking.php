@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\HasUniqueCode;
 use App\Mail\TemplateDrivenMail;
 use App\Notifications\AdminAlert;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +26,7 @@ use Throwable;
  */
 class Booking extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasUniqueCode, SoftDeletes;
 
     /** A request nobody has dealt with yet — what the admin list opens on. */
     public const STATUS_NEW = 'new';
@@ -36,6 +37,7 @@ class Booking extends Model
     public const STATUSES = [self::STATUS_NEW, self::STATUS_COMPLETED];
 
     protected $fillable = [
+        'code',
         'service_id',
         'full_name',
         'email',
@@ -47,6 +49,12 @@ class Booking extends Model
     protected $attributes = [
         'status' => self::STATUS_NEW,
     ];
+
+    /** The auto-generated BKG-XXXXXXXX business code (see HasUniqueCode). */
+    protected function uniqueCodePrefix(): string
+    {
+        return 'BKG';
+    }
 
     protected static function booted(): void
     {
@@ -99,6 +107,7 @@ class Booking extends Model
     protected static function bodyFor(Booking $booking): string
     {
         $rows = [
+            'Booking ID' => e($booking->code),
             'Name' => e($booking->full_name),
             'Email' => '<a href="mailto:'.e($booking->email).'">'.e($booking->email).'</a>',
             'Service' => e($booking->service?->name ?: '—'),

@@ -148,6 +148,7 @@ class Index extends Component
                 ->when($this->search, fn ($q) => $q->where(function ($q) {
                     $q->where('full_name', 'like', "%{$this->search}%")
                         ->orWhere('email', 'like', "%{$this->search}%")
+                        ->orWhere('code', 'like', "%{$this->search}%")
                         ->orWhere('message', 'like', "%{$this->search}%")
                         ->orWhereHas('service', fn ($q) => $q->where('name->en', 'like', "%{$this->search}%"));
                 }))

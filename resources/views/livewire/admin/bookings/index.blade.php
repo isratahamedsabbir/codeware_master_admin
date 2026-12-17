@@ -95,6 +95,13 @@
                                     <div class="text-sm font-medium text-zinc-900 leading-snug">
                                         {{ $booking->full_name }}
                                     </div>
+                                    @if ($booking->code)
+                                        <div class="leading-none">
+                                            <x-copy-text :text="$booking->code" class="font-mono text-[10.5px] font-medium tracking-wide text-indigo-600 block leading-none">
+                                                <x-truncate :text="$booking->code" />
+                                            </x-copy-text>
+                                        </div>
+                                    @endif
                                     <a href="mailto:{{ $booking->email }}"
                                         class="text-xs text-indigo-600 hover:underline break-all">
                                         {{ $booking->email }}

@@ -62,7 +62,10 @@ class ServiceController extends Controller
     {
         $locale = $this->resolveLocale($request);
 
-        $service = Service::active()->where('slug', $slug)->firstOrFail();
+        // {slug} also takes the SRV- code, which survives a slug change.
+        $service = Service::active()
+            ->where(fn ($q) => $q->where('slug', $slug)->orWhere('code', $slug))
+            ->firstOrFail();
 
         return response()->json([
             'data' => $this->formatService($service, $locale, withDetail: true),
@@ -73,6 +76,8 @@ class ServiceController extends Controller
     {
         $data = [
             'id' => $service->id,
+            // Stable public reference for outside systems (see HasUniqueCode).
+            'code' => $service->code,
             'slug' => $service->slug,
             'name' => $service->getTranslation('name', $locale, useFallbackLocale: true),
             'price' => (float) $service->price,

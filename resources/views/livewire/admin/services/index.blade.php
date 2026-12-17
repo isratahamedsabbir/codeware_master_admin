@@ -143,6 +143,13 @@
                                     @endif>
                                     <x-truncate :text="$service->getTranslation('name', 'en', false)" />
                                 </div>
+                                @if ($service->code)
+                                    <div class="leading-none">
+                                        <x-copy-text :text="$service->code" class="font-mono text-[10.5px] font-medium tracking-wide text-indigo-600 block leading-none">
+                                            <x-truncate :text="$service->code" />
+                                        </x-copy-text>
+                                    </div>
+                                @endif
                                 <div class="mt-0.5">
                                     <x-copy-text :text="$service->slug" class="font-mono text-[11px] text-zinc-500 block">
                                         <x-truncate :text="$service->slug" />

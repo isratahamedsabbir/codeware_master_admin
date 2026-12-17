@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 /**
  * Auto-generates a human-friendly, unique business code for a model — a short
  * word prefix joined to random characters, e.g. Product → PRD-K9M4Q7X2. Used by
- * Product (code), User (code) and Order (order_number), replacing the older
+ * Product, Service, Booking, User (all `code`) and Order (order_number), replacing the older
  * per-model ad-hoc generators with one shared, collision-rolled implementation.
  *
  * Additive only: a value already present (pre-created row, backfill, explicit

@@ -167,6 +167,7 @@ class UserController extends Controller
     {
         return [
             'id' => $user->id,
+            'code' => $user->code,
             'name' => $user->name,
             'email' => $user->email,
             'roles' => $user->roles->pluck('name')->values(),

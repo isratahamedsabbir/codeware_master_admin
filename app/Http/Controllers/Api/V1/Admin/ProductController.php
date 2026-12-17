@@ -32,6 +32,7 @@ class ProductController extends Controller
         return response()->json([
             'data' => $products->map(fn ($p) => [
                 'id' => $p->id,
+                'code' => $p->code,
                 'slug' => $p->slug,
                 'name' => $p->getTranslations('name'),
                 'status' => $p->status,
@@ -141,7 +142,7 @@ class ProductController extends Controller
             ]
         );
 
-        return response()->json(['data' => ['id' => $product->id, 'slug' => $page->slug]], 201);
+        return response()->json(['data' => ['id' => $product->id, 'code' => $product->code, 'slug' => $page->slug]], 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
@@ -236,7 +237,7 @@ class ProductController extends Controller
             ]
         );
 
-        return response()->json(['data' => ['id' => $product->id, 'slug' => $page->slug]]);
+        return response()->json(['data' => ['id' => $product->id, 'code' => $product->code, 'slug' => $page->slug]]);
     }
 
     public function destroy(int $id): Response

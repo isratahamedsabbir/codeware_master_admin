@@ -7,6 +7,7 @@ use App\Concerns\HasComments;
 use App\Concerns\HasCreator;
 use App\Concerns\HasReviews;
 use App\Concerns\HasSlug;
+use App\Concerns\HasUniqueCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,13 +18,19 @@ use Spatie\Translatable\HasTranslations;
 
 class Service extends Model
 {
-    use CachesContent, HasComments, HasCreator, HasFactory, HasReviews, HasSlug, HasTranslations, SoftDeletes;
+    use CachesContent, HasComments, HasCreator, HasFactory, HasReviews, HasSlug, HasTranslations, HasUniqueCode, SoftDeletes;
 
     public array $translatable = ['name', 'description'];
 
     protected $fillable = [
-        'name', 'description', 'slug', 'price', 'featured_image', 'status', 'sort_order', 'created_by',
+        'name', 'description', 'code', 'slug', 'price', 'featured_image', 'status', 'sort_order', 'created_by',
     ];
+
+    /** The auto-generated SRV-XXXXXXXX business code (see HasUniqueCode). */
+    protected function uniqueCodePrefix(): string
+    {
+        return 'SRV';
+    }
 
     protected function casts(): array
     {

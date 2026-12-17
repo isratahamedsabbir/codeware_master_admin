@@ -103,7 +103,8 @@ class Index extends Component
             'users' => User::query()
                 ->with('roles')
                 ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
-                    ->orWhere('email', 'like', "%{$this->search}%"))
+                    ->orWhere('email', 'like', "%{$this->search}%")
+                    ->orWhere('code', 'like', "%{$this->search}%"))
                 ->when($this->roleFilter, fn ($q) => $q->role($this->roleFilter))
                 ->orderBy('id')
                 ->paginate($this->perPage),

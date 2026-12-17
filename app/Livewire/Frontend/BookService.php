@@ -34,6 +34,9 @@ class BookService extends Component
 
     public bool $sent = false;
 
+    /** The BKG- code of the request just sent, shown on the thank-you panel. */
+    public string $bookingCode = '';
+
     /**
      * The service being booked, or null when the id is not an active service.
      * Null everywhere in this component, and the view withholds the form, so a
@@ -80,7 +83,7 @@ class BookService extends Component
             return;
         }
 
-        Booking::create([
+        $booking = Booking::create([
             'service_id' => $service->id,
             'full_name' => $validated['fullName'],
             'email' => $validated['email'],
@@ -89,6 +92,7 @@ class BookService extends Component
         ]);
 
         $this->reset(['fullName', 'email', 'phoneNumber', 'message']);
+        $this->bookingCode = (string) $booking->code;
         $this->sent = true;
 
         $this->dispatch('booked');

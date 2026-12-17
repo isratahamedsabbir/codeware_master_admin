@@ -11,6 +11,10 @@ return new class extends Migration
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
 
+            // Auto-generated BKG-XXXXXXXX business code (see HasUniqueCode) —
+            // the reference the visitor is shown after sending the request.
+            $table->string('code', 20)->nullable()->unique();
+
             // The service is the subject of the request, so a booking cannot
             // exist without one. Services are soft-deleted, so this only fires
             // on a hard delete - and a booking whose service is gone has nothing

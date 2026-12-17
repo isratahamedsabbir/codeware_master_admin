@@ -41,6 +41,11 @@
             <p class="mt-2 text-sm" style="color: var(--form-label, #047857)">
                 {{ __('Thanks — this is a request to talk, not a confirmed booking. I\'ll be in touch to agree the details.') }}
             </p>
+            @if ($bookingCode)
+                <p class="mt-3 text-sm" style="color: var(--form-text, #065f46)">
+                    {{ __('Booking ID') }}: <span class="font-mono font-semibold">{{ $bookingCode }}</span>
+                </p>
+            @endif
             <button type="button" wire:click="$set('sent', false)"
                 class="mt-4 text-sm font-medium underline" style="color: var(--form-accent, #047857)">
                 {{ __('Send another request') }}

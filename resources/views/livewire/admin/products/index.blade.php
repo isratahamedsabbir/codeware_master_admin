@@ -105,8 +105,7 @@
             <table class="w-full divide-y divide-gray-200">
                 <colgroup>
                     <col class="hidden lg:table-column" style="width:4%">
-                    <col style="width:14%">
-                    <col class="hidden lg:table-column" style="width:9%">
+                    <col style="width:23%">
                     <col style="width:9%">
                     <col style="width:8%">
                     <col style="width:8%">
@@ -120,7 +119,6 @@
                     <tr class="bg-zinc-50">
                         <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider admin-id-column">#</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Name</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Category</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Price</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Stock</th>
                         <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Status</th>
@@ -180,20 +178,6 @@
                                         <x-truncate :text="$product->slug" />
                                     </x-copy-text>
                                 </div>
-                            </td>
-
-                            {{-- Category --}}
-                            <td class="hidden lg:table-cell px-4 py-2">
-                                @forelse ($product->categories as $cat)
-                                    <span class="inline-flex w-max items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-500 border border-zinc-200 mb-1">
-                                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                                        </svg>
-                                        <x-truncate :text="$cat->getTranslation('name', 'en', false)" />
-                                    </span>
-                                @empty
-                                    <span class="text-zinc-300 text-sm">—</span>
-                                @endforelse
                             </td>
 
                             {{-- Price --}}
