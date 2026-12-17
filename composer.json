@@ -22,6 +22,7 @@
         "livewire/flux": "^2.12.0",
         "livewire/livewire": "^4.1",
         "mantix/livewire-jodit-text-editor": "*",
+        "masbug/flysystem-google-drive-ext": "*",
         "mews/purifier": "^3.4",
         "mpdf/mpdf": "*",
         "nwidart/laravel-modules": "*",
@@ -84,6 +85,9 @@
             "@lint:check",
             "@php artisan test"
         ],
+        "pre-autoload-dump": [
+            "Google\\Task\\Composer::cleanup"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
@@ -104,6 +108,9 @@
         ]
     },
     "extra": {
+        "google/apiclient-services": [
+            "Drive"
+        ],
         "laravel": {
             "dont-discover": []
         }

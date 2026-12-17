@@ -4,11 +4,13 @@ namespace App\Livewire\Admin\Advance;
 
 use App\Support\AdminActivity;
 use App\Support\DatabaseDumper;
+use App\Support\GoogleDriveBackup;
 use FilesystemIterator;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -30,8 +32,15 @@ class Backup extends Component
 
     public string $fileSizeMb = '0';
 
+    public string $driveMessage = '';
+
+    public bool $driveOk = false;
+
+    public bool $driveConfigured = false;
+
     public function mount(): void
     {
+        $this->driveConfigured = GoogleDriveBackup::isConfigured();
         $this->refreshStatus();
     }
 
@@ -39,6 +48,58 @@ class Backup extends Component
     {
         abort_unless(in_array($type, ['full', 'database', 'files'], true), 404);
 
+        [$path, $filename] = $this->build($type);
+
+        AdminActivity::log('advance.backup.download', $this->label($type).' backup downloaded');
+
+        return response()->download($path, $filename)->deleteFileAfterSend(true);
+    }
+
+    /** Builds the same snapshot as download() and sends it to Google Drive instead. */
+    public function uploadToDrive(string $type = 'full'): void
+    {
+        abort_unless(in_array($type, ['full', 'database', 'files'], true), 404);
+
+        if (! GoogleDriveBackup::isConfigured()) {
+            $this->driveMessage = 'Google Drive is not configured. Set GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET and GOOGLE_DRIVE_REFRESH_TOKEN in .env.';
+            $this->driveOk = false;
+
+            return;
+        }
+
+        set_time_limit(0);
+        $path = null;
+
+        try {
+            [$path, $filename] = $this->build($type);
+            GoogleDriveBackup::upload($path, $filename);
+
+            AdminActivity::log('advance.backup.drive', $this->label($type).' backup uploaded to Google Drive');
+            $this->driveMessage = $filename.' uploaded to Google Drive.';
+            $this->driveOk = true;
+        } catch (Throwable $e) {
+            report($e);
+            $this->driveMessage = 'Google Drive upload failed: '.$e->getMessage();
+            $this->driveOk = false;
+        } finally {
+            if ($path) {
+                @unlink($path);
+            }
+        }
+    }
+
+    protected function label(string $type): string
+    {
+        return match ($type) {
+            'database' => 'Database',
+            'files' => 'Files',
+            default => 'Full',
+        };
+    }
+
+    /** @return array{0: string, 1: string} absolute path and file name of the finished backup */
+    protected function build(string $type): array
+    {
         $stamp = now()->format('Y-m-d-His');
 
         if ($type === 'database') {
@@ -46,9 +107,7 @@ class Backup extends Component
             $dumpPath = storage_path('app/'.$filename);
             DatabaseDumper::dumpTo($dumpPath);
 
-            AdminActivity::log('advance.backup.download', 'Database backup downloaded');
-
-            return response()->download($dumpPath, $filename)->deleteFileAfterSend(true);
+            return [$dumpPath, $filename];
         }
 
         $filename = ($type === 'files' ? 'files-backup-' : 'full-backup-').$stamp.'.zip';
@@ -90,9 +149,7 @@ class Backup extends Component
             @unlink($dumpPath);
         }
 
-        AdminActivity::log('advance.backup.download', ($type === 'files' ? 'Files' : 'Full').' backup downloaded');
-
-        return response()->download($zipPath, $filename)->deleteFileAfterSend(true);
+        return [$zipPath, $filename];
     }
 
     protected function refreshStatus(): void

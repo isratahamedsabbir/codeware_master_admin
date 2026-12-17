@@ -31,6 +31,15 @@
                     <span wire:loading wire:target="download('{{ $type }}')">Preparing…</span>
                 </flux:button>
             @endforeach
+
+            <flux:button size="sm" variant="filled" icon="cloud-arrow-up" wire:click="uploadToDrive('full')" wire:loading.attr="disabled" wire:target="uploadToDrive" :disabled="! $driveConfigured" :title="$driveConfigured ? null : 'Set the GOOGLE_DRIVE_* values in .env first'">
+                <span wire:loading.remove wire:target="uploadToDrive">Backup to Google Drive</span>
+                <span wire:loading wire:target="uploadToDrive">Uploading…</span>
+            </flux:button>
         </div>
+
+        @if ($driveMessage)
+            <div class="text-sm {{ $driveOk ? 'text-emerald-600' : 'text-red-600' }}">{{ $driveMessage }}</div>
+        @endif
     </x-admin-section-card>
 </div>

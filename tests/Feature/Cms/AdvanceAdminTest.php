@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Seo\SeoResolver;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -119,4 +120,42 @@ it('downloads a zip containing the database dump and the storage files', functio
     $zip->close();
 
     @unlink($zipPath);
+});
+
+it('uploads a full backup to Google Drive and leaves no local copy', function () {
+    config([
+        'filesystems.disks.google.clientId' => 'id',
+        'filesystems.disks.google.clientSecret' => 'secret',
+        'filesystems.disks.google.refreshToken' => 'token',
+    ]);
+    Storage::fake('google');
+    $before = glob(storage_path('app/full-backup-*'));
+
+    $this->actingAs($this->admin);
+
+    Livewire::test(Backup::class)
+        ->call('uploadToDrive')
+        ->assertSet('driveOk', true)
+        ->assertSee('uploaded to Google Drive');
+
+    $files = Storage::disk('google')->files();
+
+    expect($files)->toHaveCount(1)
+        ->and($files[0])->toStartWith('full-backup-')->toEndWith('.zip')
+        ->and(Storage::disk('google')->size($files[0]))->toBeGreaterThan(0)
+        ->and(glob(storage_path('app/full-backup-*')))->toBe($before);
+});
+
+it('uploads nothing while Google Drive is not configured', function () {
+    config(['filesystems.disks.google.refreshToken' => null]);
+    Storage::fake('google');
+
+    $this->actingAs($this->admin);
+
+    Livewire::test(Backup::class)
+        ->call('uploadToDrive')
+        ->assertSet('driveOk', false)
+        ->assertSee('not configured');
+
+    expect(Storage::disk('google')->files())->toBeEmpty();
 });
