@@ -21,7 +21,7 @@ class InvoiceController extends Controller
 {
     public function show(Request $request, Order $order): View
     {
-        return $this->render($order, route('admin.orders.invoice.download', $order));
+        return $this->render($order, route('admin.orders.invoice.download', $order), route('admin.orders.warranty', $order));
     }
 
     public function download(Request $request, Order $order): Response
@@ -45,7 +45,7 @@ class InvoiceController extends Controller
 
     public function publicShow(Request $request, Order $order): View
     {
-        return $this->render($order, URL::signedRoute('invoices.public.download', ['order' => $order->order_number]));
+        return $this->render($order, URL::signedRoute('invoices.public.download', ['order' => $order->order_number]), URL::signedRoute('invoices.public.warranty', ['order' => $order->order_number]));
     }
 
     public function publicDownload(Request $request, Order $order): Response
@@ -82,7 +82,7 @@ class InvoiceController extends Controller
         );
     }
 
-    private function render(Order $order, string $downloadUrl): View
+    private function render(Order $order, string $downloadUrl, ?string $warrantyUrl = null): View
     {
         $order->load(['items.product', 'transactions']);
 
@@ -91,6 +91,7 @@ class InvoiceController extends Controller
             'qrCode' => $this->qrCode($order),
             'logo' => PrintAssets::logoDataUri(),
             'downloadUrl' => $downloadUrl,
+            'warrantyUrl' => $warrantyUrl !== null && $order->items->contains(fn ($item) => $item->product?->hasWarranty()) ? $warrantyUrl : null,
             'forPdf' => false,
         ]);
     }
@@ -110,6 +111,7 @@ class InvoiceController extends Controller
             'qrCode' => $this->qrCode($order),
             'logo' => PrintAssets::logoDataUri(),
             'downloadUrl' => null,
+            'warrantyUrl' => null,
             'forPdf' => true,
         ])->render();
 

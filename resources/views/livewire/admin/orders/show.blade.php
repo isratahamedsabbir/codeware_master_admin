@@ -74,6 +74,7 @@
                     <thead>
                         <tr class="bg-zinc-50">
                             <th class="px-6 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Item</th>
+                            <th class="px-6 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Warranty</th>
                             <th class="px-6 py-2.5 text-right text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Unit Price</th>
                             <th class="px-6 py-2.5 text-right text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Qty</th>
                             <th class="px-6 py-2.5 text-right text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Line Total</th>
@@ -91,6 +92,23 @@
                                         <span class="text-xs text-zinc-400">(product removed)</span>
                                     @endunless
                                 </td>
+                                <td class="px-6 py-3 text-sm text-zinc-600">
+                                    @if ($item->product?->hasWarranty())
+                                        @php
+                                            $warrantyEnds = $order->created_at->copy()->addMonths($item->product->warranty_months);
+                                            $daysLeft = (int) now()->startOfDay()->diffInDays($warrantyEnds->copy()->startOfDay(), false);
+                                        @endphp
+                                        <span class="block font-medium text-zinc-800">{{ $item->product->warranty_months }} {{ \Illuminate\Support\Str::plural('month', $item->product->warranty_months) }}</span>
+                                        @if ($daysLeft >= 0)
+                                            <span class="block text-xs text-emerald-600">{{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left</span>
+                                        @else
+                                            <span class="block text-xs text-red-600">Expired</span>
+                                        @endif
+                                        <span class="block text-xs text-zinc-400">{{ $order->created_at->format('d M Y') }} → {{ $warrantyEnds->format('d M Y') }}</span>
+                                    @else
+                                        <span class="text-zinc-400">Not applicable</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-3 text-sm text-zinc-600 text-right">{{ number_format((float) $item->unit_price, 2) }}</td>
                                 <td class="px-6 py-3 text-sm text-zinc-600 text-right">{{ $item->quantity }}</td>
                                 <td class="px-6 py-3 text-sm font-medium text-zinc-900 text-right">{{ number_format((float) $item->line_total, 2) }}</td>
@@ -99,18 +117,18 @@
                     </tbody>
                     <tfoot>
                         <tr class="border-t border-zinc-100">
-                            <td colspan="3" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Subtotal</td>
+                            <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Subtotal</td>
                             <td class="px-6 py-3 text-sm font-semibold text-zinc-900 text-right">{{ number_format((float) $order->subtotal, 2) }} {{ $order->currency }}</td>
                         </tr>
                         @if ((float) $order->discount > 0)
                             <tr>
-                                <td colspan="3" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Discount</td>
+                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Discount</td>
                                 <td class="px-6 py-3 text-sm font-semibold text-emerald-600 text-right">-{{ number_format((float) $order->discount, 2) }} {{ $order->currency }}</td>
                             </tr>
                         @endif
                         @if ((float) $order->vat_amount > 0)
                             <tr>
-                                <td colspan="3" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
+                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
                                     @if ($order->vat_rate !== null)
                                         <span>{{ $order->vat_rate }}% </span>
                                     @endif
@@ -121,7 +139,7 @@
                         @endif
                         @if ((float) $order->shipping_cost > 0)
                             <tr>
-                                <td colspan="3" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
+                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
                                     Shipping
                                     @if ($order->shipping_method)
                                         <span class="text-zinc-400">({{ $order->shipping_method }})</span>
@@ -131,7 +149,7 @@
                             </tr>
                         @endif
                         <tr>
-                            <td colspan="3" class="px-6 py-3 text-sm font-bold text-zinc-800 text-right">Total</td>
+                            <td colspan="4" class="px-6 py-3 text-sm font-bold text-zinc-800 text-right">Total</td>
                             <td class="px-6 py-3 text-sm font-bold text-zinc-900 text-right">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</td>
                         </tr>
                     </tfoot>

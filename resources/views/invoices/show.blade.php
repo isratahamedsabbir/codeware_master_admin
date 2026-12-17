@@ -57,6 +57,9 @@
         <div class="actions no-print">
             <button class="secondary" onclick="window.print()">{{ __('Print') }}</button>
             <a class="primary" href="{{ $downloadUrl }}">{{ __('Download PDF') }}</a>
+            @if (! empty($warrantyUrl))
+                <a class="secondary" href="{{ $warrantyUrl }}">{{ __('Download Warranty') }}</a>
+            @endif
         </div>
     @endunless
 

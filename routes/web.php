@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\TwoFactorEmailOtpController;
 use App\Http\Controllers\Auth\TwoFactorPasskeyController;
 use App\Http\Controllers\ChatWidgetFragmentController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TestController;
@@ -79,6 +80,7 @@ Route::middleware('guest')->prefix('auth')->group(function () {
 Route::middleware('signed')->group(function () {
     Route::get('/invoices/{order:order_number}', [InvoiceController::class, 'publicShow'])->name('invoices.public.show');
     Route::get('/invoices/{order:order_number}/download', [InvoiceController::class, 'publicDownload'])->name('invoices.public.download');
+    Route::get('/invoices/{order:order_number}/warranty', [WarrantyController::class, 'signedDownload'])->name('invoices.public.warranty');
 
     Route::get('/vouchers/{voucher:code}', [VoucherController::class, 'publicShow'])->name('vouchers.public.show');
     Route::get('/vouchers/{voucher:code}/download', [VoucherController::class, 'publicDownload'])->name('vouchers.public.download');

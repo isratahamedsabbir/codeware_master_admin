@@ -24,6 +24,12 @@ class WarrantyController extends Controller
         return $this->pdf->make($order)->download($this->pdf->fileName($order));
     }
 
+    /** Signed link from the public invoice page (no email needed — the signature is the proof). */
+    public function signedDownload(Request $request, Order $order): Response
+    {
+        return $this->pdf->make($order)->download($this->pdf->fileName($order));
+    }
+
     public function publicDownload(Request $request, string $orderNumber): Response
     {
         $validated = $request->validate([
