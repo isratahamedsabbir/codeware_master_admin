@@ -19,9 +19,6 @@
     // Judged by the combination the picker opens on when the product has options, and kept
     // in step with the one picked (variant-selected) — see Product::discountPercent().
     $discountPercent = $product->discountPercent();
-
-    // Small eyebrow above the name: the brand when there is one, else the first category.
-    $eyebrow = $product->brand?->name ?: $product->categories->first()?->name;
 @endphp
 
 <div class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_10px_24px_-8px_rgba(16,24,40,0.18)]">
@@ -71,10 +68,7 @@
     />
 
     <div class="flex flex-1 flex-col p-4">
-        {{-- Always one line tall, so titles start at the same height across a row of cards. --}}
-        <span class="block h-4 truncate text-[11px] font-semibold uppercase leading-4 tracking-wider text-zinc-400">{{ $eyebrow }}</span>
-
-        <h3 class="mt-1 text-sm font-semibold leading-snug text-sf-text">
+        <h3 class="text-sm font-semibold leading-snug text-sf-text">
             <a href="{{ \App\Support\UrlStructure::url('product', $product->slug) }}" title="{{ $product->name }}" class="block truncate transition-colors hover:text-brand">
                 {{ $product->name }}
             </a>
