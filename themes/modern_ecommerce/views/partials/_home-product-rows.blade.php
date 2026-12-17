@@ -13,3 +13,11 @@
             'viewAll' => route('shop', ['category' => $category->slug]),
         ])
     @endforeach
+
+    @if ($digitalProducts->isNotEmpty())
+        @include('theme-modern_ecommerce::partials._product-section', [
+            'title' => __('Digital products'),
+            'products' => $digitalProducts,
+            'viewAll' => route('shop', ['type' => 'digital']),
+        ])
+    @endif

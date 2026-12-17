@@ -54,6 +54,8 @@
                 </div>
             </div>
 
+            @include('theme-modern_ecommerce::account.partials._my-downloads')
+
             <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                 <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                     <h2 class="text-[0.7rem] font-bold uppercase tracking-widest text-gray-400">{{ __('Recent orders') }}</h2>

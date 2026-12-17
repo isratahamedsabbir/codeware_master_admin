@@ -48,6 +48,8 @@
                     </div>
                 </div>
 
+                @include('theme-classic_ecommerce::account.partials._my-downloads')
+
                 <section class="rounded-card border border-zinc-200 bg-white">
                     <div class="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
                         <h2 class="text-sm font-bold uppercase tracking-wide text-zinc-500">{{ __('Recent orders') }}</h2>

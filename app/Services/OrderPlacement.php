@@ -10,6 +10,7 @@ use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Cart;
+use App\Support\PaymentMethods;
 use App\Support\Referral;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
@@ -89,6 +90,16 @@ class OrderPlacement
                 'is_discounted' => $discountPrice !== null,
             ];
         });
+
+        // Digital products are paid online: Cash on Delivery makes no sense for a
+        // download. (An admin keying an order in for a customer is exempt.)
+        if (! $onBehalfOfCustomer
+            && ($customer['payment_method'] ?? null) === PaymentMethods::COD
+            && $products->contains(fn (Product $p) => $p->isDigital())) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'Cash on Delivery is not available for digital products.',
+            ]);
+        }
 
         $subtotal = round($lines->sum('line_total'), 2);
         $currency = (string) Setting::get('currency_code', 'BDT');

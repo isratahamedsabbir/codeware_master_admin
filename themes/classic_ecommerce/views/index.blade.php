@@ -63,6 +63,16 @@
         ->get()
         ->filter(fn ($category) => $category->page !== null);
 
+    // Digital products (PDF / Word / video downloads): a row of their own below the category rows.
+    $digitalProducts = ! $productsEnabled ? collect() : \App\Models\Product::active()
+        ->digital()
+        ->with(['categories.page', 'brand', 'tags', 'page', 'flashDeals'])
+        ->withSoldQuantity()
+        ->orderBy('sort_order')
+        ->latest()
+        ->limit(8)
+        ->get();
+
     $homeBrands = ! $productsEnabled ? collect() : \App\Models\ProductBrand::active()
         ->orderBy('sort_order')
         ->take(10)
@@ -96,6 +106,8 @@
         @include('theme-classic_ecommerce::partials._home-product-sections')
 
         @include('theme-classic_ecommerce::partials._home-category-sections')
+
+        @include('theme-classic_ecommerce::partials._home-digital-products')
     @endif
 
     @include('theme-classic_ecommerce::partials._home-cms-sections')

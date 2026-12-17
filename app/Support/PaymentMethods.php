@@ -32,6 +32,24 @@ class PaymentMethods
         return $methods;
     }
 
+    /**
+     * The methods a cart can actually be paid with. A digital product is
+     * delivered as a download, so there is nothing to collect cash on — a cart
+     * holding one offers online gateways only.
+     *
+     * @return array<string, string>
+     */
+    public static function availableFor(bool $hasDigital): array
+    {
+        $methods = self::available();
+
+        if ($hasDigital) {
+            unset($methods[self::COD]);
+        }
+
+        return $methods;
+    }
+
     public static function isAvailable(string $method): bool
     {
         return array_key_exists($method, self::available());

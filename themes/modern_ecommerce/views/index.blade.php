@@ -73,6 +73,8 @@
         ->whereHas('orderItems', fn ($q) => $q->whereHas('order', fn ($o) => $o->where('status', '!=', 'cancelled')))
         ->orderByDesc('sold_quantity')->limit(8)->get();
 
+    $digitalProducts = \App\Models\Product::active()->digital()->with($with)->withSoldQuantity()->orderBy('sort_order')->latest()->limit(8)->get();
+
     $homeCategories = \App\Models\ProductCategory::active()
         ->where('featured', true)
         ->with(['page', 'products' => fn ($q) => $q->active()->with($with)->withSoldQuantity()->orderBy('sort_order')->limit(8)])

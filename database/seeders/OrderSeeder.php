@@ -21,7 +21,7 @@ class OrderSeeder extends Seeder
 
     public function run(): void
     {
-        $products = Product::query()->active()->get();
+        $products = Product::query()->active()->where('product_type', 'physical')->get();
 
         if ($products->isEmpty()) {
             $products = Product::factory()->published()->count(10)->create();

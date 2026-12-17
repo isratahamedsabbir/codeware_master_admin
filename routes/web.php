@@ -18,13 +18,14 @@ use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Auth\TwoFactorEmailOtpController;
 use App\Http\Controllers\Auth\TwoFactorPasskeyController;
 use App\Http\Controllers\ChatWidgetFragmentController;
+use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TestController;
 use App\Http\Controllers\Themes\SlugController;
 use App\Http\Controllers\VoucherController;
+use App\Http\Controllers\WarrantyController;
 use App\Models\Setting;
 use App\Support\HomeAdSlots;
 use App\Support\Seo\Sitemap;
@@ -77,6 +78,14 @@ Route::middleware('guest')->prefix('auth')->group(function () {
 // which are the same on every theme, and a voucher bought on the ecommerce site
 // has to stay redeemable through its link after the admin switches the site to
 // a different theme.
+// A bought digital product's files (PDF, Word, video) — signed-in buyers only.
+// Not theme-scoped, for the same reason as the invoice links: every theme's
+// account page points here.
+Route::middleware('auth')->whereNumber(['product', 'file'])->group(function () {
+    Route::get('/downloads/{product}/{file}', [DigitalDownloadController::class, 'download'])->name('downloads.file');
+    Route::get('/downloads/{product}/{file}/view', [DigitalDownloadController::class, 'view'])->name('downloads.view');
+});
+
 Route::middleware('signed')->group(function () {
     Route::get('/invoices/{order:order_number}', [InvoiceController::class, 'publicShow'])->name('invoices.public.show');
     Route::get('/invoices/{order:order_number}/download', [InvoiceController::class, 'publicDownload'])->name('invoices.public.download');

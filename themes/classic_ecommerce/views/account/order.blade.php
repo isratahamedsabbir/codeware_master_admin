@@ -91,6 +91,9 @@
                                         <p class="mt-1 inline-flex rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">{{ \App\Support\Cart::optionsLabel($item->variations) }}</p>
                                     @endif
                                     <p class="mt-1 text-xs text-zinc-500">{{ format_money($item->unit_price) }} &times; {{ $item->quantity }}</p>
+                                    @if ($item->product?->hasDigitalFile() && $order->status !== 'cancelled' && ! in_array($order->payment_status, ['failed', 'refunded'], true))
+                                        @include('theme-classic_ecommerce::account.partials._product-files', ['product' => $item->product])
+                                    @endif
                                 </div>
                                 <span class="shrink-0 text-sm font-bold tabular-nums text-sf-heading">{{ format_money($item->line_total) }}</span>
                             </li>

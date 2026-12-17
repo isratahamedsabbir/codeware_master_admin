@@ -350,6 +350,18 @@ class Product extends Model
         return $this->product_type === 'digital';
     }
 
+    /** The downloadable files (PDF, Word, video) of a digital product. */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ProductFile::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** A digital product with at least one uploaded file buyers can open. */
+    public function hasDigitalFile(): bool
+    {
+        return $this->isDigital() && $this->files->isNotEmpty();
+    }
+
     public function hasWarranty(): bool
     {
         return $this->warranty_months !== null && $this->warranty_months > 0;

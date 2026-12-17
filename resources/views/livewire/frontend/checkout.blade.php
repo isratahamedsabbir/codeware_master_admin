@@ -67,6 +67,11 @@
                 {{-- 3. Payment --}}
                 <x-storefront.card :step="3" :title="__('Payment')" :subtitle="__('Choose how you would like to pay.')">
                     <div class="p-5">
+                        @if (empty($paymentMethods))
+                            <p class="text-sm text-zinc-500">{{ __('Digital products must be paid online, but no online payment method is enabled right now.') }}</p>
+                        @elseif (! array_key_exists(\App\Support\PaymentMethods::COD, $paymentMethods) && \App\Support\PaymentMethods::isAvailable(\App\Support\PaymentMethods::COD))
+                            <p class="mb-3 text-xs font-medium text-zinc-500">{{ __('Cash on Delivery is not available for digital products.') }}</p>
+                        @endif
                         <div class="grid gap-2.5 sm:grid-cols-2">
                             @foreach ($paymentMethods as $code => $label)
                                 <x-storefront.choice-card name="payment_method" :value="$code" :icon="\App\Support\PaymentMethods::icon($code)">

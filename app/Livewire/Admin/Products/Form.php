@@ -17,6 +17,7 @@ use App\Models\Tag;
 use App\Models\Type;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\DigitalDownloads;
 use App\Support\Locale;
 use App\Support\PuckEditor;
 use App\Support\Slug;
@@ -28,10 +29,11 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Form extends Component
 {
-    use HasSeoFields, HasTranslatableFields;
+    use HasSeoFields, HasTranslatableFields, WithFileUploads;
 
     public ?int $productId = null;
 
@@ -94,6 +96,15 @@ class Form extends Component
 
     #[Validate('required|in:physical,digital')]
     public string $product_type = 'physical';
+
+    /** Digital products: newly picked files (PDF, Word, video) — stored privately. */
+    public array $digital_uploads = [];
+
+    /** Files already saved on the product: [id, name, kind, size]. */
+    public array $digital_files = [];
+
+    /** @var list<int> ids of saved files to delete on save */
+    public array $remove_file_ids = [];
 
     #[Validate('required|numeric|min:0')]
     public string $price = '0';
@@ -214,6 +225,9 @@ class Form extends Component
             $this->sku = $product->sku ?? '';
             $this->label = $product->label ?? '';
             $this->product_type = $product->product_type;
+            $this->digital_files = $product->files->map(fn ($f) => [
+                'id' => $f->id, 'name' => $f->name, 'kind' => $f->kind(), 'size' => $f->sizeLabel(),
+            ])->all();
             $this->price = (string) $product->price;
             $this->discount_price = $product->discount_price !== null ? (string) $product->discount_price : '';
             $this->discount_id = $product->discounts->first()?->id !== null ? (string) $product->discounts->first()->id : '';
@@ -867,6 +881,7 @@ class Form extends Component
         $rules['tag_ids.*'] = Taxonomy::eachRule(Tag::class, Type::PRODUCT);
         $rules['related_product_ids.*'] = ['integer', Rule::exists('products', 'id')];
         $rules['landing_page'] = ['nullable', Rule::in(array_keys(Themes::landingPages()))];
+        $rules['digital_uploads.*'] = ['file', 'mimes:'.implode(',', DigitalDownloads::EXTENSIONS), 'max:'.DigitalDownloads::MAX_KB];
 
         $this->validate($rules);
 
@@ -915,6 +930,7 @@ class Form extends Component
         $rules['tag_ids.*'] = Taxonomy::eachRule(Tag::class, Type::PRODUCT);
         $rules['related_product_ids.*'] = ['integer', Rule::exists('products', 'id')];
         $rules['landing_page'] = ['nullable', Rule::in(array_keys(Themes::landingPages()))];
+        $rules['digital_uploads.*'] = ['file', 'mimes:'.implode(',', DigitalDownloads::EXTENSIONS), 'max:'.DigitalDownloads::MAX_KB];
 
         $this->validate($rules);
 
@@ -966,6 +982,8 @@ class Form extends Component
             $this->productId = $product->id;
         }
 
+        $this->persistDigitalFile($product);
+
         $product->gallery()->sync(
             collect($this->gallery_ids)->mapWithKeys(fn ($id, $index) => [$id => ['sort_order' => $index]])->all()
         );
@@ -1000,6 +1018,64 @@ class Form extends Component
             $creating ? 'created' : 'updated',
             "Product #{$product->id}: {$this->primaryValue('name')}",
         );
+    }
+
+    /** Drops a picked-but-not-yet-saved file from the list. */
+    public function removeUpload(int $index): void
+    {
+        unset($this->digital_uploads[$index]);
+        $this->digital_uploads = array_values($this->digital_uploads);
+    }
+
+    public function removeFile(int $id): void
+    {
+        $this->remove_file_ids[] = $id;
+    }
+
+    public function keepFile(int $id): void
+    {
+        $this->remove_file_ids = array_values(array_diff($this->remove_file_ids, [$id]));
+    }
+
+    /**
+     * Saves newly picked files and deletes the ones marked for removal. A
+     * physical product never keeps files — switching the type back drops them.
+     */
+    private function persistDigitalFile(Product $product): void
+    {
+        $digital = $this->product_type === 'digital';
+
+        $product->files()
+            ->when($digital, fn ($q) => $q->whereIn('id', $this->remove_file_ids))
+            ->get()
+            ->each->delete();
+
+        if ($digital) {
+            $next = (int) $product->files()->max('sort_order') + 1;
+
+            foreach ($this->digital_uploads as $upload) {
+                $name = $upload->getClientOriginalName();
+                $path = $upload->storeAs(
+                    DigitalDownloads::DIRECTORY.'/'.$product->id,
+                    Str::random(16).'.'.strtolower($upload->getClientOriginalExtension()),
+                    DigitalDownloads::DISK,
+                );
+
+                $product->files()->create([
+                    'path' => $path,
+                    'name' => $name,
+                    'mime' => $upload->getMimeType(),
+                    'size' => $upload->getSize(),
+                    'sort_order' => $next++,
+                ]);
+            }
+        }
+
+        $this->digital_uploads = [];
+        $this->remove_file_ids = [];
+        $this->digital_files = $product->files()->get()->map(fn ($f) => [
+            'id' => $f->id, 'name' => $f->name, 'kind' => $f->kind(), 'size' => $f->sizeLabel(),
+        ])->all();
     }
 
     #[On('toggle-additional-data')]

@@ -116,6 +116,11 @@ class Checkout extends Component
         $this->refresh();
     }
 
+    private function cartHasDigital(): bool
+    {
+        return Cart::lines()->contains(fn (array $line) => $line['product']->isDigital());
+    }
+
     #[On('cart-updated')]
     public function refresh(): void
     {
@@ -137,6 +142,13 @@ class Checkout extends Component
 
         $this->count = (int) collect($this->items)->sum('quantity');
         $this->subtotal = Cart::subtotal();
+
+        // Cash on Delivery is withdrawn while a digital product is in the cart.
+        $this->paymentMethods = PaymentMethods::availableFor($this->cartHasDigital());
+
+        if (! array_key_exists($this->payment_method, $this->paymentMethods)) {
+            $this->payment_method = (string) array_key_first($this->paymentMethods);
+        }
 
         $this->vatEnabled = Setting::vatEnabled();
         $this->vatLabel = Setting::vatLabel();
@@ -271,7 +283,7 @@ class Checkout extends Component
             'customer_phone' => 'required|string|max:30',
             'shipping_address' => 'required|string|max:2000',
             'shipping_method_id' => ['nullable', 'integer', Rule::exists('shipping_methods', 'id')->where('status', 'active')],
-            'payment_method' => ['required', 'string', Rule::in(array_keys(PaymentMethods::available()))],
+            'payment_method' => ['required', 'string', Rule::in(array_keys(PaymentMethods::availableFor($this->cartHasDigital())))],
             'notes' => 'nullable|string|max:1000',
             'coupon_code' => 'nullable|string|max:50',
         ]);
