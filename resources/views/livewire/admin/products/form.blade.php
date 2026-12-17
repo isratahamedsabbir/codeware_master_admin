@@ -67,59 +67,6 @@
                         <flux:error name="sku" />
                     </flux:field>
 
-                {{-- Product Type (not translatable — shown regardless of locale tab) --}}
-                <div class="mt-4" wire:key="product-type-panel">
-                    <flux:field>
-                        <flux:label>Product Type</flux:label>
-                        <flux:select wire:model.live="product_type">
-                            <flux:select.option value="physical">Physical</flux:select.option>
-                            <flux:select.option value="digital">Digital</flux:select.option>
-                        </flux:select>
-                        <flux:error name="product_type" />
-                    </flux:field>
-                </div>
-
-                @if ($product_type === 'digital')
-                    <div class="mt-4 rounded-lg border border-zinc-200 p-4" wire:key="digital-file-panel">
-                        <flux:field>
-                            <flux:label>Downloadable files (PDF, Word or video)</flux:label>
-                            <input type="file" multiple wire:model="digital_uploads" accept=".pdf,.doc,.docx,.mp4,.webm,.mov,.m4v"
-                                class="block w-full text-sm text-zinc-700 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200" />
-                            <flux:description>You can add several files (PDF, DOC, DOCX, MP4, WEBM, MOV), up to 500 MB each. Only customers who have bought this product can view or download them.</flux:description>
-                            <div wire:loading wire:target="digital_uploads" class="text-xs text-zinc-500">Uploading…</div>
-                            <flux:error name="digital_uploads.*" />
-                        </flux:field>
-
-                        @if (count($digital_files) || count($digital_uploads))
-                            <ul class="mt-3 divide-y divide-zinc-100 rounded-md border border-zinc-100 text-sm">
-                                @foreach ($digital_files as $file)
-                                    @php $removing = in_array($file['id'], $remove_file_ids, true); @endphp
-                                    <li class="flex items-center justify-between gap-3 px-3 py-2" wire:key="digital-file-{{ $file['id'] }}">
-                                        <span class="min-w-0 truncate {{ $removing ? 'text-zinc-400 line-through' : 'text-zinc-700' }}">
-                                            <span class="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600">{{ $file['kind'] }}</span>{{ $file['name'] }}
-                                            <span class="text-xs text-zinc-400">({{ $file['size'] }})</span>
-                                        </span>
-                                        @if ($removing)
-                                            <button type="button" wire:click="keepFile({{ $file['id'] }})" class="shrink-0 text-xs text-zinc-600 hover:underline">Undo</button>
-                                        @else
-                                            <button type="button" wire:click="removeFile({{ $file['id'] }})" class="shrink-0 text-xs text-red-600 hover:underline">Remove</button>
-                                        @endif
-                                    </li>
-                                @endforeach
-                                @foreach ($digital_uploads as $i => $upload)
-                                    <li class="flex items-center justify-between gap-3 bg-emerald-50/50 px-3 py-2" wire:key="digital-upload-{{ $i }}">
-                                        <span class="min-w-0 truncate text-zinc-700">
-                                            <span class="mr-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-700">New</span>{{ $upload->getClientOriginalName() }}
-                                        </span>
-                                        <button type="button" wire:click="removeUpload({{ $i }})" class="shrink-0 text-xs text-red-600 hover:underline">Remove</button>
-                                    </li>
-                                @endforeach
-                            </ul>
-                            <p class="mt-2 text-xs text-zinc-500">Changes are saved when you press Save.</p>
-                        @endif
-                    </div>
-                @endif
-
                 {{-- Pricing & Stock (not translatable — shown regardless of locale tab) --}}
                 <div class="mt-4" wire:key="pricing-stock-panel">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -453,6 +400,62 @@
                 description="Shown in the product catalog. Recommended 800×800px." :collapsed="false">
                 <x-media-picker model="featured_image" label="" size-hint="Square, 800 × 800" placeholder="Select featured image"
                     :picker-id="$featuredImagePickerId" mimes="jpg,jpeg,png,webp,avif" only-images dropzone />
+            </x-admin-section-card>
+
+            <x-admin-section-card variant="postbox" persist-key="product-type" title="Product Type"
+                description="Digital products are downloaded from the buyer's profile after payment." :collapsed="false">
+                {{-- Product Type (not translatable — shown regardless of locale tab) --}}
+                <div wire:key="product-type-panel">
+                    <flux:field>
+                        <flux:label>Product Type</flux:label>
+                        <flux:select wire:model.live="product_type">
+                            <flux:select.option value="physical">Physical</flux:select.option>
+                            <flux:select.option value="digital">Digital</flux:select.option>
+                        </flux:select>
+                        <flux:error name="product_type" />
+                    </flux:field>
+                </div>
+
+                @if ($product_type === 'digital')
+                    <div class="mt-4 rounded-lg border border-zinc-200 p-4" wire:key="digital-file-panel">
+                        <flux:field>
+                            <flux:label>Downloadable files (PDF, Word or video)</flux:label>
+                            <input type="file" multiple wire:model="digital_uploads" accept=".pdf,.doc,.docx,.mp4,.webm,.mov,.m4v"
+                                class="block w-full text-sm text-zinc-700 file:mr-3 file:mb-1 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200" />
+                            <flux:description>You can add several files (PDF, DOC, DOCX, MP4, WEBM, MOV), up to 500 MB each. Only customers who have bought this product can view or download them.</flux:description>
+                            <div wire:loading wire:target="digital_uploads" class="text-xs text-zinc-500">Uploading…</div>
+                            <flux:error name="digital_uploads.*" />
+                        </flux:field>
+
+                        @if (count($digital_files) || count($digital_uploads))
+                            <ul class="mt-3 divide-y divide-zinc-100 rounded-md border border-zinc-100 text-sm">
+                                @foreach ($digital_files as $file)
+                                    @php $removing = in_array($file['id'], $remove_file_ids, true); @endphp
+                                    <li class="flex items-center justify-between gap-3 px-3 py-2" wire:key="digital-file-{{ $file['id'] }}">
+                                        <span class="min-w-0 truncate {{ $removing ? 'text-zinc-400 line-through' : 'text-zinc-700' }}">
+                                            <span class="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600">{{ $file['kind'] }}</span>{{ $file['name'] }}
+                                            <span class="text-xs text-zinc-400">({{ $file['size'] }})</span>
+                                        </span>
+                                        @if ($removing)
+                                            <button type="button" wire:click="keepFile({{ $file['id'] }})" class="shrink-0 text-xs text-zinc-600 hover:underline">Undo</button>
+                                        @else
+                                            <button type="button" wire:click="removeFile({{ $file['id'] }})" class="shrink-0 text-xs text-red-600 hover:underline">Remove</button>
+                                        @endif
+                                    </li>
+                                @endforeach
+                                @foreach ($digital_uploads as $i => $upload)
+                                    <li class="flex items-center justify-between gap-3 bg-emerald-50/50 px-3 py-2" wire:key="digital-upload-{{ $i }}">
+                                        <span class="min-w-0 truncate text-zinc-700">
+                                            <span class="mr-2 rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-700">New</span>{{ $upload->getClientOriginalName() }}
+                                        </span>
+                                        <button type="button" wire:click="removeUpload({{ $i }})" class="shrink-0 text-xs text-red-600 hover:underline">Remove</button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <p class="mt-2 text-xs text-zinc-500">Changes are saved when you press Save.</p>
+                        @endif
+                    </div>
+                @endif
             </x-admin-section-card>
 
             <x-admin-section-card variant="postbox" persist-key="product-card-label" title="Product Image Label"

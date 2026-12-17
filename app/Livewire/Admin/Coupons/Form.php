@@ -6,6 +6,7 @@ use App\Concerns\StaysOnForm;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Support\AdminActivity;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -60,6 +61,11 @@ class Form extends Component
     public function products()
     {
         return Product::orderBy('id')->get();
+    }
+
+    public function generateCode(): void
+    {
+        $this->code = strtoupper(Str::random(8));
     }
 
     public function save(): void
