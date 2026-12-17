@@ -14,8 +14,7 @@ it('lets an admin set the receiving number of a manual payment method', function
 
     Livewire::test(Index::class)
         ->assertSee('bKash (Send Money)')->assertSee('Your receiving number')
-        ->set('gateways.manual_bkash.credentials.account_number', '01712345678')
-        ->call('save');
+        ->set('gateways.manual_bkash.credentials.account_number', '01712345678');
 
     expect(PaymentGateway::where('code', 'manual_bkash')->first()->credential('account_number'))->toBe('01712345678');
 

@@ -26,20 +26,26 @@ class Index extends Component
             ->all();
     }
 
-    public function save(): void
+    /** Every change saves itself — the one gateway that was touched is written. */
+    public function updated(string $name): void
     {
-        foreach ($this->gateways as $code => $gateway) {
-            PaymentGateway::where('code', $code)->update([
-                'name' => $gateway['name'],
-                'is_enabled' => (bool) $gateway['is_enabled'],
-                'mode' => $gateway['mode'],
-                'credentials' => $gateway['credentials'],
-            ]);
+        if (! preg_match('/^gateways\.([^.]+)\./', $name, $m) || ! isset($this->gateways[$m[1]])) {
+            return;
         }
 
-        AdminActivity::log('updated', 'Payment gateway settings updated');
+        $code = $m[1];
+        $gateway = $this->gateways[$code];
 
-        $this->dispatch('notify', message: 'Payment gateway settings saved.');
+        PaymentGateway::where('code', $code)->update([
+            'name' => $gateway['name'],
+            'is_enabled' => (bool) $gateway['is_enabled'],
+            'mode' => $gateway['mode'],
+            'credentials' => $gateway['credentials'],
+        ]);
+
+        AdminActivity::log('updated', "Payment gateway {$gateway['name']} updated");
+
+        $this->dispatch('notify', message: "{$gateway['name']} saved.");
     }
 
     public function render()

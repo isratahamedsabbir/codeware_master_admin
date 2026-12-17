@@ -52,7 +52,6 @@ it('saves gateway credentials and enabled state through the form', function () {
         ->set('gateways.stripe.mode', 'live')
         ->set('gateways.stripe.credentials.publishable_key', 'pk_live_123')
         ->set('gateways.stripe.credentials.secret_key', 'sk_live_123')
-        ->call('save')
         ->assertHasNoErrors();
 
     $stripe = PaymentGateway::where('code', 'stripe')->firstOrFail();
@@ -66,11 +65,12 @@ it('saves gateway credentials and enabled state through the form', function () {
 it('only lists enabled gateways as available payment methods, alongside cash on delivery', function () {
     $this->artisan('db:seed', ['--class' => PaymentGatewaySeeder::class]);
 
-    expect(PaymentMethods::available())->toBe(['cod' => 'Cash on Delivery']);
+    // The seeder ships the bKash / Nagad send-money gateways switched on.
+    expect(PaymentMethods::available())->not->toHaveKey('stripe')->toHaveKey('cod');
 
     PaymentGateway::where('code', 'stripe')->update(['is_enabled' => true]);
 
-    expect(PaymentMethods::available())->toBe(['cod' => 'Cash on Delivery', 'stripe' => 'Stripe'])
+    expect(PaymentMethods::available())->toHaveKey('stripe', 'Stripe')
         ->and(PaymentMethods::isAvailable('stripe'))->toBeTrue()
         ->and(PaymentMethods::isAvailable('paypal'))->toBeFalse();
 });

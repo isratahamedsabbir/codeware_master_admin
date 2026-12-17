@@ -42,13 +42,13 @@
             <div class="min-w-0">
                 <div class="flex min-w-0 items-center gap-2">
                     <h2 class="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ $title }}</h2>
+                    @if ($description)
+                        <span class="flex items-center" @click.stop><x-field-hint :text="e($description)" /></span>
+                    @endif
                     @isset($titleActions)
                         <span class="flex items-center" @click.stop>{{ $titleActions }}</span>
                     @endisset
                 </div>
-                @if ($description)
-                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ $description }}</p>
-                @endif
             </div>
             <div class="flex shrink-0 items-center gap-1">
                 @isset($actions)
@@ -79,13 +79,13 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
                     <flux:heading size="sm">{{ $title }}</flux:heading>
+                    @if ($description)
+                        <span class="flex items-center" @click.stop><x-field-hint :text="e($description)" /></span>
+                    @endif
                     @isset($titleActions)
                         <span class="flex items-center">{{ $titleActions }}</span>
                     @endisset
                 </div>
-                @if ($description)
-                    <flux:text class="text-xs text-zinc-500">{{ $description }}</flux:text>
-                @endif
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">

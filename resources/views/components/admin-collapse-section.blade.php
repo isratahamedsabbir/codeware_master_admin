@@ -37,12 +37,13 @@
                         @endif
                         {{ $meta ?? '' }}
                     </span>
-                    @if ($description)
-                        <span class="block truncate text-xs text-zinc-500">{{ $description }}</span>
-                    @endif
                 </span>
             </span>
         </button>
+
+        @if ($description)
+            <span class="shrink-0"><x-field-hint :text="e($description)" /></span>
+        @endif
 
         @if (count($locales) > 1)
             <div class="flex shrink-0 gap-1">
