@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Locale;
+use App\Support\Telegram;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -277,6 +278,17 @@ class Setting extends Model
     public static function contactTelegramEnabled(): bool
     {
         return self::truthy(static::get('contact_telegram_enabled', '0'));
+    }
+
+    /**
+     * Whether a new order is also announced on Telegram — the switch on Admin →
+     * Orders → Notifications. Off by default, and only ever true while the bot
+     * token and chat id are filled in (Settings → Telegram): a switch that is on
+     * but has nowhere to send must not behave as if it were working.
+     */
+    public static function orderTelegramEnabled(): bool
+    {
+        return self::truthy(static::get('order_telegram_enabled', '0')) && Telegram::configured();
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasUniqueCode;
-use App\Services\OrderEmailService;
+use App\Jobs\SendOrderNotifications;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -61,11 +61,9 @@ class Order extends Model
         // Outside a transaction (an order created directly, say) the callback
         // runs inline, so the send is not deferred further than it has to be.
         static::created(function (Order $order) {
-            DB::afterCommit(function () use ($order) {
-                $service = app(OrderEmailService::class);
-                $service->sendCustomerConfirmation($order);
-                $service->sendAdminNotification($order);
-            });
+            // Queued (not sent here): SMTP/SMS can take seconds and the shopper
+            // is waiting on this request. See App\Jobs\SendOrderNotifications.
+            DB::afterCommit(fn () => SendOrderNotifications::dispatch($order->id));
         });
     }
 

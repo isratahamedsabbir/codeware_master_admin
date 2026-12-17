@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Orders;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\OrderLog;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -70,10 +71,20 @@ class Show extends Component
             return;
         }
 
+        $before = ['status' => $order->status, 'payment_status' => $order->payment_status];
+
         $order->update([
             'status' => $this->status,
             'payment_status' => $this->paymentStatus,
         ]);
+
+        if ($before['payment_status'] !== $this->paymentStatus) {
+            OrderLog::payment('status_changed', $order, ['from' => $before['payment_status'], 'to' => $this->paymentStatus, 'by_admin' => auth()->id()]);
+        }
+
+        if ($before['status'] !== $this->status) {
+            OrderLog::payment('order_status_changed', $order, ['from' => $before['status'], 'to' => $this->status, 'by_admin' => auth()->id()]);
+        }
 
         // Payment marked paid outside a real gateway callback (COD collected on
         // delivery, or a structural-placeholder gateway confirmed manually) — log
@@ -99,6 +110,7 @@ class Show extends Component
 
         $transaction->update(['status' => 'success', 'paid_at' => now()]);
         $order->update(['payment_status' => 'paid']);
+        OrderLog::payment('approved', $order, ['trx_id' => $transaction->meta['trx_id'] ?? null, 'amount' => (string) $transaction->amount, 'by_admin' => auth()->id()]);
         $this->paymentStatus = 'paid';
 
         AdminActivity::log('updated', "Order #{$order->order_number}: payment approved");
@@ -114,6 +126,7 @@ class Show extends Component
 
         $transaction->update(['status' => 'failed']);
         $order->update(['payment_status' => 'failed']);
+        OrderLog::payment('rejected', $order, ['trx_id' => $transaction->meta['trx_id'] ?? null, 'by_admin' => auth()->id()]);
         $this->paymentStatus = 'failed';
 
         AdminActivity::log('updated', "Order #{$order->order_number}: payment rejected");

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Order;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -56,6 +57,48 @@ final class Telegram
     }
 
     /**
+     * Announces a newly placed order, if the Orders → Notifications "Send to
+     * Telegram" switch is on (and a bot token + chat id are set). Never throws —
+     * see send(): a wrong token or a Telegram outage is logged and the order is
+     * unaffected. Runs from the queued SendOrderNotifications job anyway.
+     */
+    public static function notifyOrder(Order $order): void
+    {
+        if (! Setting::orderTelegramEnabled()) {
+            return;
+        }
+
+        try {
+            $order->loadMissing('items', 'transactions');
+
+            $items = $order->items
+                ->map(fn ($item) => "• {$item->item_name} × {$item->quantity}")
+                ->implode("\n");
+
+            $trx = $order->transactions->first()?->meta['trx_id'] ?? null;
+
+            $lines = array_filter([
+                "New order {$order->order_number}",
+                '',
+                "Customer: {$order->customer_name}",
+                "Phone: {$order->customer_phone}",
+                $order->shipping_address ? "Address: {$order->shipping_address}" : null,
+                '',
+                $items,
+                '',
+                "Total: {$order->total} {$order->currency}",
+                'Payment: '.PaymentMethods::label((string) $order->payment_method).($trx ? " (TrxID {$trx})" : '').' — '.$order->payment_status,
+                route('admin.orders.show', $order->id),
+            ], fn ($line) => $line !== null);
+
+            self::send(implode("\n", $lines));
+        } catch (Throwable $e) {
+            // Building the message must not be able to hurt the order either.
+            Log::warning('Order Telegram notification skipped ('.class_basename($e).').', ['order_id' => $order->id]);
+        }
+    }
+
+    /**
      * @param  ?string  $token  Override the saved token (the Settings screen's "Send test" uses what is typed, before saving).
      * @param  ?string  $chatId  Override the saved chat id.
      */
@@ -69,13 +112,22 @@ final class Telegram
         }
 
         try {
-            return Http::asForm()
+            $response = Http::asForm()
                 ->timeout(10)
                 ->post("https://api.telegram.org/bot{$token}/sendMessage", [
                     'chat_id' => $chatId,
                     'text' => Str::limit($text, self::MAX_LENGTH - 3, '...'),
-                ])
-                ->successful();
+                ]);
+
+            if (! $response->successful()) {
+                // Status + Telegram's own description only — never the URL (it holds the token).
+                Log::warning('Telegram rejected the message.', [
+                    'status' => $response->status(),
+                    'description' => $response->json('description'),
+                ]);
+            }
+
+            return $response->successful();
         } catch (Throwable $e) {
             Log::warning('Telegram message could not be sent ('.class_basename($e).').');
 

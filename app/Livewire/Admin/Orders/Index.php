@@ -14,6 +14,7 @@ use App\Services\OrderEmailService;
 use App\Services\OrderPlacement;
 use App\Support\AdminActivity;
 use App\Support\PaymentMethods;
+use App\Support\Telegram;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -97,10 +98,39 @@ class Index extends Component
 
     public string $priceMax = '';
 
+    /** Whether new orders are also sent to Telegram (Setting::orderTelegramEnabled()). */
+    public bool $telegramEnabled = false;
+
     public function mount(): void
     {
+        $this->telegramEnabled = Setting::orderTelegramEnabled();
         $this->fromDate = $this->toDate = CarbonImmutable::now(display_timezone())->toDateString();
         $this->cancellationCutoffStatus = Setting::orderCancellationCutoffStatus();
+    }
+
+    /**
+     * The Telegram switch in Notifications. Turning it on needs a bot token and
+     * chat id first (Settings → Telegram) — without them it stays off.
+     */
+    public function toggleTelegram(): void
+    {
+        Gate::authorize('access-admin-system');
+
+        $turnOn = ! $this->telegramEnabled;
+
+        if ($turnOn && ! Telegram::configured()) {
+            $this->telegramEnabled = false;
+            $this->dispatch('notify', type: 'warning', message: 'Add the Telegram bot token and chat ID in Settings first.');
+
+            return;
+        }
+
+        $this->telegramEnabled = $turnOn;
+        Setting::set('order_telegram_enabled', $turnOn ? '1' : '0');
+
+        AdminActivity::log('updated', 'Order Telegram notifications turned '.($turnOn ? 'on' : 'off'));
+
+        $this->dispatch('notify', message: $turnOn ? 'New orders will be sent to Telegram' : 'New orders will not be sent to Telegram');
     }
 
     /**

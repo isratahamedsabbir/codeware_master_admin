@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendGuestAccountClaimEmail;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
@@ -10,14 +11,15 @@ use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Cart;
+use App\Support\OrderLog;
 use App\Support\PaymentMethods;
 use App\Support\Referral;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Turns a product cart into an Order through the exact same pipeline the order
@@ -50,6 +52,37 @@ class OrderPlacement
      * }  $customer
      */
     public function placeProducts(array $items, array $customer, ?string $couponCode = null, ?int $shippingMethodId = null, bool $onBehalfOfCustomer = false): Order
+    {
+        $context = [
+            'email' => $customer['customer_email'] ?? null,
+            'payment_method' => $customer['payment_method'] ?? null,
+            'items' => collect($items)->map(fn ($i) => ($i['product_id'] ?? '?').'×'.($i['quantity'] ?? 1))->implode(','),
+            'coupon' => $couponCode,
+            'on_behalf' => $onBehalfOfCustomer ?: null,
+        ];
+
+        try {
+            $order = $this->createOrder($items, $customer, $couponCode, $shippingMethodId, $onBehalfOfCustomer);
+        } catch (ValidationException $e) {
+            OrderLog::rejected(collect($e->errors())->flatten()->implode(' | '), $context + ['fields' => implode(',', array_keys($e->errors()))]);
+
+            throw $e;
+        } catch (Throwable $e) {
+            OrderLog::failed($e, $context);
+
+            throw $e;
+        }
+
+        $meta = $customer['payment_meta'] ?? null;
+        OrderLog::placed($order, array_filter(['trx_id' => $meta['trx_id'] ?? null, 'payer_number' => $meta['payer_number'] ?? null]));
+
+        return $order;
+    }
+
+    /**
+     * @see placeProducts()
+     */
+    private function createOrder(array $items, array $customer, ?string $couponCode, ?int $shippingMethodId, bool $onBehalfOfCustomer): Order
     {
         $rawItems = collect($items);
 
@@ -182,10 +215,9 @@ class OrderPlacement
         // account this order created has to be claimable, and a mail saying so
         // is the customer's only route back to the order history.
         if ($buyer['created'] && $buyer['email'] !== null) {
-            // Sent after the response goes out: the SMTP round-trip can take seconds,
-            // and the shopper should not wait on it to see their confirmation page.
-            $email = $buyer['email'];
-            defer(fn () => $this->sendAccountClaimEmail($email));
+            // Queued: the SMTP round-trip can take seconds, and the shopper should
+            // not wait on it to see their confirmation page.
+            SendGuestAccountClaimEmail::dispatch($buyer['email']);
         }
 
         // The link has done its job. A second order placed in the same session
@@ -229,7 +261,7 @@ class OrderPlacement
      *
      * The password is a random string nobody is ever told, so the account
      * cannot be signed into: the real one is set by redeeming the code mailed
-     * out by sendAccountClaimEmail(), the same way a forgotten one would be.
+     * out by SendGuestAccountClaimEmail, the same way a forgotten one would be.
      * Roles are left empty, so a self-registered-looking row here has no admin,
      * staff, vendor or delivery power — every one of those is granted from the
      * admin panel only.
@@ -292,30 +324,6 @@ class OrderPlacement
      * still ask for a code themselves from the storefront's forgot-password page
      * — the log line is what tells an admin it went missing.
      */
-    private function sendAccountClaimEmail(string $email): void
-    {
-        $status = app(PasswordResetService::class)->requestCode($email, PasswordResetService::REASON_ORDER);
-
-        if ($status === OtpService::FAILED) {
-            Log::error('Failed to send the guest account claim email', [
-                'email' => $email,
-                'error' => 'the code could not be emailed',
-            ]);
-
-            return;
-        }
-
-        if ($status === OtpService::THROTTLED) {
-            // A code for this address is already outstanding, sent moments ago.
-            // That is either a repeat order from the same person or a second
-            // guest on a shared address, and either way the code already in their
-            // inbox is the one that works — reissuing would only invalidate it.
-            Log::warning('Guest account claim email skipped — a code was already sent', [
-                'email' => $email,
-            ]);
-        }
-    }
-
     /**
      * Resolves an active shipping method's name + cost for the order snapshot.
      * The cost always comes from the table, never the client. Returns [null,

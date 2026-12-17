@@ -36,6 +36,10 @@
                         x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })">
                         Cancellation Rule
                     </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="bell"
+                        x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })">
+                        Notifications
+                    </flux:button>
                 @endcan
             </div>
         </div>
@@ -348,6 +352,52 @@
                 </flux:button>
                 <flux:modal.close>
                     <flux:button size="sm" variant="ghost">Cancel</flux:button>
+                </flux:modal.close>
+            </div>
+        </div>
+    </flux:modal>
+@endcan
+
+{{-- Notifications — whether a new order is also sent to Telegram. A role="switch"
+     button, not <flux:switch>: this page holds no checkbox until a bulk
+     selection is active. --}}
+@can('access-admin-system')
+    <flux:modal name="order-notification-settings" class="md:w-96"
+        x-on:open-modal.window="if ($event.detail.name === 'order-notification-settings') $flux.modal('order-notification-settings').show()"
+        x-on:close-modal.window="if ($event.detail.name === 'order-notification-settings') $flux.modal('order-notification-settings').close()">
+        <div class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <flux:icon.bell class="size-5 text-primary" />
+                </div>
+                <flux:heading>Notification settings</flux:heading>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 rounded-lg border border-zinc-200 px-4 py-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-zinc-800">Send to Telegram</p>
+                    <p class="text-xs text-zinc-500">
+                        @if (! \App\Support\Telegram::configured())
+                            Needs a bot token and chat ID first —
+                            <a href="{{ route('admin.settings') }}" class="text-indigo-600 underline">open Settings</a>.
+                        @elseif ($telegramEnabled)
+                            Each new order is also sent to your Telegram chat.
+                        @else
+                            New orders are not sent to Telegram.
+                        @endif
+                    </p>
+                </div>
+                <button type="button" role="switch" aria-label="Send new orders to Telegram"
+                    aria-checked="{{ $telegramEnabled ? 'true' : 'false' }}"
+                    wire:click="toggleTelegram"
+                    class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors {{ $telegramEnabled ? 'bg-indigo-600' : 'bg-zinc-300' }}">
+                    <span class="inline-block size-4 rounded-full bg-white shadow transition-transform {{ $telegramEnabled ? 'translate-x-4.5' : 'translate-x-0.5' }}"></span>
+                </button>
+            </div>
+
+            <div class="flex justify-end">
+                <flux:modal.close>
+                    <flux:button size="sm" variant="ghost">Close</flux:button>
                 </flux:modal.close>
             </div>
         </div>

@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Everything about orders and their payments — see App\Support\OrderLog.
+        'orders' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/orders.log'),
+            'level' => 'debug',
+            'days' => env('LOG_ORDERS_DAYS', 30),
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

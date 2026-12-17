@@ -12,7 +12,6 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Cart;
-use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -65,10 +64,6 @@ function guestPlacesOrder(array $overrides = []): Order
         ->set('shipping_address', $overrides['shipping_address'] ?? '123 Main St, Dhaka')
         ->set('payment_method', 'cod')
         ->call('placeOrder');
-
-    // The claim email is deferred until after the response; a Livewire test has no
-    // response to wait for, so run what the app would have run once it was sent.
-    app(DeferredCallbackCollection::class)->invokeWhen(fn () => true);
 
     return Order::sole();
 }

@@ -7,6 +7,7 @@ use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Services\OrderPlacement;
 use App\Support\Cart;
+use App\Support\OrderLog;
 use App\Support\PaymentMethods;
 use App\Support\UrlStructure;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,6 +16,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Throwable;
 
 /**
  * The /checkout page — the session cart's orderable lines plus a customer
@@ -263,11 +265,15 @@ class Checkout extends Component
 
     public function placeOrder()
     {
-        abort_unless((bool) Setting::get('shop_enabled', true), 503, 'The shop is currently closed for new orders.');
+        if (! (bool) Setting::get('shop_enabled', true)) {
+            OrderLog::rejected('shop is closed for new orders', ['email' => $this->customer_email]);
+            abort(503, 'The shop is currently closed for new orders.');
+        }
 
         $lines = Cart::lines();
 
         if ($lines->isEmpty()) {
+            OrderLog::rejected('cart is empty', ['email' => $this->customer_email]);
             $this->addError('cart', __('Your cart is empty.'));
 
             return;
@@ -278,21 +284,32 @@ class Checkout extends Component
         // combination that vanished — blocks checkout so the shopper revisits
         // their cart.
         if (array_diff_key(Cart::items(), $lines->pluck('key')->flip()->all()) !== []) {
+            OrderLog::rejected('cart has items that are no longer orderable', [
+                'email' => $this->customer_email,
+                'missing' => implode(',', array_keys(array_diff_key(Cart::items(), $lines->pluck('key')->flip()->all()))),
+            ]);
             $this->addError('cart', __('Some items in your cart are no longer available. Remove them and try again.'));
 
             return;
         }
 
-        $validated = $this->validate([
-            'customer_name' => 'required|string|max:255',
-            'customer_email' => 'required|email|max:255',
-            'customer_phone' => 'required|string|max:30',
-            'shipping_address' => 'required|string|max:2000',
-            'shipping_method_id' => ['nullable', 'integer', Rule::exists('shipping_methods', 'id')->where('status', 'active')],
-            'payment_method' => ['required', 'string', Rule::in(array_keys(PaymentMethods::availableFor($this->cartHasDigital())))],
-            'notes' => 'nullable|string|max:1000',
-            'coupon_code' => 'nullable|string|max:50',
-        ]);
+        try {
+            $validated = $this->validate([
+                'customer_name' => 'required|string|max:255',
+                'customer_email' => 'required|email|max:255',
+                'customer_phone' => 'required|string|max:30',
+                'shipping_address' => 'required|string|max:2000',
+                'shipping_method_id' => ['nullable', 'integer', Rule::exists('shipping_methods', 'id')->where('status', 'active')],
+                'payment_method' => ['required', 'string', Rule::in(array_keys(PaymentMethods::availableFor($this->cartHasDigital())))],
+                'notes' => 'nullable|string|max:1000',
+                'coupon_code' => 'nullable|string|max:50',
+            ]);
+        } catch (ValidationException $e) {
+            // Only the field names — the values are the shopper's personal details.
+            OrderLog::invalid(array_keys($e->errors()), ['email' => $this->customer_email, 'payment_method' => $this->payment_method]);
+
+            throw $e;
+        }
 
         $paymentMeta = null;
 
@@ -308,6 +325,7 @@ class Checkout extends Component
 
             // The same TrxID can only pay for one order.
             if (Transaction::where('meta->trx_id', $trxId)->exists()) {
+                OrderLog::payment('duplicate_trx', null, ['trx_id' => $trxId, 'email' => $this->customer_email, 'payment_method' => $validated['payment_method']]);
                 $this->addError('trx_id', __('This TrxID has already been used on another order.'));
 
                 return;
@@ -336,6 +354,7 @@ class Checkout extends Component
                 $validated['shipping_method_id'],
             );
         } catch (ValidationException $e) {
+            // Already written to the orders log by OrderPlacement.
             if (isset($e->errors()['coupon_code'])) {
                 $this->discount = 0;
                 $this->reprice();
@@ -344,6 +363,12 @@ class Checkout extends Component
             foreach ($e->errors() as $field => $messages) {
                 $this->addError($field, $messages[0] ?? '');
             }
+
+            return;
+        } catch (Throwable $e) {
+            // Logged with its cause by OrderPlacement. The shopper gets a message
+            // and a cart that is still full, not a white 500 page.
+            $this->addError('cart', __('Something went wrong while placing your order. Please try again, or contact us if it keeps happening.'));
 
             return;
         }
