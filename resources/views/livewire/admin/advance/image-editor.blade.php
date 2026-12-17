@@ -2,6 +2,7 @@
     <div wire:ignore x-data="imageEditor()" x-init="boot(@js($initial))"
         x-on:keydown.window.ctrl.z.prevent="undo()" x-on:keydown.window.ctrl.y.prevent="redo()"
         x-on:pointermove.window="move($event)" x-on:pointerup.window="up($event)"
+        x-bind:style="boxH ? 'height:' + boxH + 'px' : ''"
         class="relative flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white text-sm text-zinc-800 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
 
         <input type="file" x-ref="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" x-on:change="onFile($event)">
@@ -408,7 +409,7 @@
 
         {{-- ===== Stage ===== --}}
         <div class="flex min-h-0 flex-1">
-            <div x-ref="stage" class="relative h-[560px] min-w-0 flex-1 overflow-auto bg-zinc-100 dark:bg-zinc-950"
+            <div x-ref="stage" class="relative min-h-0 min-w-0 flex-1 overflow-auto bg-zinc-100 dark:bg-zinc-950"
                 x-on:dragover.prevent x-on:drop.prevent="onDrop($event)" x-on:pointerleave="cx = null">
                 <div class="flex min-h-full min-w-full p-6">
                     <div class="relative m-auto shrink-0 bg-[conic-gradient(#e4e4e7_25%,#fafafa_0_50%,#e4e4e7_0_75%,#fafafa_0)] bg-size-[16px_16px] shadow-md ring-1 ring-zinc-300 dark:ring-zinc-700"
@@ -480,7 +481,7 @@
 
                 return {
                     ready: false, error: '', name: 'edited-image', w: 0, h: 0, nw: 0, nh: 0, lock: true,
-                    vw: 0, vh: 0, scale: 1, zoom: 100, adj: defaults(), history: [], redoStack: [],
+                    boxH: 0, vw: 0, vh: 0, scale: 1, zoom: 100, adj: defaults(), history: [], redoStack: [],
                     fmt: 'image/png', quality: 90, saving: false,
                     fx: 0, fy: 0, floatDrag: null, toolPanel: false,
                     menu: null, panel: null, tool: 'brush', brush: 'round', shape: 'rect', shapeStyle: 'outline',
@@ -541,7 +542,7 @@
                     boot(initial = null) {
                         // One listener per page, even if the screen is mounted again.
                         if (window.__imageEditorOff) window.__imageEditorOff();
-                        const onResize = () => this.queue();
+                        const onResize = () => { this.fitBox(); this.queue(); };
                         const onPick = (ev) => this.onPicked(ev);
                         window.addEventListener('resize', onResize);
                         window.addEventListener('mediaPickerSelected', onPick);
@@ -549,9 +550,20 @@
                             window.removeEventListener('resize', onResize);
                             window.removeEventListener('mediaPickerSelected', onPick);
                         };
+                        this.fitBox();
                         this.newCanvas(true);
+                        // The new height lands a tick later; fit the canvas to it then.
+                        this.$nextTick(() => this.fit());
                         // Arrived from the Media Library's "Edit Image" button.
                         if (initial && initial.url) this.onPicked({ detail: { pickerId: 'image-editor', url: initial.url, title: initial.title } });
+                    },
+                    // Editor + the admin footer fill exactly one screen, so the page
+                    // never scrolls: height = viewport - distance from the top of the
+                    // page - footer - a small gap (never shorter than 30rem).
+                    fitBox() {
+                        const top = this.$el.getBoundingClientRect().top + window.scrollY;
+                        const footer = document.querySelector('body footer')?.offsetHeight ?? 0;
+                        this.boxH = Math.max(480, Math.floor(window.innerHeight - top - footer - 16));
                     },
                     togglePanel(p, force = false) {
                         this.cancelCrop();

@@ -38,7 +38,10 @@
         },
         weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        boxH: 0,
         init() {
+            this.fitBox();
+            window.addEventListener('resize', () => this.fitBox());
             this.year = this.today.getFullYear();
             this.month = this.today.getMonth();
             this.selected = this.key(this.today);
@@ -48,6 +51,15 @@
             this.timer = setInterval(() => { this.today = new Date(); this.check(); }, 30000);
         },
         destroy() { clearInterval(this.timer); },
+        // On wide screens the calendar + the admin footer fill exactly one screen, so
+        // the page itself never scrolls (rows share the height; a crowded day scrolls
+        // inside its cell). Narrow screens keep the natural, scrolling layout.
+        fitBox() {
+            if (window.innerWidth < 1024) { this.boxH = 0; return; }
+            const top = this.$refs.card.getBoundingClientRect().top + window.scrollY;
+            const footer = document.querySelector('body footer')?.offsetHeight ?? 0;
+            this.boxH = Math.max(560, Math.floor(window.innerHeight - top - footer - 16));
+        },
         key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
         // Reminders an older version kept in this browser move to the account once.
         importLegacy() {
@@ -181,7 +193,7 @@
         </template>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+    <div x-ref="card" :style="boxH ? 'height:' + boxH + 'px' : ''" class="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
         {{-- Header --}}
         <div class="flex flex-wrap items-center justify-between gap-4 bg-linear-to-r from-primary to-primary/75 px-5 py-4 text-white sm:px-6">
             <div class="flex items-center gap-3">
@@ -227,19 +239,19 @@
             </div>
         </div>
 
-        <div class="grid lg:grid-cols-[1fr_19rem]">
+        <div class="grid lg:min-h-0 lg:flex-1 lg:grid-cols-[1fr_19rem] lg:grid-rows-[minmax(0,1fr)]">
             {{-- Month grid --}}
-            <div>
+            <div class="flex min-h-0 flex-col">
                 <div class="grid grid-cols-7 border-b border-zinc-100 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-800/30">
                     <template x-for="(w, i) in weekdays" :key="w">
                         <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider" :class="i === 0 || i === 6 ? 'text-rose-400' : 'text-zinc-400'" x-text="w"></div>
                     </template>
                 </div>
 
-                <div class="grid grid-cols-7">
+                <div class="grid grid-cols-7 lg:min-h-0 lg:flex-1 lg:auto-rows-fr">
                     <template x-for="c in cells" :key="c.k">
                         <div role="button" tabindex="0" x-on:click="open(c.k)" x-on:keydown.enter="open(c.k)"
-                            class="group relative flex min-h-20 cursor-pointer flex-col gap-1 border-b border-r border-zinc-100 p-1.5 transition hover:bg-primary/5 focus:outline-none focus-visible:bg-primary/5 sm:min-h-28 sm:p-2 dark:border-zinc-800"
+                            class="group relative flex min-h-20 cursor-pointer flex-col gap-1 lg:min-h-0 lg:overflow-y-auto border-b border-r border-zinc-100 p-1.5 transition hover:bg-primary/5 focus:outline-none focus-visible:bg-primary/5 sm:min-h-28 sm:p-2 dark:border-zinc-800"
                             :class="c.other ? 'bg-zinc-50/50 dark:bg-zinc-900/60' : ''">
                             <div class="flex items-center">
                                 <button type="button" x-on:click.stop="openBadge(c.k)" x-on:keydown.enter.stop title="Add a badge"
@@ -266,7 +278,7 @@
             </div>
 
             {{-- Side panel --}}
-            <aside class="space-y-5 border-t border-zinc-100 bg-zinc-50/60 p-5 lg:border-l lg:border-t-0 dark:border-zinc-800 dark:bg-zinc-800/20">
+            <aside class="space-y-5 lg:min-h-0 lg:overflow-y-auto border-t border-zinc-100 bg-zinc-50/60 p-5 lg:border-l lg:border-t-0 dark:border-zinc-800 dark:bg-zinc-800/20">
                 {{-- Today --}}
                 <div class="flex items-center gap-4">
                     <div class="flex size-16 shrink-0 flex-col items-center justify-center rounded-[28%] bg-primary text-white shadow-md shadow-primary/30">

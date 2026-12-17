@@ -50,8 +50,13 @@
             }
         },
         syncHeight() {
-            const top = this.$el.getBoundingClientRect().top;
-            this.panelHeight = `calc(100dvh - ${top}px - 1rem)`;
+            // Distance from the top of the *page* (not the viewport, which moves
+            // as the page scrolls), minus the admin footer that sits under the
+            // panel, so panel + footer fill exactly one screen and the page itself
+            // never needs to scroll.
+            const top = this.$el.getBoundingClientRect().top + window.scrollY;
+            const footer = document.querySelector('body footer')?.offsetHeight ?? 0;
+            this.panelHeight = `max(24rem, calc(100dvh - ${top}px - ${footer}px - 1rem))`;
         },
         handleIncoming(event) {
             if (String(event.conversation_id) === String(this.activeId)) {
