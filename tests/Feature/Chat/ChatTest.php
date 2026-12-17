@@ -76,7 +76,7 @@ it('rejects sending an empty message', function () {
         ->test(ChatIndex::class, ['recipient' => $this->userB])
         ->set('messageBody', '')
         ->call('sendMessage')
-        ->assertHasErrors(['messageBody' => 'required']);
+        ->assertHasErrors(['messageBody' => 'required_without']);
 
     expect(ChatMessage::count())->toBe(0);
 });

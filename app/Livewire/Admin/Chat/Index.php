@@ -4,24 +4,37 @@ namespace App\Livewire\Admin\Chat;
 
 use App\Events\MessageSent;
 use App\Models\Conversation;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\ChatImage;
+use App\Support\ChatWelcome;
 use App\Support\EnvFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Index extends Component
 {
+    use WithFileUploads;
+
     #[Url]
     public ?int $conversationId = null;
 
     public string $userSearch = '';
 
     public string $messageBody = '';
+
+    /** Picture attached to the message being written (max 5 MB — see ChatImage). */
+    public $image = null;
+
+    /** Auto-reply sent after a visitor's first message (Setting `chat_welcome_message`). */
+    public string $welcomeMessage = '';
 
     /**
      * The Reverb (WebSocket broadcasting) credentials this chat's real-time
@@ -135,8 +148,9 @@ class Index extends Component
     public function sendMessage(): void
     {
         $this->validate([
-            'messageBody' => ['required', 'string', 'max:5000'],
-        ]);
+            'messageBody' => ['required_without:image', 'nullable', 'string', 'max:5000'],
+            'image' => ChatImage::rules(),
+        ], ChatImage::messages());
 
         $conversation = $this->activeConversation;
 
@@ -145,11 +159,12 @@ class Index extends Component
         $message = $conversation->messages()->create([
             'sender_id' => auth()->id(),
             'body' => trim($this->messageBody),
+            'image' => $this->image ? ChatImage::store($this->image) : null,
         ]);
 
         $conversation->update(['last_message_at' => $message->created_at]);
 
-        $this->messageBody = '';
+        $this->reset('messageBody', 'image');
 
         broadcast(new MessageSent($message));
     }
@@ -178,6 +193,50 @@ class Index extends Component
             ->where('sender_id', '!=', auth()->id())
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
+    }
+
+    /** Checked the moment a picture is chosen, so a too-big file is refused before it is ever sent. */
+    public function updatedImage(): void
+    {
+        try {
+            $this->validateOnly('image', ['image' => ChatImage::rules()], ChatImage::messages());
+        } catch (ValidationException $e) {
+            $this->reset('image');
+
+            throw $e;
+        }
+    }
+
+    public function removeImage(): void
+    {
+        $this->reset('image');
+        $this->resetErrorBag('image');
+    }
+
+    public function openWelcomeMessage(): void
+    {
+        abort_unless(Gate::allows('access-admin-system'), 403);
+
+        $this->resetErrorBag('welcomeMessage');
+        $this->welcomeMessage = (string) Setting::get(ChatWelcome::KEY, '');
+
+        $this->dispatch('open-modal', name: 'welcome-message');
+    }
+
+    public function saveWelcomeMessage(): void
+    {
+        abort_unless(Gate::allows('access-admin-system'), 403);
+
+        $this->validate(['welcomeMessage' => 'nullable|string|max:500']);
+
+        Setting::set(ChatWelcome::KEY, trim($this->welcomeMessage));
+
+        AdminActivity::log('updated', 'Chat welcome message updated');
+
+        $this->dispatch('close-modal', name: 'welcome-message');
+        $this->dispatch('notify', message: trim($this->welcomeMessage) === ''
+            ? 'Welcome message cleared — no automatic reply will be sent.'
+            : 'Welcome message saved.');
     }
 
     public function openReverbSettings(): void

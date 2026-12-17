@@ -161,6 +161,7 @@ class Index extends Component
     private const AUTO_SAVE_KEYS = [
         'chat_widget_enabled',
         'chat_widget_color',
+        'chat_welcome_message',
         'popup_enabled',
         'popup_image',
         'popup_title',
@@ -1438,6 +1439,7 @@ class Index extends Component
             'site_theme',
             'chat_widget_enabled',
             'chat_widget_color',
+            'chat_welcome_message',
             'site_tagline',
             'popup_enabled',
             'popup_image',

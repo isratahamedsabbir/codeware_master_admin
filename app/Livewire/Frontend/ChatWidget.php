@@ -8,13 +8,17 @@ use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ChatImage;
+use App\Support\ChatWelcome;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Throwable;
 
 /**
@@ -33,6 +37,8 @@ use Throwable;
  */
 class ChatWidget extends Component
 {
+    use WithFileUploads;
+
     public bool $isOpen = false;
 
     public string $step = 'form'; // form | otp | chat
@@ -44,6 +50,9 @@ class ChatWidget extends Component
     public string $otp = '';
 
     public string $messageBody = '';
+
+    /** Picture attached to the message being written (max 5 MB — see ChatImage). */
+    public $image = null;
 
     // Locked: these are set only by the server (verified OTP / resume token). As
     // plain public properties a visitor could $set() them from the browser to read
@@ -169,11 +178,30 @@ class ChatWidget extends Component
         $this->step = 'chat';
     }
 
+    /** Checked the moment a picture is chosen, so a too-big file is refused before it is sent. */
+    public function updatedImage(): void
+    {
+        try {
+            $this->validateOnly('image', ['image' => ChatImage::rules()], ChatImage::messages());
+        } catch (ValidationException $e) {
+            $this->reset('image');
+
+            throw $e;
+        }
+    }
+
+    public function removeImage(): void
+    {
+        $this->reset('image');
+        $this->resetErrorBag('image');
+    }
+
     public function sendMessage(): void
     {
         $this->validate([
-            'messageBody' => ['required', 'string', 'max:2000'],
-        ]);
+            'messageBody' => ['required_without:image', 'nullable', 'string', 'max:2000'],
+            'image' => ChatImage::rules(),
+        ], ChatImage::messages());
 
         $conversation = Conversation::find($this->conversationId);
         $guest = User::find($this->guestUserId);
@@ -185,13 +213,16 @@ class ChatWidget extends Component
         $message = $conversation->messages()->create([
             'sender_id' => $guest->id,
             'body' => trim($this->messageBody),
+            'image' => $this->image ? ChatImage::store($this->image) : null,
         ]);
 
         $conversation->update(['last_message_at' => $message->created_at]);
 
-        $this->messageBody = '';
+        $this->reset('messageBody', 'image');
 
         broadcast(new MessageSent($message));
+
+        ChatWelcome::replyTo($message);
     }
 
     /**

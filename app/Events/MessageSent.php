@@ -50,6 +50,7 @@ class MessageSent implements ShouldBroadcastNow
             'sender_id' => $this->message->sender_id,
             'sender_name' => $this->message->sender->name,
             'body' => $this->message->body,
+            'image_url' => $this->message->imageUrl(),
             'created_at' => $this->message->created_at->toIso8601String(),
         ];
     }

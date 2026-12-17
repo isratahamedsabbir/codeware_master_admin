@@ -26,6 +26,9 @@
     </section>
 @endif
 
+{{-- The advertisement banner row sits right after Best sellers, before New arrivals. --}}
+@include('theme-classic_ecommerce::partials._home-advertisement')
+
 @if ($newArrivals->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         <div x-data="{
@@ -64,3 +67,6 @@
         </div>
     </section>
 @endif
+
+{{-- Brands follow New arrivals, ahead of the featured categories' product rows. --}}
+@include('theme-classic_ecommerce::partials._home-brands')

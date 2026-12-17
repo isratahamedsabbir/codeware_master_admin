@@ -95,7 +95,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-2 mt-0.5">
                             <div class="text-xs text-zinc-500 truncate">
-                                {{ $conversation->latestMessage->body ?? __('No messages yet') }}
+                                {{ $conversation->latestMessage?->preview() ?: __('No messages yet') }}
                             </div>
                             @if ($conversation->unread_count > 0)
                                 <flux:badge size="sm" color="indigo">{{ $conversation->unread_count }}</flux:badge>
@@ -136,7 +136,12 @@
                     @php $isMine = $message->sender_id === auth()->id(); @endphp
                     <div wire:key="message-{{ $message->id }}" class="flex {{ $isMine ? 'justify-end' : 'justify-start' }}">
                         <div class="max-w-[85%] md:max-w-[70%] rounded-2xl px-3.5 py-2 text-sm {{ $isMine ? 'bg-secondary text-white rounded-br-sm' : 'bg-zinc-100 text-zinc-800 rounded-bl-sm' }}">
-                            <div class="whitespace-pre-wrap wrap-break-word">{{ $message->body }}</div>
+                            @if ($url = $message->imageUrl())
+                                <a href="{{ $url }}" target="_blank" rel="noopener"><img src="{{ $url }}" alt="" loading="lazy" class="mb-1 max-h-60 rounded-lg"></a>
+                            @endif
+                            @if ($message->body !== '')
+                                <div class="whitespace-pre-wrap wrap-break-word">{{ $message->body }}</div>
+                            @endif
                             <div class="text-[10px] mt-1 {{ $isMine ? 'text-white/70' : 'text-zinc-400' }}">
                                 {{ $message->created_at->toDisplay('g:i A') }}
                             </div>

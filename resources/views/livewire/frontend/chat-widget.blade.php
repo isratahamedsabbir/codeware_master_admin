@@ -94,26 +94,68 @@
 
             {{-- Step: chat --}}
             @if ($step === 'chat')
-                <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2.5" wire:poll.3s>
+                <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2 bg-zinc-50" wire:poll.3s
+                    x-data x-init="
+                        const down = () => $el.scrollTop = $el.scrollHeight;
+                        down();
+                        new MutationObserver(() => $nextTick(down)).observe($el, { childList: true });
+                    ">
                     @forelse ($this->messages as $message)
-                        <div class="flex {{ $message->sender_id === $guestUserId ? 'justify-end' : 'justify-start' }}">
-                            <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-sm {{ $message->sender_id === $guestUserId ? 'bg-primary text-white rounded-br-sm' : 'bg-zinc-100 text-zinc-800 rounded-bl-sm' }}">
-                                <div class="whitespace-pre-wrap break-words">{{ $message->body }}</div>
+                        @php $mine = $message->sender_id === $guestUserId; @endphp
+                        <div wire:key="cw-{{ $message->id }}" class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
+                            <div class="max-w-[80%] overflow-hidden rounded-2xl text-sm shadow-sm {{ $mine ? 'bg-primary text-white rounded-br-sm' : 'bg-white text-zinc-800 ring-1 ring-zinc-200 rounded-bl-sm' }}">
+                                @if ($url = $message->imageUrl())
+                                    <a href="{{ $url }}" target="_blank" rel="noopener" class="block">
+                                        <img src="{{ $url }}" alt="{{ __('Photo') }}" loading="lazy" decoding="async" class="block max-h-56 w-full object-cover">
+                                    </a>
+                                @endif
+                                @if ($message->body !== '')
+                                    <div class="whitespace-pre-wrap break-words px-3.5 py-2">{{ $message->body }}</div>
+                                @endif
                             </div>
                         </div>
                     @empty
                         <p class="text-xs text-zinc-400 text-center py-6">{{ __("Say hello — we'll reply shortly.") }}</p>
                     @endforelse
                 </div>
-                <form wire:submit="sendMessage" class="p-3 border-t border-zinc-100 flex items-end gap-2 shrink-0">
-                    <flux:textarea wire:model="messageBody" rows="1" placeholder="{{ __('Type a message...') }}" class="flex-1" />
-                    <button type="submit" wire:loading.attr="disabled" wire:target="sendMessage"
-                        class="shrink-0 rounded-lg bg-primary px-3.5 py-2.5 text-white hover:opacity-90 disabled:opacity-60">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="22" y1="2" x2="11" y2="13" />
-                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                        </svg>
-                    </button>
+                <form wire:submit="sendMessage" class="shrink-0 border-t border-zinc-100 bg-white px-3 pb-3 pt-2.5" x-data="{ sizeError: '' }">
+                    @if ($image)
+                        <div class="mb-2 inline-flex items-center gap-2 rounded-xl bg-zinc-100 p-1.5 pr-2">
+                            <img src="{{ $image->temporaryUrl() }}" alt="" class="size-12 rounded-lg object-cover">
+                            <button type="button" wire:click="removeImage" class="rounded-full p-1 text-zinc-500 hover:bg-zinc-200" aria-label="{{ __('Remove picture') }}">
+                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                            </button>
+                        </div>
+                    @endif
+                    <div wire:loading wire:target="image" class="mb-2 text-xs text-zinc-500">{{ __('Uploading picture…') }}</div>
+                    <div class="flex items-end gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-1.5 transition focus-within:border-primary focus-within:bg-white focus-within:shadow-sm">
+                        <label class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-zinc-500 transition hover:bg-zinc-200/70 hover:text-primary" title="{{ __('Attach a picture (max 5 MB)') }}">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
+                            <input type="file" wire:model="image" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden"
+                                x-on:change.capture="
+                                    sizeError = '';
+                                    if ($event.target.files[0] && $event.target.files[0].size > 5 * 1024 * 1024) {
+                                        sizeError = '{{ __('The image must not be larger than 5 MB.') }}';
+                                        $event.target.value = '';
+                                        $event.stopImmediatePropagation();
+                                    }
+                                ">
+                        </label>
+                        <textarea wire:model="messageBody" rows="1" placeholder="{{ __('Type a message...') }}"
+                            class="max-h-28 min-h-9 flex-1 resize-none border-0 bg-transparent px-1 py-2 text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-0"
+                            x-on:keydown.enter.prevent="if (!$event.shiftKey) { $wire.sendMessage(); }"
+                            x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 112) + 'px'"></textarea>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="sendMessage,image"
+                            class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm transition hover:opacity-90 active:scale-95 disabled:opacity-60" aria-label="{{ __('Send') }}">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13" />
+                                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p x-show="sizeError" x-cloak x-text="sizeError" class="mt-1.5 text-xs font-medium text-red-500"></p>
+                    @error('image') <p class="mt-1.5 text-xs font-medium text-red-500">{{ $message }}</p> @enderror
+                    @error('messageBody') <p class="mt-1.5 text-xs font-medium text-red-500">{{ $message }}</p> @enderror
                 </form>
             @endif
         </div>

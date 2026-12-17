@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('conversation_id')->constrained('conversations')->cascadeOnDelete();
             $table->foreignId('sender_id')->constrained('users')->cascadeOnDelete();
             $table->text('body');
+            $table->string('image')->nullable(); // path on the public disk; body may be '' for a picture-only message
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
 

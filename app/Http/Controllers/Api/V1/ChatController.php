@@ -8,6 +8,8 @@ use App\Mail\ChatOtpMail;
 use App\Models\ChatMessage;
 use App\Models\Conversation;
 use App\Models\User;
+use App\Support\ChatImage;
+use App\Support\ChatWelcome;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -128,17 +130,21 @@ class ChatController extends Controller
         [$conversation, $guest] = $this->resolveGuestConversation($request);
 
         $validated = $request->validate([
-            'body' => ['required', 'string', 'max:2000'],
-        ]);
+            'body' => ['required_without:image', 'nullable', 'string', 'max:2000'],
+            'image' => ChatImage::rules(),
+        ], ChatImage::messages());
 
         $message = $conversation->messages()->create([
             'sender_id' => $guest->id,
-            'body' => trim($validated['body']),
+            'body' => trim((string) ($validated['body'] ?? '')),
+            'image' => $request->file('image') ? ChatImage::store($request->file('image')) : null,
         ]);
 
         $conversation->update(['last_message_at' => $message->created_at]);
 
         broadcast(new MessageSent($message));
+
+        ChatWelcome::replyTo($message);
 
         return response()->json([
             'data' => $this->formatMessage($message->fresh()),
@@ -188,6 +194,7 @@ class ChatController extends Controller
             'conversation_id' => $message->conversation_id,
             'sender_id' => $message->sender_id,
             'body' => $message->body,
+            'image_url' => $message->imageUrl(),
             'created_at' => $message->created_at?->toIso8601String(),
             'created_at_display' => $message->created_at?->toDisplay(),
         ];

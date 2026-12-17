@@ -542,6 +542,13 @@
             {{-- Controls --}}
             <div class="space-y-5">
                 <flux:field>
+                    <flux:label>Welcome Message</flux:label>
+                    <flux:description>Sent automatically as the first reply when a visitor sends their first message. Leave blank for no automatic reply.</flux:description>
+                    <flux:textarea wire:model.live.blur="settings.chat_welcome_message" rows="3" maxlength="500"
+                        placeholder="Hi! Thanks for reaching out. A member of our team will reply shortly." />
+                </flux:field>
+
+                <flux:field>
                     <div class="flex items-center justify-between gap-2">
                         <flux:label>Widget Color</flux:label>
                         <span x-show="! color"
