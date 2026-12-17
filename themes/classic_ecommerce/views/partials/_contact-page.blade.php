@@ -52,7 +52,7 @@
 <style>[data-contact-page] .contact-form-submit { color: var(--color-sf-button-text); }</style>
 
 <div class="bg-page-bg" data-contact-page>
-    <div class="mx-auto max-w-7xl px-4 pb-10 pt-0 sm:px-6 lg:pb-10 lg:pt-0">
+    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6 lg:pt-0">
         @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('Contact Us'), 'crumbs' => [['label' => __('Home'), 'url' => url('/')], ['label' => __('Contact Us'), 'url' => null]]])
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
             {{-- Contact details --}}

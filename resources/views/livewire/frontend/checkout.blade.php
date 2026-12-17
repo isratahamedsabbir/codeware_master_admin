@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6 lg:pb-12">
+<main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     @if ($count === 0)
         <x-storefront.empty-state icon="bag"
             :title="__('Your cart is empty')"

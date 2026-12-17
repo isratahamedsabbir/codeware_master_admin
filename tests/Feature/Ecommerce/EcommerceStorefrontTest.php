@@ -136,8 +136,8 @@ it('lists only active products on the shop page', function () {
         ->assertDontSee('Hidden Product');
 });
 
-it('shows 12 products per page on the shop page', function () {
-    foreach (range(1, 13) as $number) {
+it('shows 24 products per page on the shop page', function () {
+    foreach (range(1, 25) as $number) {
         storefrontProduct("shop-page-product-{$number}", [
             'name' => ['en' => "Shop Page Product {$number}", 'bn' => ''],
             'sort_order' => $number,
@@ -147,12 +147,12 @@ it('shows 12 products per page on the shop page', function () {
     get('/shop')
         ->assertOk()
         ->assertSee('Shop Page Product 1')
-        ->assertSee('Shop Page Product 12')
-        ->assertDontSee('Shop Page Product 13');
+        ->assertSee('Shop Page Product 24')
+        ->assertDontSee('Shop Page Product 25');
 
     get('/shop?page=2')
         ->assertOk()
-        ->assertSee('Shop Page Product 13');
+        ->assertSee('Shop Page Product 25');
 });
 
 it('filters the shop by category', function () {

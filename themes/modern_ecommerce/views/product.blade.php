@@ -303,17 +303,26 @@
         <livewire:frontend.product-reviews :product-id="$product->id" :key="'product-reviews-'.$product->id" />
     @endif
 
-    @if ($product->faqs->where('is_active', true)->isNotEmpty())
-        <section class="mt-12 max-w-3xl">
-            <h2 class="mb-5 text-xl font-black uppercase tracking-tight text-[#1a1a1a]">{{ __('Frequently asked questions') }}</h2>
-            <div class="space-y-3">
-                @foreach ($product->faqs->where('is_active', true) as $faq)
-                    <details class="group rounded-2xl border border-gray-100 bg-white shadow-sm">
-                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-[#1a1a1a]">
-                            {{ $faq->question }}
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-gray-400 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" /></svg>
+    @php $productFaqs = $product->faqs->where('is_active', true)->values(); @endphp
+    @if ($productFaqs->isNotEmpty())
+        <section class="mt-14 grid gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)] lg:gap-12" aria-labelledby="product-faq-title">
+            <div class="lg:sticky lg:top-24 lg:self-start">
+                <h2 id="product-faq-title" class="text-xl font-black uppercase tracking-tight text-[#1a1a1a] md:text-2xl">{{ __('Frequently asked questions') }}</h2>
+                <span class="mt-3 block h-1 w-10 rounded-full bg-[var(--me-accent)]" aria-hidden="true"></span>
+                <p class="mt-4 max-w-sm text-sm leading-6 text-gray-500">{{ __('Find answers to common questions. Can’t find what you need?') }}
+                    <a href="{{ url('/contact-us') }}" class="font-bold text-[var(--me-accent)] underline underline-offset-2">{{ __('Contact us') }}</a>.
+                </p>
+            </div>
+            <div class="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                @foreach ($productFaqs as $faq)
+                    <details class="group" @if ($loop->first) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-bold text-[#1a1a1a] transition hover:bg-gray-50 group-open:text-[var(--me-accent)] sm:px-6 [&::-webkit-details-marker]:hidden">
+                            <span>{{ $faq->question }}</span>
+                            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition group-open:rotate-45 group-open:bg-[var(--me-accent)] group-open:text-white" aria-hidden="true">
+                                <svg class="size-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>
+                            </span>
                         </summary>
-                        <div class="px-5 pb-5 leading-relaxed text-gray-600">{{ $faq->answer }}</div>
+                        <div class="whitespace-pre-line px-5 pb-5 pr-14 text-sm leading-7 text-gray-600 sm:px-6 sm:pr-16">{{ $faq->answer }}</div>
                     </details>
                 @endforeach
             </div>
@@ -322,7 +331,7 @@
 
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))
-        <section id="{{ $section->name }}" class="mt-12 border-t border-gray-100 pt-10">
+        <section id="{{ $section->name }}" class="mt-12 pt-10">
             <h2 class="mb-6 text-xl font-black uppercase tracking-tight text-[#1a1a1a]" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" {!! \App\Support\SiteEditor::cmsList($section) !!}>
                 @foreach ($section->localizedCards() as $ci => $card)

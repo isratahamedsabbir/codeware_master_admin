@@ -17,7 +17,7 @@
 @endphp
 
 <main>
-    <div class="mx-auto max-w-7xl px-4 pb-6 pt-0 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
         @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('My favorites'), 'crumbs' => $crumbs])
         @if ($products->isEmpty())
             <div class="rounded-card border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">

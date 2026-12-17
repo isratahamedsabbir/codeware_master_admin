@@ -77,7 +77,7 @@ trait RendersCatalog
         [$priceMin, $priceMax] = $this->priceBounds();
 
         return $this->view('shop', [
-            'products' => $query->paginate(12)->withQueryString(),
+            'products' => $query->paginate(24)->withQueryString(),
             'categories' => $this->shopCategories(),
             'brands' => $this->shopBrands(),
             'tags' => $this->shopTags(),

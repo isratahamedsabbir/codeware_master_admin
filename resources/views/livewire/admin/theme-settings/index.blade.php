@@ -285,13 +285,17 @@
                              looking like a static screenshot. No tick on the picked
                              card: the glow / ring and the Live / Selected badge
                              already say it. --}}
-                        @unless ($selected)
-                            <span class="pointer-events-none absolute inset-0 flex items-center justify-center bg-zinc-900/0 transition group-hover:bg-zinc-900/25">
-                                <span class="translate-y-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-zinc-800 opacity-0 shadow transition group-hover:translate-y-0 group-hover:opacity-100">
+                        @if ($slug !== $activeTheme)
+                            <button type="button"
+                                x-on:click.prevent.stop="$wire.saveTheme('{{ $slug }}')"
+                                wire:loading.attr="disabled" wire:target="saveTheme"
+                                aria-label="Select {{ $label }} as the live theme"
+                                class="absolute inset-0 flex cursor-pointer items-center justify-center bg-zinc-900/0 transition focus-visible:bg-zinc-900/25 group-hover:bg-zinc-900/25">
+                                <span class="translate-y-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-zinc-800 opacity-0 shadow transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:opacity-100">
                                     Select this theme
                                 </span>
-                            </span>
-                        @endunless
+                            </button>
+                        @endif
                     </div>
 
                     {{-- Footer. mt-auto pins it to the bottom of the card, so the
@@ -341,16 +345,6 @@
                                 @endif
                             </p>
                         </div>
-                        {{-- On every card: Save makes that card's theme live (disabled on
-                             the one already live). Settings is in the three-dot menu. The
-                             card is a <label> around the radio, so the click must not bubble. --}}
-                        <flux:button variant="primary" size="xs" icon="check"
-                            x-on:click.prevent.stop="$wire.saveTheme('{{ $slug }}')"
-                            :disabled="$slug === $activeTheme"
-                            wire:loading.attr="disabled" wire:target="saveTheme"
-                            class="shrink-0">
-                            Save
-                        </flux:button>
                         @if (! $themeCards[$slug]['hasRoutes'])
                             {{-- On the card as well as in the panel below, because
                                  the radio right next to it is what picks the

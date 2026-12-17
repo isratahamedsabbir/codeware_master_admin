@@ -247,14 +247,14 @@ class DemoContentSeeder extends Seeder
     {
         $excerpts = [
             'en' => [
-                'A premium-quality everyday pick, built to last and ready to use.',
-                'Thoughtfully designed for comfort, durability and real value — right out of the box.',
-                'Dependable, versatile and easy to use — a great addition to your daily routine.',
+                "A premium-quality everyday pick, built to last and ready to use the moment it arrives. Every detail has been tested for comfort and reliability, so you can count on it day after day.\nBacked by our after-sales support, it is an easy choice for first-time buyers and returning customers alike.",
+                "Thoughtfully designed for comfort, durability and real value — right out of the box. Quality materials and a clean finish keep it looking good and working well for years.\nSimple to set up, easy to look after, and covered by our hassle-free return policy if it is not quite what you expected.",
+                "Dependable, versatile and easy to use, this is a great addition to your daily routine. It does the essentials beautifully and stays out of your way when you do not need it.\nPair it with the rest of the range, or use it on its own — either way you get honest quality at a fair price.",
             ],
             'bn' => [
-                'দৈনন্দিন ব্যবহারের জন্য একটি প্রিমিয়াম মানের পণ্য — ব্যবহারের জন্য তৈরি।',
-                'আরাম, স্থায়িত্ব এবং প্রকৃত মূল্যকে প্রাধান্য দিয়ে সাবধানে ডিজাইন করা হয়েছে।',
-                'নির্ভরযোগ্য, বহুমুখী ও ব্যবহারে সহজ — আপনার দৈনন্দিন জীবনের জন্য দারুণ সংযোজন।',
+                "দৈনন্দিন ব্যবহারের জন্য একটি প্রিমিয়াম মানের পণ্য — হাতে পাওয়ার সঙ্গে সঙ্গেই ব্যবহারের উপযোগী। আরাম ও নির্ভরযোগ্যতার দিক থেকে প্রতিটি খুঁটিনাটি যাচাই করা, তাই দিনের পর দিন নিশ্চিন্তে ভরসা করতে পারবেন।\nআমাদের বিক্রয়োত্তর সেবায় সমর্থিত, নতুন ও পুরোনো সব ক্রেতার জন্যই এটি সহজ একটি পছন্দ।",
+                "আরাম, স্থায়িত্ব এবং প্রকৃত মূল্যকে প্রাধান্য দিয়ে সাবধানে ডিজাইন করা — প্যাকেট খোলার পর থেকেই। মানসম্মত উপকরণ ও পরিচ্ছন্ন ফিনিশ বছরের পর বছর এটিকে সুন্দর ও কার্যকর রাখে।\nসেটআপ সহজ, যত্ন নেওয়াও সহজ, আর প্রত্যাশামতো না হলে আমাদের ঝামেলাহীন রিটার্ন নীতির আওতায় ফেরত দেওয়া যাবে।",
+                "নির্ভরযোগ্য, বহুমুখী ও ব্যবহারে সহজ — আপনার দৈনন্দিন জীবনের জন্য দারুণ সংযোজন। প্রয়োজনীয় কাজগুলো এটি সুন্দরভাবে করে দেয়, আর দরকার না থাকলে পথে বাধা হয় না।\nসিরিজের অন্য পণ্যের সঙ্গে ব্যবহার করুন কিংবা আলাদাভাবেই — যেভাবেই হোক, ন্যায্য দামে পাবেন সৎ মান।",
             ],
         ];
 

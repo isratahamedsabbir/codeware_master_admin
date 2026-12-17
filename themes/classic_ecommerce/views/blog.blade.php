@@ -17,7 +17,7 @@
     ];
 @endphp
 
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6">
+<main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('Blog'), 'crumbs' => $crumbs])
 
     @if ($categories->isNotEmpty())
@@ -99,9 +99,11 @@
                 </article>
             @endforeach
         </div>
-        <div class="mt-10">
-            {{ $posts->links() }}
-        </div>
+        @if ($posts->hasPages())
+            <div class="mt-10">
+                {{ $posts->links() }}
+            </div>
+        @endif
     @else
         <div class="flex flex-col items-center justify-center rounded-card border border-dashed border-zinc-200 py-24 text-center">
             <h2 class="text-lg font-semibold text-sf-heading">{{ __('No posts published yet') }}</h2>

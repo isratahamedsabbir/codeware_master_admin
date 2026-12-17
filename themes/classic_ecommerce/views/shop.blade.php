@@ -63,7 +63,7 @@
         : 'border-zinc-300 group-hover/row:border-zinc-400');
 @endphp
 
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6">
+<main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('Shop'), 'crumbs' => [['label' => __('Home'), 'url' => url('/')], ['label' => __('Shop'), 'url' => null]]])
 
     <div class="grid gap-6 lg:grid-cols-[17.5rem_1fr]" x-data="{ filtersOpen: false }">

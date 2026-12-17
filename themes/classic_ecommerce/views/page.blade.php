@@ -41,7 +41,7 @@
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))
 
-        <section id="{{ $section->name }}" class="pb-8 pt-0 lg:pb-10">
+        <section id="{{ $section->name }}" class="pb-8 pt-0 last-of-type:pb-0 lg:pb-10 lg:last-of-type:pb-0">
             <div class="mx-auto max-w-7xl px-4 sm:px-6">
                 @if ($page->slug === 'faq')
                     <div class="grid gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)] lg:gap-12">

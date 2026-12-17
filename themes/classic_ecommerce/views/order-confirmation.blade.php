@@ -48,7 +48,7 @@
     ];
 @endphp
 
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6 lg:pb-12">
+<main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     @include('theme-classic_ecommerce::partials._page-banner', [
         'title' => __('Order confirmation'),
         'tag' => 'p',

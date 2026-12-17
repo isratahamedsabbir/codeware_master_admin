@@ -25,7 +25,7 @@
     ])
 </div>
 
-<main class="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:px-6">
+<main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     <article>
         <h1 class="text-3xl font-extrabold tracking-tight text-sf-heading sm:text-4xl">{{ $post->title }}</h1>
         @if ($post->category?->page && $post->category->status === 'active')
@@ -96,7 +96,7 @@
     @foreach ($sections as $section)
         @continue(blank($section->localizedCards()))
 
-        <section id="{{ $section->name }}" class="border-t border-zinc-100 py-12">
+        <section id="{{ $section->name }}" class="border-t border-zinc-100 pb-0 pt-12">
             <h2 class="mb-6 text-2xl font-bold text-sf-heading" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" {!! \App\Support\SiteEditor::cmsList($section) !!}>
                 @foreach ($section->localizedCards() as $ci => $card)
@@ -126,7 +126,7 @@
     @endif
 
     @if ($related->isNotEmpty())
-        <section class="border-t border-zinc-100 py-12">
+        <section class="border-t border-zinc-100 pb-0 pt-12">
             <h2 class="mb-6 text-2xl font-bold text-sf-heading">{{ __('Related posts') }}</h2>
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($related as $relatedPost)
