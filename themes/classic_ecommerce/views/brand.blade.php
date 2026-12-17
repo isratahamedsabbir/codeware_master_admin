@@ -34,9 +34,11 @@
                     @include('theme-classic_ecommerce::partials._product-card', ['product' => $product])
                 @endforeach
             </div>
-            <div class="mt-10">
-                {{ $products->links() }}
-            </div>
+            @if ($products->hasPages())
+                <div class="mt-10">
+                    {{ $products->links() }}
+                </div>
+            @endif
         @else
             <div class="flex flex-col items-center justify-center rounded-card border border-dashed border-zinc-200 py-24 text-center">
                 <h2 class="text-lg font-semibold text-sf-heading">{{ __('No products from this brand yet') }}</h2>

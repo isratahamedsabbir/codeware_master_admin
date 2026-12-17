@@ -40,9 +40,11 @@
                 @endforeach
             </div>
 
-            <div class="mt-8">
-                {{ $products->links() }}
-            </div>
+            @if ($products->hasPages())
+                <div class="mt-8">
+                    {{ $products->links() }}
+                </div>
+            @endif
         @endif
     </div>
 </main>

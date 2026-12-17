@@ -423,9 +423,11 @@
                     @endforeach
                 </div>
 
-                <div class="mt-10">
-                    {{ $products->links() }}
-                </div>
+                @if ($products->hasPages())
+                    <div class="mt-10">
+                        {{ $products->links() }}
+                    </div>
+                @endif
             @else
                 <div class="flex flex-col items-center justify-center rounded-card border border-dashed border-zinc-300 bg-white py-20 text-center shadow-sm">
                     <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
