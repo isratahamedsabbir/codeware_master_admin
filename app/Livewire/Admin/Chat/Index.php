@@ -154,6 +154,18 @@ class Index extends Component
         broadcast(new MessageSent($message));
     }
 
+    /**
+     * Polling fallback for the live Echo subscription: if the browser can't hold
+     * the Reverb websocket (e.g. ws:// blocked from the https admin page), the
+     * panel still picks up new messages on every tick.
+     */
+    public function pollMessages(): void
+    {
+        if ($this->conversationId) {
+            $this->markConversationRead((int) $this->conversationId);
+        }
+    }
+
     public function markConversationRead(int $conversationId): void
     {
         $conversation = Conversation::find($conversationId);

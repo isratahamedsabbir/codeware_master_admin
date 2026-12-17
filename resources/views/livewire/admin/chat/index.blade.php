@@ -12,6 +12,7 @@
 
     <div
         class="flex-1 min-h-0 flex flex-col md:flex-row gap-4"
+        wire:poll.10s="pollMessages"
         x-data="{
         authId: {{ auth()->id() }},
         activeId: @entangle('conversationId'),
