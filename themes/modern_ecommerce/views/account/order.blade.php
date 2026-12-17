@@ -84,8 +84,12 @@
                                     <p class="mt-1 inline-flex rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ \App\Support\Cart::optionsLabel($item->variations) }}</p>
                                 @endif
                                 <p class="mt-1 text-xs text-gray-400">{{ format_money($item->unit_price) }} &times; {{ $item->quantity }}</p>
-                                @if ($item->product?->hasDigitalFile() && $order->status !== 'cancelled' && ! in_array($order->payment_status, ['failed', 'refunded'], true))
+                                @if ($item->product?->hasDigitalFile() && $order->status !== 'cancelled')
+                                    @if ($order->payment_status === 'paid')
                                     @include('theme-modern_ecommerce::account.partials._product-files', ['product' => $item->product])
+                                    @else
+                                        <p class="mt-2 text-xs font-medium text-amber-600">{{ __('Your files unlock as soon as your payment is confirmed.') }}</p>
+                                    @endif
                                 @endif
                             </div>
                             <span class="shrink-0 text-sm font-extrabold tabular-nums text-[#1a1a1a]">{{ format_money($item->line_total) }}</span>

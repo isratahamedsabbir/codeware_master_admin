@@ -161,6 +161,34 @@
         </x-admin-section-card>
     @endif
 
+    {{-- Manual payment: the customer sends money to this number and enters the TrxID at checkout. --}}
+    @foreach ($gateways as $code => $gateway)
+        @continue(! \App\Support\PaymentMethods::isManual($code))
+        <x-admin-section-card icon="device-phone-mobile" :title="$gateway['name']" icon-color="bg-amber-500/10 text-amber-600" wire:key="manual-{{ $code }}">
+            <x-slot:actions>
+                <flux:switch wire:model="gateways.{{ $code }}.is_enabled" aria-label="Enable" />
+            </x-slot:actions>
+
+            <p class="text-xs text-zinc-500">Manual payment — customers send money to your number and enter their TrxID at checkout. You approve or reject it on the order.</p>
+            <flux:field>
+                <flux:label>Display name</flux:label>
+                <flux:input wire:model="gateways.{{ $code }}.name" />
+            </flux:field>
+            <flux:field>
+                <flux:label>Your receiving number</flux:label>
+                <flux:input wire:model="gateways.{{ $code }}.credentials.account_number" placeholder="01XXXXXXXXX" />
+            </flux:field>
+            <flux:field>
+                <flux:label>Account type</flux:label>
+                <flux:input wire:model="gateways.{{ $code }}.credentials.account_type" placeholder="Personal / Agent / Merchant" />
+            </flux:field>
+            <flux:field>
+                <flux:label>Instructions shown at checkout</flux:label>
+                <flux:textarea rows="2" wire:model="gateways.{{ $code }}.credentials.instructions" />
+            </flux:field>
+        </x-admin-section-card>
+    @endforeach
+
     </div>
 
     <div>

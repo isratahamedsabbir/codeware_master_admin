@@ -4,6 +4,7 @@ namespace App\Livewire\Frontend;
 
 use App\Models\Setting;
 use App\Models\ShippingMethod;
+use App\Models\Transaction;
 use App\Services\OrderPlacement;
 use App\Support\Cart;
 use App\Support\PaymentMethods;
@@ -55,6 +56,11 @@ class Checkout extends Component
     public string $shipping_address = '';
 
     public string $payment_method = 'cod';
+
+    /** Manual payment (bKash/Nagad/Rocket send-money): the number it was sent from and its TrxID. */
+    public string $payer_number = '';
+
+    public string $trx_id = '';
 
     public ?int $shipping_method_id = null;
 
@@ -288,6 +294,28 @@ class Checkout extends Component
             'coupon_code' => 'nullable|string|max:50',
         ]);
 
+        $paymentMeta = null;
+
+        if (PaymentMethods::isManual($validated['payment_method'])) {
+            $manual = $this->validate([
+                'payer_number' => 'required|string|max:30',
+                'trx_id' => ['required', 'string', 'min:6', 'max:40', 'regex:/^[A-Za-z0-9]+$/'],
+            ], [
+                'trx_id.regex' => __('The TrxID may only contain letters and numbers.'),
+            ]);
+
+            $trxId = strtoupper($manual['trx_id']);
+
+            // The same TrxID can only pay for one order.
+            if (Transaction::where('meta->trx_id', $trxId)->exists()) {
+                $this->addError('trx_id', __('This TrxID has already been used on another order.'));
+
+                return;
+            }
+
+            $paymentMeta = ['trx_id' => $trxId, 'payer_number' => $manual['payer_number']];
+        }
+
         try {
             $order = app(OrderPlacement::class)->placeProducts(
                 $lines->map(fn (array $line) => [
@@ -301,6 +329,7 @@ class Checkout extends Component
                     'customer_phone' => $validated['customer_phone'],
                     'shipping_address' => $validated['shipping_address'],
                     'payment_method' => $validated['payment_method'],
+                    'payment_meta' => $paymentMeta,
                     'notes' => $validated['notes'] !== '' ? $validated['notes'] : null,
                 ],
                 $validated['coupon_code'] !== '' ? $validated['coupon_code'] : null,
@@ -319,8 +348,11 @@ class Checkout extends Component
             return;
         }
 
+        // No `cart-updated` event here: this very component listens for it and would
+        // re-render the empty-cart state for a moment before the redirect below lands.
+        // The confirmation page is a full page load, so the header badge picks up
+        // the emptied cart on its own.
         Cart::clear();
-        $this->dispatch('cart-updated');
         session()->flash('placed_order', $order->order_number);
         // One-shot flag for the confirmation page's GA4 purchase event, so a
         // reload of the receipt cannot fire it a second time.

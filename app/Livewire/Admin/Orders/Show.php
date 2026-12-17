@@ -91,6 +91,36 @@ class Show extends Component
         $this->dispatch('notify', message: 'Order updated successfully');
     }
 
+    /** Manual payment: the TrxID matched the wallet — mark the transaction and the order paid. */
+    public function approveTransaction(int $transactionId): void
+    {
+        $order = Order::findOrFail($this->orderId);
+        $transaction = $order->transactions()->whereKey($transactionId)->where('status', 'pending')->firstOrFail();
+
+        $transaction->update(['status' => 'success', 'paid_at' => now()]);
+        $order->update(['payment_status' => 'paid']);
+        $this->paymentStatus = 'paid';
+
+        AdminActivity::log('updated', "Order #{$order->order_number}: payment approved");
+
+        $this->dispatch('notify', message: 'Payment approved');
+    }
+
+    /** Manual payment: the TrxID was wrong or never arrived. */
+    public function rejectTransaction(int $transactionId): void
+    {
+        $order = Order::findOrFail($this->orderId);
+        $transaction = $order->transactions()->whereKey($transactionId)->where('status', 'pending')->firstOrFail();
+
+        $transaction->update(['status' => 'failed']);
+        $order->update(['payment_status' => 'failed']);
+        $this->paymentStatus = 'failed';
+
+        AdminActivity::log('updated', "Order #{$order->order_number}: payment rejected");
+
+        $this->dispatch('notify', message: 'Payment rejected');
+    }
+
     public function render()
     {
         $order = Order::with(['items.product', 'transactions', 'deliveryBoy', 'referrer'])->findOrFail($this->orderId);

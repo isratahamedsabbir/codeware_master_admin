@@ -30,6 +30,7 @@ class Index extends Component
     {
         foreach ($this->gateways as $code => $gateway) {
             PaymentGateway::where('code', $code)->update([
+                'name' => $gateway['name'],
                 'is_enabled' => (bool) $gateway['is_enabled'],
                 'mode' => $gateway['mode'],
                 'credentials' => $gateway['credentials'],

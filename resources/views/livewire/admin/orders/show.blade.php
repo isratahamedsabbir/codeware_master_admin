@@ -166,20 +166,33 @@
                             <th class="px-6 py-2.5 text-right text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Amount</th>
                             <th class="px-6 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Status</th>
                             <th class="px-6 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Paid At</th>
+                            <th class="px-6 py-2.5"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($order->transactions as $transaction)
                             <tr>
-                                <td class="px-6 py-3 font-mono text-xs text-zinc-700">{{ $transaction->reference }}</td>
+                                <td class="px-6 py-3 font-mono text-xs text-zinc-700">
+                                    {{ $transaction->reference }}
+                                    @if (! empty($transaction->meta['trx_id']))
+                                        <span class="mt-1 block text-zinc-900">TrxID: <strong>{{ $transaction->meta['trx_id'] }}</strong></span>
+                                        <span class="block text-zinc-500">From: {{ $transaction->meta['payer_number'] ?? '—' }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-3 text-sm text-zinc-600">{{ \App\Support\PaymentMethods::label($transaction->payment_method) }}</td>
                                 <td class="px-6 py-3 text-sm text-zinc-900 text-right">{{ number_format((float) $transaction->amount, 2) }}</td>
                                 <td class="px-6 py-3 text-sm text-zinc-600">{{ ucfirst($transaction->status) }}</td>
                                 <td class="px-6 py-3 text-xs text-zinc-500">{{ $transaction->paid_at?->toDisplay() ?? '—' }}</td>
+                                <td class="px-6 py-3 text-right whitespace-nowrap">
+                                    @if (\App\Support\PaymentMethods::isManual($transaction->payment_method) && $transaction->status === 'pending')
+                                        <flux:button size="xs" variant="primary" wire:click="approveTransaction({{ $transaction->id }})" wire:confirm="Mark this payment as received?">Approve</flux:button>
+                                        <flux:button size="xs" variant="danger" wire:click="rejectTransaction({{ $transaction->id }})" wire:confirm="Reject this payment?">Reject</flux:button>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-8 text-center text-sm text-zinc-500">No transactions yet.</td>
+                                <td colspan="6" class="px-6 py-8 text-center text-sm text-zinc-500">No transactions yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

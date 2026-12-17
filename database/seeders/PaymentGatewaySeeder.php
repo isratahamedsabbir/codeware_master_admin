@@ -91,6 +91,24 @@ class PaymentGatewaySeeder extends Seeder
             );
         }
 
+        // Manual (send-money + TrxID) methods. Created once and never overwritten,
+        // so the number an admin types in Payment Gateways survives a re-seed.
+        $manual = [
+            ['manual_bkash', 'bKash (Send Money)', true, 'Send the total to our bKash Personal number, then enter your number and the TrxID below.'],
+            ['manual_nagad', 'Nagad (Send Money)', true, 'Send the total to our Nagad Personal number, then enter your number and the TrxID below.'],
+            ['manual_rocket', 'Rocket (Send Money)', false, 'Send the total to our Rocket number, then enter your number and the TrxID below.'],
+        ];
+
+        foreach ($manual as $i => [$code, $name, $enabled, $instructions]) {
+            PaymentGateway::firstOrCreate(['code' => $code], [
+                'name' => $name,
+                'is_enabled' => $enabled,
+                'mode' => null,
+                'credentials' => ['account_number' => '01XXXXXXXXX', 'account_type' => 'Personal', 'instructions' => $instructions],
+                'sort_order' => 100 + $i,
+            ]);
+        }
+
         Setting::where('group', 'payments')->delete();
     }
 }

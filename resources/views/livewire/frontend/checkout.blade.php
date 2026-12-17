@@ -74,7 +74,7 @@
                         @endif
                         <div class="grid gap-2.5 sm:grid-cols-2">
                             @foreach ($paymentMethods as $code => $label)
-                                <x-storefront.choice-card name="payment_method" :value="$code" :icon="\App\Support\PaymentMethods::icon($code)">
+                                <x-storefront.choice-card name="payment_method" live :value="$code" :icon="\App\Support\PaymentMethods::icon($code)">
                                     <span class="block truncate">{{ $label }}</span>
                                     @if ($code === \App\Support\PaymentMethods::COD)
                                         <span class="block text-xs font-medium text-zinc-500">{{ __('Pay when your order is delivered.') }}</span>
@@ -83,12 +83,14 @@
                             @endforeach
                         </div>
                         @error('payment_method') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+
                     </div>
                 </x-storefront.card>
             </form>
 
             {{-- Order summary + Place order (submits the form above via form="checkout-form") --}}
-            <x-storefront.card as="aside" :title="__('Order summary')" class="h-fit lg:order-2 lg:sticky lg:top-24">
+            <div class="h-fit space-y-4 lg:order-2 lg:sticky lg:top-24">
+            <x-storefront.card as="aside" :title="__('Order summary')">
                 <x-slot:actions>
                     <x-storefront.count-badge :count="$count" />
                     <a href="{{ route('cart') }}" class="text-xs font-semibold text-zinc-500 underline-offset-4 transition hover:text-brand hover:underline">{{ __('Edit cart') }}</a>
@@ -142,12 +144,43 @@
                     <x-storefront.total-row>{{ format_money($total) }}</x-storefront.total-row>
                 </dl>
 
-                <div class="px-5 pb-5">
-                    <x-storefront.button form="checkout-form" icon="bag" loading="placeOrder" :loading-text="__('Placing order...')">
-                        {{ __('Place order') }}
-                    </x-storefront.button>
-                </div>
+
             </x-storefront.card>
+
+            @if (\App\Support\PaymentMethods::isManual($payment_method))
+                @php $account = \App\Support\PaymentMethods::manualAccount($payment_method); @endphp
+                {{-- Send Money details: a card of its own, outside the order summary. --}}
+                <x-storefront.card :title="__('Send money')" wire:key="manual-payment-{{ $payment_method }}">
+                    <div class="space-y-3 px-5 py-4">
+                        <div class="text-sm text-zinc-700">
+                            <p class="font-semibold text-sf-heading">{{ __('Send :amount to this number', ['amount' => format_money($total)]) }}</p>
+                            <p class="mt-1 text-xl font-bold tracking-wide text-brand">{{ $account['number'] }}</p>
+                            @if ($account['type'] !== '')
+                                <p class="text-xs text-zinc-500">{{ $account['type'] }}</p>
+                            @endif
+                            @if ($account['instructions'] !== '')
+                                <p class="mt-2 text-xs text-zinc-600">{{ $account['instructions'] }}</p>
+                            @endif
+                        </div>
+                        <x-storefront.input name="payer_number" :label="__('Number you sent from')" icon="phone" placeholder="01XXXXXXXXX" />
+                        <x-storefront.input name="trx_id" :label="__('Transaction ID (TrxID)')" icon="document" placeholder="8N7A6D5EE7M" />
+                        <p class="text-xs text-zinc-500">{{ __('We will confirm your payment by checking the TrxID. Your order stays pending until then.') }}</p>
+                    </div>
+                </x-storefront.card>
+            @endif
+
+            {{-- Place order: a pill of its own below the summary card, like "Continue shopping". --}}
+            <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="placeOrder"
+                class="flex w-full items-center justify-center gap-2 rounded-card bg-sf-button px-6 py-4 text-sm font-bold text-sf-button-text shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+                <svg wire:loading wire:target="placeOrder" class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"></path>
+                </svg>
+                <span wire:loading.remove wire:target="placeOrder" class="contents"><x-storefront.icon name="bag" class="h-5 w-5" /></span>
+                <span wire:loading.remove wire:target="placeOrder">{{ __('Place order') }}</span>
+                <span wire:loading wire:target="placeOrder">{{ __('Placing order...') }}</span>
+            </button>
+            </div>
         </div>
     @endif
 </main>

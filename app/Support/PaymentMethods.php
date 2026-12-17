@@ -19,6 +19,31 @@ class PaymentMethods
     public const COD = 'cod';
 
     /**
+     * Manual payment: the customer sends money to the shop's own bKash / Nagad /
+     * Rocket (…) number and types the sender number and the TrxID at checkout.
+     * An admin checks the TrxID against the wallet and approves or rejects it
+     * on the order. Gateway codes of this kind are prefixed `manual_`.
+     */
+    public const MANUAL_PREFIX = 'manual_';
+
+    public static function isManual(?string $method): bool
+    {
+        return $method !== null && str_starts_with($method, self::MANUAL_PREFIX);
+    }
+
+    /** The shop's receiving account for a manual method: number, type, instructions. */
+    public static function manualAccount(string $method): array
+    {
+        $gateway = PaymentGateway::where('code', $method)->first();
+
+        return [
+            'number' => (string) $gateway?->credential('account_number', ''),
+            'type' => (string) $gateway?->credential('account_type', ''),
+            'instructions' => (string) $gateway?->credential('instructions', ''),
+        ];
+    }
+
+    /**
      * @return array<string, string> method key => label
      */
     public static function available(): array
@@ -66,9 +91,10 @@ class PaymentMethods
      */
     public static function icon(string $method): string
     {
-        return match (strtolower($method)) {
+        return match (str_replace(self::MANUAL_PREFIX, '', strtolower($method))) {
             self::COD => 'banknotes',
             'bkash', 'nagad', 'rocket', 'applepay' => 'smartphone',
+            'bank' => 'banknotes',
             'paypal' => 'wallet',
             default => 'credit-card',
         };

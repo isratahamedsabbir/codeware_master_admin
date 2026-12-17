@@ -46,6 +46,7 @@ class OrderPlacement
      *     shipping_address?: ?string,
      *     payment_method: string,
      *     notes?: ?string,
+     *     payment_meta?: ?array{trx_id: string, payer_number: string},
      * }  $customer
      */
     public function placeProducts(array $items, array $customer, ?string $couponCode = null, ?int $shippingMethodId = null, bool $onBehalfOfCustomer = false): Order
@@ -170,6 +171,8 @@ class OrderPlacement
                 'payment_method' => $customer['payment_method'],
                 'amount' => $total,
                 'currency' => $currency,
+                // A manual payment keeps the customer's TrxID + sender number for the admin to verify.
+                'meta' => PaymentMethods::isManual($customer['payment_method']) ? ($customer['payment_meta'] ?? null) : null,
             ]);
 
             return $order;
@@ -179,7 +182,10 @@ class OrderPlacement
         // account this order created has to be claimable, and a mail saying so
         // is the customer's only route back to the order history.
         if ($buyer['created'] && $buyer['email'] !== null) {
-            $this->sendAccountClaimEmail($buyer['email']);
+            // Sent after the response goes out: the SMTP round-trip can take seconds,
+            // and the shopper should not wait on it to see their confirmation page.
+            $email = $buyer['email'];
+            defer(fn () => $this->sendAccountClaimEmail($email));
         }
 
         // The link has done its job. A second order placed in the same session

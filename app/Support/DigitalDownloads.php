@@ -8,10 +8,11 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Who may download a digital product's file: anyone with a (non-cancelled,
- * non-refunded) order for it on their account. Buying once is enough — the
- * product stays on the buyer's profile and can be downloaded any time, with
- * no limit, as long as the order is not cancelled or refunded.
+ * Who may open a digital product's files: anyone with a *paid*, non-cancelled
+ * order for it on their account. An order awaiting payment verification (a manual
+ * bKash/Nagad TrxID not yet approved), a failed or a refunded one does not count.
+ * Once paid, the product stays on the buyer's profile and can be opened or
+ * downloaded any time, with no limit.
  */
 class DigitalDownloads
 {
@@ -37,7 +38,7 @@ class DigitalDownloads
     {
         $orders = Order::forCustomer($user)
             ->where('status', '!=', 'cancelled')
-            ->whereNotIn('payment_status', ['failed', 'refunded'])
+            ->where('payment_status', 'paid')
             ->whereHas('items.product', fn ($q) => $q->where('product_type', 'digital')->whereHas('files'))
             ->with(['items.product.files'])
             ->latest()

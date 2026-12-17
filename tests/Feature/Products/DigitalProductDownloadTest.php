@@ -69,9 +69,11 @@ it('refuses a file that belongs to a different product', function () {
     $this->get(route('downloads.file', [$other->id, $secret->id]))->assertNotFound();
 });
 
-it('refuses a cancelled or refunded order', function () {
+it('refuses a cancelled, refunded, failed or still-unpaid order', function () {
     digitalOrderFor($this->buyer, $this->product, ['status' => 'cancelled']);
     digitalOrderFor($this->buyer, $this->product, ['payment_status' => 'refunded']);
+    digitalOrderFor($this->buyer, $this->product, ['payment_status' => 'failed']);
+    digitalOrderFor($this->buyer, $this->product, ['payment_status' => 'pending']);
 
     $this->actingAs($this->buyer)->get(route('downloads.file', [$this->product->id, $this->pdf->id]))->assertNotFound();
 });
