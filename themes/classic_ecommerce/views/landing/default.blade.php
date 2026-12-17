@@ -170,9 +170,7 @@
                             </template>
                         @else
                             <div class="flex h-full w-full items-center justify-center text-white/40">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 7 9-5 9 5 0 10-9 5-9-5V7Zm0 0 9 5m0 0 9-5m-9 5v10" />
-                                </svg>
+                                <x-storefront.no-image class="h-28 w-28" />
                             </div>
                         @endif
                     </div>

@@ -330,10 +330,18 @@ class Product extends Model
     }
 
     /**
-     * A blank/null quantity means out of stock, same as an explicit 0.
+     * Whether any of it can be bought. A product with options is in stock while one
+     * of its visible combinations is — the same rows the option picker and cart sell
+     * from, so a badge can't say otherwise. A blank quantity means out of stock.
      */
     public function inStock(): bool
     {
+        $variations = $this->visibleVariations();
+
+        if ($variations !== []) {
+            return collect($variations)->contains(fn (array $row) => (int) ($row['quantity'] ?? 0) > 0);
+        }
+
         return (int) $this->quantity > 0;
     }
 

@@ -28,7 +28,7 @@
                                     @if ($item['image'])
                                         <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover transition duration-300 hover:scale-105">
                                     @else
-                                        <x-storefront.icon name="box" stroke="1.5" class="h-7 w-7" />
+                                        <x-storefront.no-image class="h-9 w-9" />
                                     @endif
                                 </a>
 

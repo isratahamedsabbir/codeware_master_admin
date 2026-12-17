@@ -16,6 +16,30 @@
 @endif
 <link rel="apple-touch-icon" href="{{ $siteIcon ?: '/favicon/apple-touch-icon.png' }}">
 <link rel="manifest" href="/favicon/site.webmanifest">
+@if (filled($siteIcon))
+    {{-- A picture whose file is gone shows the site icon instead of a broken image.
+         Picked up in the capture phase: an <img>'s error event does not bubble. --}}
+    <script>
+        (function (icon) {
+            document.addEventListener('error', function (event) {
+                var img = event.target;
+                if (img.tagName !== 'IMG' || img.getAttribute('src') === icon) return;
+                img.removeAttribute('srcset');
+                img.dataset.noImage = '1';
+                img.style.objectFit = 'contain';
+                img.style.padding = '12%';
+                img.src = icon;
+            }, true);
+            // The same <img> may be given a working picture later (the product gallery).
+            document.addEventListener('load', function (event) {
+                var img = event.target;
+                if (img.tagName !== 'IMG' || ! img.dataset.noImage || img.getAttribute('src') === icon) return;
+                delete img.dataset.noImage;
+                img.style.objectFit = img.style.padding = '';
+            }, true);
+        })(@js($siteIcon));
+    </script>
+@endif
 
 @php
     // The active theme's chosen typeface (Admin → Theme Settings → Typography),

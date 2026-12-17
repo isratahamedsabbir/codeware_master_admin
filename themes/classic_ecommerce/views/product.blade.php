@@ -202,9 +202,7 @@
                 </div>
             @else
                 <div class="flex aspect-square items-center justify-center rounded-card border border-zinc-100 bg-zinc-50 text-zinc-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 7 9-5 9 5 0 10-9 5-9-5V7Zm0 0 9 5m0 0 9-5m-9 5v10" />
-                    </svg>
+                    <x-storefront.no-image class="h-28 w-28" />
                 </div>
             @endif
         </div>

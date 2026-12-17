@@ -96,7 +96,7 @@
                                 @if ($item['image'])
                                     <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="h-full w-full object-cover">
                                 @else
-                                    <x-storefront.icon name="box" stroke="1.5" class="h-6 w-6" />
+                                    <x-storefront.no-image class="h-8 w-8" />
                                 @endif
                             </span>
                             <div class="min-w-0 flex-1">
