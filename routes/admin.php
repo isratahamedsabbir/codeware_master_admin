@@ -198,13 +198,16 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::get('/payment-gateways', App\Livewire\Admin\PaymentGateways\Index::class)->name('payment-gateways');
         Route::get('/features', App\Livewire\Admin\Features\Index::class)->name('features');
 
+        // Log viewer (every file in storage/logs — laravel, orders…). Not behind the
+        // Developer Tools feature: finding out why an order or payment went missing
+        // must not depend on that switch.
+        Route::get('/logs', App\Livewire\Admin\Logs\Index::class)->name('logs');
+
         Route::middleware('feature:env')->group(function () {
             // Route name stays 'admin.env' — saved menu items reference it (see MenuItem).
             Route::get('/developer-tools', App\Livewire\Admin\Env\Index::class)->name('env');
             // Old path — keeps bookmarks and /env#KEY deep links working.
             Route::redirect('/env', '/developer-tools', 301);
-            // Laravel log viewer (storage/logs) — rides on the same feature as Developer Tools.
-            Route::get('/logs', App\Livewire\Admin\Logs\Index::class)->name('logs');
         });
 
         // Plugins — Plugin Settings (install / activate / remove) and the per-plugin

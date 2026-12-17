@@ -94,7 +94,7 @@ class AdminMenuSeeder extends Seeder
             ['Plugin Settings', 'squares-plus', 'admin.plugin-settings'],
             ['Developer Tools', 'command-line', 'admin.env'],
             ['Developer Guide', 'book-open', 'admin.developer-guide'],
-            ['Laravel Logs', 'bug-ant', 'admin.logs'],
+            ['Logs', 'bug-ant', 'admin.logs'],
             ['SEO', 'magnifying-glass', 'admin.seo'],
             ['Social Links', 'share', 'admin.social'],
             ['Mobile Apps', 'device-phone-mobile', 'admin.mobile-apps'],

@@ -3,36 +3,33 @@
 namespace App\Livewire\Admin\Logs;
 
 use App\Support\AdminActivity;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Viewer for storage/logs/*.log. Only the newest TAIL_BYTES of the selected file
- * are parsed (a runaway log can be hundreds of MB); the full file is always
+ * storage/logs/*.log as a list of files — each with one Action menu (View,
+ * Download, Delete). View opens the file in a popup; only the newest TAIL_BYTES
+ * are parsed (a runaway log can be hundreds of MB), the full file is always
  * available through Download.
  */
 class Index extends Component
 {
-    use WithPagination;
-
     private const TAIL_BYTES = 5 * 1024 * 1024;
 
+    /** The log file being viewed / about to be deleted (always re-checked against the real listing). */
     public string $file = '';
 
     public string $level = '';
 
     public string $search = '';
 
-    public int $perPage = 25;
+    /** Date range (Y-m-d, either end optional): narrows the file list and, inside a file, its entries. */
+    public string $dateFrom = '';
 
-    public ?int $open = null;
+    public string $dateTo = '';
 
-    public function mount(): void
-    {
-        $this->file = $this->files()[0]['name'] ?? '';
-    }
+    /** How many entries the viewer shows; "Show more" adds a page. */
+    public int $limit = 50;
 
     /** @return array<int, array{name: string, size: int, modified: int}> newest first */
     public function files(): array
@@ -62,31 +59,65 @@ class Index extends Component
 
     public function updated(string $name): void
     {
-        $this->open = null;
-        $this->resetPage();
+        if (in_array($name, ['level', 'search', 'dateFrom', 'dateTo'], true)) {
+            $this->limit = 50;
+        }
     }
 
-    public function toggle(int $index): void
+    public function clearDates(): void
     {
-        $this->open = $this->open === $index ? null : $index;
+        $this->dateFrom = $this->dateTo = '';
+        $this->limit = 50;
     }
 
-    public function download(): ?BinaryFileResponse
+    /** The day a log file is about: the date in its name (laravel-2026-12-17.log), else when it was last written. */
+    private function fileDate(array $file): string
     {
+        return preg_match('/(\d{4}-\d{2}-\d{2})/', $file['name'], $m) ? $m[1] : date('Y-m-d', $file['modified']);
+    }
+
+    private function inRange(string $date): bool
+    {
+        return ($this->dateFrom === '' || $date >= $this->dateFrom)
+            && ($this->dateTo === '' || $date <= $this->dateTo);
+    }
+
+    /** Opens a log file in the viewer popup. */
+    public function view(string $name): void
+    {
+        $this->file = $name;
+        $this->level = '';
+        $this->search = '';
+        $this->limit = 50;
+
+        if ($this->path() !== null) {
+            $this->dispatch('open-modal', name: 'log-view');
+        }
+    }
+
+    public function showMore(): void
+    {
+        $this->limit += 50;
+    }
+
+    public function download(?string $name = null): ?BinaryFileResponse
+    {
+        if ($name !== null) {
+            $this->file = $name;
+        }
+
         $path = $this->path();
 
         return $path ? response()->download($path) : null;
     }
 
-    public function clear(): void
+    public function confirmDelete(string $name): void
     {
-        if ($path = $this->path()) {
-            file_put_contents($path, '');
-            AdminActivity::log('logs.clear', "Log file {$this->file} cleared");
-        }
+        $this->file = $name;
 
-        $this->open = null;
-        $this->resetPage();
+        if ($this->path() !== null) {
+            $this->dispatch('open-modal', name: 'log-delete');
+        }
     }
 
     public function delete(): void
@@ -96,9 +127,9 @@ class Index extends Component
             AdminActivity::log('logs.delete', "Log file {$this->file} deleted");
         }
 
-        $this->file = $this->files()[0]['name'] ?? '';
-        $this->open = null;
-        $this->resetPage();
+        $this->file = '';
+        $this->dispatch('close-modal', name: 'log-delete');
+        $this->dispatch('close-modal', name: 'log-view');
     }
 
     /** @return array{entries: array<int, array<string, string>>, truncated: bool} newest first */
@@ -137,8 +168,8 @@ class Index extends Component
 
     public function render()
     {
-        $path = $this->path();
-        $parsed = $path ? $this->parse($path) : ['entries' => [], 'truncated' => false];
+        $viewing = $this->path() !== null;
+        $parsed = $viewing ? $this->parse($this->path()) : ['entries' => [], 'truncated' => false];
 
         $levels = array_values(array_unique(array_column($parsed['entries'], 'level')));
         sort($levels);
@@ -148,26 +179,22 @@ class Index extends Component
                 return false;
             }
 
+            if (! $this->inRange(substr($e['time'], 0, 10))) {
+                return false;
+            }
+
             return $this->search === ''
                 || stripos($e['message'].' '.$e['detail'], $this->search) !== false;
         }));
 
-        $perPage = in_array($this->perPage, [10, 25, 50, 100], true) ? $this->perPage : 25;
-        $page = $this->getPage();
-        $paginator = new LengthAwarePaginator(
-            array_slice($entries, ($page - 1) * $perPage, $perPage),
-            count($entries),
-            $perPage,
-            $page,
-            ['path' => request()->url(), 'pageName' => 'page'],
-        );
-
         return view('livewire.admin.logs.index', [
-            'files' => $this->files(),
-            'entries' => $paginator,
+            'files' => array_values(array_filter($this->files(), fn ($f) => $this->inRange($this->fileDate($f)))),
+            'filtered' => $this->dateFrom !== '' || $this->dateTo !== '',
+            'viewing' => $viewing,
+            'entries' => array_slice($entries, 0, $this->limit),
+            'total' => count($entries),
             'levels' => $levels,
             'truncated' => $parsed['truncated'],
-            'offset' => ($page - 1) * $perPage,
-        ])->layout('layouts.admin', ['title' => 'Laravel Logs']);
+        ])->layout('layouts.admin', ['title' => 'Logs']);
     }
 }
