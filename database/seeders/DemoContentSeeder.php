@@ -12,6 +12,7 @@ use App\Models\ProductCategory;
 use App\Models\Service;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\HomeAdSlots;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -193,14 +194,30 @@ class DemoContentSeeder extends Seeder
             description: $post->short_description ?: $post->description,
         ));
 
-        // Two demo banners so the product-page "Sponsored" slot has something to
-        // show: one live now, one scheduled to start later (admin sees its
-        // "Scheduled" status). Images are stable remote placeholders — there are
-        // no local files in a fresh dev install — and can be swapped from the
-        // Media Library in the admin form.
-        Advertisement::create([
+        // Demo banners. The home page shows two (slots 0 and 1) and the product
+        // page has one of its own, so three run now; a fourth is scheduled to
+        // start later (admin sees its "Scheduled" status). Images are stable remote
+        // placeholders — there are no local files in a fresh dev install — and can
+        // be swapped from the Media Library in the admin form.
+        $homeFirst = Advertisement::create([
             'name' => 'Summer Sale — 15% Off Everything',
-            'image' => 'https://picsum.photos/seed/codeware-summer-sale/600/750',
+            'image' => 'https://picsum.photos/seed/codeware-summer-sale/1200/400',
+            'url' => url('/shop'),
+            'valid_from' => now()->subDays(2)->startOfDay(),
+            'valid_until' => now()->addDays(60)->endOfDay(),
+        ]);
+
+        $homeSecond = Advertisement::create([
+            'name' => 'Free Delivery on Orders Over ৳2,000',
+            'image' => 'https://picsum.photos/seed/codeware-delivery/1200/400',
+            'url' => url('/shop'),
+            'valid_from' => now()->subDays(2)->startOfDay(),
+            'valid_until' => now()->addDays(60)->endOfDay(),
+        ]);
+
+        $productAd = Advertisement::create([
+            'name' => 'New Season Picks — Just Landed',
+            'image' => 'https://picsum.photos/seed/codeware-new-season/600/750',
             'url' => url('/shop'),
             'valid_from' => now()->subDays(2)->startOfDay(),
             'valid_until' => now()->addDays(60)->endOfDay(),
@@ -213,6 +230,11 @@ class DemoContentSeeder extends Seeder
             'valid_from' => now()->addDays(5)->startOfDay(),
             'valid_until' => now()->addDays(90)->endOfDay(),
         ]);
+
+        // Home banners and the product-page banner are separate placements.
+        HomeAdSlots::save(0, $homeFirst->id);
+        HomeAdSlots::save(1, $homeSecond->id);
+        HomeAdSlots::save(HomeAdSlots::PRODUCT_SLOT, $productAd->id);
     }
 
     /**
