@@ -8,8 +8,10 @@ use App\Services\OrderPlacement;
 use App\Support\Cart;
 use App\Support\PaymentMethods;
 use App\Support\UrlStructure;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -27,6 +29,9 @@ use Livewire\Component;
  */
 class Checkout extends Component
 {
+    /** Coupon checks one IP may make a minute. */
+    public const COUPON_CHECKS_PER_MINUTE = 15;
+
     public array $items = [];
 
     public int $count = 0;
@@ -62,6 +67,10 @@ class Checkout extends Component
     public string $notes = '';
 
     public string $coupon_code = '';
+
+    /** What the typed coupon takes off; only for show, placement works it out again. */
+    #[Locked]
+    public float $discount = 0;
 
     public array $paymentMethods = [];
 
@@ -131,10 +140,6 @@ class Checkout extends Component
 
         $this->vatEnabled = Setting::vatEnabled();
         $this->vatLabel = Setting::vatLabel();
-        // No coupon is applied at display time (that's done at placement), so
-        // the shown VAT is estimated on the raw subtotal — the real, order-level
-        // figure is computed on the discounted subtotal at order time.
-        $this->vat = Setting::vatFor($this->subtotal);
 
         // Pre-select the admin's default shipping method (the cheapest when
         // none is marked), so the summary always has a concrete shipping figure.
@@ -144,9 +149,61 @@ class Checkout extends Component
             $this->shipping_method_id = ($default ?? $this->shippingMethods[0])['id'];
         }
 
-        [$this->shippingLabel, $this->shipping] = $this->currentShipping();
+        $this->checkCoupon();
+    }
 
-        $this->total = round($this->subtotal + $this->vat + (float) $this->shipping, 2);
+    /**
+     * Checks the coupon as soon as the shopper stops typing, so the discount — or
+     * what is wrong with the code — shows before the order is placed.
+     */
+    public function updatedCouponCode(): void
+    {
+        $key = 'checkout-coupon:'.request()->ip();
+
+        // Without a limit this would be a quick way to guess working codes.
+        if (filled($this->coupon_code) && RateLimiter::tooManyAttempts($key, self::COUPON_CHECKS_PER_MINUTE)) {
+            $this->resetValidation('coupon_code');
+            $this->discount = 0;
+            $this->reprice();
+            $this->addError('coupon_code', __('Too many attempts. Please wait a minute and try again.'));
+
+            return;
+        }
+
+        RateLimiter::hit($key);
+
+        $this->checkCoupon();
+    }
+
+    private function checkCoupon(): void
+    {
+        $this->resetValidation('coupon_code');
+        $this->discount = 0;
+
+        try {
+            [, $this->discount] = app(OrderPlacement::class)->applyCoupon(
+                $this->coupon_code,
+                $this->subtotal,
+                Cart::lines()->map(fn (array $line) => [
+                    'product_id' => $line['product_id'],
+                    'is_discounted' => $line['discount_price'] !== null,
+                ]),
+            );
+        } catch (ValidationException $e) {
+            $this->addError('coupon_code', $e->errors()['coupon_code'][0] ?? '');
+        }
+
+        $this->reprice();
+    }
+
+    /** The summary's figures, worked out the way OrderPlacement does. */
+    private function reprice(): void
+    {
+        $taxable = round($this->subtotal - $this->discount, 2);
+
+        $this->vat = Setting::vatFor($taxable);
+        [$this->shippingLabel, $this->shipping] = $this->currentShipping();
+        $this->total = round($taxable + $this->vat + (float) $this->shipping, 2);
     }
 
     /**
@@ -166,9 +223,7 @@ class Checkout extends Component
      */
     public function updatedShippingMethodId(): void
     {
-        [$this->shippingLabel, $this->shipping] = $this->currentShipping();
-
-        $this->total = round($this->subtotal + $this->vat + (float) $this->shipping, 2);
+        $this->reprice();
     }
 
     /**
@@ -240,6 +295,11 @@ class Checkout extends Component
                 $validated['shipping_method_id'],
             );
         } catch (ValidationException $e) {
+            if (isset($e->errors()['coupon_code'])) {
+                $this->discount = 0;
+                $this->reprice();
+            }
+
             foreach ($e->errors() as $field => $messages) {
                 $this->addError($field, $messages[0] ?? '');
             }

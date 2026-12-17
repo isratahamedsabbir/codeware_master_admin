@@ -233,6 +233,39 @@ it('leaves a signed-in shopper their own account even when they type another ema
         ->and(User::where('email', 'someone-else@example.com')->exists())->toBeFalse();
 });
 
+it('checks the coupon while it is typed and shows the total that will be charged', function () {
+    $product = guestCartProduct('coupon-item', ['price' => 500]);
+    Coupon::factory()->create([
+        'code' => 'GUEST10', 'type' => 'percentage', 'value' => 10, 'min_order_amount' => null,
+        'max_uses' => null, 'expires_at' => null, 'status' => 'active',
+    ]);
+    Cart::add($product->id, 1);
+
+    Livewire::test(Checkout::class)
+        ->set('coupon_code', 'NOPE')
+        ->assertHasErrors('coupon_code')
+        ->assertSet('discount', 0)
+        ->set('coupon_code', 'guest10')
+        ->assertHasNoErrors()
+        ->assertSet('discount', 50)
+        ->assertSet('total', 450)
+        ->assertSee('Coupon applied.')
+        ->set('coupon_code', '')
+        ->assertHasNoErrors()
+        ->assertSet('total', 500);
+});
+
+it('limits how many coupon codes can be tried', function () {
+    Cart::add(guestCartProduct('coupon-item')->id, 1);
+    $component = Livewire::test(Checkout::class);
+
+    foreach (range(1, Checkout::COUPON_CHECKS_PER_MINUTE) as $i) {
+        $component->set('coupon_code', "GUESS{$i}");
+    }
+
+    $component->set('coupon_code', 'ONEMORE')->assertSee('Too many attempts.');
+});
+
 it('still lets a guest fill in a coupon and have it applied to their order', function () {
     $product = guestCartProduct('coupon-item', ['name' => ['en' => 'Coupon Item', 'bn' => ''], 'price' => 500]);
     $coupon = Coupon::factory()->create([

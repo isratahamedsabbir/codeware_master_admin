@@ -32,6 +32,10 @@
                             <x-storefront.input name="shipping_address" live :label="__('Shipping address')" icon="map-pin" textarea
                                 autocomplete="street-address" :placeholder="__('House, street, area, city')" />
                         </div>
+                        <div class="sm:col-span-2">
+                            <x-storefront.input name="notes" :label="__('Order notes')" icon="document" textarea :rows="2" optional
+                                :placeholder="__('Delivery instructions, landmarks, preferred time...')" />
+                        </div>
                     </div>
                 </x-storefront.card>
 
@@ -62,25 +66,18 @@
 
                 {{-- 3. Payment --}}
                 <x-storefront.card :step="3" :title="__('Payment')" :subtitle="__('Choose how you would like to pay.')">
-                    <div class="space-y-5 p-5">
-                        <div>
-                            <div class="grid gap-2.5 sm:grid-cols-2">
-                                @foreach ($paymentMethods as $code => $label)
-                                    <x-storefront.choice-card name="payment_method" :value="$code" :icon="\App\Support\PaymentMethods::icon($code)">
-                                        <span class="block truncate">{{ $label }}</span>
-                                        @if ($code === \App\Support\PaymentMethods::COD)
-                                            <span class="block text-xs font-medium text-zinc-500">{{ __('Pay when your order is delivered.') }}</span>
-                                        @endif
-                                    </x-storefront.choice-card>
-                                @endforeach
-                            </div>
-                            @error('payment_method') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+                    <div class="p-5">
+                        <div class="grid gap-2.5 sm:grid-cols-2">
+                            @foreach ($paymentMethods as $code => $label)
+                                <x-storefront.choice-card name="payment_method" :value="$code" :icon="\App\Support\PaymentMethods::icon($code)">
+                                    <span class="block truncate">{{ $label }}</span>
+                                    @if ($code === \App\Support\PaymentMethods::COD)
+                                        <span class="block text-xs font-medium text-zinc-500">{{ __('Pay when your order is delivered.') }}</span>
+                                    @endif
+                                </x-storefront.choice-card>
+                            @endforeach
                         </div>
-
-                        <x-storefront.input name="coupon_code" :label="__('Coupon code')" icon="ticket"
-                            :placeholder="__('Optional')" class="uppercase" />
-                        <x-storefront.input name="notes" :label="__('Order notes')" icon="document" textarea :rows="2" optional
-                            :placeholder="__('Delivery instructions, landmarks, preferred time...')" />
+                        @error('payment_method') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </x-storefront.card>
             </form>
@@ -114,8 +111,20 @@
                     @endforeach
                 </ul>
 
+                <div class="border-t border-zinc-100 px-5 py-4">
+                    <x-storefront.input name="coupon_code" live :debounce="700" :label="__('Coupon code')" icon="ticket"
+                        autocomplete="off" :placeholder="__('Optional')" class="uppercase" />
+                    <p wire:loading wire:target="coupon_code" class="mt-1.5 text-xs font-medium text-zinc-500">{{ __('Checking coupon...') }}</p>
+                    @if ($discount > 0)
+                        <p wire:loading.remove wire:target="coupon_code" class="mt-1.5 text-xs font-medium text-emerald-600">{{ __('Coupon applied.') }}</p>
+                    @endif
+                </div>
+
                 <dl class="space-y-2.5 border-t border-zinc-100 px-5 py-4 text-sm">
                     <x-storefront.summary-row :label="__('Subtotal')">{{ format_money($subtotal) }}</x-storefront.summary-row>
+                    @if ($discount > 0)
+                        <x-storefront.summary-row :label="__('Discount')" value-class="font-semibold text-emerald-600">-{{ format_money($discount) }}</x-storefront.summary-row>
+                    @endif
                     @if ($vatEnabled && $vat > 0)
                         <x-storefront.summary-row :label="$vatLabel">{{ format_money($vat) }}</x-storefront.summary-row>
                     @endif

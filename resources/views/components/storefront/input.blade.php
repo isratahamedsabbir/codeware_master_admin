@@ -3,15 +3,16 @@
     error — bound with wire:model to `name` (also the id / error key).
     `textarea` switches to a multi-line field with `rows`. Any other
     attributes (placeholder, autocomplete, type…) go onto the control. `live`
-    syncs while typing, so the component can clear the field's error.
+    syncs while typing (`debounce` ms after the last key), so the component can
+    react to it, e.g. clear the field's error.
 --}}
-@props(['name', 'label', 'icon' => null, 'textarea' => false, 'rows' => 3, 'optional' => false, 'live' => false])
+@props(['name', 'label', 'icon' => null, 'textarea' => false, 'rows' => 3, 'optional' => false, 'live' => false, 'debounce' => 400])
 
 @php
     // Pages always share $errors; this keeps the field safe when rendered alone.
     $errors ??= new \Illuminate\Support\ViewErrorBag;
     $invalid = $errors->has($name);
-    $model = $live ? 'wire:model.live.debounce.400ms' : 'wire:model';
+    $model = $live ? "wire:model.live.debounce.{$debounce}ms" : 'wire:model';
     $classes = implode(' ', [
         'w-full rounded-xl border bg-white py-2.5 pr-4 text-sm text-sf-text shadow-sm outline-none transition placeholder:text-zinc-400 focus:ring-2',
         $icon ? 'pl-10' : 'pl-4',

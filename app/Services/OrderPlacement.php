@@ -326,12 +326,13 @@ class OrderPlacement
 
     /**
      * Validates a coupon_code against the cart and returns [code, discount] —
-     * code is '' when none was given. Mirrors OrderController::applyCoupon() so
+     * code is '' when none was given. Also what the checkout page prices its
+     * summary with, so the total shown is the total charged. Mirrors OrderController::applyCoupon() so
      * the storefront checkout and the order API agree on every coupon rule.
      *
      * @return array{0: string, 1: float}
      */
-    private function applyCoupon(?string $couponCode, float $subtotal, Collection $lines): array
+    public function applyCoupon(?string $couponCode, float $subtotal, Collection $lines): array
     {
         $couponCode = trim(strtoupper((string) $couponCode));
 
