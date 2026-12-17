@@ -43,6 +43,11 @@
                 <flux:input type="number" min="1" wire:model="max_uses" placeholder="Unlimited" />
                 <flux:error name="max_uses" />
             </flux:field>
+            <flux:field>
+                <flux:label>Limit per customer<x-field-hint text="How many times one customer (same account or email) can use this coupon. Leave blank for no limit." /></flux:label>
+                <flux:input type="number" min="1" wire:model="max_uses_per_user" placeholder="No limit" />
+                <flux:error name="max_uses_per_user" />
+            </flux:field>
         </div>
 
         <flux:field class="max-w-xs">

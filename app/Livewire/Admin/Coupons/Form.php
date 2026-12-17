@@ -31,6 +31,9 @@ class Form extends Component
     #[Validate('nullable|integer|min:1')]
     public string $max_uses = '';
 
+    #[Validate('nullable|integer|min:1')]
+    public string $max_uses_per_user = '';
+
     #[Validate('nullable|date')]
     public string $expires_at = '';
 
@@ -47,6 +50,7 @@ class Form extends Component
             $this->value = (string) $coupon->value;
             $this->min_order_amount = $coupon->min_order_amount !== null ? (string) $coupon->min_order_amount : '';
             $this->max_uses = $coupon->max_uses !== null ? (string) $coupon->max_uses : '';
+            $this->max_uses_per_user = $coupon->max_uses_per_user !== null ? (string) $coupon->max_uses_per_user : '';
             $this->expires_at = $coupon->expires_at?->format('Y-m-d') ?? '';
             $this->product_ids = $coupon->products->pluck('id')->all();
         }
@@ -80,6 +84,7 @@ class Form extends Component
             'value' => $this->value,
             'min_order_amount' => $this->min_order_amount !== '' ? $this->min_order_amount : null,
             'max_uses' => $this->max_uses !== '' ? $this->max_uses : null,
+            'max_uses_per_user' => $this->max_uses_per_user !== '' ? $this->max_uses_per_user : null,
             'expires_at' => $this->expires_at !== '' ? $this->expires_at : null,
         ];
 

@@ -20,6 +20,7 @@ class Coupon extends Model
         'value',
         'min_order_amount',
         'max_uses',
+        'max_uses_per_user',
         'used_count',
         'expires_at',
         'status',
@@ -31,6 +32,7 @@ class Coupon extends Model
             'value' => 'decimal:2',
             'min_order_amount' => 'decimal:2',
             'max_uses' => 'integer',
+            'max_uses_per_user' => 'integer',
             'used_count' => 'integer',
             'expires_at' => 'datetime',
         ];
@@ -82,6 +84,29 @@ class Coupon extends Model
     public function isExhausted(): bool
     {
         return $this->max_uses !== null && $this->used_count >= $this->max_uses;
+    }
+
+    /** Whether this customer (account or email) has already used the coupon as often as allowed. */
+    public function exhaustedForCustomer(?string $email, ?int $userId = null): bool
+    {
+        if ($this->max_uses_per_user === null || ($email === null && $userId === null)) {
+            return false;
+        }
+
+        $used = Order::query()
+            ->where('coupon_code', $this->code)
+            ->where('status', '!=', 'cancelled')
+            ->where(function ($q) use ($email, $userId) {
+                if ($userId !== null) {
+                    $q->orWhere('user_id', $userId);
+                }
+                if ($email !== null && $email !== '') {
+                    $q->orWhere('customer_email', $email);
+                }
+            })
+            ->count();
+
+        return $used >= $this->max_uses_per_user;
     }
 
     /**

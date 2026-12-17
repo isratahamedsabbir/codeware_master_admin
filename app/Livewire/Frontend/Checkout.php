@@ -208,6 +208,8 @@ class Checkout extends Component
                     'product_id' => $line['product_id'],
                     'is_discounted' => $line['discount_price'] !== null,
                 ]),
+                auth()->user()?->email,
+                auth()->id(),
             );
         } catch (ValidationException $e) {
             $this->addError('coupon_code', $e->errors()['coupon_code'][0] ?? '');

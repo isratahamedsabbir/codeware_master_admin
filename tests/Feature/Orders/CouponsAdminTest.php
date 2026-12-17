@@ -133,3 +133,14 @@ it('treats an expired or exhausted coupon as invalid', function () {
     expect($expired->isValidFor(1000))->toBeFalse()
         ->and($exhausted->isValidFor(1000))->toBeFalse();
 });
+
+it('stops a customer using a coupon more than its per-customer limit', function () {
+    $coupon = \App\Models\Coupon::create(['code' => 'ONCE', 'type' => 'fixed', 'value' => 5, 'status' => 'active', 'max_uses_per_user' => 1]);
+
+    expect($coupon->exhaustedForCustomer('a@example.com'))->toBeFalse();
+
+    \App\Models\Order::factory()->create(['coupon_code' => 'ONCE', 'customer_email' => 'a@example.com', 'status' => 'pending']);
+
+    expect($coupon->exhaustedForCustomer('a@example.com'))->toBeTrue()
+        ->and($coupon->exhaustedForCustomer('b@example.com'))->toBeFalse();
+});

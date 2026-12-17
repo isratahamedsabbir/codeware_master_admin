@@ -138,7 +138,7 @@ class OrderPlacement
         $subtotal = round($lines->sum('line_total'), 2);
         $currency = (string) Setting::get('currency_code', 'BDT');
 
-        [$couponCode, $discount] = $this->applyCoupon($couponCode, $subtotal, $lines);
+        [$couponCode, $discount] = $this->applyCoupon($couponCode, $subtotal, $lines, $customer['customer_email'] ?? null, $onBehalfOfCustomer ? null : auth()->id());
 
         $taxable = round($subtotal - $discount, 2);
         $vat = Setting::vatFor($taxable);
@@ -357,7 +357,7 @@ class OrderPlacement
      *
      * @return array{0: string, 1: float}
      */
-    public function applyCoupon(?string $couponCode, float $subtotal, Collection $lines): array
+    public function applyCoupon(?string $couponCode, float $subtotal, Collection $lines, ?string $email = null, ?int $userId = null): array
     {
         $couponCode = trim(strtoupper((string) $couponCode));
 
@@ -370,6 +370,12 @@ class OrderPlacement
         if (! $coupon || ! $coupon->isValidFor($subtotal)) {
             throw ValidationException::withMessages([
                 'coupon_code' => 'The coupon code is invalid or no longer available.',
+            ]);
+        }
+
+        if ($coupon->exhaustedForCustomer($email, $userId)) {
+            throw ValidationException::withMessages([
+                'coupon_code' => 'You have already used this coupon the maximum number of times.',
             ]);
         }
 

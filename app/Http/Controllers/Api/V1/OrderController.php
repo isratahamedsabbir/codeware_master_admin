@@ -68,7 +68,7 @@ class OrderController extends Controller
         $subtotal = round($lines->sum('line_total'), 2);
         $currency = (string) Setting::get('currency_code', 'BDT');
 
-        [$couponCode, $discount] = $this->applyCoupon($validated['coupon_code'] ?? null, $subtotal, $lines, $products);
+        [$couponCode, $discount] = $this->applyCoupon($validated['coupon_code'] ?? null, $subtotal, $lines, $products, $validated['customer_email'] ?? null, $request->user()?->id);
 
         $taxable = round($subtotal - $discount, 2);
         $vat = Setting::vatFor($taxable);
@@ -90,7 +90,7 @@ class OrderController extends Controller
      *
      * @return array{0: string, 1: float}
      */
-    private function applyCoupon(?string $couponCode, float $subtotal, Collection $lines, Collection $products): array
+    private function applyCoupon(?string $couponCode, float $subtotal, Collection $lines, Collection $products, ?string $email = null, ?int $userId = null): array
     {
         $couponCode = trim(strtoupper((string) $couponCode));
 
@@ -103,6 +103,12 @@ class OrderController extends Controller
         if (! $coupon || ! $coupon->isValidFor($subtotal)) {
             throw ValidationException::withMessages([
                 'coupon_code' => 'The coupon code is invalid or no longer available.',
+            ]);
+        }
+
+        if ($coupon->exhaustedForCustomer($email, $userId)) {
+            throw ValidationException::withMessages([
+                'coupon_code' => 'You have already used this coupon the maximum number of times.',
             ]);
         }
 

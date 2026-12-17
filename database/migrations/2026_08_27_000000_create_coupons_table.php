@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('value', 10, 2);
             $table->decimal('min_order_amount', 10, 2)->nullable();
             $table->unsignedInteger('max_uses')->nullable(); // null = unlimited
+            $table->unsignedInteger('max_uses_per_user')->nullable(); // null = no per-customer limit
             $table->unsignedInteger('used_count')->default(0);
             $table->dateTime('expires_at')->nullable(); // null = never expires
             $table->string('status', 20)->default('inactive');

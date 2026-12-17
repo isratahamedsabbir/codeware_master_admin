@@ -159,25 +159,35 @@
                             <td class="px-4 py-2">
                                 <div class="hidden lg:block text-[10.5px] text-zinc-500 mb-1">{{ \App\Support\PaymentMethods::label($order->payment_method) }}</div>
                                 <div class="flex flex-wrap items-center gap-1">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium
-                                        {{ match ($order->payment_status) {
+                                    @php
+                                        $payTone = match ($order->payment_status) {
                                             'paid' => 'bg-green-50 text-green-700',
                                             'failed' => 'bg-rose-50 text-rose-700',
                                             'refunded' => 'bg-zinc-100 text-zinc-600',
                                             default => 'bg-amber-50 text-amber-700',
-                                        } }}">
-                                        {{ ucfirst($order->payment_status) }}
-                                    </span>
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium
-                                        {{ match ($order->status) {
+                                        };
+                                        $stTone = match ($order->status) {
                                             'delivered' => 'bg-green-50 text-green-700',
                                             'cancelled' => 'bg-rose-50 text-rose-700',
                                             'shipped' => 'bg-indigo-50 text-indigo-700',
                                             'processing' => 'bg-cyan-50 text-cyan-700',
                                             default => 'bg-amber-50 text-amber-700',
-                                        } }}">
-                                        {{ ucfirst($order->status) }}
-                                    </span>
+                                        };
+                                    @endphp
+                                    <select wire:key="pay-{{ $order->id }}-{{ $order->payment_status }}" title="Change payment status"
+                                        wire:change="setOrderField({{ $order->id }}, 'payment_status', $event.target.value)"
+                                        class="rounded-full border-0 pl-2 pr-5 py-0.5 text-[10.5px] font-medium cursor-pointer focus:ring-1 focus:ring-indigo-300 {{ $payTone }}">
+                                        @foreach (\App\Models\Order::PAYMENT_STATUSES as $opt)
+                                            <option value="{{ $opt }}" @selected($opt === $order->payment_status)>{{ ucfirst($opt) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <select wire:key="st-{{ $order->id }}-{{ $order->status }}" title="Change order status"
+                                        wire:change="setOrderField({{ $order->id }}, 'status', $event.target.value)"
+                                        class="rounded-full border-0 pl-2 pr-5 py-0.5 text-[10.5px] font-medium cursor-pointer focus:ring-1 focus:ring-indigo-300 {{ $stTone }}">
+                                        @foreach (\App\Models\Order::STATUSES as $opt)
+                                            <option value="{{ $opt }}" @selected($opt === $order->status)>{{ ucfirst($opt) }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                             </td>
                             <td class="hidden lg:table-cell px-4 py-2">

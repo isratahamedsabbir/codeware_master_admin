@@ -13,6 +13,7 @@ use App\Models\ShippingMethod;
 use App\Services\OrderEmailService;
 use App\Services\OrderPlacement;
 use App\Support\AdminActivity;
+use App\Support\OrderLog;
 use App\Support\PaymentMethods;
 use App\Support\Telegram;
 use Carbon\CarbonImmutable;
@@ -42,6 +43,37 @@ class Index extends Component
     public function closeDetails(): void
     {
         $this->viewingId = null;
+    }
+
+    /** Inline status change from the list — same rules as the order page. */
+    public function setOrderField(int $orderId, string $field, string $value): void
+    {
+        abort_unless(in_array($field, ['status', 'payment_status'], true), 422);
+        abort_unless(in_array($value, $field === 'status' ? Order::STATUSES : Order::PAYMENT_STATUSES, true), 422);
+
+        $order = Order::findOrFail($orderId);
+
+        if ($order->{$field} === $value) {
+            return;
+        }
+
+        if ($field === 'status' && $value === 'cancelled' && ! $order->canBeCancelled()) {
+            $this->dispatch('notify', message: "This order can no longer be cancelled — it has already reached \"{$order->status}\".", type: 'error');
+
+            return;
+        }
+
+        $from = $order->{$field};
+        $order->update([$field => $value]);
+
+        OrderLog::payment($field === 'status' ? 'order_status_changed' : 'status_changed', $order, ['from' => $from, 'to' => $value, 'by_admin' => auth()->id()]);
+
+        if ($field === 'payment_status' && $value === 'paid') {
+            $order->transactions()->latest()->first()?->update(['status' => 'success', 'paid_at' => now()]);
+        }
+
+        AdminActivity::log('updated', "Order #{$order->order_number}: {$field} {$from} → {$value}");
+        $this->dispatch('notify', message: 'Order updated successfully');
     }
 
     /**

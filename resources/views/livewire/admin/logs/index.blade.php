@@ -1,51 +1,104 @@
-<div class="space-y-3">
+<div class="space-y-4">
 
-    {{-- Date filter — narrows the file list, and the entries inside a file once opened. --}}
-    <div class="flex items-center gap-3 flex-wrap bg-white rounded-[5px] shadow-sm px-5 py-3">
-        <label class="flex items-center gap-2 text-sm text-zinc-600">
-            From
-            <input type="date" wire:model.live="dateFrom"
-                class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 bg-white" />
-        </label>
-        <label class="flex items-center gap-2 text-sm text-zinc-600">
-            To
-            <input type="date" wire:model.live="dateTo"
-                class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 bg-white" />
-        </label>
-        @if ($filtered)
-            <button type="button" wire:click="clearDates"
-                class="px-3 h-9 text-sm font-medium rounded-lg text-zinc-600 hover:bg-zinc-100 cursor-pointer">Clear dates</button>
-        @endif
+    @php
+        $fmtSize = fn (int $b) => $b >= 1048576 ? number_format($b / 1048576, 1).' MB' : number_format(max($b, 1) / 1024, 1).' KB';
+        $latest = collect($files)->max('modified');
+        $stats = [
+            ['Log files', count($files), 'document-text', 'bg-indigo-50 text-indigo-600'],
+            ['Total size', $fmtSize((int) collect($files)->sum('size')), 'circle-stack', 'bg-emerald-50 text-emerald-600'],
+            ['Last activity', $latest ? \Carbon\Carbon::createFromTimestamp($latest, display_timezone())->diffForHumans() : '—', 'clock', 'bg-amber-50 text-amber-600'],
+        ];
+    @endphp
+
+    {{-- Summary --}}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        @foreach ($stats as [$label, $value, $icon, $tone])
+            <div class="flex items-center gap-4 bg-white rounded-[5px] shadow-sm px-5 py-4">
+                <div class="size-11 shrink-0 rounded-xl flex items-center justify-center {{ $tone }}">
+                    <flux:icon :name="$icon" class="size-5" />
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs uppercase tracking-wide text-zinc-500">{{ $label }}</p>
+                    <p class="text-lg font-semibold text-zinc-800 truncate">{{ $value }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
 
-    @forelse ($files as $f)
-        <div wire:key="logfile-{{ $f['name'] }}" class="flex items-center gap-4 bg-white rounded-[5px] shadow-sm px-5 py-4">
-            <div class="size-10 shrink-0 rounded-lg bg-zinc-100 text-zinc-500 flex items-center justify-center">
-                <flux:icon.document-text class="size-5" />
+    {{-- Files --}}
+    <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between gap-3 flex-wrap px-5 py-4 border-b border-zinc-200">
+            <div class="flex items-center gap-3">
+                <div class="size-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <flux:icon.bug-ant class="size-5" />
+                </div>
+                <h2 class="font-semibold text-zinc-800">Log files</h2>
             </div>
 
-            <div class="min-w-0 flex-1">
-                <p class="font-medium text-zinc-800 truncate">{{ $f['name'] }}</p>
-                <p class="text-xs text-zinc-500">
-                    {{ $f['size'] >= 1048576 ? number_format($f['size'] / 1048576, 1).' MB' : number_format(max($f['size'], 1) / 1024, 1).' KB' }}
-                    · updated {{ \Carbon\Carbon::createFromTimestamp($f['modified'], display_timezone())->diffForHumans() }}
-                    ({{ \Carbon\Carbon::createFromTimestamp($f['modified'], display_timezone())->format('d M Y, H:i') }})
-                </p>
+            {{-- Date filter — narrows the file list, and the entries inside a file once opened. --}}
+            <div class="flex items-center gap-2 flex-wrap">
+                <label class="flex items-center gap-2 text-sm text-zinc-600">
+                    From
+                    <input type="date" wire:model.live="dateFrom"
+                        class="px-3 py-1.5 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 bg-white" />
+                </label>
+                <label class="flex items-center gap-2 text-sm text-zinc-600">
+                    To
+                    <input type="date" wire:model.live="dateTo"
+                        class="px-3 py-1.5 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 bg-white" />
+                </label>
+                @if ($filtered)
+                    <button type="button" wire:click="clearDates"
+                        class="px-3 h-8 text-sm font-medium rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">Clear</button>
+                @endif
             </div>
+        </div>
 
-            <div class="shrink-0">
-                <x-admin-row-actions :actions="[
-                    ['wireClick' => 'view('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'eye', 'label' => 'View', 'color' => 'primary'],
-                    ['wireClick' => 'download('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'arrow-down-tray', 'label' => 'Download', 'color' => 'cyan-500'],
-                    ['wireClick' => 'confirmDelete('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500'],
-                ]" />
-            </div>
+        <div class="divide-y divide-zinc-100">
+            @forelse ($files as $f)
+                @php
+                    $kind = match (true) {
+                        str_starts_with($f['name'], 'orders') => ['Orders', 'bg-emerald-50 text-emerald-700', 'bg-emerald-50 text-emerald-600'],
+                        str_starts_with($f['name'], 'laravel') => ['Application', 'bg-indigo-50 text-indigo-700', 'bg-indigo-50 text-indigo-600'],
+                        str_contains($f['name'], 'queue') || str_starts_with($f['name'], 'pm2') => ['Queue', 'bg-amber-50 text-amber-700', 'bg-amber-50 text-amber-600'],
+                        default => ['Other', 'bg-zinc-100 text-zinc-600', 'bg-zinc-100 text-zinc-500'],
+                    };
+                    $when = \Carbon\Carbon::createFromTimestamp($f['modified'], display_timezone());
+                @endphp
+                <div wire:key="logfile-{{ $f['name'] }}" class="flex items-center gap-4 px-5 py-4 hover:bg-zinc-50/70 transition-colors">
+                    <div class="size-10 shrink-0 rounded-lg flex items-center justify-center {{ $kind[2] }}">
+                        <flux:icon.document-text class="size-5" />
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <p class="font-medium text-zinc-800 truncate">{{ $f['name'] }}</p>
+                            <span class="shrink-0 inline-flex px-2 py-0.5 rounded-full text-xs font-medium {{ $kind[1] }}">{{ $kind[0] }}</span>
+                        </div>
+                        <p class="text-xs text-zinc-500 mt-0.5">Updated {{ $when->diffForHumans() }} · {{ $when->format('d M Y, H:i') }}</p>
+                    </div>
+
+                    <span class="hidden sm:inline-flex shrink-0 px-2.5 py-1 rounded-full bg-zinc-100 text-xs font-medium text-zinc-600">{{ $fmtSize($f['size']) }}</span>
+
+                    <div class="shrink-0">
+                        <x-admin-row-actions :actions="[
+                            ['wireClick' => 'view('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'eye', 'label' => 'View', 'color' => 'primary'],
+                            ['wireClick' => 'download('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'arrow-down-tray', 'label' => 'Download', 'color' => 'cyan-500'],
+                            ['wireClick' => 'confirmDelete('.\Illuminate\Support\Js::from($f['name']).')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500'],
+                        ]" />
+                    </div>
+                </div>
+            @empty
+                <div class="px-6 py-16 text-center">
+                    <div class="mx-auto size-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                        <flux:icon.document-text class="size-6" />
+                    </div>
+                    <p class="text-sm text-zinc-600">{{ $filtered ? 'No log files for these dates.' : 'No log files yet.' }}</p>
+                </div>
+            @endforelse
         </div>
-    @empty
-        <div class="bg-white rounded-[5px] shadow-sm px-6 py-16 text-center text-sm text-zinc-600">
-            {{ $filtered ? 'No log files for these dates.' : 'No log files yet.' }}
-        </div>
-    @endforelse
+    </div>
+
 
     {{-- View — the entries of one file, newest first. Blocks, not a table. --}}
     <flux:modal name="log-view" class="md:w-[56rem] max-w-full"
