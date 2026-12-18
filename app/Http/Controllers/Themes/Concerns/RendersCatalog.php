@@ -8,6 +8,8 @@ use App\Models\Setting;
 use App\Support\Features;
 use App\Support\Locale;
 use App\Support\ProductCatalog;
+use App\Support\Slug;
+use App\Support\Themes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -33,7 +35,8 @@ trait RendersCatalog
         $query = $this->productQuery();
 
         if ($slug = $request->query('category')) {
-            $query->whereHas('categories.page', fn ($q) => $q->where('slug', $slug));
+            $categorySlugs = array_unique([Slug::lower($slug), Slug::make($slug)]);
+            $query->whereHas('categories.page', fn ($q) => $q->whereIn('slug', $categorySlugs));
         }
 
         if ($slug = $request->query('brand')) {
@@ -106,8 +109,20 @@ trait RendersCatalog
      */
     public function category(string $slug)
     {
+        $categorySlugs = array_unique([Slug::lower($slug), Slug::make($slug)]);
+
+        if (Themes::active() === 'classic_ecommerce') {
+            $category = ProductCategory::active()
+                ->whereHas('page', fn ($query) => $query->whereIn('slug', $categorySlugs))
+                ->first();
+
+            abort_unless($category, 404, 'Unknown category.');
+
+            return redirect()->route('shop', ['category' => $category->slug], 301);
+        }
+
         $category = ProductCategory::active()
-            ->whereHas('page', fn ($q) => $q->where('slug', $slug))
+            ->whereHas('page', fn ($q) => $q->whereIn('slug', $categorySlugs))
             ->with(['page', 'parent'])
             ->first();
 
@@ -142,6 +157,14 @@ trait RendersCatalog
      */
     public function brand(string $slug)
     {
+        if (Themes::active() === 'classic_ecommerce') {
+            $brand = $this->resolveBrand($slug);
+
+            abort_unless($brand, 404, 'Unknown brand.');
+
+            return redirect()->route('shop', ['brand' => Slug::lower(trim($slug))], 301);
+        }
+
         $brand = $this->resolveBrand($slug);
 
         abort_unless($brand, 404, 'Unknown brand.');

@@ -28,12 +28,6 @@
 <main class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
     <article>
         <h1 class="text-3xl font-extrabold tracking-tight text-sf-heading sm:text-4xl">{{ $post->title }}</h1>
-        @if ($post->category?->page && $post->category->status === 'active')
-            <a href="{{ route('blog', ['category' => $post->category->slug]) }}"
-                class="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-brand hover:underline">
-                {{ $post->category->name }}
-            </a>
-        @endif
         @if (filled($post->getTranslation('short_description', app()->getLocale())))
             <p class="mt-3 text-base leading-relaxed text-zinc-600">
                 {{ $post->getTranslation('short_description', app()->getLocale()) }}

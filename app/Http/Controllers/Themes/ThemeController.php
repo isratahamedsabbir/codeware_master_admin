@@ -153,8 +153,10 @@ class ThemeController extends Controller
      */
     protected function resolveBrand(string $slug): ?ProductBrand
     {
+        $normalizedSlug = Slug::make($slug);
+
         return ProductBrand::whereIn('type_id', Type::subquery(Type::PRODUCT))->active()
-            ->where('slug', Slug::lower($slug))
+            ->whereIn('slug', array_unique([Slug::lower($slug), $normalizedSlug]))
             ->first();
     }
 
@@ -163,9 +165,11 @@ class ThemeController extends Controller
      */
     protected function resolveTag(string $slug): ?Tag
     {
+        $normalizedSlug = Slug::make($slug);
+
         return Tag::whereIn('type_id', Type::subquery(Type::PRODUCT))
             ->where('status', 'active')
-            ->where('slug', Slug::lower($slug))
+            ->whereIn('slug', array_unique([Slug::lower($slug), $normalizedSlug]))
             ->first();
     }
 

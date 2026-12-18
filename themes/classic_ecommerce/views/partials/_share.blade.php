@@ -42,6 +42,10 @@
     // 90 characters is roughly where WhatsApp and Telegram stop rendering the
     // preview cleanly, and a title that long is a bad <title> anyway.
     $shareText = \Illuminate\Support\Str::limit($share->ogTitle ?: $product->name, 90);
+    $pinterestImage = $page?->og_image ?: $product->featured_image;
+    $pinterestImage = $pinterestImage
+        ? (filter_var($pinterestImage, FILTER_VALIDATE_URL) ? $pinterestImage : url($pinterestImage))
+        : null;
 
     $qs = fn (array $params) => http_build_query($params, '', '&', PHP_QUERY_RFC3986);
 
@@ -95,7 +99,7 @@
                 'description' => $shareText,
                 // Pinterest renders nothing at all if media is absent, so the
                 // button is only useful when the product actually has an image.
-                'media' => $share->ogImage,
+                'media' => $pinterestImage,
             ])),
             'icon' => 'pinterest',
             'hover' => 'hover:bg-[#e60023]',

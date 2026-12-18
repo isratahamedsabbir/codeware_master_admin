@@ -21,18 +21,26 @@
     @include('theme-classic_ecommerce::partials._page-banner', ['title' => __('Blog'), 'crumbs' => $crumbs])
 
     @if ($categories->isNotEmpty())
-        <nav aria-label="{{ __('Blog categories') }}" class="mb-8 flex flex-wrap items-center gap-2">
-            <a href="{{ route('blog') }}"
-                class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $activeCategory === '' ? 'bg-brand text-white shadow-sm' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-brand hover:ring-brand/40' }}">
-                {{ __('All') }}
-            </a>
-            @foreach ($categories as $category)
-                <a href="{{ route('blog', ['category' => $category->slug]) }}"
-                    class="rounded-full px-4 py-1.5 text-sm font-semibold transition {{ $activeCategory === $category->slug ? 'bg-brand text-white shadow-sm' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-brand hover:ring-brand/40' }}">
-                    {{ $category->name }}
-                    <span class="ml-1 text-xs font-normal opacity-70">{{ $category->posts_count }}</span>
+        <nav aria-label="{{ __('Blog categories') }}" class="mb-7 border-b border-zinc-200 pb-5">
+            @if ($activeCategory !== '')
+                <div class="mb-3 flex items-center justify-end">
+                    <a href="{{ route('blog') }}" class="shrink-0 text-xs font-semibold text-brand hover:underline">{{ __('Clear filter') }}</a>
+                </div>
+            @endif
+            <div class="no-scrollbar -mx-4 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+                <a href="{{ route('blog') }}" @if ($activeCategory === '') aria-current="page" @endif
+                    class="inline-flex shrink-0 snap-start items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition {{ $activeCategory === '' ? 'bg-brand text-white shadow-sm' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-brand hover:ring-brand/40' }}">
+                    {{ __('All') }}
                 </a>
-            @endforeach
+                @foreach ($categories as $category)
+                    @php $isActiveCategory = $activeCategory === $category->slug; @endphp
+                    <a href="{{ route('blog', ['category' => $category->slug]) }}" @if ($isActiveCategory) aria-current="page" @endif
+                        class="inline-flex shrink-0 snap-start items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition {{ $isActiveCategory ? 'bg-brand text-white shadow-sm' : 'bg-white text-zinc-600 ring-1 ring-zinc-200 hover:text-brand hover:ring-brand/40' }}">
+                        <span>{{ $category->name }}</span>
+                        <span class="rounded-full px-1.5 py-0.5 text-[11px] leading-none {{ $isActiveCategory ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-500' }}">{{ $category->posts_count }}</span>
+                    </a>
+                @endforeach
+            </div>
         </nav>
     @endif
 
