@@ -26,14 +26,12 @@ class Index extends Component
             ->all();
     }
 
-    /** Every change saves itself — the one gateway that was touched is written. */
-    public function updated(string $name): void
+    public function save(string $code): void
     {
-        if (! preg_match('/^gateways\.([^.]+)\./', $name, $m) || ! isset($this->gateways[$m[1]])) {
+        if (! isset($this->gateways[$code])) {
             return;
         }
 
-        $code = $m[1];
         $gateway = $this->gateways[$code];
 
         PaymentGateway::where('code', $code)->update([
@@ -46,6 +44,29 @@ class Index extends Component
         AdminActivity::log('updated', "Payment gateway {$gateway['name']} updated");
 
         $this->dispatch('notify', message: "{$gateway['name']} saved.");
+    }
+
+    public function updated(string $name): void
+    {
+        if (! preg_match('/^gateways\.([^.]+)\.is_enabled$/', $name, $matches)) {
+            return;
+        }
+
+        $code = $matches[1];
+
+        if (! isset($this->gateways[$code])) {
+            return;
+        }
+
+        $gateway = $this->gateways[$code];
+
+        PaymentGateway::where('code', $code)->update([
+            'is_enabled' => (bool) $gateway['is_enabled'],
+        ]);
+
+        AdminActivity::log('updated', "Payment gateway {$gateway['name']} enable status updated");
+
+        $this->dispatch('notify', message: "{$gateway['name']} " . ($gateway['is_enabled'] ? 'enabled' : 'disabled') . '.');
     }
 
     public function render()

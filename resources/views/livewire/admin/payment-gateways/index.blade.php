@@ -10,7 +10,7 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model.live="gateways.paypal.mode"
+                <select wire:model="gateways.paypal.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
@@ -18,12 +18,13 @@
             </flux:field>
             <flux:field>
                 <flux:label>Client ID</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.paypal.credentials.client_id" />
+                <flux:input wire:model="gateways.paypal.credentials.client_id" />
             </flux:field>
             <flux:field>
                 <flux:label>Client Secret</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.paypal.credentials.client_secret" />
+                <flux:input type="password" wire:model="gateways.paypal.credentials.client_secret" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('paypal')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -36,7 +37,7 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model.live="gateways.stripe.mode"
+                <select wire:model="gateways.stripe.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="test">Test</option>
                     <option value="live">Live</option>
@@ -44,16 +45,17 @@
             </flux:field>
             <flux:field>
                 <flux:label>Publishable Key</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.stripe.credentials.publishable_key" />
+                <flux:input wire:model="gateways.stripe.credentials.publishable_key" />
             </flux:field>
             <flux:field>
                 <flux:label>Secret Key</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.stripe.credentials.secret_key" />
+                <flux:input type="password" wire:model="gateways.stripe.credentials.secret_key" />
             </flux:field>
             <flux:field>
                 <flux:label>Webhook Secret</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.stripe.credentials.webhook_secret" />
+                <flux:input type="password" wire:model="gateways.stripe.credentials.webhook_secret" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('stripe')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -66,7 +68,7 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model.live="gateways.bkash.mode"
+                <select wire:model="gateways.bkash.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
@@ -74,20 +76,21 @@
             </flux:field>
             <flux:field>
                 <flux:label>Username</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.bkash.credentials.username" />
+                <flux:input wire:model="gateways.bkash.credentials.username" />
             </flux:field>
             <flux:field>
                 <flux:label>Password</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.bkash.credentials.password" />
+                <flux:input type="password" wire:model="gateways.bkash.credentials.password" />
             </flux:field>
             <flux:field>
                 <flux:label>App Key</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.bkash.credentials.app_key" />
+                <flux:input wire:model="gateways.bkash.credentials.app_key" />
             </flux:field>
             <flux:field>
                 <flux:label>App Secret</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.bkash.credentials.app_secret" />
+                <flux:input type="password" wire:model="gateways.bkash.credentials.app_secret" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('bkash')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -100,7 +103,7 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model.live="gateways.sslcommerz.mode"
+                <select wire:model="gateways.sslcommerz.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
@@ -108,12 +111,13 @@
             </flux:field>
             <flux:field>
                 <flux:label>Store ID</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.sslcommerz.credentials.store_id" />
+                <flux:input wire:model="gateways.sslcommerz.credentials.store_id" />
             </flux:field>
             <flux:field>
                 <flux:label>Store Password</flux:label>
-                <flux:input type="password" wire:model.live.debounce.800ms="gateways.sslcommerz.credentials.store_password" />
+                <flux:input type="password" wire:model="gateways.sslcommerz.credentials.store_password" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('sslcommerz')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -126,16 +130,17 @@
 
             <flux:field>
                 <flux:label>Merchant ID</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.applepay.credentials.merchant_id" placeholder="merchant.com.example" />
+                <flux:input wire:model="gateways.applepay.credentials.merchant_id" placeholder="merchant.com.example" />
             </flux:field>
             <flux:field>
                 <flux:label>Merchant Name</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.applepay.credentials.merchant_name" />
+                <flux:input wire:model="gateways.applepay.credentials.merchant_name" />
             </flux:field>
             <flux:field>
                 <flux:label>Domain</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.applepay.credentials.domain" placeholder="example.com" />
+                <flux:input wire:model="gateways.applepay.credentials.domain" placeholder="example.com" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('applepay')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -148,16 +153,17 @@
 
             <flux:field>
                 <flux:label>Merchant ID</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.googlepay.credentials.merchant_id" placeholder="merchant.com.example" />
+                <flux:input wire:model="gateways.googlepay.credentials.merchant_id" placeholder="merchant.com.example" />
             </flux:field>
             <flux:field>
                 <flux:label>Merchant Name</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.googlepay.credentials.merchant_name" />
+                <flux:input wire:model="gateways.googlepay.credentials.merchant_name" />
             </flux:field>
             <flux:field>
                 <flux:label>Domain</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.googlepay.credentials.domain" placeholder="example.com" />
+                <flux:input wire:model="gateways.googlepay.credentials.domain" placeholder="example.com" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('googlepay')">Save</flux:button></div>
         </x-admin-section-card>
     @endif
 
@@ -172,20 +178,21 @@
             <p class="text-xs text-zinc-500">Manual payment — customers send money to your number and enter their TrxID at checkout. You approve or reject it on the order.</p>
             <flux:field>
                 <flux:label>Display name</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.{{ $code }}.name" />
+                <flux:input wire:model="gateways.{{ $code }}.name" />
             </flux:field>
             <flux:field>
                 <flux:label>Your receiving number</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.{{ $code }}.credentials.account_number" placeholder="01XXXXXXXXX" />
+                <flux:input wire:model="gateways.{{ $code }}.credentials.account_number" placeholder="01XXXXXXXXX" />
             </flux:field>
             <flux:field>
                 <flux:label>Account type</flux:label>
-                <flux:input wire:model.live.debounce.800ms="gateways.{{ $code }}.credentials.account_type" placeholder="Personal / Agent / Merchant" />
+                <flux:input wire:model="gateways.{{ $code }}.credentials.account_type" placeholder="Personal / Agent / Merchant" />
             </flux:field>
             <flux:field>
                 <flux:label>Instructions shown at checkout</flux:label>
-                <flux:textarea rows="2" wire:model.live.debounce.800ms="gateways.{{ $code }}.credentials.instructions" />
+                <flux:textarea rows="2" wire:model="gateways.{{ $code }}.credentials.instructions" />
             </flux:field>
+            <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('{{ $code }}')">Save</flux:button></div>
         </x-admin-section-card>
     @endforeach
 
