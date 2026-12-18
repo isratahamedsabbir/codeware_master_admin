@@ -20,12 +20,12 @@
 <main>
     @include('theme-classic_ecommerce::partials._breadcrumbs', ['crumbs' => $crumbs])
 
-    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
-        <div class="flex flex-col gap-6 md:flex-row">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-0 sm:px-6">
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
             @include('theme-classic_ecommerce::account.partials._account-nav')
 
-            <div class="w-full max-w-xl flex-1">
-                <div class="rounded-card border border-zinc-200 bg-white p-6">
+            <div class="w-full max-w-3xl flex-1 space-y-5">
+                <div class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-7">
                     <livewire:frontend.account.profile />
                 </div>
             </div>

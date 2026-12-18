@@ -27,13 +27,13 @@
 <main>
     @include('theme-classic_ecommerce::partials._breadcrumbs', ['crumbs' => $crumbs])
 
-    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
-        <div class="flex flex-col gap-6 md:flex-row">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-0 sm:px-6">
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
             @include('theme-classic_ecommerce::account.partials._account-nav')
 
             <div class="min-w-0 flex-1 space-y-6">
                 {{-- Order header + invoice --}}
-                <section class="overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
+                <section class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                     <div class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
                             <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">{{ __('Order number') }}</p>
@@ -66,7 +66,7 @@
                 </section>
 
                 {{-- Items + totals — same rows and total box as checkout --}}
-                <section class="overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
+                <section class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                     <header class="{{ $cardHeader }}">
                         <h2 class="text-base font-bold text-sf-heading">{{ __('Order items') }}</h2>
                         <span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">{{ trans_choice(':count item|:count items', $itemCount, ['count' => $itemCount]) }}</span>
@@ -150,7 +150,7 @@
 
                 <div class="grid gap-6 lg:grid-cols-2">
                     {{-- Delivery --}}
-                    <section class="overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
+                    <section class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                         <header class="{{ $cardHeader }}">
                             <h2 class="text-base font-bold text-sf-heading">{{ __('Delivery details') }}</h2>
                         </header>
@@ -187,7 +187,7 @@
                     </section>
 
                     {{-- Payment --}}
-                    <section class="overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
+                    <section class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                         <header class="{{ $cardHeader }}">
                             <h2 class="text-base font-bold text-sf-heading">{{ __('Payment') }}</h2>
                         </header>
@@ -224,7 +224,7 @@
                 </div>
 
                 @if ($order->notes)
-                    <section class="overflow-hidden rounded-card border border-zinc-200 bg-white shadow-sm">
+                    <section class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
                         <header class="{{ $cardHeader }}">
                             <h2 class="text-base font-bold text-sf-heading">{{ __('Order notes') }}</h2>
                         </header>

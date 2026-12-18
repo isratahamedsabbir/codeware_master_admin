@@ -20,11 +20,11 @@
 <main>
     @include('theme-classic_ecommerce::partials._breadcrumbs', ['crumbs' => $crumbs])
 
-    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
-        <div class="flex flex-col gap-6 md:flex-row">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-0 sm:px-6">
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
             @include('theme-classic_ecommerce::account.partials._account-nav')
 
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 space-y-5">
                 @include('frontend.partials._verify-email-notice')
                 @if ($orders->isEmpty())
                     <div class="rounded-card border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
@@ -41,7 +41,7 @@
                         </a>
                     </div>
                 @else
-                    <div class="overflow-x-auto rounded-card border border-zinc-200 bg-white">
+                    <div class="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
                         <table class="min-w-full divide-y divide-zinc-100 text-sm">
                             <thead>
                                 <tr class="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-zinc-500">
@@ -55,8 +55,8 @@
                             </thead>
                             <tbody class="divide-y divide-zinc-100">
                                 @foreach ($orders as $order)
-                                    <tr class="hover:bg-gray-50/60">
-                                        <td class="px-5 py-3.5 font-semibold text-sf-text">{{ $order->order_number }}</td>
+                                    <tr class="transition hover:bg-gray-50/70">
+                                        <td class="px-5 py-3.5 font-semibold text-brand">{{ $order->order_number }}</td>
                                         <td class="px-5 py-3.5 text-gray-600">{{ $order->created_at?->toDisplay() }}</td>
                                         <td class="px-5 py-3.5 text-gray-600">{{ $order->items->sum('quantity') }}</td>
                                         <td class="px-5 py-3.5 font-bold text-sf-text">{{ format_money($order->total) }}</td>

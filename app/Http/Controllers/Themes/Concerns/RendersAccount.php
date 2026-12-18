@@ -28,6 +28,7 @@ trait RendersAccount
 {
     public function dashboard()
     {
+        $orderCount = Order::forCustomer(auth()->user())->count();
         $orders = Order::forCustomer(auth()->user())
             ->with(['items'])
             ->latest()
@@ -36,6 +37,7 @@ trait RendersAccount
 
         return $this->view('account.dashboard', [
             'orders' => $orders,
+            'orderCount' => $orderCount,
             'currentSlug' => 'account',
         ]);
     }
@@ -69,6 +71,13 @@ trait RendersAccount
     public function profile()
     {
         return $this->view('account.profile', [
+            'currentSlug' => 'account',
+        ]);
+    }
+
+    public function password()
+    {
+        return $this->view('account.password', [
             'currentSlug' => 'account',
         ]);
     }

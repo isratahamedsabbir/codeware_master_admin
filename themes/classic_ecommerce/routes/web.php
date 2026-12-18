@@ -122,4 +122,5 @@ Route::middleware(['auth'])->group(function () {
     // instead of the login redirect every other account page gives them.
     Route::get('/account/orders/{orderNumber}', [AccountController::class, 'orderShow'])->name('account.orders.show');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
+    Route::get('/account/password', [AccountController::class, 'password'])->name('account.password');
 });

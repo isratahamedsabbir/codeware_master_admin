@@ -97,42 +97,16 @@
         @endif
     </div>
 
-    <hr class="border-zinc-200">
-
-    <div>
-        <h3 class="text-sm font-bold text-sf-text">{{ __('Change password') }}</h3>
-        <p class="mt-0.5 text-xs text-zinc-500">{{ __('Leave these blank to keep your current password.') }}</p>
-    </div>
-
     <div>
         <label for="current_password" class="mb-1.5 block text-sm font-semibold text-zinc-700">
             {{ __('Current password') }}
         </label>
         <input id="current_password" wire:model="current_password" type="password" autocomplete="current-password"
             class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-sf-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20">
-        <p class="mt-0.5 text-xs text-zinc-500">{{ __('Needed to change your email or password.') }}</p>
+        <p class="mt-0.5 text-xs text-zinc-500">{{ __('Needed only when changing your email address.') }}</p>
         @error('current_password')
             <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
         @enderror
-    </div>
-
-    <div>
-        <label for="password" class="mb-1.5 block text-sm font-semibold text-zinc-700">
-            {{ __('New password') }}
-        </label>
-        <input id="password" wire:model="password" type="password" autocomplete="new-password"
-            class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-sf-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20">
-        @error('password')
-            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-        @enderror
-    </div>
-
-    <div>
-        <label for="password_confirmation" class="mb-1.5 block text-sm font-semibold text-zinc-700">
-            {{ __('Confirm new password') }}
-        </label>
-        <input id="password_confirmation" wire:model="password_confirmation" type="password" autocomplete="new-password"
-            class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-sf-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20">
     </div>
 
     <div class="flex items-center gap-3 pt-1" x-data="{ saved: false }" x-on:notify.window="saved = $event.detail.message === 'Profile updated.'; $timeout(() => saved = false, 3000)">

@@ -20,14 +20,14 @@
 <main>
     @include('theme-classic_ecommerce::partials._breadcrumbs', ['crumbs' => $crumbs])
 
-    <div class="mx-auto max-w-7xl px-4 pb-0 pt-0 sm:px-6">
-        <div class="flex flex-col gap-6 md:flex-row">
+    <div class="mx-auto max-w-7xl px-4 pb-12 pt-0 sm:px-6">
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-8">
             @if (auth()->check())
                 @include('theme-classic_ecommerce::account.partials._account-nav')
             @endif
 
-            <div class="w-full max-w-xl flex-1">
-                <div class="rounded-card border border-zinc-200 bg-white p-6">
+            <div class="w-full max-w-3xl flex-1 space-y-5">
+                <div class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-7">
                     <div class="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
                         <h2 class="text-sm font-bold text-amber-900">{{ __('Before you delete your account') }}</h2>
                         <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6 text-amber-950/80">

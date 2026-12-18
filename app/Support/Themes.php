@@ -60,6 +60,7 @@ class Themes
         'account.orders' => 'account/orders',
         'account.orders.show' => 'account/order',
         'account.profile' => 'account/profile',
+        'account.password' => 'account/password',
         'account.delete' => 'account/delete',
     ];
 
@@ -1115,6 +1116,7 @@ class Themes
         'account/orders' => 'Account orders',
         'account/order' => 'Account order',
         'account/profile' => 'Account profile',
+        'account/password' => 'Change password',
     ];
 
     /**

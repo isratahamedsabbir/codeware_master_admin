@@ -5,7 +5,6 @@ namespace App\Livewire\Frontend\Account;
 use App\Concerns\ProfileValidationRules;
 use App\Support\SafeUpload;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,8 +13,8 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 /**
- * The storefront "My Profile" form — profile photo, name + email, plus an
- * optional password change (guarded by the current password). Plain
+ * The storefront "My Profile" form — profile photo, name and email. Changing
+ * the email address requires the current password. Plain
  * storefront styling, no Flux. The photo is stored like the admin user form's
  * (public disk, profiles/), replacing and deleting any previous file.
  */
@@ -35,10 +34,6 @@ class Profile extends Component
     public string $email = '';
 
     public string $current_password = '';
-
-    public string $password = '';
-
-    public string $password_confirmation = '';
 
     public function mount(): void
     {
@@ -72,8 +67,7 @@ class Profile extends Component
             'email' => $this->emailRules($user->id),
             'current_password' => $emailChanged
                 ? $this->emailChangePasswordRules(true)
-                : ['nullable', 'required_with:password', 'string', 'current_password:web'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+                : ['nullable'],
         ]);
 
         $user->fill([
@@ -85,10 +79,6 @@ class Profile extends Component
             $user->email_verified_at = null;
         }
 
-        if (filled($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-        }
-
         $user->photo = $this->persistPhoto($user->photo);
 
         $user->save();
@@ -98,7 +88,7 @@ class Profile extends Component
             rescue(fn () => $user->sendEmailVerificationNotification());
         }
 
-        $this->reset('current_password', 'password', 'password_confirmation', 'photo', 'removePhoto');
+        $this->reset('current_password', 'photo', 'removePhoto');
 
         $this->dispatch('notify', message: __('Profile updated.'), type: 'success');
     }
