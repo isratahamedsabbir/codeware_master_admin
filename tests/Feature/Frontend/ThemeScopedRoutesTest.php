@@ -150,10 +150,10 @@ it('serves the customer login page from the active theme, and 404s it on a theme
 it('leaves each panel own login alone, since none of them is a theme page', function () {
     // Each panel has its own login component on its own host, which is the whole
     // reason storefront theme scoping can't lock an administrator out. Built from
-    // the host settings, because the vendor and delivery portals have no *_url.
+    // the host settings, because the dealer and delivery portals have no *_url.
     $panels = [
         'admin_host' => 'admin',
-        'vendor_host' => 'vendor',
+        'dealer_host' => 'dealer',
         'delivery_host' => 'delivery',
     ];
 

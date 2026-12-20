@@ -38,7 +38,7 @@
 @source '../views/partials';
 @source not '../views/partials/_admin-*';
 
-/* The auth layout. The admin, vendor and delivery login screens all render
+/* The auth layout. The admin, dealer and delivery login screens all render
    through it, and so does the default theme's home page — which is why it
    belongs to every theme's bundle even though it is mostly an admin surface. It
    uses no .admin-* classes, so a theme's copy styles it correctly.
@@ -49,10 +49,10 @@
    door. Three small blades is a cheap price for that. */
 @source '../views/layouts/auth';
 @source '../views/livewire/admin/auth';
-@source '../views/livewire/vendor/auth';
+@source '../views/livewire/dealer/auth';
 @source '../views/livewire/delivery/auth';
 @source '../views/layouts/delivery.blade.php';
-@source '../views/layouts/vendor.blade.php';
+@source '../views/layouts/dealer.blade.php';
 @source '../views/livewire/security/mfa-required.blade.php';
 @source '../views/livewire/security/mfa-panel.blade.php';
 

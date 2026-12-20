@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
  *   - its TOTP was removed (a phone reset, an account cleaned up by hand);
  *   - its passkeys were all deleted, on another device.
  *
- * Applied per portal (routes/admin.php, routes/vendor.php, routes/delivery.php)
+ * Applied per portal (routes/admin.php, routes/dealer.php, routes/delivery.php)
  * rather than to the whole 'web' group, because the policy is per audience and
  * the audience is decided by the host the request landed on.
  *
@@ -66,7 +66,7 @@ class EnsureMfaEnforced
         // Skipping is a per-login choice. Logout invalidates the session, so a
         // user with no configured factor is prompted again at their next login.
         $audience = match ($request->getHost()) {
-            config('app.vendor_host') => Mfa::AUDIENCE_VENDOR,
+            config('app.dealer_host') => Mfa::AUDIENCE_DEALER,
             config('app.delivery_host') => Mfa::AUDIENCE_DELIVERY,
             default => Mfa::AUDIENCE_ADMIN,
         };
@@ -94,7 +94,7 @@ class EnsureMfaEnforced
     private function enrolmentRoute(): string
     {
         return match (request()->getHost()) {
-            config('app.vendor_host') => 'vendor.mfa.required',
+            config('app.dealer_host') => 'dealer.mfa.required',
             config('app.delivery_host') => 'delivery.mfa.required',
             default => 'admin.mfa.required',
         };

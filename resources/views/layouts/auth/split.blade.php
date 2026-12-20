@@ -336,10 +336,10 @@
         referrerpolicy="no-referrer"></script>
 
     {{-- Surfaces a rejected login (blocked account, deactivated role — see
-         FortifyServiceProvider and Vendor\Auth\Login) as a toast in addition
+         FortifyServiceProvider and Dealer\Auth\Login) as a toast in addition
          to the inline field error, since a flashed session message here
          (full-page Fortify redirect) or a dispatch('notify', type: 'error')
-         (Livewire vendor login, no page reload) are the only two ways
+         (Livewire dealer login, no page reload) are the only two ways
          either login flow can reach this shared layout. --}}
     <div x-data x-on:notify.window="toastr[$event.detail.type || 'success']($event.detail.message)"></div>
     <script>

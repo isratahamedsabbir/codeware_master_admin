@@ -1,5 +1,5 @@
 /* ── Admin bundle ──
-   The admin panel, the vendor and delivery panels, and the auth screens.
+   The admin panel, the dealer and delivery panels, and the auth screens.
 
    This file was the whole stylesheet until the storefront was given its own;
    see resources/css/storefront.css for what that changed. The panel's own
@@ -152,9 +152,9 @@
     background: radial-gradient(at 0% 0%, var(--color-main-from) 0%, var(--color-main-to) 100%) !important;
 }
 
-/* Vendor Portal — same flex/background treatment as .admin-main, so the
+/* Dealer Portal — same flex/background treatment as .admin-main, so the
    footer sits at the bottom and the page reads like the same app. */
-.vendor-main {
+.dealer-main {
     padding: 0 !important;
     display: flex;
     flex-direction: column;

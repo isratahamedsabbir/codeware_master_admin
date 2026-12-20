@@ -4,29 +4,29 @@
         @include('partials._head')
         <meta name="robots" content="noindex, nofollow">
         @php
-            $vendorPrimaryColor = \App\Models\Setting::get('primary_color', '#1e7bc4');
-            $vendorSecondaryColor = \App\Models\Setting::get('secondary_color', '#7cc242');
+            $dealerPrimaryColor = \App\Models\Setting::get('primary_color', '#1e7bc4');
+            $dealerSecondaryColor = \App\Models\Setting::get('secondary_color', '#7cc242');
         @endphp
         <style>
             /* Same brand colors as the admin panel (Settings → Theme → Backend),
                so cards/badges/buttons reusing --color-primary/--color-accent
                (the .admin-card family in app.css) match here too. */
             :root {
-                --color-primary: {{ $vendorPrimaryColor }};
-                --color-secondary: {{ $vendorSecondaryColor }};
-                --color-accent: {{ $vendorPrimaryColor }};
-                --color-accent-content: {{ $vendorPrimaryColor }};
+                --color-primary: {{ $dealerPrimaryColor }};
+                --color-secondary: {{ $dealerSecondaryColor }};
+                --color-accent: {{ $dealerPrimaryColor }};
+                --color-accent-content: {{ $dealerPrimaryColor }};
             }
         </style>
     </head>
     <body class="min-h-screen bg-slate-50 antialiased dark:bg-zinc-900">
         @php
-            $vendorNavItems = collect([
-                ['label' => __('Dashboard'), 'icon' => 'home', 'route' => 'vendor.dashboard', 'current' => request()->routeIs('vendor.dashboard')],
-                ['label' => __('Products'), 'icon' => 'cube', 'route' => 'vendor.products', 'current' => request()->routeIs('vendor.products*')],
-                ['label' => __('Orders'), 'icon' => 'shopping-bag', 'route' => 'vendor.orders', 'current' => request()->routeIs('vendor.orders*')],
-                ['label' => __('Chat'), 'icon' => 'chat-bubble-left-right', 'route' => 'vendor.chat', 'current' => request()->routeIs('vendor.chat')],
-                ['label' => __('Profile'), 'icon' => 'user-circle', 'route' => 'vendor.profile', 'current' => request()->routeIs('vendor.profile')],
+            $dealerNavItems = collect([
+                ['label' => __('Dashboard'), 'icon' => 'home', 'route' => 'dealer.dashboard', 'current' => request()->routeIs('dealer.dashboard')],
+                ['label' => __('Products'), 'icon' => 'cube', 'route' => 'dealer.products', 'current' => request()->routeIs('dealer.products*')],
+                ['label' => __('Orders'), 'icon' => 'shopping-bag', 'route' => 'dealer.orders', 'current' => request()->routeIs('dealer.orders*')],
+                ['label' => __('Chat'), 'icon' => 'chat-bubble-left-right', 'route' => 'dealer.chat', 'current' => request()->routeIs('dealer.chat')],
+                ['label' => __('Profile'), 'icon' => 'user-circle', 'route' => 'dealer.profile', 'current' => request()->routeIs('dealer.profile')],
             ]);
         @endphp
         <flux:sidebar sticky collapsible="mobile" class="admin-sidebar"
@@ -39,7 +39,7 @@
             }">
             {{-- Logo + search, combined into one bordered row — matches the admin panel's sidebar header. --}}
             <div class="px-0 border-b border-gray-100 shrink-0 flex items-center gap-3 pt-1 pb-2">
-                <a href="{{ route('vendor.dashboard') }}" wire:navigate.hover title="{{ config('app.name') }}" class="shrink-0">
+                <a href="{{ route('dealer.dashboard') }}" wire:navigate.hover title="{{ config('app.name') }}" class="shrink-0">
                     <img src="{{ \App\Models\Setting::get('site_icon') ?: '/default/logo.png' }}" alt="{{ config('app.name') }}" class="w-10">
                 </a>
 
@@ -58,11 +58,11 @@
 
             {{-- Nav — same .admin-nav-item classes and active/hover treatment as the
                  admin panel's sidebar (resources/css/app.css), just without the
-                 collapsible groups since the vendor portal's nav is flat. --}}
+                 collapsible groups since the dealer portal's nav is flat. --}}
             <nav class="flex-1 overflow-y-auto px-2 py-2">
-                <div class="px-3 py-2 text-sm text-zinc-400 font-medium leading-none">{{ __('Vendor Portal') }}</div>
+                <div class="px-3 py-2 text-sm text-zinc-400 font-medium leading-none">{{ __('Dealer Portal') }}</div>
 
-                @foreach ($vendorNavItems as $item)
+                @foreach ($dealerNavItems as $item)
                     <div x-show="matches({{ \Illuminate\Support\Js::from($item['label']) }})">
                         <a href="{{ route($item['route']) }}" wire:navigate title="{{ $item['label'] }}"
                             class="admin-nav-item admin-nav-item--top-level {{ $item['current'] ? 'admin-nav-active' : '' }}">
@@ -74,7 +74,7 @@
                     </div>
                 @endforeach
 
-                <div x-show="search && {{ \Illuminate\Support\Js::from($vendorNavItems->pluck('label')->values()) }}.every(l => !matches(l))"
+                <div x-show="search && {{ \Illuminate\Support\Js::from($dealerNavItems->pluck('label')->values()) }}.every(l => !matches(l))"
                     x-cloak class="px-3 py-6 text-center text-xs text-zinc-500">
                     {{ __('No menu items found for') }} "<span x-text="search" class="text-zinc-400 font-medium"></span>"
                 </div>
@@ -84,7 +84,7 @@
 
             {{-- Desktop-only — mobile keeps its logout in the header dropdown below,
                  since the sidebar itself collapses on mobile. --}}
-            <form method="POST" action="{{ route('vendor.logout') }}" class="hidden lg:block px-2 pb-2 shrink-0">
+            <form method="POST" action="{{ route('dealer.logout') }}" class="hidden lg:block px-2 pb-2 shrink-0">
                 @csrf
                 <button type="submit"
                     class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 transition-colors cursor-pointer">
@@ -125,11 +125,11 @@
 
                     <flux:menu.separator />
 
-                    <flux:menu.item :href="route('vendor.profile')" icon="user-circle" wire:navigate>
+                    <flux:menu.item :href="route('dealer.profile')" icon="user-circle" wire:navigate>
                         {{ __('My Profile') }}
                     </flux:menu.item>
 
-                    <form method="POST" action="{{ route('vendor.logout') }}" class="w-full">
+                    <form method="POST" action="{{ route('dealer.logout') }}" class="w-full">
                         @csrf
                         <flux:menu.item
                             as="button"
@@ -144,11 +144,11 @@
             </flux:dropdown>
         </flux:header>
 
-        <flux:main class="vendor-main">
+        <flux:main class="dealer-main">
             <div class="flex-1 p-3 max-w-[1600px] w-full mx-auto">
                 @unless ($hideHeading ?? false)
                     <div class="mb-5 flex items-center justify-between gap-4 flex-wrap">
-                        <flux:heading size="xl">{{ $title ?? 'Vendor Portal' }}</flux:heading>
+                        <flux:heading size="xl">{{ $title ?? 'Dealer Portal' }}</flux:heading>
                         <div class="flex items-center gap-2 shrink-0 page-header-actions empty:hidden">
                             @stack('page-header-actions')
                         </div>
@@ -163,7 +163,7 @@
                     <p>&copy; {{ date('Y') }} {{ \App\Models\Setting::get('copyright_name', 'Codeware Limited') }}. All rights reserved.</p>
                     <p class="flex items-center gap-1.5 text-zinc-400">
                         <flux:icon.briefcase class="size-3.5" />
-                        Vendor Portal
+                        Dealer Portal
                     </p>
                 </div>
             </footer>

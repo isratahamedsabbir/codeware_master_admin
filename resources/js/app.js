@@ -7,7 +7,7 @@
  |
  |    sortablejs   drag-to-reorder in the category, CMS, menu and page listers
  |                 and the product form (6 admin views)
- |    echo         a live Echo on the admin and vendor chat screens, and the
+ |    echo         a live Echo on the admin and dealer chat screens, and the
  |                 chat listener inline in layouts/admin.blade.php
  |    date-range-picker   the date filter on the reports screen
  |    chunk-upload        resumable uploads, for the file manager

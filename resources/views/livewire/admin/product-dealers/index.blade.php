@@ -14,7 +14,7 @@
          part of the component's own re-rendered template, this does. --}}
     <div class="mb-3 flex items-center justify-between gap-4 flex-wrap">
     <div>
-        @include('partials._admin-breadcrumbs', ['routeName' => 'admin.product-vendors'])
+        @include('partials._admin-breadcrumbs', ['routeName' => 'admin.product-dealers'])
     </div>
     <div class="flex items-center gap-2 shrink-0">
         @if (count($selectedIds) > 0)
@@ -26,7 +26,7 @@
                 Delete ({{ count($selectedIds) }})
             </flux:button>
             <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                href="{{ route('admin.product-vendors.export', ['ids' => $selectedIds]) }}">
+                href="{{ route('admin.product-dealers.export', ['ids' => $selectedIds]) }}">
                 Export ({{ count($selectedIds) }})
             </flux:button>
         @endif
@@ -36,12 +36,12 @@
         <div class="page-header-actions flex items-center gap-2 shrink-0">
             @can('access-admin-system')
                 <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                    x-on:click="$dispatch('open-modal', { name: 'vendor-url-settings' })">
+                    x-on:click="$dispatch('open-modal', { name: 'dealer-url-settings' })">
                     Settings
                 </flux:button>
             @endcan
-            <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.product-vendors.create') }}" wire:navigate>
-                New vendor
+            <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.product-dealers.create') }}" wire:navigate>
+                New dealer
             </flux:button>
         </div>
     </div>
@@ -59,7 +59,7 @@
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input wire:model.live.debounce.300ms="search" type="text" placeholder="Search vendors…"
+            <input wire:model.live.debounce.300ms="search" type="text" placeholder="Search dealers…"
                 class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" />
         </div>
     </div>
@@ -85,21 +85,21 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
-                    @forelse ($productVendors as $vendor)
-                        <tr wire:key="vendor-{{ $vendor->id }}"
-                            class="group/row hover:bg-indigo-50/30 transition-colors cursor-default {{ in_array($vendor->id, $selectedIds, true) ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : '' }}"
+                    @forelse ($productDealers as $dealer)
+                        <tr wire:key="dealer-{{ $dealer->id }}"
+                            class="group/row hover:bg-indigo-50/30 transition-colors cursor-default {{ in_array($dealer->id, $selectedIds, true) ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : '' }}"
                             @contextmenu.prevent="$el.querySelector('[data-actions-trigger]')?.click()"
-                            @click="if ($event.ctrlKey || $event.metaKey) { $event.preventDefault(); $wire.toggleSelect({{ $vendor->id }}) }">
+                            @click="if ($event.ctrlKey || $event.metaKey) { $event.preventDefault(); $wire.toggleSelect({{ $dealer->id }}) }">
 
                             {{-- ID --}}
                             <td class="px-2 py-2 text-center text-xs text-zinc-500">
-                                <x-copy-text :text="$vendor->id" class="text-xs text-zinc-500">{{ $vendor->id }}</x-copy-text>
+                                <x-copy-text :text="$dealer->id" class="text-xs text-zinc-500">{{ $dealer->id }}</x-copy-text>
                             </td>
 
                             {{-- Logo --}}
                             <td class="px-4 py-2">
-                                @if ($vendor->logo)
-                                    <img src="{{ $vendor->logo }}" alt="{{ $vendor->name }}" class="h-8 w-8 rounded-md object-cover border border-zinc-200" />
+                                @if ($dealer->logo)
+                                    <img src="{{ $dealer->logo }}" alt="{{ $dealer->name }}" class="h-8 w-8 rounded-md object-cover border border-zinc-200" />
                                 @else
                                     <div class="h-8 w-8 rounded-md bg-zinc-100 flex items-center justify-center text-zinc-300">
                                         <flux:icon.briefcase class="size-4" />
@@ -110,21 +110,21 @@
                             {{-- Name --}}
                             <td class="px-4 py-2">
                                 <div class="font-medium text-zinc-900 text-sm leading-snug">
-                                    <x-truncate :text="$vendor->name" />
+                                    <x-truncate :text="$dealer->name" />
                                 </div>
                             </td>
 
                             {{-- Status --}}
                             <td class="px-4 py-2">
-                                @if ($vendor->status === 'active')
-                                    <button type="button" wire:click="toggleStatus({{ $vendor->id }})"
+                                @if ($dealer->status === 'active')
+                                    <button type="button" wire:click="toggleStatus({{ $dealer->id }})"
                                         aria-label="Deactivate"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-200 cursor-pointer hover:bg-green-100">
                                         <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                                         Active
                                     </button>
                                 @else
-                                    <button type="button" wire:click="toggleStatus({{ $vendor->id }})"
+                                    <button type="button" wire:click="toggleStatus({{ $dealer->id }})"
                                         aria-label="Activate"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200 cursor-pointer hover:bg-red-100">
                                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
@@ -138,8 +138,8 @@
                             <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
                                 @php $bulkActive = count($selectedIds) > 0; @endphp
                                 <x-admin-row-actions :actions="[
-                                    ['href' => route('admin.product-vendors.edit', $vendor->id), 'icon' => 'pencil', 'label' => 'Edit', 'color' => 'primary', 'disabled' => $bulkActive],
-                                    ['wireClick' => 'confirmDelete(' . $vendor->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
+                                    ['href' => route('admin.product-dealers.edit', $dealer->id), 'icon' => 'pencil', 'label' => 'Edit', 'color' => 'primary', 'disabled' => $bulkActive],
+                                    ['wireClick' => 'confirmDelete(' . $dealer->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
                                 ]" />
                             </td>
 
@@ -148,7 +148,7 @@
                         <tr>
                             <td colspan="5" class="px-6 py-16 text-center">
                                 <flux:icon.briefcase class="w-10 h-10 text-zinc-200 mx-auto mb-3" />
-                                <p class="text-sm text-zinc-600">No vendors found.</p>
+                                <p class="text-sm text-zinc-600">No dealers found.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -159,13 +159,13 @@
 
     {{-- Pagination --}}
     <div class="px-6 py-3">
-        {{ $productVendors->links() }}
+        {{ $productDealers->links() }}
     </div>
 
     {{-- Delete Modal --}}
-    <flux:modal name="product-vendor-delete" class="md:w-80"
-        x-on:open-modal.window="if ($event.detail.name === 'product-vendor-delete') $flux.modal('product-vendor-delete').show()"
-        x-on:close-modal.window="if ($event.detail.name === 'product-vendor-delete') $flux.modal('product-vendor-delete').close()">
+    <flux:modal name="product-dealer-delete" class="md:w-80"
+        x-on:open-modal.window="if ($event.detail.name === 'product-dealer-delete') $flux.modal('product-dealer-delete').show()"
+        x-on:close-modal.window="if ($event.detail.name === 'product-dealer-delete') $flux.modal('product-dealer-delete').close()">
         <div class="space-y-4">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center shrink-0">
@@ -175,10 +175,10 @@
                         <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                     </svg>
                 </div>
-                <flux:heading>Delete vendor?</flux:heading>
+                <flux:heading>Delete dealer?</flux:heading>
             </div>
             <flux:text class="text-sm text-zinc-500">
-                This action cannot be undone. Products already assigned to this vendor keep their product record — they just lose the vendor association.
+                This action cannot be undone. Products already assigned to this dealer keep their product record — they just lose the dealer association.
             </flux:text>
             <div class="flex gap-2 pt-1">
                 <button wire:click="delete"
@@ -193,9 +193,9 @@
     </flux:modal>
 
     {{-- Bulk Delete Modal --}}
-    <flux:modal name="product-vendor-bulk-delete" class="md:w-80"
-        x-on:open-modal.window="if ($event.detail.name === 'product-vendor-bulk-delete') $flux.modal('product-vendor-bulk-delete').show()"
-        x-on:close-modal.window="if ($event.detail.name === 'product-vendor-bulk-delete') $flux.modal('product-vendor-bulk-delete').close()">
+    <flux:modal name="product-dealer-bulk-delete" class="md:w-80"
+        x-on:open-modal.window="if ($event.detail.name === 'product-dealer-bulk-delete') $flux.modal('product-dealer-bulk-delete').show()"
+        x-on:close-modal.window="if ($event.detail.name === 'product-dealer-bulk-delete') $flux.modal('product-dealer-bulk-delete').close()">
         <div class="space-y-4">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center shrink-0">
@@ -205,10 +205,10 @@
                         <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                     </svg>
                 </div>
-                <flux:heading>Delete {{ count($selectedIds) }} {{ \Illuminate\Support\Str::plural('vendor', count($selectedIds)) }}?</flux:heading>
+                <flux:heading>Delete {{ count($selectedIds) }} {{ \Illuminate\Support\Str::plural('dealer', count($selectedIds)) }}?</flux:heading>
             </div>
             <flux:text class="text-sm text-zinc-500">
-                This action cannot be undone. Products already assigned to these vendors keep their product record — they just lose the vendor association.
+                This action cannot be undone. Products already assigned to these dealers keep their product record — they just lose the dealer association.
             </flux:text>
             <div class="flex gap-2 pt-1">
                 <button wire:click="bulkDelete"
@@ -222,30 +222,30 @@
         </div>
     </flux:modal>
 
-    {{-- Settings Modal — Vendor Portal URL. Whole block gated (not just the
+    {{-- Settings Modal — Dealer Portal URL. Whole block gated (not just the
          trigger button above) so the markup never reaches a staff response
          at all, regardless of whether it's shown. --}}
     @can('access-admin-system')
-        <flux:modal name="vendor-url-settings" class="md:w-96"
-            x-on:open-modal.window="if ($event.detail.name === 'vendor-url-settings') $flux.modal('vendor-url-settings').show()"
-            x-on:close-modal.window="if ($event.detail.name === 'vendor-url-settings') $flux.modal('vendor-url-settings').close()">
+        <flux:modal name="dealer-url-settings" class="md:w-96"
+            x-on:open-modal.window="if ($event.detail.name === 'dealer-url-settings') $flux.modal('dealer-url-settings').show()"
+            x-on:close-modal.window="if ($event.detail.name === 'dealer-url-settings') $flux.modal('dealer-url-settings').close()">
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                         <flux:icon.cog-6-tooth class="w-5 h-5 text-primary" />
                     </div>
-                    <flux:heading>Vendor Portal Settings</flux:heading>
+                    <flux:heading>Dealer Portal Settings</flux:heading>
                 </div>
                 <flux:text class="text-sm text-zinc-500">
-                    The subdomain vendor-assigned users are sent to when they log in — e.g. <span class="font-mono text-xs">https://vendor.codeware.com</span>. Changing this edits the live .env file and requires a matching DNS/hosts entry to already point at this server.
+                    The subdomain dealer-assigned users are sent to when they log in — e.g. <span class="font-mono text-xs">https://dealer.codeware.com</span>. Changing this edits the live .env file and requires a matching DNS/hosts entry to already point at this server.
                 </flux:text>
                 <flux:field>
-                    <flux:label>Vendor Portal URL</flux:label>
-                    <flux:input wire:model="vendorUrl" placeholder="https://vendor.codeware.test" />
-                    <flux:error name="vendorUrl" />
+                    <flux:label>Dealer Portal URL</flux:label>
+                    <flux:input wire:model="dealerUrl" placeholder="https://dealer.codeware.test" />
+                    <flux:error name="dealerUrl" />
                 </flux:field>
                 <div class="flex gap-2 pt-1">
-                    <flux:button size="sm" variant="primary" wire:click="saveVendorUrl" wire:loading.attr="disabled">
+                    <flux:button size="sm" variant="primary" wire:click="saveDealerUrl" wire:loading.attr="disabled">
                         Save
                     </flux:button>
                     <flux:modal.close>

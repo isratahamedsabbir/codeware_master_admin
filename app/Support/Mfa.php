@@ -35,8 +35,8 @@ final class Mfa
     /** Admin panel + staff (see the 'access-admin' gate). */
     public const AUDIENCE_ADMIN = 'admin';
 
-    /** Vendor portal (see the 'access-vendor-portal' gate). */
-    public const AUDIENCE_VENDOR = 'vendor';
+    /** Dealer portal (see the 'access-dealer-portal' gate). */
+    public const AUDIENCE_DEALER = 'dealer';
 
     /**
      * Delivery-rider portal (see the 'access-delivery-portal' gate).
@@ -58,7 +58,7 @@ final class Mfa
      */
     public const AUDIENCES = [
         self::AUDIENCE_ADMIN => 'access-admin',
-        self::AUDIENCE_VENDOR => 'access-vendor-portal',
+        self::AUDIENCE_DEALER => 'access-dealer-portal',
         self::AUDIENCE_DELIVERY => 'access-delivery-portal',
     ];
 
@@ -154,7 +154,7 @@ final class Mfa
      * The audiences this account belongs to, in AUDIENCES order.
      *
      * The gates are asked rather than the roles re-listed here, so a new role
-     * that satisfies 'access-vendor-portal' is covered by policy the moment the
+     * that satisfies 'access-dealer-portal' is covered by policy the moment the
      * gate is — this class cannot drift out of step with AppServiceProvider.
      *
      * @return list<string>
@@ -177,8 +177,8 @@ final class Mfa
      *
      * The switch lives on the role (Roles → MFA), so this asks whether any role
      * the account holds has it on. That is deliberately one question about the
-     * account rather than one per portal: a person who is both a vendor and a
-     * delivery rider passes through the vendor door, and a role flag is carried
+     * account rather than one per portal: a person who is both a dealer and a
+     * delivery rider passes through the dealer door, and a role flag is carried
      * with them wherever they sign in — the same reach the audience policies
      * used to have by way of walking every audience the account is in, without
      * this class having to know what "the API audience" is.
@@ -262,7 +262,7 @@ final class Mfa
     {
         $base = match ($audience) {
             self::AUDIENCE_ADMIN => rtrim((string) config('app.admin_url'), '/'),
-            self::AUDIENCE_VENDOR => self::baseUrlForHost(config('app.vendor_host')),
+            self::AUDIENCE_DEALER => self::baseUrlForHost(config('app.dealer_host')),
             self::AUDIENCE_DELIVERY => self::baseUrlForHost(config('app.delivery_host')),
             default => null,
         };
@@ -275,9 +275,9 @@ final class Mfa
     /**
      * scheme://host for a portal configured as a bare hostname.
      *
-     * The vendor and delivery portals are configured as hosts rather than as full
-     * URLs — config('app.vendor_host') and config('app.delivery_host') are derived
-     * by parsing the host out of VENDOR_URL / DELIVERY_URL, because that is the
+     * The dealer and delivery portals are configured as hosts rather than as full
+     * URLs — config('app.dealer_host') and config('app.delivery_host') are derived
+     * by parsing the host out of DEALER_URL / DELIVERY_URL, because that is the
      * form the rest of the app matches requests on. The scheme is not part of
      * that, so it is taken from APP_URL the same way config/passkeys.php does
      * when it turns the same two hosts into WebAuthn origins.
@@ -309,7 +309,7 @@ final class Mfa
     {
         return match ($audience) {
             self::AUDIENCE_ADMIN => '/admin',
-            self::AUDIENCE_VENDOR => '/vendor',
+            self::AUDIENCE_DEALER => '/dealer',
             self::AUDIENCE_DELIVERY => '/delivery',
             default => config('fortify.home', '/dashboard'),
         };

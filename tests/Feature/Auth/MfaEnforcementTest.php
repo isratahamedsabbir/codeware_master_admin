@@ -31,10 +31,10 @@
 use App\Livewire\Admin\Auth\Login as AdminLogin;
 use App\Livewire\Admin\Roles\Index as RolesIndex;
 use App\Livewire\Admin\Settings\Index as SettingsIndex;
+use App\Livewire\Dealer\Auth\Login as DealerLogin;
 use App\Livewire\Delivery\Auth\Login as DeliveryLogin;
 use App\Livewire\Security\MfaRequired;
-use App\Livewire\Vendor\Auth\Login as VendorLogin;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Mfa;
@@ -65,7 +65,7 @@ function requireMfaFor(string $audience): void
     Role::query()
         ->whereIn('name', match ($audience) {
             Mfa::AUDIENCE_ADMIN => ['admin', 'staff'],
-            Mfa::AUDIENCE_VENDOR => ['vendor'],
+            Mfa::AUDIENCE_DEALER => ['dealer'],
             Mfa::AUDIENCE_DELIVERY => ['delivery_boy'],
         })
         ->update(['mfa_enabled' => true]);
@@ -222,21 +222,21 @@ test('a passkey-only admin is let through too', function () {
         ->assertOk();
 });
 
-test('a vendor with no factor is sent to enrolment on the vendor host', function () {
-    activateRoles('vendor');
+test('a dealer with no factor is sent to enrolment on the dealer host', function () {
+    activateRoles('dealer');
 
     $user = User::factory()->create();
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
-    requireMfaFor(Mfa::AUDIENCE_VENDOR);
-
-    $this->actingAs($user)
-        ->get('http://'.config('app.vendor_host').'/')
-        ->assertRedirect(route('vendor.mfa.required'));
+    requireMfaFor(Mfa::AUDIENCE_DEALER);
 
     $this->actingAs($user)
-        ->get('http://'.config('app.vendor_host').'/mfa-required')
+        ->get('http://'.config('app.dealer_host').'/')
+        ->assertRedirect(route('dealer.mfa.required'));
+
+    $this->actingAs($user)
+        ->get('http://'.config('app.dealer_host').'/mfa-required')
         ->assertOk();
 });
 
@@ -246,7 +246,7 @@ test('a policy for one audience does not hold a different portal', function () {
     $user = User::factory()->create();
     $user->assignRole('delivery_boy');
 
-    requireMfaFor(Mfa::AUDIENCE_VENDOR);
+    requireMfaFor(Mfa::AUDIENCE_DEALER);
 
     $this->actingAs($user)
         ->get('http://'.config('app.delivery_host').'/')
@@ -274,20 +274,20 @@ test('the admin login sends a user with a factor to the challenge', function () 
         ->and(session('login.id'))->toBe($admin->id);
 });
 
-test('the vendor login sends a user with a factor to the challenge', function () {
-    activateRoles('vendor');
+test('the dealer login sends a user with a factor to the challenge', function () {
+    activateRoles('dealer');
 
-    requireMfaFor(Mfa::AUDIENCE_VENDOR);
+    requireMfaFor(Mfa::AUDIENCE_DEALER);
 
     $user = User::factory()->withTwoFactor()->create();
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
-    Livewire::test(VendorLogin::class)
+    Livewire::test(DealerLogin::class)
         ->set('email', $user->email)
         ->set('password', 'password')
         ->call('authenticate')
-        ->assertRedirect(Mfa::challengeUrl(Mfa::AUDIENCE_VENDOR));
+        ->assertRedirect(Mfa::challengeUrl(Mfa::AUDIENCE_DEALER));
 
     // Auth::attempt had already logged them in, so the challenge redirect is
     // only safe if the session was dropped again on the way out.
@@ -423,11 +423,11 @@ test('staff share the admin door, so switching one switches both', function () {
 test('one role of several is enough to require a factor', function () {
     $user = User::factory()->create();
     $user->assignRole('customer');
-    $user->assignRole('vendor');
+    $user->assignRole('dealer');
 
     expect(Mfa::isRequiredFor($user))->toBeFalse();
 
-    Role::where('name', 'vendor')->update(['mfa_enabled' => true]);
+    Role::where('name', 'dealer')->update(['mfa_enabled' => true]);
 
     expect(Mfa::isRequiredFor($user))->toBeTrue();
 });
@@ -444,7 +444,7 @@ test('the Roles screen is where the switch lives, so Settings no longer carries 
     expect($settingsHtml)->not->toContain('Multi-factor authentication')
         ->and(Setting::query()->whereIn('key', [
             'mfa_require_admin',
-            'mfa_require_vendor',
+            'mfa_require_dealer',
             'mfa_require_delivery',
             'mfa_protect_api',
             'recaptcha_enabled',

@@ -68,7 +68,7 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'description', 'excerpt', 'specifications',
-        'brand_id', 'vendor_id', 'created_by', 'code', 'sku', 'label', 'variations',
+        'brand_id', 'dealer_id', 'created_by', 'code', 'sku', 'label', 'variations',
         'featured_image', 'status', 'product_type', 'price', 'discount_price', 'quantity', 'charge_shipping', 'is_featured',
         'is_upcoming', 'sort_order', 'warranty_months', 'landing_page',
     ];
@@ -129,9 +129,9 @@ class Product extends Model
         return $this->belongsTo(ProductBrand::class, 'brand_id');
     }
 
-    public function vendor(): BelongsTo
+    public function dealer(): BelongsTo
     {
-        return $this->belongsTo(ProductVendor::class, 'vendor_id');
+        return $this->belongsTo(ProductDealer::class, 'dealer_id');
     }
 
     public function gallery(): BelongsToMany

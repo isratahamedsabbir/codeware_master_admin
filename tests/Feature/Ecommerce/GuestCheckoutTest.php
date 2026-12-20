@@ -78,7 +78,7 @@ it('creates an account from the email a guest orders with and attaches the order
         ->and($order->customer_email)->toBe('jane@example.com');
 
     // A guest's order is an ordinary customer account: no roles means no admin,
-    // staff, vendor or delivery power (the delivery rider is a role too — see
+    // staff, dealer or delivery power (the delivery rider is a role too — see
     // the replace_is_delivery_boy_with_role migration), and it starts unblocked.
     expect($account->roles)->toHaveCount(0)
         ->and($account->is_blocked)->toBeFalse()

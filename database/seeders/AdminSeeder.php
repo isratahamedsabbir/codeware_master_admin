@@ -12,10 +12,10 @@ class AdminSeeder extends Seeder
     /**
      * Seed a demo user for each of the two admin tiers: Admin (the 'admin'
      * Spatie role, which has every permission) and Staff (the 'staff' role,
-     * content-only — see RolePermissionSeeder). Also seeds a demo Vendor
-     * Portal account — the 'vendor' role alone doesn't grant portal access,
-     * it also needs an assigned vendor, which VendorSeeder handles (see
-     * access-vendor-portal gate).
+     * content-only — see RolePermissionSeeder). Also seeds a demo Dealer
+     * Portal account — the 'dealer' role alone doesn't grant portal access,
+     * it also needs an assigned dealer, which DealerSeeder handles (see
+     * access-dealer-portal gate).
      */
     public function run(): void
     {
@@ -63,16 +63,16 @@ class AdminSeeder extends Seeder
 
         $staff->assignRole('staff');
 
-        $vendor = User::updateOrCreate(
-            ['email' => 'vendor@admin.com'],
+        $dealer = User::updateOrCreate(
+            ['email' => 'dealer@admin.com'],
             [
-                'name' => 'Vendor',
-                'email' => 'vendor@admin.com',
+                'name' => 'Dealer',
+                'email' => 'dealer@admin.com',
                 'password' => '12345678',
                 'email_verified_at' => now(),
             ]
         );
 
-        $vendor->assignRole('vendor');
+        $dealer->assignRole('dealer');
     }
 }

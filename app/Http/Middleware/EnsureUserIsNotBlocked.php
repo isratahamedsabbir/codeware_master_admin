@@ -13,9 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  * role (Admin → Roles, see User::hasInactiveRole()) on every request, not
  * just at login — catches a "remember me" cookie silently re-authenticating
  * the user via its token, which never runs through the credential checks in
- * FortifyServiceProvider or the Vendor/Delivery logins. Applied to the whole
+ * FortifyServiceProvider or the Dealer/Delivery logins. Applied to the whole
  * 'web' group (see bootstrap/app.php) so it reaches every host: admin,
- * vendor portal, delivery portal and the plain site. Also applied to the
+ * dealer portal, delivery portal and the plain site. Also applied to the
  * 'api' group with the 'sanctum' guard, where the bearer token that was
  * used is revoked instead of a session being ended.
  */

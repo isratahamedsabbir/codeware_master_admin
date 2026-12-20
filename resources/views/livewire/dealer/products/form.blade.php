@@ -1,7 +1,7 @@
 <div class="max-w-[1600px] w-full mx-auto flex-1">
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('vendor.products') }}" wire:navigate>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('dealer.products') }}" wire:navigate>
             Back to Products
         </flux:button>
     @endpush
@@ -233,24 +233,24 @@
 
             <div class="flex items-center gap-3 flex-wrap">
                 <x-admin-save-button :label="$productId ? 'Save Changes' : 'Create Product'" />
-                <flux:button variant="ghost" href="{{ route('vendor.products') }}" wire:navigate>Cancel</flux:button>
+                <flux:button variant="ghost" href="{{ route('dealer.products') }}" wire:navigate>Cancel</flux:button>
             </div>
         </div>
 
         {{-- ── SIDEBAR ── --}}
         <div class="w-[320px] shrink-0 space-y-3">
 
-            @if ($this->myVendors->count() > 1)
-                {{-- Vendor --}}
-                <x-admin-section-card icon="briefcase" title="Vendor" icon-color="bg-sky-500/10 text-sky-600"
-                    body-class="px-4 py-3" description="Which of your vendors this product belongs to.">
-                    <select wire:model="vendor_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
-                        <option value="">Select vendor</option>
-                        @foreach ($this->myVendors as $vendor)
-                            <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+            @if ($this->myDealers->count() > 1)
+                {{-- Dealer --}}
+                <x-admin-section-card icon="briefcase" title="Dealer" icon-color="bg-sky-500/10 text-sky-600"
+                    body-class="px-4 py-3" description="Which of your dealers this product belongs to.">
+                    <select wire:model="dealer_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
+                        <option value="">Select dealer</option>
+                        @foreach ($this->myDealers as $dealer)
+                            <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
                         @endforeach
                     </select>
-                    <flux:error name="vendor_id" />
+                    <flux:error name="dealer_id" />
                 </x-admin-section-card>
             @endif
 

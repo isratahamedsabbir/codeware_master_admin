@@ -26,9 +26,9 @@
 */
 
 use App\Livewire\Admin\Auth\Login as AdminLogin;
+use App\Livewire\Dealer\Auth\Login as DealerLogin;
 use App\Livewire\Delivery\Auth\Login as DeliveryLogin;
-use App\Livewire\Vendor\Auth\Login as VendorLogin;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use App\Support\Recaptcha;
 use Database\Seeders\RolePermissionSeeder;
@@ -48,20 +48,20 @@ beforeEach(function () {
 });
 
 /**
- * A vendor whose account exists and can sign in.
+ * A dealer whose account exists and can sign in.
  *
  * Activated here rather than at each call site: the seeder creates the portal
  * roles inactive, and an inactive role rejects its holders at login — which would
  * look like a captcha failure if it happened before the password was checked.
  */
-function captchaVendor(): User
+function captchaDealer(): User
 {
-    activateRoles('vendor');
+    activateRoles('dealer');
 
     $user = User::factory()->create(['password' => 'password']);
 
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     return $user;
 }
@@ -85,7 +85,7 @@ it('renders no widget while no role asks for one', function () {
 });
 
 it('renders the widget as soon as one role asks for one', function () {
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     expect(Recaptcha::enabled())->toBeTrue();
 });
@@ -93,7 +93,7 @@ it('renders the widget as soon as one role asks for one', function () {
 it('renders nothing when a role asks but the keys are missing', function () {
     // A widget whose secret is unset can never verify anything, so showing it
     // would block every login on that role with no way past the block.
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     config(['services.recaptcha.secret_key' => null]);
 
@@ -111,33 +111,33 @@ it('renders nothing when the keys are set but no role asks', function () {
 it('demands nothing from an account whose role does not ask', function () {
     $rider = captchaRider();
 
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     expect(Recaptcha::requiredFor($rider))->toBeFalse();
 });
 
 it('demands the captcha from an account whose own role does ask', function () {
-    $vendor = captchaVendor();
+    $dealer = captchaDealer();
 
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
-    expect(Recaptcha::requiredFor($vendor))->toBeTrue();
+    expect(Recaptcha::requiredFor($dealer))->toBeTrue();
 });
 
 it('demands nothing when there is no account behind the address', function () {
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     expect(Recaptcha::requiredFor(User::where('email', 'nobody@example.test')->first()))->toBeFalse();
 });
 
 it('demands nothing when a role asks but the secret is unset', function () {
-    $vendor = captchaVendor();
+    $dealer = captchaDealer();
 
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     config(['services.recaptcha.secret_key' => null]);
 
-    expect(Recaptcha::requiredFor($vendor))->toBeFalse();
+    expect(Recaptcha::requiredFor($dealer))->toBeFalse();
 });
 
 // ── The four doors ─────────────────────────────────────────────────────────
@@ -156,13 +156,13 @@ it('the admin login refuses a password with no captcha token', function () {
     expect(auth()->check())->toBeFalse();
 });
 
-it('the vendor login refuses a password with no captcha token', function () {
-    $vendor = captchaVendor();
+it('the dealer login refuses a password with no captcha token', function () {
+    $dealer = captchaDealer();
 
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
-    Livewire::test(VendorLogin::class)
-        ->set('email', $vendor->email)
+    Livewire::test(DealerLogin::class)
+        ->set('email', $dealer->email)
         ->set('password', 'password')
         ->call('authenticate')
         ->assertHasErrors('recaptchaToken');
@@ -206,12 +206,12 @@ it('a door whose role has no switch does not ask for a token', function () {
     // The other half of the per-role split: switching one role on must not start
     // demanding a captcha from every other door, or an admin who turns reCAPTCHA
     // on for their own role locks out everyone who never asked for it.
-    $vendor = captchaVendor();
+    $dealer = captchaDealer();
 
     Role::where('name', 'admin')->update(['recaptcha_enabled' => true]);
 
-    Livewire::test(VendorLogin::class)
-        ->set('email', $vendor->email)
+    Livewire::test(DealerLogin::class)
+        ->set('email', $dealer->email)
         ->set('password', 'password')
         ->call('authenticate')
         ->assertHasNoErrors();
@@ -222,9 +222,9 @@ it('a door whose role has no switch does not ask for a token', function () {
 it('never asks an address with no account behind it', function () {
     // A stranger at a fake address is told the credentials are wrong, exactly as
     // for a wrong password at a real one (see the next test).
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
-    Livewire::test(VendorLogin::class)
+    Livewire::test(DealerLogin::class)
         ->set('email', 'nobody@example.test')
         ->set('password', 'password')
         ->call('authenticate')
@@ -233,13 +233,13 @@ it('never asks an address with no account behind it', function () {
 });
 
 it('every login form renders the widget once any role asks, since the account is unknown', function () {
-    Role::where('name', 'vendor')->update(['recaptcha_enabled' => true]);
+    Role::where('name', 'dealer')->update(['recaptcha_enabled' => true]);
 
     $this->get('http://'.config('app.admin_host').'/login')
         ->assertOk()
         ->assertSee('g-recaptcha-response', false);
 
-    $this->get('http://'.config('app.vendor_host').'/login')
+    $this->get('http://'.config('app.dealer_host').'/login')
         ->assertOk()
         ->assertSee('g-recaptcha-response', false);
 
@@ -262,7 +262,7 @@ it('a wrong password at a real address looks the same as an unknown address', fu
         ->assertHasNoErrors('recaptchaToken');
 })->with([
     'admin' => [AdminLogin::class, 'admin'],
-    'vendor' => [VendorLogin::class, 'vendor'],
+    'dealer' => [DealerLogin::class, 'dealer'],
     'delivery' => [DeliveryLogin::class, 'delivery_boy'],
 ]);
 

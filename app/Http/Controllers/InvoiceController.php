@@ -53,31 +53,31 @@ class InvoiceController extends Controller
         return $this->downloadPdf($order);
     }
 
-    public function vendorShow(Request $request, Order $order): View
+    public function dealerShow(Request $request, Order $order): View
     {
-        $this->authorizeVendorOrder($order);
+        $this->authorizeDealerOrder($order);
 
-        return $this->render($order, route('vendor.orders.invoice.download', $order));
+        return $this->render($order, route('dealer.orders.invoice.download', $order));
     }
 
-    public function vendorDownload(Request $request, Order $order): Response
+    public function dealerDownload(Request $request, Order $order): Response
     {
-        $this->authorizeVendorOrder($order);
+        $this->authorizeDealerOrder($order);
 
         return $this->downloadPdf($order);
     }
 
     /**
      * 404s (not 403) when none of this order's items belong to the current
-     * user's vendors — same ownership check as Vendor\Orders\Show::mount(),
-     * so a vendor can't even confirm another vendor's order exists.
+     * user's dealers — same ownership check as Dealer\Orders\Show::mount(),
+     * so a dealer can't even confirm another dealer's order exists.
      */
-    private function authorizeVendorOrder(Order $order): void
+    private function authorizeDealerOrder(Order $order): void
     {
-        $vendorIds = auth()->user()->vendors()->pluck('product_vendors.id');
+        $dealerIds = auth()->user()->dealers()->pluck('product_dealers.id');
 
         abort_unless(
-            $order->items()->whereHas('product', fn ($q) => $q->whereIn('vendor_id', $vendorIds))->exists(),
+            $order->items()->whereHas('product', fn ($q) => $q->whereIn('dealer_id', $dealerIds))->exists(),
             404,
         );
     }

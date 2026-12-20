@@ -406,7 +406,7 @@ it('carries a campaign query string across that redirect, so the link still land
 });
 
 it('leaves the other applications on their own hosts alone', function () {
-    // The admin panel, vendor portal and delivery portal are separate apps with
+    // The admin panel, dealer portal and delivery portal are separate apps with
     // their own logins; redirecting them onto the storefront host breaks them.
     // Reaching the login page at all is the proof no canonical redirect ran.
     Setting::set('seo_site_url', 'https://codeware.test');

@@ -145,7 +145,7 @@ class AdminMenuSeeder extends Seeder
             ['Roles', 'shield-check', 'admin.roles'],
             ['Permissions', 'lock-closed', 'admin.permissions'],
             ['Users', 'users', 'admin.users'],
-            ['Vendors', 'building-office-2', 'admin.product-vendors'],
+            ['Dealers', 'building-office-2', 'admin.product-dealers'],
         ]);
 
         $this->group('Location', 24, [

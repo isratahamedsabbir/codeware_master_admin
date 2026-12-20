@@ -39,11 +39,11 @@
                             <td class="px-4 py-2.5 text-sm text-zinc-500">{{ $order->items->sum('quantity') }}</td>
                             <td class="px-4 py-2.5 text-sm font-medium text-zinc-900">{{ $order->currency }} {{ number_format((float) $order->items->sum('line_total'), 2) }}</td>
                             <td class="px-4 py-2.5">
-                                @include('livewire.vendor.orders.partials._status-badge', ['status' => $order->status])
+                                @include('livewire.dealer.orders.partials._status-badge', ['status' => $order->status])
                             </td>
                             <td class="px-4 py-2.5 text-xs text-zinc-500">{{ $order->created_at?->toDisplay() }}</td>
                             <td class="px-4 py-2.5 text-right">
-                                <a href="{{ route('vendor.orders.show', $order->id) }}" wire:navigate
+                                <a href="{{ route('dealer.orders.show', $order->id) }}" wire:navigate
                                     class="text-xs font-medium text-indigo-600 hover:underline">View</a>
                             </td>
                         </tr>

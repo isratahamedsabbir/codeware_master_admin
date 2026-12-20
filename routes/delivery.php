@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Its own login — not Fortify's shared one — so the delivery portal is a
-// fully separate panel, same as the vendor portal (routes/vendor.php).
+// fully separate panel, same as the dealer portal (routes/dealer.php).
 Route::get('/login', Login::class)->name('login');
 
 Route::post('/logout', function (Request $request) {

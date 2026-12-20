@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Admin\Users;
 
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Support\AdminActivity;
@@ -34,12 +34,12 @@ class Form extends Component
     public array $selectedRoles = [];
 
     /**
-     * Vendor ids this user can log into the Vendor Portal for — a user can be
-     * assigned to more than one vendor, see User::vendors().
+     * Dealer ids this user can log into the Dealer Portal for — a user can be
+     * assigned to more than one dealer, see User::dealers().
      *
      * @var array<int, int>
      */
-    public array $vendor_ids = [];
+    public array $dealer_ids = [];
 
     /** A freshly-chosen upload, previewed via ->temporaryUrl() until saved. */
     public $photo = null;
@@ -74,7 +74,7 @@ class Form extends Component
             $this->name = $user->name;
             $this->email = $user->email;
             $this->selectedRoles = $user->roles->where('status', 'active')->pluck('name')->toArray();
-            $this->vendor_ids = $user->vendors->pluck('id')->all();
+            $this->dealer_ids = $user->dealers->pluck('id')->all();
             $this->signature = $user->signature;
             $this->existingPhotoPath = $user->photo;
 
@@ -89,7 +89,7 @@ class Form extends Component
     }
 
     /**
-     * The delivery_boy role can't be combined with admin/staff/vendor — only
+     * The delivery_boy role can't be combined with admin/staff/dealer — only
      * a customer account can be a delivery rider.
      */
     private function hasDeliveryRoleConflict(): bool
@@ -189,7 +189,7 @@ class Form extends Component
         }
 
         if ($this->hasDeliveryRoleConflict()) {
-            $this->addError('selectedRoles', 'The delivery_boy role cannot be combined with admin, staff or vendor.');
+            $this->addError('selectedRoles', 'The delivery_boy role cannot be combined with admin, staff or dealer.');
 
             return;
         }
@@ -199,8 +199,8 @@ class Form extends Component
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->userId)],
             'password' => ['nullable', 'string', 'min:8'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
-            'vendor_ids' => ['array'],
-            'vendor_ids.*' => ['integer', 'exists:product_vendors,id'],
+            'dealer_ids' => ['array'],
+            'dealer_ids.*' => ['integer', 'exists:product_dealers,id'],
         ]);
 
         $user = $this->userId
@@ -235,12 +235,12 @@ class Form extends Component
         // access has been disabled") would lock the user out immediately.
         $user->syncRoles(Role::whereIn('name', $this->selectedRoles)->where('status', 'active')->pluck('name')->all());
 
-        // Only a user with the 'vendor' role may hold vendor assignments — sync
-        // an empty set instead of $this->vendor_ids when the role isn't selected,
-        // so removing the role also revokes any access-vendor-portal already
+        // Only a user with the 'dealer' role may hold dealer assignments — sync
+        // an empty set instead of $this->dealer_ids when the role isn't selected,
+        // so removing the role also revokes any access-dealer-portal already
         // granted through a prior assignment (see the gate in AppServiceProvider).
-        $vendorIds = in_array('vendor', $this->selectedRoles, true) ? $this->vendor_ids : [];
-        $user->vendors()->sync($vendorIds);
+        $dealerIds = in_array('dealer', $this->selectedRoles, true) ? $this->dealer_ids : [];
+        $user->dealers()->sync($dealerIds);
 
         $this->dispatch('notify', message: $creating ? 'User created successfully' : 'User updated successfully');
 
@@ -329,7 +329,7 @@ class Form extends Component
     {
         return view('livewire.admin.users.form', [
             'roles' => Role::withCount('permissions')->where('status', 'active')->orderBy('name')->get(),
-            'vendors' => ProductVendor::orderBy('name')->get(['id', 'name']),
+            'dealers' => ProductDealer::orderBy('name')->get(['id', 'name']),
             'mfa' => $this->userId ? $this->mfaState() : null,
             'documents' => $this->userId
                 ? UserDocument::where('user_id', $this->userId)->latest()->get()

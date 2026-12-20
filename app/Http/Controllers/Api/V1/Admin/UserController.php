@@ -152,13 +152,13 @@ class UserController extends Controller
         }
     }
 
-    /** delivery_boy can never be combined with admin, staff or vendor (see User::isDeliveryBoy()). */
+    /** delivery_boy can never be combined with admin, staff or dealer (see User::isDeliveryBoy()). */
     private function guardDeliveryConflict(array $roles): void
     {
         if (in_array(User::DELIVERY_ROLE, $roles, true)
             && array_intersect($roles, User::DELIVERY_INELIGIBLE_ROLES)) {
             throw ValidationException::withMessages([
-                'roles' => ['The delivery_boy role cannot be combined with admin, staff or vendor.'],
+                'roles' => ['The delivery_boy role cannot be combined with admin, staff or dealer.'],
             ]);
         }
     }

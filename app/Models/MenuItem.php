@@ -91,7 +91,7 @@ class MenuItem extends Model
         'admin.products' => 'products',
         'admin.product-attributes' => 'attributes',
         'admin.product-brands' => 'brands',
-        'admin.product-vendors' => 'products',
+        'admin.product-dealers' => 'products',
         'admin.services' => 'services',
         // Bookings has its own toggle (a child of services, see Features::PARENTS). The
         // route sits behind feature:bookings, so the link has to be gated here too, or it
@@ -143,14 +143,14 @@ class MenuItem extends Model
 
     /**
      * Route name prefixes mapped to the role that switches that part of the panel
-     * on and off. Only the vendor tier so far: with the 'vendor' role deactivated
-     * there is no Vendor Portal to manage and nobody who can be given the role, so
-     * the Access Control → Vendors link drops out rather than opening a screen
+     * on and off. Only the dealer tier so far: with the 'dealer' role deactivated
+     * there is no Dealer Portal to manage and nobody who can be given the role, so
+     * the Access Control → Dealers link drops out rather than opening a screen
      * that can only ever be empty. admin/staff are deliberately absent — the panel
      * itself hangs off them, so there's nothing left to hide when they go.
      */
     private const ROLE_ROUTE_PREFIXES = [
-        'admin.product-vendors' => 'vendor',
+        'admin.product-dealers' => 'dealer',
     ];
 
     protected $fillable = [

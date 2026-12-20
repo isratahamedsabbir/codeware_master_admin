@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Models\MenuItem;
 use App\Models\Page;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -12,7 +12,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * Shared, cached building blocks every public page needs (nav pages, the
- * frontend menu, the home page, the vendor/delivery login flags) — used by both
+ * frontend menu, the home page, the dealer/delivery login flags) — used by both
  * Themes/ThemeController so the theme's header/footer
  * partials get the same payload from a single source instead of duplicated
  * queries on every request.
@@ -165,18 +165,18 @@ class Frontend
     }
 
     /**
-     * Whether the Vendor Login link should appear — hidden whenever nobody
-     * could actually sign into the vendor portal: the 'vendor' role itself
-     * deactivated or no active vendor exists for a user to be assigned to.
-     * TTL'd rather than content-versioned: it depends on Role/ProductVendor
+     * Whether the Dealer Login link should appear — hidden whenever nobody
+     * could actually sign into the dealer portal: the 'dealer' role itself
+     * deactivated or no active dealer exists for a user to be assigned to.
+     * TTL'd rather than content-versioned: it depends on Role/ProductDealer
      * writes, which are too rare to justify bumping the shared version.
      */
-    public static function showVendorLogin(): bool
+    public static function showDealerLogin(): bool
     {
-        return (bool) Cache::remember('frontend:show-vendor-login', 300, function () {
-            $vendorRoleActive = Role::where('name', 'vendor')->where('status', 'active')->exists();
+        return (bool) Cache::remember('frontend:show-dealer-login', 300, function () {
+            $dealerRoleActive = Role::where('name', 'dealer')->where('status', 'active')->exists();
 
-            return $vendorRoleActive && ProductVendor::active()->exists();
+            return $dealerRoleActive && ProductDealer::active()->exists();
         });
     }
 
@@ -185,7 +185,7 @@ class Frontend
      * could actually sign into the delivery portal: no rider left who is
      * unblocked, holds an active 'delivery_boy' role and none of the
      * ineligible ones (see User::scopeDeliveryBoys()). Deliberately not
-     * TTL-cached like showVendorLogin(): blocking the last rider has to hide
+     * TTL-cached like showDealerLogin(): blocking the last rider has to hide
      * the link straight away, and a single exists() query is cheap.
      */
     public static function showDeliveryLogin(): bool

@@ -6,7 +6,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -226,16 +226,16 @@ it('includes the assigned brand on a product, and null when unassigned', functio
         ->assertJsonPath('data.brand', null);
 });
 
-it('includes sku but never exposes vendor on the public product endpoint', function () {
-    $vendor = ProductVendor::factory()->create(['name' => 'Acme Supplies']);
-    $product = Product::factory()->published()->create(['sku' => 'PUB-SKU-1', 'vendor_id' => $vendor->id]);
+it('includes sku but never exposes dealer on the public product endpoint', function () {
+    $dealer = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
+    $product = Product::factory()->published()->create(['sku' => 'PUB-SKU-1', 'dealer_id' => $dealer->id]);
     pairPageFor($product, 'product', 'sku-product', $this->admin->id);
 
     $response = $this->getJson("/api/v1/products/{$product->slug}")
         ->assertOk()
         ->assertJsonPath('data.sku', 'PUB-SKU-1');
 
-    expect($response->json('data'))->not->toHaveKey('vendor');
+    expect($response->json('data'))->not->toHaveKey('dealer');
 });
 
 it('related_products excludes current product', function () {

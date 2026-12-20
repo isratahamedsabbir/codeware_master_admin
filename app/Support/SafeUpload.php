@@ -12,8 +12,8 @@ use Illuminate\Http\UploadedFile;
  * derived from the bytes, so `curl -F "photo=@payload.php;filename=photo.php"`
  * names the stored file `*.php` and the public disk now holds a script PHP-FPM
  * will happily run. Every site that hit that was a `storeAs()` with a
- * hand-built name — admin/vendor/customer profile photos, user NID documents,
- * theme logos, vendor product images.
+ * hand-built name — admin/dealer/customer profile photos, user NID documents,
+ * theme logos, dealer product images.
  *
  * `guessExtension()` comes from Symfony's mime guesser, i.e. the content, so
  * the stored extension is never attacker-chosen. The `mimes:`/`image` rules

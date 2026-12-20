@@ -37,7 +37,7 @@ class User extends Authenticatable implements PasskeyUser
      * Roles that can never be combined with DELIVERY_ROLE — only a customer
      * account can be a delivery rider (see Users\Form and the gate).
      */
-    public const DELIVERY_INELIGIBLE_ROLES = ['admin', 'staff', 'vendor'];
+    public const DELIVERY_INELIGIBLE_ROLES = ['admin', 'staff', 'dealer'];
 
     /**
      * Get the attributes that should be cast.
@@ -106,13 +106,13 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * Vendor(s) this user can access the vendor portal for (App\Livewire\Vendor\*)
-     * — see 'access-vendor-portal' gate. A user can be assigned to more than one
-     * vendor, in which case the portal shows products/orders across all of them.
+     * Dealer(s) this user can access the dealer portal for (App\Livewire\Dealer\*)
+     * — see 'access-dealer-portal' gate. A user can be assigned to more than one
+     * dealer, in which case the portal shows products/orders across all of them.
      */
-    public function vendors(): BelongsToMany
+    public function dealers(): BelongsToMany
     {
-        return $this->belongsToMany(ProductVendor::class, 'product_vendor_user', 'user_id', 'vendor_id');
+        return $this->belongsToMany(ProductDealer::class, 'product_dealer_user', 'user_id', 'dealer_id');
     }
 
     /**
@@ -125,7 +125,7 @@ class User extends Authenticatable implements PasskeyUser
 
     /**
      * True when this account holds the delivery_boy role and no
-     * admin/staff/vendor role — the role alone isn't enough, so a rider who
+     * admin/staff/dealer role — the role alone isn't enough, so a rider who
      * also picks up one of those roles loses delivery access right away.
      */
     public function isDeliveryBoy(): bool
@@ -173,8 +173,8 @@ class User extends Authenticatable implements PasskeyUser
     /**
      * True when this user holds at least one role (Admin → Roles) that's
      * been switched to inactive — used to lock the account out of both
-     * logins (FortifyServiceProvider, Vendor\Auth\Login) and the
-     * access-admin/access-vendor-portal gates the moment a role is
+     * logins (FortifyServiceProvider, Dealer\Auth\Login) and the
+     * access-admin/access-dealer-portal gates the moment a role is
      * deactivated, without waiting for them to log out on their own.
      */
     public function hasInactiveRole(): bool
@@ -184,12 +184,12 @@ class User extends Authenticatable implements PasskeyUser
 
     /**
      * Whether the named role (Admin → Roles) is currently switched on, for the
-     * admin surfaces that hang off a single role — the Access Control → Vendors
-     * link and the product form's vendor picker both disappear with the 'vendor'
-     * role, since neither means anything while the Vendor Portal is off.
+     * admin surfaces that hang off a single role — the Access Control → Dealers
+     * link and the product form's dealer picker both disappear with the 'dealer'
+     * role, since neither means anything while the Dealer Portal is off.
      *
      * A role that doesn't exist at all counts as off: Admin → Roles can delete
-     * any role but 'admin', and a deleted 'vendor' leaves the same dead ends
+     * any role but 'admin', and a deleted 'dealer' leaves the same dead ends
      * behind that a deactivated one does.
      */
     public static function isRoleActive(string $role): bool

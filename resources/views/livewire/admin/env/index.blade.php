@@ -3,7 +3,7 @@
     setTab(tab) { this.activeTab = tab; },
     init() {
         // A link into this page can point straight at one field, e.g.
-        // .../developer-tools#VENDOR_URL â€” scroll it into view and flash it once rendered.
+        // .../developer-tools#DEALER_URL â€” scroll it into view and flash it once rendered.
         if (location.hash) {
             const id = 'env-field-' + location.hash.slice(1);
             this.$nextTick(() => setTimeout(() => {

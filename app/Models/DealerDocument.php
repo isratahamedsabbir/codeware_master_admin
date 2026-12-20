@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class VendorDocument extends Model
+class DealerDocument extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['vendor_id', 'name', 'file'];
+    protected $fillable = ['dealer_id', 'name', 'file'];
 
-    public function vendor(): BelongsTo
+    public function dealer(): BelongsTo
     {
-        return $this->belongsTo(ProductVendor::class, 'vendor_id');
+        return $this->belongsTo(ProductDealer::class, 'dealer_id');
     }
 }

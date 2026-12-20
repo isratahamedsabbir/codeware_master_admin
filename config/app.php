@@ -36,21 +36,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Vendor Portal Host
+    | Dealer Portal Host
     |--------------------------------------------------------------------------
     |
-    | The hostname the vendor portal (App\Livewire\Vendor\*) is served on —
+    | The hostname the dealer portal (App\Livewire\Dealer\*) is served on —
     | its own subdomain rather than a path prefix, so it stays a fully
     | separate panel from /admin. Read here and in bootstrap/app.php (for the
-    | vendor route group's ->domain() binding) and AdminMiddleware (to keep
+    | dealer route group's ->domain() binding) and AdminMiddleware (to keep
     | /admin unreachable on this host), rather than duplicating the parsing.
     |
     */
 
-    'vendor_host' => env(
-        'VENDOR_HOST',
-        parse_url((string) env('VENDOR_URL', ''), PHP_URL_HOST)
-            ?: env('VENDOR_SUBDOMAIN', 'vendor').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
+    'dealer_host' => env(
+        'DEALER_HOST',
+        parse_url((string) env('DEALER_URL', ''), PHP_URL_HOST)
+            ?: env('DEALER_SUBDOMAIN', 'dealer').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
     ),
 
     /*
@@ -60,7 +60,7 @@ return [
     |
     | The hostname the delivery-rider portal (App\Livewire\Delivery\*) is
     | served on — its own subdomain with its own login, exactly like the
-    | vendor portal above. Read in bootstrap/app.php for the delivery route
+    | dealer portal above. Read in bootstrap/app.php for the delivery route
     | group's ->domain() binding.
     |
     */
@@ -90,7 +90,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | The hostname the admin panel (App\Livewire\Admin\*) is served on — its
-    | own subdomain rather than a path prefix (deduplicated from the vendor
+    | own subdomain rather than a path prefix (deduplicated from the dealer
     | portal), so it stays a fully separate panel. Read here and in
     | bootstrap/app.php (for the admin route group's ->domain() binding)
     | rather than duplicating the parsing.

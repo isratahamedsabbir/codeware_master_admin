@@ -1,5 +1,5 @@
 @push('page-header-actions')
-    <flux:button variant="primary" size="sm" icon="plus" href="{{ route('vendor.products.create') }}" wire:navigate>
+    <flux:button variant="primary" size="sm" icon="plus" href="{{ route('dealer.products.create') }}" wire:navigate>
         New Product
     </flux:button>
 @endpush
@@ -73,7 +73,7 @@
                             </td>
                             <td class="px-4 py-2.5 text-center">
                                 @unless ($product->trashed())
-                                    <flux:button variant="ghost" size="sm" icon="pencil" href="{{ route('vendor.products.edit', $product->id) }}" wire:navigate>
+                                    <flux:button variant="ghost" size="sm" icon="pencil" href="{{ route('dealer.products.edit', $product->id) }}" wire:navigate>
                                         Edit
                                     </flux:button>
                                 @endunless

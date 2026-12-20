@@ -62,7 +62,7 @@ class RedirectToCanonicalHost
         }
 
         // Only the public storefront is this site's canonical address. The admin
-        // panel, the vendor portal and the delivery portal are separate
+        // panel, the dealer portal and the delivery portal are separate
         // applications on their own hosts (see config/app.php) — each with its
         // own login and its own cookie scope — so redirecting them onto the
         // storefront host would break them outright.
@@ -76,7 +76,7 @@ class RedirectToCanonicalHost
     {
         return array_values(array_filter([
             config('app.admin_host'),
-            config('app.vendor_host'),
+            config('app.dealer_host'),
             config('app.delivery_host'),
         ]));
     }

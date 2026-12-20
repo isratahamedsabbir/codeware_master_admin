@@ -17,7 +17,7 @@ use Livewire\Component;
  * implementation.
  *
  * Mounted once per portal, on that portal's own host, under a route name of the
- * portal's own (admin.mfa.required, vendor.mfa.required, delivery.mfa.required)
+ * portal's own (admin.mfa.required, dealer.mfa.required, delivery.mfa.required)
  * — the session and the passkey routes the panel drives are host-only, so the
  * screen has to live on the host whose policy is being enforced.
  */
@@ -38,7 +38,7 @@ class MfaRequired extends Component
     private function audience(): string
     {
         return match (request()->getHost()) {
-            config('app.vendor_host') => Mfa::AUDIENCE_VENDOR,
+            config('app.dealer_host') => Mfa::AUDIENCE_DEALER,
             config('app.delivery_host') => Mfa::AUDIENCE_DELIVERY,
             default => Mfa::AUDIENCE_ADMIN,
         };
@@ -47,7 +47,7 @@ class MfaRequired extends Component
     private function dashboardRoute(): string
     {
         return match ($this->audience()) {
-            Mfa::AUDIENCE_VENDOR => 'vendor.dashboard',
+            Mfa::AUDIENCE_DEALER => 'dealer.dashboard',
             Mfa::AUDIENCE_DELIVERY => 'delivery.dashboard',
             default => 'admin.dashboard',
         };
@@ -68,7 +68,7 @@ class MfaRequired extends Component
 
         // Where "Continue" goes: the dashboard of whichever portal this host is.
         [$dashboard, $logout] = match (request()->getHost()) {
-            config('app.vendor_host') => ['vendor.dashboard', 'vendor.logout'],
+            config('app.dealer_host') => ['dealer.dashboard', 'dealer.logout'],
             config('app.delivery_host') => ['delivery.dashboard', 'delivery.logout'],
             default => ['admin.dashboard', 'admin.logout'],
         };
@@ -81,7 +81,7 @@ class MfaRequired extends Component
             'skipAllowed' => $user && Mfa::needsEnrolmentFor($user),
             // Why the panel below is on screen at all, so the help line can say
             // "another administrator" to an admin and "your administrator" to a
-            // vendor — there is nothing to point at on a portal where the person
+            // dealer — there is nothing to point at on a portal where the person
             // being nagged is the one who could turn it off.
             'requiredForAdmin' => $user && in_array(Mfa::AUDIENCE_ADMIN, Mfa::audiencesFor($user), true),
         ])->layout('layouts::auth', [

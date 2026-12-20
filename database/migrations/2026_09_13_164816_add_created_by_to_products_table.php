@@ -14,14 +14,14 @@ use Illuminate\Support\Facades\Schema;
  *
  * Posts already track their author via posts.user_id (see Post::user()) —
  * this gives Product the same thing, named created_by since "user" on a
- * product would be ambiguous (vendor vs. admin vs. customer).
+ * product would be ambiguous (dealer vs. admin vs. customer).
  */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->foreignId('created_by')->nullable()->after('vendor_id')->constrained('users')->nullOnDelete();
+            $table->foreignId('created_by')->nullable()->after('dealer_id')->constrained('users')->nullOnDelete();
         });
     }
 

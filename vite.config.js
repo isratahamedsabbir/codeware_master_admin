@@ -38,7 +38,7 @@ export default defineConfig({
         laravel({
             // Two CSS bundles and one JS bundle, split by who needs them.
             //
-            // app.css and app.js are the admin: the panel, the vendor and
+            // app.css and app.js are the admin: the panel, the dealer and
             // delivery panels, the auth screens. storefront.css is the public
             // site. There is deliberately no storefront JS entry — everything
             // app.js pulls in (sortablejs, laravel-echo, pusher-js, the date

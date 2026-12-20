@@ -38,7 +38,7 @@
 
     /* â”€â”€ Primary / secondary brand colors â”€â”€
        Shared rather than admin-only: the default theme's login buttons are
-       `bg-primary`, and the auth layouts the admin, vendor and delivery
+       `bg-primary`, and the auth layouts the admin, dealer and delivery
        panels all render through are themed with them. */
     --color-primary: #1e7bc4;
     --color-secondary: #7cc242;

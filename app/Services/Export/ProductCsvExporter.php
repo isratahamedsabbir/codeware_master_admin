@@ -15,7 +15,7 @@ class ProductCsvExporter extends CsvExporter
     protected function records(array $ids, string $search, string $status, string $type = ''): Collection
     {
         return Product::query()
-            ->with(['categories', 'page', 'brand', 'vendor'])
+            ->with(['categories', 'page', 'brand', 'dealer'])
             ->when($ids !== [], fn ($q) => $q->whereIn('id', $ids), function ($q) use ($search, $status) {
                 $q->when($search, fn ($q) => $q->where(fn ($q) => $q
                     ->where('name->en', 'like', "%{$search}%")
@@ -37,7 +37,7 @@ class ProductCsvExporter extends CsvExporter
             'ID', 'Name (EN)', 'Name (BN)', 'Slug', 'Category', 'Price',
             'Status', 'Featured', 'Sort Order', 'Created At', 'SKU', 'Quantity',
             'Discount Price', 'Product Type', 'Charge Shipping', 'Upcoming',
-            'Brand', 'Vendor', 'Excerpt (EN)', 'Excerpt (BN)', 'Description (EN)', 'Description (BN)',
+            'Brand', 'Dealer', 'Excerpt (EN)', 'Excerpt (BN)', 'Description (EN)', 'Description (BN)',
         ];
     }
 
@@ -65,7 +65,7 @@ class ProductCsvExporter extends CsvExporter
             $record->charge_shipping ? 'Yes' : 'No',
             $record->is_upcoming ? 'Yes' : 'No',
             $record->brand?->getTranslation('name', 'en', false),
-            $record->vendor?->name,
+            $record->dealer?->name,
             $record->getTranslation('excerpt', 'en', false),
             $record->getTranslation('excerpt', 'bn', false),
             $record->getTranslation('description', 'en', false),

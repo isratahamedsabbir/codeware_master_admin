@@ -273,7 +273,7 @@ it('excludes every products-feature menu item and its child features, leaving Br
         ->flatMap(fn ($item) => $item->is_group ? $item->children->pluck('label') : collect([$item->label]))
         ->all();
 
-    expect($labels)->not->toContain('Attributes', 'Vendors', 'Products', 'Discounts', 'Flash Deals')
+    expect($labels)->not->toContain('Attributes', 'Dealers', 'Products', 'Discounts', 'Flash Deals')
         ->and($labels)->toContain('Brands');
 });
 
@@ -288,7 +288,7 @@ it('hides a disabled feature\'s group from the menu management screen, leaving B
 
     Livewire::test(Index::class)
         ->assertDontSee('Attributes')
-        ->assertDontSee('Vendors')
+        ->assertDontSee('Dealers')
         ->assertSee('Brands');
 });
 
@@ -326,7 +326,7 @@ it('hides the Access Control group from the live sidebar once its feature is off
 
     $this->get(route('admin.dashboard'))->assertOk()->assertSee('Access Control');
 
-    // Vendors lives in this group but is still gated by the "products" feature
+    // Dealers lives in this group but is still gated by the "products" feature
     // (see AdminMenuSeeder), not "access-control" — so the group only empties
     // out, and hides, once both are off.
     disableFeature('access-control');

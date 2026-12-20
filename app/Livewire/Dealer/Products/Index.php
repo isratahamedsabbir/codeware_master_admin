@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor\Products;
+namespace App\Livewire\Dealer\Products;
 
 use App\Concerns\HasPerPage;
 use App\Models\Product;
@@ -21,17 +21,17 @@ class Index extends Component
 
     public function render()
     {
-        $vendorIds = Auth::user()->vendors()->pluck('product_vendors.id');
+        $dealerIds = Auth::user()->dealers()->pluck('product_dealers.id');
 
         $products = Product::withTrashed()
-            ->whereIn('vendor_id', $vendorIds)
+            ->whereIn('dealer_id', $dealerIds)
             ->with('brand')
             ->when($this->search, fn ($q) => $q->where('name->en', 'like', "%{$this->search}%"))
             ->orderByDesc('updated_at')
             ->paginate($this->perPage);
 
-        return view('livewire.vendor.products.index', [
+        return view('livewire.dealer.products.index', [
             'products' => $products,
-        ])->layout('layouts.vendor', ['title' => 'Products']);
+        ])->layout('layouts.dealer', ['title' => 'Products']);
     }
 }

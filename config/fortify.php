@@ -170,7 +170,7 @@ return [
         // offers whichever the account actually has.
         //
         // The routes Fortify registers for these are domainless, so they answer
-        // on the main site, the admin panel, the vendor portal and the delivery
+        // on the main site, the admin panel, the dealer portal and the delivery
         // portal alike — which is what lets one enrolment serve all four. That
         // only holds if config/passkeys.php lists every host's origin, because
         // WebAuthn refuses a ceremony completed on an origin it doesn't know.
@@ -192,12 +192,12 @@ return [
     |
     | The relying party id is the common ancestor of every host (APP_URL's host,
     | e.g. codeware.test), not one panel's host, so one enrolment answers on the
-    | storefront, admin, vendor and delivery hosts alike. allowed_origins is the
+    | storefront, admin, dealer and delivery hosts alike. allowed_origins is the
     | exact set of origins a ceremony may complete on.
     */
     'passkeys' => [
         // PASSKEYS_RP_ID wins when set. Otherwise it is the longest domain every
-        // configured host (APP_URL, ADMIN_URL, the vendor and delivery hosts)
+        // configured host (APP_URL, ADMIN_URL, the dealer and delivery hosts)
         // shares, because WebAuthn accepts an RP id only if it is the page's own
         // host or a suffix of it. Taking APP_URL's host alone breaks as soon as
         // the panel lives on a different domain than APP_URL (the browser then
@@ -207,7 +207,7 @@ return [
         'relying_party_id' => env('PASSKEYS_RP_ID') ?: (function () {
             $hosts = array_values(array_filter(array_map(
                 fn ($url) => blank($url) ? null : strtolower((string) (parse_url(str_contains($url, '://') ? $url : 'https://'.$url, PHP_URL_HOST) ?: '')),
-                [config('app.url'), config('app.admin_url'), config('app.vendor_host'), config('app.delivery_host')],
+                [config('app.url'), config('app.admin_url'), config('app.dealer_host'), config('app.delivery_host')],
             )));
 
             $common = null;
@@ -243,7 +243,7 @@ return [
         })(),
 
         'allowed_origins' => array_values(array_unique(array_filter(array_map(
-            // The vendor and delivery portals are configured as bare hosts; every
+            // The dealer and delivery portals are configured as bare hosts; every
             // other entry is already a full origin.
             fn ($origin) => blank($origin) ? null : (str_contains($origin, '://')
                 ? rtrim($origin, '/')
@@ -252,7 +252,7 @@ return [
                 config('app.url'),
                 config('app.admin_url'),
                 config('app.frontend_url'),
-                config('app.vendor_host'),
+                config('app.dealer_host'),
                 config('app.delivery_host'),
             ],
         )))),

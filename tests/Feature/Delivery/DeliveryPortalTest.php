@@ -52,14 +52,14 @@ it('rejects a customer without the delivery_boy role', function () {
     expect(auth()->check())->toBeFalse();
 });
 
-it('denies portal access to a delivery boy who also holds an admin, staff or vendor role', function (string $role) {
+it('denies portal access to a delivery boy who also holds an admin, staff or dealer role', function (string $role) {
     $user = User::factory()->create();
     $user->assignRole(['delivery_boy', $role]);
 
     $this->actingAs($user)
         ->get('http://'.config('app.delivery_host').'/')
         ->assertForbidden();
-})->with(['admin', 'staff', 'vendor']);
+})->with(['admin', 'staff', 'dealer']);
 
 it('lists only the orders assigned to the signed-in rider', function () {
     $other = User::factory()->create()->assignRole('delivery_boy');
@@ -157,13 +157,13 @@ it('lets an admin assign an order to a delivery boy', function () {
 
 it('refuses to assign an order to someone who is not a delivery boy', function () {
     $order = Order::factory()->status('pending')->create();
-    $vendor = User::factory()->create();
-    $vendor->assignRole(['delivery_boy', 'vendor']);
+    $dealer = User::factory()->create();
+    $dealer->assignRole(['delivery_boy', 'dealer']);
 
     $this->actingAs(User::factory()->admin()->create());
 
     Livewire::test(AdminOrderShow::class, ['id' => $order->id])
-        ->set('deliveryBoyId', (string) $vendor->id)
+        ->set('deliveryBoyId', (string) $dealer->id)
         ->call('assignDeliveryBoy')
         ->assertHasErrors('deliveryBoyId');
 

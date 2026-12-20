@@ -5,7 +5,7 @@
              glance (besides the URL). --}}
         <div class="flex justify-center">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-white/10 text-white/90 border border-white/20">
-                {{ __('Vendor Portal') }}
+                {{ __('Dealer Portal') }}
             </span>
         </div>
 
@@ -70,7 +70,7 @@
             </div>
 
             {{-- reCAPTCHA - rendered when any role asks for one; required only for a
-                     vendor, judged per account in Login::ensureRecaptchaPasses(). --}}
+                     dealer, judged per account in Login::ensureRecaptchaPasses(). --}}
             @if (\App\Support\Recaptcha::enabled())
                 <input type="hidden" wire:model="recaptchaToken" id="g-recaptcha-response" />
                 @error('recaptchaToken')
@@ -101,7 +101,7 @@
 
             {{-- Submit --}}
             <div class="pt-1">
-                <button type="submit" data-test="vendor-login-button"
+                <button type="submit" data-test="dealer-login-button"
                     wire:loading.attr="disabled" wire:target="authenticate"
                     class="
                         w-full rounded-md bg-primary px-4 py-2.5
@@ -159,7 +159,7 @@
 
                 const form = e.target;
 
-                captchaToken('vendor_login').then(function (token) {
+                captchaToken('dealer_login').then(function (token) {
                     @this.set('recaptchaToken', token);
                     form.querySelector('[type=submit]').click();
                 });

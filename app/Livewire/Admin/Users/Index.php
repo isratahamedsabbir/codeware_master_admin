@@ -72,7 +72,7 @@ class Index extends Component
     /**
      * Blocking a user immediately locks the account out everywhere (see
      * EnsureUserIsNotBlocked, and the login-time checks in
-     * FortifyServiceProvider and Vendor\Auth\Login) and drops their
+     * FortifyServiceProvider and Dealer\Auth\Login) and drops their
      * sessions below, so an already-open tab is kicked out rather than
      * merely blocked on its next request. Blocking yourself is disallowed —
      * doing so would lock out the very account performing the action.

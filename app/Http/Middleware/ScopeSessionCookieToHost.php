@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gives each host (main site, admin, vendor, delivery) its own session
+ * Gives each host (main site, admin, dealer, delivery) its own session
  * cookie name. Host-only cookies (SESSION_DOMAIN=null) already keep the
  * panels' logins apart, but a same-named cookie scoped to the parent domain
  * (e.g. one left over from SESSION_DOMAIN=.codeware.test) still gets sent to

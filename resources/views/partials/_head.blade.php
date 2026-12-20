@@ -85,7 +85,7 @@
 
 @php
     // Which bundle to load. Defaults to the storefront one, which is what every
-    // theme template and the vendor/delivery panels want. layouts/app/sidebar
+    // theme template and the dealer/delivery panels want. layouts/app/sidebar
     // passes 'admin': it is the admin panel's own chrome, it renders admin
     // Livewire screens, and it has no business pulling a shopper's stylesheet
     // into the console.

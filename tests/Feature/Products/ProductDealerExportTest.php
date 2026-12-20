@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Feature;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -11,11 +11,11 @@ beforeEach(function () {
     $this->actingAs($this->admin);
 });
 
-it('exports only the requested vendor ids as a downloadable csv', function () {
-    $included = ProductVendor::factory()->create(['name' => 'Acme Supplies']);
-    $excluded = ProductVendor::factory()->create(['name' => 'Other Supplier']);
+it('exports only the requested dealer ids as a downloadable csv', function () {
+    $included = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
+    $excluded = ProductDealer::factory()->create(['name' => 'Other Supplier']);
 
-    $response = $this->get(route('admin.product-vendors.export', ['ids' => [$included->id]]));
+    $response = $this->get(route('admin.product-dealers.export', ['ids' => [$included->id]]));
 
     $response->assertOk();
     $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
@@ -28,9 +28,9 @@ it('exports only the requested vendor ids as a downloadable csv', function () {
 });
 
 it('exports nothing but the header row when no ids are given', function () {
-    ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+    ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
-    $csv = $this->get(route('admin.product-vendors.export'))->streamedContent();
+    $csv = $this->get(route('admin.product-dealers.export'))->streamedContent();
 
     expect($csv)->toContain('Name')
         ->and($csv)->not->toContain('Acme Supplies');
@@ -39,5 +39,5 @@ it('exports nothing but the header row when no ids are given', function () {
 it('is blocked when the products feature is disabled', function () {
     Feature::create(['key' => 'products', 'label' => 'Products', 'is_enabled' => false]);
 
-    $this->get(route('admin.product-vendors.export'))->assertNotFound();
+    $this->get(route('admin.product-dealers.export'))->assertNotFound();
 });

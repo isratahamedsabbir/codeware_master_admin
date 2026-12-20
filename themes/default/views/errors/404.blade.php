@@ -8,7 +8,7 @@
     storefront to work.
 
     Deliberately the same chrome as a real page of this theme (its own header and
-    footer, its Tailwind tokens, the same admin/vendor/delivery links) rather
+    footer, its Tailwind tokens, the same admin/dealer/delivery links) rather
     than the shared page's standalone shell: someone who hits a dead URL is still
     on the site, and should be able to navigate away from it. That is why the
     page carries one "back home" button and no second row of suggested links —
@@ -32,7 +32,7 @@
 
 @include('theme-default::partials._header', [
     'navPages' => \App\Support\Frontend::navPages(),
-    'showVendorLogin' => \App\Support\Frontend::showVendorLogin(),
+    'showDealerLogin' => \App\Support\Frontend::showDealerLogin(),
     'showDeliveryLogin' => \App\Support\Frontend::showDeliveryLogin(),
 ])
 

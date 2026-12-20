@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor;
+namespace App\Livewire\Dealer;
 
 use App\Events\MessageSent;
 use App\Models\Conversation;
@@ -65,8 +65,8 @@ class Chat extends Component
     }
 
     /**
-     * A vendor can only start a conversation with admin/staff support — never
-     * with another vendor or a storefront customer, unlike the admin inbox
+     * A dealer can only start a conversation with admin/staff support — never
+     * with another dealer or a storefront customer, unlike the admin inbox
      * (Admin\Chat\Index), which can search and message anyone.
      */
     #[Computed]
@@ -151,7 +151,7 @@ class Chat extends Component
 
     public function render()
     {
-        return view('livewire.vendor.chat')
-            ->layout('layouts.vendor', ['title' => 'Chat', 'hideHeading' => true]);
+        return view('livewire.dealer.chat')
+            ->layout('layouts.dealer', ['title' => 'Chat', 'hideHeading' => true]);
     }
 }

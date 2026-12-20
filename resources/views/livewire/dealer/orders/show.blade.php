@@ -1,15 +1,15 @@
 <div class="max-w-4xl w-full mx-auto space-y-4">
 
     @push('page-header-actions')
-        <flux:button variant="primary" size="sm" icon="document-text" href="{{ route('vendor.orders.invoice', $order->id) }}" target="_blank">
+        <flux:button variant="primary" size="sm" icon="document-text" href="{{ route('dealer.orders.invoice', $order->id) }}" target="_blank">
             View Invoice
         </flux:button>
 
-        <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('vendor.orders.invoice.download', $order->id) }}">
+        <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('dealer.orders.invoice.download', $order->id) }}">
             Download PDF
         </flux:button>
 
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('vendor.orders') }}" wire:navigate>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('dealer.orders') }}" wire:navigate>
             Back to Orders
         </flux:button>
     @endpush
@@ -20,7 +20,7 @@
                 <p class="text-xs text-zinc-500">Order</p>
                 <p class="font-mono text-lg font-semibold text-zinc-900">{{ $order->order_number }}</p>
             </div>
-            @include('livewire.vendor.orders.partials._status-badge', ['status' => $order->status])
+            @include('livewire.dealer.orders.partials._status-badge', ['status' => $order->status])
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 pt-5 border-t border-zinc-100">
@@ -44,7 +44,7 @@
     <div class="admin-card overflow-hidden">
         <div class="px-5 py-3 border-b border-zinc-100">
             <flux:heading size="sm">Your Items</flux:heading>
-            <flux:text class="text-xs text-zinc-500">Only the line items from your vendor(s) in this order are shown here.</flux:text>
+            <flux:text class="text-xs text-zinc-500">Only the line items from your dealer(s) in this order are shown here.</flux:text>
         </div>
         <table class="w-full divide-y divide-gray-200">
             <thead>

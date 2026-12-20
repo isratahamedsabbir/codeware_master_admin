@@ -11,12 +11,12 @@
  */
 
 use App\Livewire\Admin\FileManager\Index as FileManager;
-use App\Livewire\Vendor\Orders\Show as VendorOrderShow;
-use App\Livewire\Vendor\Profile;
+use App\Livewire\Dealer\Orders\Show as DealerOrderShow;
+use App\Livewire\Dealer\Profile;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Support\FileManagerPath;
@@ -201,14 +201,14 @@ it('falls back to a non-attacker-chosen extension for content it cannot type', f
     expect(SafeUpload::extension($nameless))->not->toBe('')->not->toBe('php');
 });
 
-it('stores a vendor NID upload under a content-derived extension', function () {
-    Role::findOrCreate('vendor', 'web');
-    $vendor = User::factory()->create();
-    $vendor->assignRole('vendor');
-    $productVendor = ProductVendor::factory()->create();
-    $productVendor->users()->attach($vendor);
+it('stores a dealer NID upload under a content-derived extension', function () {
+    Role::findOrCreate('dealer', 'web');
+    $dealer = User::factory()->create();
+    $dealer->assignRole('dealer');
+    $productDealer = ProductDealer::factory()->create();
+    $productDealer->users()->attach($dealer);
 
-    Livewire::actingAs($vendor)
+    Livewire::actingAs($dealer)
         ->test(Profile::class)
         ->set('newDocuments', [UploadedFile::fake()->create('id.pdf', 20, 'application/pdf')])
         ->call('uploadDocuments')
@@ -248,7 +248,7 @@ it('refuses to resolve the .env file, which sits at the project root', function 
         ->and(FileManagerPath::isDenied('.ENV'))->toBeTrue();
 });
 
-it('refuses to resolve the vendor, node_modules and bootstrap trees', function () {
+it('refuses to resolve the dealer, node_modules and bootstrap trees', function () {
     foreach (['vendor/laravel/framework', 'node_modules/vite', 'bootstrap/cache', 'storage/framework/views', 'storage/logs', 'public/build/assets'] as $path) {
         expect(FileManagerPath::isDenied($path))->toBeTrue("expected {$path} to be denied");
     }
@@ -402,17 +402,17 @@ it('ships no live APP_KEY or Reverb secret in .env.example', function () {
 });
 
 // ---------------------------------------------------------------------------
-// #6 — Vendor order IDOR via a public Eloquent model property
+// #6 — Dealer order IDOR via a public Eloquent model property
 // ---------------------------------------------------------------------------
 
-it('holds no Eloquent model as a public Livewire property on the vendor order screen', function () {
-    $properties = (new ReflectionClass(VendorOrderShow::class))->getProperties(ReflectionProperty::IS_PUBLIC);
+it('holds no Eloquent model as a public Livewire property on the dealer order screen', function () {
+    $properties = (new ReflectionClass(DealerOrderShow::class))->getProperties(ReflectionProperty::IS_PUBLIC);
 
     foreach ($properties as $property) {
         $type = $property->getType();
 
         expect($type === null || ! str_contains((string) $type->getName(), 'App\\Models'))
-            ->toBeTrue("public property \${$property->getName()} holds a model, so Livewire rehydrates it without re-running the vendor scope");
+            ->toBeTrue("public property \${$property->getName()} holds a model, so Livewire rehydrates it without re-running the dealer scope");
     }
 
     $names = array_map(fn ($property) => $property->getName(), $properties);
@@ -421,18 +421,18 @@ it('holds no Eloquent model as a public Livewire property on the vendor order sc
         ->and($names)->not->toContain('order');
 });
 
-it('404s a vendor who swaps the order id in the wire payload for another vendor\'s order', function () {
-    $vendorA = User::factory()->create();
-    $vendorB = User::factory()->create();
+it('404s a dealer who swaps the order id in the wire payload for another dealer\'s order', function () {
+    $dealerA = User::factory()->create();
+    $dealerB = User::factory()->create();
 
-    $pvA = ProductVendor::factory()->create();
-    $pvA->users()->attach($vendorA);
+    $pvA = ProductDealer::factory()->create();
+    $pvA->users()->attach($dealerA);
 
-    $pvB = ProductVendor::factory()->create();
-    $pvB->users()->attach($vendorB);
+    $pvB = ProductDealer::factory()->create();
+    $pvB->users()->attach($dealerB);
 
-    $mineProduct = Product::factory()->create(['vendor_id' => $pvA->id]);
-    $theirProduct = Product::factory()->create(['vendor_id' => $pvB->id]);
+    $mineProduct = Product::factory()->create(['dealer_id' => $pvA->id]);
+    $theirProduct = Product::factory()->create(['dealer_id' => $pvB->id]);
 
     $theirOrder = Order::factory()->create([
         'customer_name' => 'Private Person',
@@ -449,8 +449,8 @@ it('404s a vendor who swaps the order id in the wire payload for another vendor\
         'product_id' => $mineProduct->id,
     ]);
 
-    Livewire::actingAs($vendorA)
-        ->test(VendorOrderShow::class, ['orderId' => $myOrder->id])
+    Livewire::actingAs($dealerA)
+        ->test(DealerOrderShow::class, ['orderId' => $myOrder->id])
         ->assertOk()
         // The tampering that used to work: the id is a plain int on the payload
         // now, and every render re-scopes it through findOrder().

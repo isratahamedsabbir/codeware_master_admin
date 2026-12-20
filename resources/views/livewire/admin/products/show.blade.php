@@ -69,8 +69,8 @@
                 <p class="text-sm text-zinc-800">{{ $product->brand?->name ?? '—' }}</p>
             </div>
             <div>
-                <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Vendor</h3>
-                <p class="text-sm text-zinc-800">{{ $product->vendor?->name ?? '—' }}</p>
+                <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Dealer</h3>
+                <p class="text-sm text-zinc-800">{{ $product->dealer?->name ?? '—' }}</p>
             </div>
             <div>
                 <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Shipping</h3>

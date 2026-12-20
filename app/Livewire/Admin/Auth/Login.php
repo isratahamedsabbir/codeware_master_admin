@@ -208,7 +208,7 @@ class Login extends Component
      * Deliberately separate from the main site's Fortify limiter ('login',
      * enforced via the throttle:login middleware) — the admin panel login
      * doesn't go through Fortify at all, so it keeps its own, exactly like the
-     * vendor portal's. Admins already get pinged about brute-forcing on the
+     * dealer portal's. Admins already get pinged about brute-forcing on the
      * main site's login (Listeners\NotifyAdminOnRepeatedFailedLogin); this
      * keeps the panel's own attempts self-contained.
      */

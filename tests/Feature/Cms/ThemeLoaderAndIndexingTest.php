@@ -313,7 +313,7 @@ function defaultSeoPage(array $seo = []): Page
 }
 
 it('keeps the default theme out of search engines when its SEO page says no index', function () {
-    // It is a screen of Admin / Vendor / Delivery login links. Whether search
+    // It is a screen of Admin / Dealer / Delivery login links. Whether search
     // engines keep it is the "no index" switch of the SEO page picked for Home.
     Setting::set('site_theme', 'default');
     defaultSeoPage(['no_index' => true, 'no_follow' => true]);

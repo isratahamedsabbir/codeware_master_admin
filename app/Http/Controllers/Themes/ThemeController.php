@@ -77,7 +77,7 @@ class ThemeController extends Controller
             'sections' => collect(),
             'navPages' => Frontend::navPages(),
             'menuItems' => Frontend::menuItems(),
-            'showVendorLogin' => Frontend::showVendorLogin(),
+            'showDealerLogin' => Frontend::showDealerLogin(),
             'showDeliveryLogin' => Frontend::showDeliveryLogin(),
         ];
     }

@@ -129,7 +129,7 @@ class Index extends Component
 
     /**
      * Deactivating a role immediately locks out anyone currently holding it —
-     * see the login-time checks in FortifyServiceProvider, the Vendor/Delivery
+     * see the login-time checks in FortifyServiceProvider, the Dealer/Delivery
      * logins and the API login, and EnsureUserIsNotBlocked on every request —
      * and also drops their sessions below, so an already-open tab is kicked
      * out rather than merely blocked on its next gated request. The 'admin'
@@ -161,7 +161,7 @@ class Index extends Component
     /**
      * Force-logs-out every holder of a just-deactivated role by deleting
      * their session rows outright (SESSION_DRIVER=database) — the sessions
-     * table is shared across every host, so this reaches a vendor- or
+     * table is shared across every host, so this reaches a dealer- or
      * delivery-host session the same way it reaches an admin-host one. Their
      * API tokens and "remember me" tokens go too, so neither the app nor a
      * remembered browser can quietly sign them back in once it is re-enabled.

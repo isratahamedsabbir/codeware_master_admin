@@ -8,6 +8,7 @@ use App\Models\CalendarEvent;
 use App\Models\ChatMessage;
 use App\Models\Contact;
 use App\Models\Conversation;
+use App\Models\DealerDocument;
 use App\Models\Faq;
 use App\Models\Group;
 use App\Models\JobApplication;
@@ -18,14 +19,13 @@ use App\Models\Post;
 use App\Models\PostLike;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\Review;
 use App\Models\Service;
 use App\Models\Subscriber;
 use App\Models\Type;
 use App\Models\User;
 use App\Models\UserDocument;
-use App\Models\VendorDocument;
 use App\Models\Wishlist;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -409,10 +409,10 @@ class DemoExtrasSeeder extends Seeder
             ]));
         }
 
-        if ($this->empty('vendor_documents')) {
-            ProductVendor::query()->take(3)->get()->each(function (ProductVendor $vendor): void {
+        if ($this->empty('dealer_documents')) {
+            ProductDealer::query()->take(3)->get()->each(function (ProductDealer $dealer): void {
                 foreach (['Trade licence', 'TIN certificate'] as $name) {
-                    VendorDocument::create(['vendor_id' => $vendor->id, 'name' => $name, 'file' => 'documents/demo-'.str($name)->slug().'.pdf']);
+                    DealerDocument::create(['dealer_id' => $dealer->id, 'name' => $name, 'file' => 'documents/demo-'.str($name)->slug().'.pdf']);
                 }
             });
         }

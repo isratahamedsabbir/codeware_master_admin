@@ -8,7 +8,7 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 
 /**
- * Every host — the storefront, the admin panel, the vendor portal, the delivery
+ * Every host — the storefront, the admin panel, the dealer portal, the delivery
  * portal — gets its own session cookie name, so a cookie left over from
  * another host (or scoped to the parent domain) can never be read in place of
  * it. See App\Http\Middleware\ScopeSessionCookieToHost.

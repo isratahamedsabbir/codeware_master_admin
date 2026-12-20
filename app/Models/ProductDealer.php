@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ProductVendor extends Model
+class ProductDealer extends Model
 {
     use CachesContent, HasFactory, SoftDeletes;
 
@@ -22,22 +22,22 @@ class ProductVendor extends Model
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class, 'vendor_id');
+        return $this->hasMany(Product::class, 'dealer_id');
     }
 
     /**
-     * Users who can log into the vendor portal (App\Livewire\Vendor\*) and see
-     * this vendor's products/orders — a user can be assigned to more than one
-     * vendor, see User::vendors().
+     * Users who can log into the dealer portal (App\Livewire\Dealer\*) and see
+     * this dealer's products/orders — a user can be assigned to more than one
+     * dealer, see User::dealers().
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'product_vendor_user', 'vendor_id', 'user_id');
+        return $this->belongsToMany(User::class, 'product_dealer_user', 'dealer_id', 'user_id');
     }
 
     public function documents(): HasMany
     {
-        return $this->hasMany(VendorDocument::class, 'vendor_id');
+        return $this->hasMany(DealerDocument::class, 'dealer_id');
     }
 
     public function scopeActive(Builder $query): Builder

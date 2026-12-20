@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         // editable via its own profile page).
         $this->call(RolePermissionSeeder::class);
         $this->call(AdminSeeder::class);
-        $this->call(VendorSeeder::class);
+        $this->call(DealerSeeder::class);
 
         User::factory(20)->create();
 
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
         // The random factory users (and the named Test User) above are created
         // with no role at all — assign it now, the same default a real
         // registration gets (see CreateNewUser), so the admin's Users list
-        // doesn't show "None" for every seeded account. Admin/Staff/Vendor
+        // doesn't show "None" for every seeded account. Admin/Staff/Dealer
         // already have their own roles from AdminSeeder, so this only reaches
         // the roleless ones.
         User::whereDoesntHave('roles')->get()->each(fn (User $user) => $user->assignRole('customer'));

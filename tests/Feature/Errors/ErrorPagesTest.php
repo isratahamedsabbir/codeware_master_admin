@@ -39,7 +39,7 @@ afterEach(function () {
 /*
  * The one thing every error page has to get right: the link back goes to
  * APP_URL. url('/') would answer with the host of the request, which on the
- * admin, vendor or delivery portal is that panel's own host â€” so a storefront
+ * admin, dealer or delivery portal is that panel's own host â€” so a storefront
  * error page rendered on a panel host would send a visitor to a login screen.
  */
 it('links back to the site home from APP_URL, not the host the error was served on', function () {

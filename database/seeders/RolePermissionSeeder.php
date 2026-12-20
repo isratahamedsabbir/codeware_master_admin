@@ -59,20 +59,20 @@ class RolePermissionSeeder extends Seeder
             'view media', 'upload media', 'delete media',
         ]);
 
-        // Vendor: no admin-panel permissions at all — this role only gates entry to
-        // the separate Vendor Portal (see access-vendor-portal in AppServiceProvider),
+        // Dealer: no admin-panel permissions at all — this role only gates entry to
+        // the separate Dealer Portal (see access-dealer-portal in AppServiceProvider),
         // it grants nothing under /admin/*.
-        $this->createInactiveRole('vendor');
+        $this->createInactiveRole('dealer');
 
-        // Delivery boy: same idea as Vendor — no admin-panel permissions, only
+        // Delivery boy: same idea as Dealer — no admin-panel permissions, only
         // gates entry to the separate Delivery Portal (see access-delivery-portal
-        // in AppServiceProvider). Never combined with admin/staff/vendor.
+        // in AppServiceProvider). Never combined with admin/staff/dealer.
         $this->createInactiveRole('delivery_boy');
 
         // Customer: the default tier for everyone who registers through the public
         // site/API (see CreateNewUser) — no admin-panel permissions, access-admin
         // already excludes it. Every user belongs to some role; this is the
-        // catch-all for the ones that aren't admin/staff/vendor.
+        // catch-all for the ones that aren't admin/staff/dealer.
         $this->createInactiveRole('customer');
 
         // Every run leaves exactly one live tier: admin. Any other role (the ones above
@@ -87,7 +87,7 @@ class RolePermissionSeeder extends Seeder
     }
 
     /**
-     * Creates one of the non-admin roles (staff/vendor/delivery_boy/customer)
+     * Creates one of the non-admin roles (staff/dealer/delivery_boy/customer)
      * switched off, so a fresh install ships with only the admin tier live: an
      * admin enables each one deliberately from Admin → Roles, the same
      * "inactive until switched on" rule every other create-form in the panel

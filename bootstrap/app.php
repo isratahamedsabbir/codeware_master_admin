@@ -44,22 +44,22 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->domain(config('app.api_host'))
                 ->group(base_path('routes/api.php'));
 
-            // Vendor portal — its own subdomain rather than a path prefix, with
-            // its own login (App\Livewire\Vendor\Auth\Login) rather than
+            // Dealer portal — its own subdomain rather than a path prefix, with
+            // its own login (App\Livewire\Dealer\Auth\Login) rather than
             // sharing Fortify's — so it's a fully separate panel from the admin
             // one, not just a gated area behind the same login. Only 'web' here:
-            // routes/vendor.php applies 'auth' + 'can:access-vendor-portal'
+            // routes/dealer.php applies 'auth' + 'can:access-dealer-portal'
             // itself to everything except its own /login route.
-            // See config('app.vendor_host') for how the host is derived — the
+            // See config('app.dealer_host') for how the host is derived — the
             // two panels stay fully separate because each is bound to its own
             // host (unreachable on the other), not by any path-based guard.
             Route::middleware('web')
-                ->domain(config('app.vendor_host'))
-                ->name('vendor.')
-                ->group(base_path('routes/vendor.php'));
+                ->domain(config('app.dealer_host'))
+                ->name('dealer.')
+                ->group(base_path('routes/dealer.php'));
 
             // Delivery-rider portal — same separate-host, own-login setup as
-            // the vendor portal above. routes/delivery.php applies 'auth' +
+            // the dealer portal above. routes/delivery.php applies 'auth' +
             // 'can:access-delivery-portal' itself to everything except /login.
             Route::middleware('web')
                 ->domain(config('app.delivery_host'))
@@ -69,7 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Admin panel — its own subdomain rather than a path prefix, with
             // its own login (App\Livewire\Admin\Auth\Login) rather than
             // sharing Fortify's — so it's a fully separate panel from the main
-            // site, the way the vendor portal already is. Only 'web' here:
+            // site, the way the dealer portal already is. Only 'web' here:
             // routes/admin.php applies 'auth' + 'admin' + 'activity-log' itself
             // to everything except its own /login route. See
             // config('app.admin_host') for how the host is derived;
@@ -111,7 +111,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToGroup('web', RedirectToCanonicalHost::class);
 
         // Blocking a user (Admin → Users) or deactivating one of their roles
-        // (Admin → Roles) must reach every host — admin, vendor portal,
+        // (Admin → Roles) must reach every host — admin, dealer portal,
         // delivery portal and the plain site — not just gated routes, and the
         // API too, where the bearer token in use is revoked.
         $middleware->appendToGroup('web', EnsureUserIsNotBlocked::class);

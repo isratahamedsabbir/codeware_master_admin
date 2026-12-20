@@ -85,7 +85,7 @@ class Form extends Component
             // Roles created here are Admin Portal roles by default. Dedicated
             // portal and storefront roles do not inherit Admin Portal access.
             $permissions = $this->selectedPermissions;
-            if (! in_array($name, ['vendor', 'delivery_boy', 'customer'], true)) {
+            if (! in_array($name, ['dealer', 'delivery_boy', 'customer'], true)) {
                 $permissions[] = 'access admin panel';
             }
             $role->syncPermissions(array_values(array_unique($permissions)));

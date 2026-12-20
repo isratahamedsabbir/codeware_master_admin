@@ -1,5 +1,5 @@
 {{--
-    The default theme is a way in, not a page: Admin / Vendor / Delivery login
+    The default theme is a way in, not a page: Admin / Dealer / Delivery login
     links and an owner-written intro, and nothing a search engine has any reason
     to keep. So it asks the auth layout for noindex + nofollow, and does not ask
     for the seo-meta block at all — a canonical URL and a set of og: tags on a

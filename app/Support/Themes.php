@@ -1056,7 +1056,7 @@ class Themes
 
     /**
      * Whether a request belongs to the public storefront, as opposed to the
-     * admin panel, the vendor/delivery portals or the API. Each of those has
+     * admin panel, the dealer/delivery portals or the API. Each of those has
      * its own host (see bootstrap/app.php) or its own JSON contract and must
      * keep the shared error pages rather than the active theme's storefront 404.
      */
@@ -1068,7 +1068,7 @@ class Themes
 
         $host = $request->getHost();
 
-        foreach (['admin_host', 'vendor_host', 'delivery_host', 'api_host'] as $key) {
+        foreach (['admin_host', 'dealer_host', 'delivery_host', 'api_host'] as $key) {
             $panelHost = config('app.'.$key);
 
             if (is_string($panelHost) && $panelHost !== '' && $panelHost === $host) {

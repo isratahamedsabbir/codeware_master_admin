@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor;
+namespace App\Livewire\Dealer;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
@@ -187,9 +187,9 @@ class Profile extends Component
 
     public function render()
     {
-        return view('livewire.vendor.profile', [
+        return view('livewire.dealer.profile', [
             'user' => auth()->user(),
             'documents' => UserDocument::where('user_id', auth()->id())->latest()->get(),
-        ])->layout('layouts.vendor', ['title' => 'My Profile']);
+        ])->layout('layouts.dealer', ['title' => 'My Profile']);
     }
 }

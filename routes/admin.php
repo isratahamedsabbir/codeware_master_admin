@@ -12,8 +12,8 @@ use App\Http\Controllers\Admin\PageExportController;
 use App\Http\Controllers\Admin\PostExportController;
 use App\Http\Controllers\Admin\ProductAttributeExportController;
 use App\Http\Controllers\Admin\ProductBrandExportController;
+use App\Http\Controllers\Admin\ProductDealerExportController;
 use App\Http\Controllers\Admin\ProductExportController;
-use App\Http\Controllers\Admin\ProductVendorExportController;
 use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Admin\ResumeDownloadController;
 use App\Http\Controllers\Admin\ServiceExportController;
@@ -241,10 +241,10 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::get('/product-attributes/{id}/edit', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.edit');
         });
 
-        Route::get('/product-vendors', App\Livewire\Admin\ProductVendors\Index::class)->name('product-vendors');
-        Route::get('/product-vendors/export', [ProductVendorExportController::class, 'export'])->name('product-vendors.export');
-        Route::get('/product-vendors/create', App\Livewire\Admin\ProductVendors\Form::class)->name('product-vendors.create');
-        Route::get('/product-vendors/{id}/edit', App\Livewire\Admin\ProductVendors\Form::class)->name('product-vendors.edit');
+        Route::get('/product-dealers', App\Livewire\Admin\ProductDealers\Index::class)->name('product-dealers');
+        Route::get('/product-dealers/export', [ProductDealerExportController::class, 'export'])->name('product-dealers.export');
+        Route::get('/product-dealers/create', App\Livewire\Admin\ProductDealers\Form::class)->name('product-dealers.create');
+        Route::get('/product-dealers/{id}/edit', App\Livewire\Admin\ProductDealers\Form::class)->name('product-dealers.edit');
     });
 
     // Types — the product/post split that Categories, Tags and Brands each pick

@@ -23,7 +23,7 @@ class ProductController extends Controller
         $perPage = max(1, min((int) $request->query('per_page', 15), 100));
 
         $products = Product::withTrashed()
-            ->with(['categories.page', 'brand', 'vendor', 'page'])
+            ->with(['categories.page', 'brand', 'dealer', 'page'])
             ->orderBy('sort_order')
             ->orderByDesc('updated_at')
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
@@ -44,7 +44,7 @@ class ProductController extends Controller
                 'featured_image' => $p->featured_image,
                 'categories' => $p->categories,
                 'brand' => $p->brand,
-                'vendor' => $p->vendor,
+                'dealer' => $p->dealer,
                 'deleted_at' => $p->deleted_at?->toIso8601String(),
                 'deleted_at_display' => $p->deleted_at?->toDisplay(),
             ]),
@@ -65,7 +65,7 @@ class ProductController extends Controller
             'name.bn' => 'nullable|string|max:255',
             'slug' => ['nullable', 'string', ...Slug::uniqueRules(null)],
             'brand_id' => Taxonomy::nullableRule(ProductBrand::class),
-            'vendor_id' => 'nullable|integer|exists:product_vendors,id',
+            'dealer_id' => 'nullable|integer|exists:product_dealers,id',
             'sku' => 'nullable|string|max:100|unique:products,sku',
             'category_ids' => 'nullable|array',
             'category_ids.*' => Taxonomy::eachRule(ProductCategory::class),
@@ -155,7 +155,7 @@ class ProductController extends Controller
             'name.bn' => 'nullable|string|max:255',
             'slug' => ['nullable', 'string', ...Slug::uniqueRules($product->page?->id)],
             'brand_id' => array_merge(['sometimes'], Taxonomy::nullableRule(ProductBrand::class)),
-            'vendor_id' => 'sometimes|nullable|integer|exists:product_vendors,id',
+            'dealer_id' => 'sometimes|nullable|integer|exists:product_dealers,id',
             'sku' => ['sometimes', 'nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product->id)],
             'category_ids' => 'sometimes|nullable|array',
             'category_ids.*' => Taxonomy::eachRule(ProductCategory::class),

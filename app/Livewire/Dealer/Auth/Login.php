@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor\Auth;
+namespace App\Livewire\Dealer\Auth;
 
 use App\Models\User;
 use App\Support\Mfa;
@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
- * The vendor portal's own login — deliberately not Fortify's shared one
+ * The dealer portal's own login — deliberately not Fortify's shared one
  * (which lives on the admin host), so the portal is a fully separate app
  * rather than a gated area behind the admin's login page. Session cookies
  * are host-only (see .env's SESSION_DOMAIN), so this genuinely is a
@@ -35,13 +35,13 @@ class Login extends Component
             return;
         }
 
-        if (Gate::allows('access-vendor-portal')) {
+        if (Gate::allows('access-dealer-portal')) {
             $this->redirect($this->intendedUrl(), navigate: false);
 
             return;
         }
 
-        // Authenticated on this host but not (or no longer) a valid vendor —
+        // Authenticated on this host but not (or no longer) a valid dealer —
         // nothing useful they can do here, so drop the stale session instead
         // of leaving them stuck looking at a login form while "logged in".
         $this->logout();
@@ -85,18 +85,18 @@ class Login extends Component
         // A deactivated role (Admin → Roles) locks the account out
         // immediately, even with the correct password — see
         // User::hasInactiveRole(). Checked ahead of the generic
-        // access-vendor-portal gate below so a deactivated vendor sees why,
-        // rather than the generic "not a vendor" message.
+        // access-dealer-portal gate below so a deactivated dealer sees why,
+        // rather than the generic "not a dealer" message.
         if (Auth::user()->hasInactiveRole()) {
             $this->logout();
             $this->rejectLogin('Your account access has been disabled.');
         }
 
-        if (! Gate::allows('access-vendor-portal')) {
+        if (! Gate::allows('access-dealer-portal')) {
             $this->logout();
 
             throw ValidationException::withMessages([
-                'email' => 'This portal is for vendors only.',
+                'email' => 'This portal is for dealers only.',
             ]);
         }
 
@@ -104,9 +104,9 @@ class Login extends Component
 
         // A second factor is owed when this account's role says so and it has one to
         // answer with — App\Support\Mfa, the same rule the admin panel's login
-        // uses. The vendor portal has its own login and its own host-scoped
+        // uses. The dealer portal has its own login and its own host-scoped
         // session, so the switch has to be read here too rather than left to
-        // the admin door; without it a vendor required to use 2FA would walk
+        // the admin door; without it a dealer required to use 2FA would walk
         // straight through this door with just their password.
         //
         // Auth::attempt above has already logged them in, so the session is
@@ -129,7 +129,7 @@ class Login extends Component
             // /two-factor-challenge is domainless, so route() would resolve it
             // against APP_URL and the half-finished session here would not exist
             // there. See Mfa::challengeUrl().
-            $this->redirect(Mfa::challengeUrl(Mfa::AUDIENCE_VENDOR), navigate: false);
+            $this->redirect(Mfa::challengeUrl(Mfa::AUDIENCE_DEALER), navigate: false);
 
             return;
         }
@@ -171,7 +171,7 @@ class Login extends Component
      */
     private function intendedUrl(): string
     {
-        return session()->pull('url.intended', route('vendor.dashboard'));
+        return session()->pull('url.intended', route('dealer.dashboard'));
     }
 
     /**
@@ -219,12 +219,12 @@ class Login extends Component
      */
     private function throttleKey(): string
     {
-        return 'vendor-login|'.Str::transliterate(Str::lower($this->email)).'|'.request()->ip();
+        return 'dealer-login|'.Str::transliterate(Str::lower($this->email)).'|'.request()->ip();
     }
 
     public function render()
     {
-        return view('livewire.vendor.auth.login')
-            ->layout('layouts::auth', ['title' => 'Vendor Login']);
+        return view('livewire.dealer.auth.login')
+            ->layout('layouts::auth', ['title' => 'Dealer Login']);
     }
 }

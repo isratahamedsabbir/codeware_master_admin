@@ -13,7 +13,7 @@
 
 @include('theme-default::partials._header', [
     'navPages' => \App\Support\Frontend::navPages(),
-    'showVendorLogin' => \App\Support\Frontend::showVendorLogin(),
+    'showDealerLogin' => \App\Support\Frontend::showDealerLogin(),
     'showDeliveryLogin' => \App\Support\Frontend::showDeliveryLogin(),
 ])
 

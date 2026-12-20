@@ -2,7 +2,7 @@
 
 use App\Livewire\Admin\Users\Form as UsersForm;
 use App\Livewire\Admin\Users\Index as UsersIndex;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
 use Illuminate\Http\UploadedFile;
@@ -115,49 +115,49 @@ it('validates unique email on update', function () {
         ->assertHasErrors(['email']);
 });
 
-it('assigns a user to more than one vendor when the vendor role is selected', function () {
-    Role::findOrCreate('vendor', 'web');
-    $vendorA = ProductVendor::factory()->create();
-    $vendorB = ProductVendor::factory()->create();
+it('assigns a user to more than one dealer when the dealer role is selected', function () {
+    Role::findOrCreate('dealer', 'web');
+    $dealerA = ProductDealer::factory()->create();
+    $dealerB = ProductDealer::factory()->create();
 
     Livewire::test(UsersForm::class)
-        ->set('name', 'Vendor Rep')
+        ->set('name', 'Dealer Rep')
         ->set('email', 'rep@example.com')
         ->set('password', 'password123')
-        ->set('selectedRoles', ['vendor'])
-        ->set('vendor_ids', [$vendorA->id, $vendorB->id])
+        ->set('selectedRoles', ['dealer'])
+        ->set('dealer_ids', [$dealerA->id, $dealerB->id])
         ->call('save');
 
     $user = User::where('email', 'rep@example.com')->sole();
-    expect($user->vendors->pluck('id')->sort()->values()->all())->toBe([$vendorA->id, $vendorB->id]);
+    expect($user->dealers->pluck('id')->sort()->values()->all())->toBe([$dealerA->id, $dealerB->id]);
 });
 
-it('updates a user\'s assigned vendors, removing ones no longer selected', function () {
-    Role::findOrCreate('vendor', 'web');
-    $vendorA = ProductVendor::factory()->create();
-    $vendorB = ProductVendor::factory()->create();
-    $user = User::factory()->create()->assignRole('vendor');
-    $user->vendors()->attach([$vendorA->id, $vendorB->id]);
+it('updates a user\'s assigned dealers, removing ones no longer selected', function () {
+    Role::findOrCreate('dealer', 'web');
+    $dealerA = ProductDealer::factory()->create();
+    $dealerB = ProductDealer::factory()->create();
+    $user = User::factory()->create()->assignRole('dealer');
+    $user->dealers()->attach([$dealerA->id, $dealerB->id]);
 
     Livewire::test(UsersForm::class, ['id' => $user->id])
-        ->assertSet('vendor_ids', fn ($ids) => in_array($vendorA->id, $ids) && in_array($vendorB->id, $ids))
-        ->set('vendor_ids', [$vendorA->id])
+        ->assertSet('dealer_ids', fn ($ids) => in_array($dealerA->id, $ids) && in_array($dealerB->id, $ids))
+        ->set('dealer_ids', [$dealerA->id])
         ->call('save');
 
-    expect($user->fresh()->vendors->pluck('id')->all())->toBe([$vendorA->id]);
+    expect($user->fresh()->dealers->pluck('id')->all())->toBe([$dealerA->id]);
 });
 
-it('revokes a user\'s vendor assignments when the vendor role is removed', function () {
-    Role::findOrCreate('vendor', 'web');
-    $vendor = ProductVendor::factory()->create();
-    $user = User::factory()->create()->assignRole('vendor');
-    $user->vendors()->attach($vendor->id);
+it('revokes a user\'s dealer assignments when the dealer role is removed', function () {
+    Role::findOrCreate('dealer', 'web');
+    $dealer = ProductDealer::factory()->create();
+    $user = User::factory()->create()->assignRole('dealer');
+    $user->dealers()->attach($dealer->id);
 
     Livewire::test(UsersForm::class, ['id' => $user->id])
         ->set('selectedRoles', [])
         ->call('save');
 
-    expect($user->fresh()->vendors)->toBeEmpty();
+    expect($user->fresh()->dealers)->toBeEmpty();
 });
 
 it('uploads documents against an existing user', function () {
@@ -273,7 +273,7 @@ it('can give a customer the delivery_boy role', function () {
         ->and($user->fresh()->isDeliveryBoy())->toBeTrue();
 });
 
-it('rejects combining the delivery_boy role with admin, staff or vendor', function (string $role) {
+it('rejects combining the delivery_boy role with admin, staff or dealer', function (string $role) {
     Role::findOrCreate($role, 'web');
     Role::findOrCreate('delivery_boy', 'web');
     $user = User::factory()->create()->assignRole($role);
@@ -284,7 +284,7 @@ it('rejects combining the delivery_boy role with admin, staff or vendor', functi
         ->assertHasErrors(['selectedRoles']);
 
     expect($user->fresh()->hasRole('delivery_boy'))->toBeFalse();
-})->with(['admin', 'staff', 'vendor']);
+})->with(['admin', 'staff', 'dealer']);
 
 it('does not touch sessions when a user is unblocked', function () {
     $user = User::factory()->create(['is_blocked' => true]);

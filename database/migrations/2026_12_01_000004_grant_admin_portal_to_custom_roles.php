@@ -18,7 +18,7 @@ return new class extends Migration
         }
 
         Role::where('guard_name', 'web')
-            ->whereNotIn('name', ['admin', 'vendor', 'delivery_boy', 'customer'])
+            ->whereNotIn('name', ['admin', 'dealer', 'delivery_boy', 'customer'])
             ->get()
             ->each(fn (Role $role) => $role->givePermissionTo($permission));
 
@@ -33,7 +33,7 @@ return new class extends Migration
 
         if ($permission) {
             Role::where('guard_name', 'web')
-                ->whereNotIn('name', ['admin', 'staff', 'vendor', 'delivery_boy', 'customer'])
+                ->whereNotIn('name', ['admin', 'staff', 'dealer', 'delivery_boy', 'customer'])
                 ->get()
                 ->each(fn (Role $role) => $role->revokePermissionTo($permission));
         }

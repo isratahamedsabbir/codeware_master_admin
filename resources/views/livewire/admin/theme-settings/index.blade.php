@@ -274,7 +274,7 @@
                                     </div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="rounded bg-[#1e7bc4] px-3 py-1 text-[8px] font-bold text-white">Admin Login</span>
-                                        <span class="rounded bg-[#7cc242] px-3 py-1 text-[8px] font-bold text-white">Vendor Login</span>
+                                        <span class="rounded bg-[#7cc242] px-3 py-1 text-[8px] font-bold text-white">Dealer Login</span>
                                     </div>
                                 </div>
                             @endif

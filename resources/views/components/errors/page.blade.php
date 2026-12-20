@@ -30,7 +30,7 @@
 
 @php
     // The site's own home page, from APP_URL — not url('/'). The two differ the
-    // moment the error is served on a panel host: the admin, vendor and delivery
+    // moment the error is served on a panel host: the admin, dealer and delivery
     // portals each answer on their own subdomain, so url('/') would send a
     // visitor from a storefront 404 to the admin login page.
     $home = rtrim((string) config('app.url'), '/');

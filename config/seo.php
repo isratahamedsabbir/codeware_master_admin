@@ -35,7 +35,7 @@ return [
     |
     | 301s a request that does not match the configured site URL onto the one
     | that does, so http://example.com, https://www.example.com and
-    | https://example.com/ all resolve to a single address. The admin, vendor and
+    | https://example.com/ all resolve to a single address. The admin, dealer and
     | delivery hosts are their own applications and are never touched — see
     | config('app.admin_host') and friends.
     |

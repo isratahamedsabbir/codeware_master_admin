@@ -139,7 +139,7 @@ The folder name **is** the slug (`^[A-Za-z0-9_-]+$`), and `Themes::all()` is a `
 - **`Themes::ROUTE_TEMPLATES` is a hand-maintained mirror** of the route names across the theme route files: 17 entries (`home` → `views/index.blade.php`, `page`, `shop`, `products.show`, `shop.category`, `shop.brand`, `shop.tag`, `favorites`, `blog`, `blog.post`, `cart`, `checkout`, `checkout.confirmation`, `account.*`). A new route name absent from it is invisible to the guard and always kept in the nav. Every theme must register `home`.
 - **All themes' route files are registered on purpose** — a theme's file is the whole description of that theme's site, but switching theme must not require rebuilding the route table, and `route('shop')` in shared code has to resolve. Don't "tidy" that loop into an active-theme-only load.
 - **Route names shared between themes must mean the same method + URI everywhere.**
-- **Storefront 404s render the active theme's own `errors/404.blade.php`** via `Themes::errorView(404)`; only storefront requests qualify (`Themes::isStorefrontRequest()` excludes admin/vendor/delivery hosts and `api/*`).
+- **Storefront 404s render the active theme's own `errors/404.blade.php`** via `Themes::errorView(404)`; only storefront requests qualify (`Themes::isStorefrontRequest()` excludes admin/dealer/delivery hosts and `api/*`).
 
 **Shared base classes stay in `app/Http/Controllers/Themes/`** — `ThemeController` (plus the `Renders*` concerns: `RendersHomePage`, `RendersStandalonePage`, `RendersCatalog`, `RendersProduct`, `RendersCart`, `RendersAccount`, `RendersBlog`). A theme's controllers extend `ThemeController` and `use` the concern they need. Not theme-prefixed — the traits belong to no one theme.
 

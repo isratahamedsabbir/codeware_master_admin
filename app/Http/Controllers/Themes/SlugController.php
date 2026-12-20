@@ -46,7 +46,7 @@ class SlugController
     public function __invoke(Request $request)
     {
         // `/slug`, or `/prefix/slug` where the prefix is one Settings → URL structure
-        // gives a kind of record. Anything else, the admin and vendor hosts and
+        // gives a kind of record. Anything else, the admin and dealer hosts and
         // api/* included, is a plain 404.
         abort_unless(Themes::isStorefrontRequest($request) && preg_match('#^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)?$#', $request->path()), 404);
 

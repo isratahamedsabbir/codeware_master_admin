@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor\Products;
+namespace App\Livewire\Dealer\Products;
 
 use App\Concerns\HasTranslatableFields;
 use App\Models\Page;
@@ -8,7 +8,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\Type;
 use App\Support\SafeUpload;
 use App\Support\Slug;
@@ -23,12 +23,12 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 /**
- * A trimmed-down version of Admin\Products\Form scoped to a vendor's own
+ * A trimmed-down version of Admin\Products\Form scoped to a dealer's own
  * catalog — no FAQs, SEO fields, or Puck page builder access (admin-only
- * concerns), and vendor_id is never a free-choice field: it's locked to the
- * current user's assigned vendor(s), never the full list. Variations share
+ * concerns), and dealer_id is never a free-choice field: it's locked to the
+ * current user's assigned dealer(s), never the full list. Variations share
  * the system-wide attribute list (App\Models\ProductAttribute) the same way
- * the admin form does — there's no per-vendor attribute set.
+ * the admin form does — there's no per-dealer attribute set.
  */
 class Form extends Component
 {
@@ -46,7 +46,7 @@ class Form extends Component
     public string $slug = '';
 
     /**
-     * The last auto-generated slug value, so we know whether the vendor has
+     * The last auto-generated slug value, so we know whether the dealer has
      * manually diverged from it — see updated().
      */
     public string $autoSlug = '';
@@ -66,7 +66,7 @@ class Form extends Component
     public string $brand_id = '';
 
     #[Validate('required|integer')]
-    public string $vendor_id = '';
+    public string $dealer_id = '';
 
     #[Validate('required|in:physical,digital')]
     public string $product_type = 'physical';
@@ -103,23 +103,23 @@ class Form extends Component
 
     public function mount(?int $id = null): void
     {
-        $vendorIds = $this->vendorIds();
+        $dealerIds = $this->dealerIds();
 
-        abort_if($vendorIds === [], 403);
+        abort_if($dealerIds === [], 403);
 
-        if (count($vendorIds) === 1) {
-            $this->vendor_id = (string) $vendorIds[0];
+        if (count($dealerIds) === 1) {
+            $this->dealer_id = (string) $dealerIds[0];
         }
 
         if ($id) {
-            $product = Product::whereIn('vendor_id', $vendorIds)->findOrFail($id);
+            $product = Product::whereIn('dealer_id', $dealerIds)->findOrFail($id);
 
             $this->productId = $id;
             $this->hydrateTranslatable($product, ['name', 'description']);
             $this->slug = $product->slug ?? '';
             $this->category_ids = $product->categories->pluck('id')->all();
             $this->brand_id = $product->brand_id !== null ? (string) $product->brand_id : '';
-            $this->vendor_id = (string) $product->vendor_id;
+            $this->dealer_id = (string) $product->dealer_id;
             $this->sku = $product->sku ?? '';
             $this->product_type = $product->product_type;
             $this->price = (string) $product->price;
@@ -157,15 +157,15 @@ class Form extends Component
     /**
      * @return array<int, int>
      */
-    private function vendorIds(): array
+    private function dealerIds(): array
     {
-        return Auth::user()->vendors()->pluck('product_vendors.id')->all();
+        return Auth::user()->dealers()->pluck('product_dealers.id')->all();
     }
 
     #[Computed]
-    public function myVendors()
+    public function myDealers()
     {
-        return ProductVendor::whereIn('id', $this->vendorIds())->orderBy('name')->get();
+        return ProductDealer::whereIn('id', $this->dealerIds())->orderBy('name')->get();
     }
 
     #[Computed]
@@ -342,9 +342,9 @@ class Form extends Component
 
     public function save(): void
     {
-        $vendorIds = $this->vendorIds();
+        $dealerIds = $this->dealerIds();
 
-        abort_unless(in_array((int) $this->vendor_id, $vendorIds, true), 403);
+        abort_unless(in_array((int) $this->dealer_id, $dealerIds, true), 403);
 
         if (empty($this->slug) && $this->primaryValue('name')) {
             $this->slug = Slug::make($this->primaryValue('name'));
@@ -363,7 +363,7 @@ class Form extends Component
             $this->productId ? 'unique:products,sku,'.$this->productId : 'unique:products,sku',
         ];
         $rules['brand_id'] = Taxonomy::nullableRule(ProductBrand::class);
-        $rules['vendor_id'] = ['required', 'integer', 'in:'.implode(',', $vendorIds)];
+        $rules['dealer_id'] = ['required', 'integer', 'in:'.implode(',', $dealerIds)];
         $rules['product_type'] = 'required|in:physical,digital';
         $rules['price'] = 'required|numeric|min:0';
         $rules['discount_price'] = 'nullable|numeric|min:0|lt:price';
@@ -376,22 +376,22 @@ class Form extends Component
 
         $this->validate($rules);
 
-        $this->persistProduct($vendorIds);
+        $this->persistProduct($dealerIds);
 
         $this->dispatch('notify', message: $this->productId ? 'Product updated successfully' : 'Product created — an admin will review and activate it');
 
-        $this->redirect(route('vendor.products'), navigate: true);
+        $this->redirect(route('dealer.products'), navigate: true);
     }
 
     /**
-     * @param  array<int, int>  $vendorIds
+     * @param  array<int, int>  $dealerIds
      */
-    private function persistProduct(array $vendorIds): void
+    private function persistProduct(array $dealerIds): void
     {
         $data = [
             'name' => $this->translatablePayload('name'),
             'brand_id' => $this->brand_id !== '' ? (int) $this->brand_id : null,
-            'vendor_id' => (int) $this->vendor_id,
+            'dealer_id' => (int) $this->dealer_id,
             'sku' => $this->sku !== '' ? $this->sku : null,
             'product_type' => $this->product_type,
             'price' => $this->price,
@@ -416,11 +416,11 @@ class Form extends Component
         }
 
         if ($this->productId) {
-            $product = Product::whereIn('vendor_id', $vendorIds)->findOrFail($this->productId);
+            $product = Product::whereIn('dealer_id', $dealerIds)->findOrFail($this->productId);
             $product->update($data);
         } else {
             // New products stay inactive until an admin reviews and activates
-            // them — same as Admin\Products\Form, and Vendor\Products\Index
+            // them — same as Admin\Products\Form, and Dealer\Products\Index
             // doesn't expose a status toggle to match.
             $data['status'] = 'inactive';
             $product = Product::create($data);
@@ -443,7 +443,7 @@ class Form extends Component
 
     public function render()
     {
-        return view('livewire.vendor.products.form')
-            ->layout('layouts.vendor', ['title' => $this->productId ? 'Edit Product' : 'New Product']);
+        return view('livewire.dealer.products.form')
+            ->layout('layouts.dealer', ['title' => $this->productId ? 'Edit Product' : 'New Product']);
     }
 }

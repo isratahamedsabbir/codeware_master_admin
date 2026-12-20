@@ -63,7 +63,7 @@ class SecurityHeaders
     }
 
     /**
-     * Admin / vendor / delivery / API hosts in full, plus the API paths, the
+     * Admin / dealer / delivery / API hosts in full, plus the API paths, the
      * sign-in pages and the legacy /admin prefix on any host.
      */
     private function isPrivateArea(Request $request): bool
@@ -71,7 +71,7 @@ class SecurityHeaders
         $host = $request->getHost();
         $siteHost = parse_url((string) config('app.url'), PHP_URL_HOST);
 
-        foreach (['admin_host', 'vendor_host', 'delivery_host', 'api_host'] as $key) {
+        foreach (['admin_host', 'dealer_host', 'delivery_host', 'api_host'] as $key) {
             $privateHost = config('app.'.$key);
 
             // An API sharing the site's own host must not take the whole site

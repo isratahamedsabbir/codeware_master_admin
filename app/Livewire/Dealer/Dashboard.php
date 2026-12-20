@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor;
+namespace App\Livewire\Dealer;
 
 use App\Models\Order;
 use App\Models\Product;
@@ -10,23 +10,23 @@ class Dashboard extends Component
 {
     public function render()
     {
-        $vendors = auth()->user()->vendors;
-        $vendorIds = $vendors->pluck('id');
+        $dealers = auth()->user()->dealers;
+        $dealerIds = $dealers->pluck('id');
 
-        $productsQuery = Product::whereIn('vendor_id', $vendorIds);
-        $ordersQuery = Order::whereHas('items.product', fn ($q) => $q->whereIn('vendor_id', $vendorIds));
+        $productsQuery = Product::whereIn('dealer_id', $dealerIds);
+        $ordersQuery = Order::whereHas('items.product', fn ($q) => $q->whereIn('dealer_id', $dealerIds));
 
-        return view('livewire.vendor.dashboard', [
-            'vendors' => $vendors,
+        return view('livewire.dealer.dashboard', [
+            'dealers' => $dealers,
             'productsCount' => (clone $productsQuery)->count(),
             'activeProductsCount' => (clone $productsQuery)->where('status', 'active')->count(),
             'outOfStockCount' => (clone $productsQuery)->where('quantity', '<=', 0)->count(),
             'ordersCount' => (clone $ordersQuery)->count(),
             'recentOrders' => (clone $ordersQuery)
-                ->with(['items' => fn ($q) => $q->whereHas('product', fn ($q2) => $q2->whereIn('vendor_id', $vendorIds))])
+                ->with(['items' => fn ($q) => $q->whereHas('product', fn ($q2) => $q2->whereIn('dealer_id', $dealerIds))])
                 ->latest()
                 ->take(5)
                 ->get(),
-        ])->layout('layouts.vendor', ['title' => 'Dashboard', 'hideHeading' => true]);
+        ])->layout('layouts.dealer', ['title' => 'Dashboard', 'hideHeading' => true]);
     }
 }

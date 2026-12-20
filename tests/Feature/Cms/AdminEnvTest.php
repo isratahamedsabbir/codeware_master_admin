@@ -176,31 +176,31 @@ it('allows a blank frontend url', function () {
     expect(EnvFile::get('FRONTEND_URL'))->toBe('');
 });
 
-it('saves the vendor portal url', function () {
+it('saves the dealer portal url', function () {
     Livewire::test(EnvIndex::class)
-        ->set('env.VENDOR_URL', 'https://vendor.example.test')
+        ->set('env.DEALER_URL', 'https://dealer.example.test')
         ->call('confirmSaveEnv')
         ->call('saveEnv')
         ->assertHasNoErrors();
 
-    expect(EnvFile::get('VENDOR_URL'))->toBe('https://vendor.example.test');
+    expect(EnvFile::get('DEALER_URL'))->toBe('https://dealer.example.test');
 });
 
-it('rejects an invalid vendor portal url', function () {
+it('rejects an invalid dealer portal url', function () {
     Livewire::test(EnvIndex::class)
-        ->set('env.VENDOR_URL', 'not-a-url')
+        ->set('env.DEALER_URL', 'not-a-url')
         ->call('confirmSaveEnv')
-        ->assertHasErrors(['env.VENDOR_URL']);
+        ->assertHasErrors(['env.DEALER_URL']);
 });
 
-it('allows a blank vendor portal url', function () {
+it('allows a blank dealer portal url', function () {
     Livewire::test(EnvIndex::class)
-        ->set('env.VENDOR_URL', '')
+        ->set('env.DEALER_URL', '')
         ->call('confirmSaveEnv')
         ->call('saveEnv')
         ->assertHasNoErrors();
 
-    expect(EnvFile::get('VENDOR_URL'))->toBe('');
+    expect(EnvFile::get('DEALER_URL'))->toBe('');
 });
 
 it('loads and saves the cms editor base url', function () {

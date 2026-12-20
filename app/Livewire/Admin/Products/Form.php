@@ -11,7 +11,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\Setting;
 use App\Models\Tag;
 use App\Models\Type;
@@ -91,8 +91,8 @@ class Form extends Component
     #[Validate('nullable|integer')]
     public string $brand_id = '';
 
-    #[Validate('nullable|integer|exists:product_vendors,id')]
-    public string $vendor_id = '';
+    #[Validate('nullable|integer|exists:product_dealers,id')]
+    public string $dealer_id = '';
 
     #[Validate('required|in:physical,digital')]
     public string $product_type = 'physical';
@@ -221,7 +221,7 @@ class Form extends Component
                 ->pluck('product_related_product.related_product_id')
                 ->all();
             $this->brand_id = $product->brand_id !== null ? (string) $product->brand_id : '';
-            $this->vendor_id = $product->vendor_id !== null ? (string) $product->vendor_id : '';
+            $this->dealer_id = $product->dealer_id !== null ? (string) $product->dealer_id : '';
             $this->sku = $product->sku ?? '';
             $this->label = $product->label ?? '';
             $this->product_type = $product->product_type;
@@ -746,22 +746,22 @@ class Form extends Component
     }
 
     #[Computed]
-    public function productVendors()
+    public function productDealers()
     {
-        return ProductVendor::orderBy('sort_order')->orderBy('name')->get();
+        return ProductDealer::orderBy('sort_order')->orderBy('name')->get();
     }
 
     /**
-     * Whether the Vendor card is shown at all. It follows the 'vendor' role's
-     * status: with the role deactivated there is no Vendor Portal and nobody who
-     * can hold it, so the picker would only ever be a dead end. vendor_id itself
+     * Whether the Dealer card is shown at all. It follows the 'dealer' role's
+     * status: with the role deactivated there is no Dealer Portal and nobody who
+     * can hold it, so the picker would only ever be a dead end. dealer_id itself
      * is left untouched on save, so a product that already had one keeps it and
      * it reappears the moment the role is switched back on.
      */
     #[Computed]
-    public function vendorRoleActive(): bool
+    public function dealerRoleActive(): bool
     {
-        return User::isRoleActive('vendor');
+        return User::isRoleActive('dealer');
     }
 
     /**
@@ -954,7 +954,7 @@ class Form extends Component
         $data = [
             'name' => $this->translatablePayload('name'),
             'brand_id' => $this->brand_id !== '' ? (int) $this->brand_id : null,
-            'vendor_id' => $this->vendor_id !== '' ? (int) $this->vendor_id : null,
+            'dealer_id' => $this->dealer_id !== '' ? (int) $this->dealer_id : null,
             'sku' => $this->sku !== '' ? $this->sku : null,
             'label' => trim($this->label) !== '' ? trim($this->label) : null,
             'product_type' => $this->product_type,

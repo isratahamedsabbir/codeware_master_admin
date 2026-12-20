@@ -31,7 +31,7 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
 
-        // Every user belongs to some role (admin/staff/vendor/customer) — this is
+        // Every user belongs to some role (admin/staff/dealer/customer) — this is
         // the default tier for anyone signing up through the public site or API,
         // shared by both registration paths since both funnel through here.
         // findOrCreate rather than a bare name lookup so this never depends on

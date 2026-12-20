@@ -11,9 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vendor_documents', function (Blueprint $table) {
+        Schema::create('dealer_documents', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vendor_id')->constrained('product_vendors')->cascadeOnDelete();
+            $table->foreignId('dealer_id')->constrained('product_dealers')->cascadeOnDelete();
             $table->string('name');
             $table->string('file');
             $table->timestamps();
@@ -25,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('vendor_documents');
+        Schema::dropIfExists('dealer_documents');
     }
 };

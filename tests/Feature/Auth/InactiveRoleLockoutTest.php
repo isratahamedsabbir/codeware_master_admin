@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 /*
  * Deactivating a role (Admin → Roles) must lock every holder out everywhere:
- * no new login on any door (web, vendor, delivery, API), and anyone already
+ * no new login on any door (web, dealer, delivery, API), and anyone already
  * signed in is logged out on their next request — whatever kept them signed
  * in (a session, a "remember me" cookie, an API token).
  */

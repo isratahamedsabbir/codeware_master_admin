@@ -1,6 +1,6 @@
 <div class="space-y-5">
 
-    {{-- Greeting Hero — same as the vendor portal's dashboard. --}}
+    {{-- Greeting Hero — same as the dealer portal's dashboard. --}}
     <div class="admin-dashboard-hero flex flex-col sm:flex-row sm:items-center rounded-lg! justify-between gap-4 px-4 py-3">
         <div>
             <h1 class="text-xl font-extrabold tracking-tight text-zinc-900 sm:text-xl mb-0.5">
@@ -90,7 +90,7 @@
                             <p class="text-xs text-zinc-400 truncate mt-0.5">{{ $order->shipping_address }}</p>
                         </div>
                     </div>
-                    @include('livewire.vendor.orders.partials._status-badge', ['status' => $order->status])
+                    @include('livewire.dealer.orders.partials._status-badge', ['status' => $order->status])
                 </a>
             @empty
                 <div class="px-5 py-10 text-sm text-zinc-400 text-center flex flex-col items-center justify-center gap-2">

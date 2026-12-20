@@ -13,7 +13,7 @@ class AdminMiddleware
     {
         // Admin routes are bound to their own host (config('app.admin_host'),
         // see bootstrap/app.php), so the domain already keeps this panel off
-        // the main site and the vendor portal — the host needs no further
+        // the main site and the dealer portal — the host needs no further
         // guarding here. What's left is the access check itself.
 
         // Gate::authorize() (not denies()+abort()) so a denial throws the same

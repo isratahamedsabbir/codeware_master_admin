@@ -4,7 +4,7 @@ use App\Models\Feature;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -71,7 +71,7 @@ it('exports only the requested product ids, ignoring search and status', functio
 it('exports the product fields the importer expects back', function () {
     $category = ProductCategory::factory()->create(['name' => ['en' => 'Electronics', 'bn' => '']]);
     $brand = ProductBrand::factory()->create(['name' => ['en' => 'Acme', 'bn' => '']]);
-    $vendor = ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+    $dealer = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
     $product = Product::factory()->published()->create([
         'name' => ['en' => 'Laptop', 'bn' => 'ল্যাপটপ'],
         'sku' => 'LAP-1',
@@ -86,7 +86,7 @@ it('exports the product fields the importer expects back', function () {
         'description' => ['en' => 'Full description', 'bn' => 'বিস্তারিত বর্ণনা'],
     ]);
     $product->categories()->attach($category);
-    $product->update(['brand_id' => $brand->id, 'vendor_id' => $vendor->id]);
+    $product->update(['brand_id' => $brand->id, 'dealer_id' => $dealer->id]);
 
     $csv = $this->get(route('admin.products.export'))->streamedContent();
 
@@ -98,7 +98,7 @@ it('exports the product fields the importer expects back', function () {
         ->toContain('Charge Shipping')
         ->toContain('Upcoming')
         ->toContain('Brand')
-        ->toContain('Vendor')
+        ->toContain('Dealer')
         ->toContain('Excerpt (EN)')
         ->toContain('Description (BN)')
         ->toContain('LAP-1')

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Vendor\Orders;
+namespace App\Livewire\Dealer\Orders;
 
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -16,19 +16,19 @@ class Show extends Component
      * This used to be `public Order $order`, which Livewire rehydrates on every
      * subsequent request by key — so the scope check in mount() ran once, on
      * first load, and never again. Swapping the id in the wire payload was
-     * enough to have another vendor's order rendered: customer name, email,
+     * enough to have another dealer's order rendered: customer name, email,
      * phone and shipping address. The same shape of bug is why
      * Delivery\Orders\Show holds an int and re-scopes in findOrder().
      *
-     * Order and items are re-fetched through the vendor scope on each render
+     * Order and items are re-fetched through the dealer scope on each render
      * instead.
      */
     public int $orderId;
 
     /**
      * 404s (not 403s) when none of this order's items belong to the current
-     * user's vendors — confirming the order *exists* but isn't theirs would
-     * leak information a vendor has no business knowing.
+     * user's dealers — confirming the order *exists* but isn't theirs would
+     * leak information a dealer has no business knowing.
      */
     public function mount(int $orderId): void
     {
@@ -39,15 +39,15 @@ class Show extends Component
     private function items(Order $order): Collection
     {
         return $order->items()
-            ->whereHas('product', fn ($q) => $q->whereIn('vendor_id', Auth::user()->vendors()->pluck('product_vendors.id')))
+            ->whereHas('product', fn ($q) => $q->whereIn('dealer_id', Auth::user()->dealers()->pluck('product_dealers.id')))
             ->get();
     }
 
     private function findOrder(int $orderId): Order
     {
-        $vendorIds = Auth::user()->vendors()->pluck('product_vendors.id');
+        $dealerIds = Auth::user()->dealers()->pluck('product_dealers.id');
 
-        $order = Order::whereHas('items.product', fn ($q) => $q->whereIn('vendor_id', $vendorIds))
+        $order = Order::whereHas('items.product', fn ($q) => $q->whereIn('dealer_id', $dealerIds))
             ->findOrFail($orderId);
 
         abort_if($this->items($order)->isEmpty(), 404);
@@ -59,9 +59,9 @@ class Show extends Component
     {
         $order = $this->findOrder($this->orderId);
 
-        return view('livewire.vendor.orders.show', [
+        return view('livewire.dealer.orders.show', [
             'order' => $order,
             'items' => $this->items($order),
-        ])->layout('layouts.vendor', ['title' => "Order {$order->order_number}"]);
+        ])->layout('layouts.dealer', ['title' => "Order {$order->order_number}"]);
     }
 }

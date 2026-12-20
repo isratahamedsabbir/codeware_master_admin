@@ -555,24 +555,24 @@
             </x-admin-section-card>
             @endif
 
-            {{-- Vendor — hidden entirely while the 'vendor' role is deactivated --}}
-            @if ($this->vendorRoleActive)
-                <x-admin-section-card variant="postbox" persist-key="product-vendor" title="Vendor"
-                    description="Optional — which vendor supplies this product." :collapsed="false">
-                    <select wire:model="vendor_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
-                        <option value="">No vendor</option>
-                        @foreach ($this->productVendors as $vendor)
-                            <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+            {{-- Dealer — hidden entirely while the 'dealer' role is deactivated --}}
+            @if ($this->dealerRoleActive)
+                <x-admin-section-card variant="postbox" persist-key="product-dealer" title="Dealer"
+                    description="Optional — which dealer supplies this product." :collapsed="false">
+                    <select wire:model="dealer_id" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
+                        <option value="">No dealer</option>
+                        @foreach ($this->productDealers as $dealer)
+                            <option value="{{ $dealer->id }}">{{ $dealer->name }}</option>
                         @endforeach
                     </select>
-                    @if ($this->productVendors->isEmpty())
-                        <p class="text-xs text-zinc-400 mt-1.5">No vendors yet.
-                            <a href="{{ route('admin.product-vendors.create') }}" wire:navigate class="text-indigo-500 hover:underline">
+                    @if ($this->productDealers->isEmpty())
+                        <p class="text-xs text-zinc-400 mt-1.5">No dealers yet.
+                            <a href="{{ route('admin.product-dealers.create') }}" wire:navigate class="text-indigo-500 hover:underline">
                                 Create one
                             </a>.
                         </p>
                     @endif
-                    <flux:error name="vendor_id" />
+                    <flux:error name="dealer_id" />
                 </x-admin-section-card>
             @endif
 

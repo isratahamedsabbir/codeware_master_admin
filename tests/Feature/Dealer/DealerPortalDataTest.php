@@ -1,28 +1,28 @@
 <?php
 
-use App\Livewire\Vendor\Dashboard;
-use App\Livewire\Vendor\Orders\Index as OrdersIndex;
-use App\Livewire\Vendor\Orders\Show as OrdersShow;
-use App\Livewire\Vendor\Products\Index as ProductsIndex;
+use App\Livewire\Dealer\Dashboard;
+use App\Livewire\Dealer\Orders\Index as OrdersIndex;
+use App\Livewire\Dealer\Orders\Show as OrdersShow;
+use App\Livewire\Dealer\Products\Index as ProductsIndex;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
-    $this->vendorA = ProductVendor::factory()->create(['name' => 'Vendor A']);
-    $this->vendorB = ProductVendor::factory()->create(['name' => 'Vendor B']);
-    $this->vendorA->users()->attach($this->user);
+    $this->dealerA = ProductDealer::factory()->create(['name' => 'Dealer A']);
+    $this->dealerB = ProductDealer::factory()->create(['name' => 'Dealer B']);
+    $this->dealerA->users()->attach($this->user);
     $this->actingAs($this->user);
 });
 
-it('only lists products belonging to the assigned vendor', function () {
-    $mine = Product::factory()->create(['vendor_id' => $this->vendorA->id, 'name' => ['en' => 'My Widget', 'bn' => '']]);
-    Product::factory()->create(['vendor_id' => $this->vendorB->id, 'name' => ['en' => 'Their Gadget', 'bn' => '']]);
-    Product::factory()->create(['vendor_id' => null, 'name' => ['en' => 'Unassigned Thing', 'bn' => '']]);
+it('only lists products belonging to the assigned dealer', function () {
+    $mine = Product::factory()->create(['dealer_id' => $this->dealerA->id, 'name' => ['en' => 'My Widget', 'bn' => '']]);
+    Product::factory()->create(['dealer_id' => $this->dealerB->id, 'name' => ['en' => 'Their Gadget', 'bn' => '']]);
+    Product::factory()->create(['dealer_id' => null, 'name' => ['en' => 'Unassigned Thing', 'bn' => '']]);
 
     Livewire::test(ProductsIndex::class)
         ->assertSee('My Widget')
@@ -30,19 +30,19 @@ it('only lists products belonging to the assigned vendor', function () {
         ->assertDontSee('Unassigned Thing');
 });
 
-it('lists products across every vendor a user is assigned to', function () {
-    $this->vendorB->users()->attach($this->user);
-    Product::factory()->create(['vendor_id' => $this->vendorA->id, 'name' => ['en' => 'From A', 'bn' => '']]);
-    Product::factory()->create(['vendor_id' => $this->vendorB->id, 'name' => ['en' => 'From B', 'bn' => '']]);
+it('lists products across every dealer a user is assigned to', function () {
+    $this->dealerB->users()->attach($this->user);
+    Product::factory()->create(['dealer_id' => $this->dealerA->id, 'name' => ['en' => 'From A', 'bn' => '']]);
+    Product::factory()->create(['dealer_id' => $this->dealerB->id, 'name' => ['en' => 'From B', 'bn' => '']]);
 
     Livewire::test(ProductsIndex::class)
         ->assertSee('From A')
         ->assertSee('From B');
 });
 
-it('only lists orders containing an item from the assigned vendor\'s products', function () {
-    $myProduct = Product::factory()->create(['vendor_id' => $this->vendorA->id]);
-    $theirProduct = Product::factory()->create(['vendor_id' => $this->vendorB->id]);
+it('only lists orders containing an item from the assigned dealer\'s products', function () {
+    $myProduct = Product::factory()->create(['dealer_id' => $this->dealerA->id]);
+    $theirProduct = Product::factory()->create(['dealer_id' => $this->dealerB->id]);
 
     $myOrder = Order::factory()->create();
     OrderItem::factory()->create(['order_id' => $myOrder->id, 'product_id' => $myProduct->id]);
@@ -55,9 +55,9 @@ it('only lists orders containing an item from the assigned vendor\'s products', 
         ->assertDontSee($theirOrder->order_number);
 });
 
-it('shows only the assigned vendor\'s line items within a shared order, not the whole order', function () {
-    $myProduct = Product::factory()->create(['vendor_id' => $this->vendorA->id]);
-    $theirProduct = Product::factory()->create(['vendor_id' => $this->vendorB->id]);
+it('shows only the assigned dealer\'s line items within a shared order, not the whole order', function () {
+    $myProduct = Product::factory()->create(['dealer_id' => $this->dealerA->id]);
+    $theirProduct = Product::factory()->create(['dealer_id' => $this->dealerB->id]);
 
     $order = Order::factory()->create();
     OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $myProduct->id, 'item_name' => 'My Line Item']);
@@ -68,8 +68,8 @@ it('shows only the assigned vendor\'s line items within a shared order, not the 
         ->assertDontSee('Their Line Item');
 });
 
-it('404s an order that has no items from the assigned vendor at all', function () {
-    $theirProduct = Product::factory()->create(['vendor_id' => $this->vendorB->id]);
+it('404s an order that has no items from the assigned dealer at all', function () {
+    $theirProduct = Product::factory()->create(['dealer_id' => $this->dealerB->id]);
     $order = Order::factory()->create();
     OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $theirProduct->id]);
 
@@ -78,8 +78,8 @@ it('404s an order that has no items from the assigned vendor at all', function (
 });
 
 it('reports correct product and order counts on the dashboard', function () {
-    $myProduct = Product::factory()->create(['vendor_id' => $this->vendorA->id]);
-    Product::factory()->create(['vendor_id' => $this->vendorB->id]);
+    $myProduct = Product::factory()->create(['dealer_id' => $this->dealerA->id]);
+    Product::factory()->create(['dealer_id' => $this->dealerB->id]);
 
     $order = Order::factory()->create();
     OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $myProduct->id]);
@@ -87,5 +87,5 @@ it('reports correct product and order counts on the dashboard', function () {
     Livewire::test(Dashboard::class)
         ->assertViewHas('productsCount', 1)
         ->assertViewHas('ordersCount', 1)
-        ->assertSee('Vendor A');
+        ->assertSee('Dealer A');
 });

@@ -1,38 +1,38 @@
 <?php
 
-use App\Livewire\Vendor\Auth\Login;
-use App\Models\ProductVendor;
+use App\Livewire\Dealer\Auth\Login;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
-    activateRoles('vendor');
+    activateRoles('dealer');
 });
 
-it('serves its own login page on the vendor host instead of the shared admin one', function () {
-    $this->get('http://'.config('app.vendor_host').'/login')
+it('serves its own login page on the dealer host instead of the shared admin one', function () {
+    $this->get('http://'.config('app.dealer_host').'/login')
         ->assertOk()
         ->assertSeeLivewire(Login::class);
 });
 
-it('logs a valid vendor in and lands them on the vendor dashboard', function () {
+it('logs a valid dealer in and lands them on the dealer dashboard', function () {
     $user = User::factory()->create(['password' => 'correct-password']);
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     Livewire::test(Login::class)
         ->set('email', $user->email)
         ->set('password', 'correct-password')
         ->call('authenticate')
-        ->assertRedirect(route('vendor.dashboard'));
+        ->assertRedirect(route('dealer.dashboard'));
 
     expect(auth()->check())->toBeTrue();
     expect(auth()->id())->toBe($user->id);
 });
 
-it('rejects a correct password for a user who is not a valid vendor, and does not log them in', function () {
+it('rejects a correct password for a user who is not a valid dealer, and does not log them in', function () {
     $admin = User::factory()->admin()->create(['password' => 'correct-password']);
 
     Livewire::test(Login::class)
@@ -44,10 +44,10 @@ it('rejects a correct password for a user who is not a valid vendor, and does no
     expect(auth()->check())->toBeFalse();
 });
 
-it('rejects a vendor whose role has been deactivated, with a message distinct from "not a vendor"', function () {
+it('rejects a dealer whose role has been deactivated, with a message distinct from "not a dealer"', function () {
     $user = User::factory()->create(['password' => 'correct-password']);
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     $user->roles()->first()->update(['status' => 'inactive']);
 
@@ -61,10 +61,10 @@ it('rejects a vendor whose role has been deactivated, with a message distinct fr
     expect(auth()->check())->toBeFalse();
 });
 
-it('rejects a blocked vendor, even with the correct password', function () {
+it('rejects a blocked dealer, even with the correct password', function () {
     $user = User::factory()->create(['password' => 'correct-password', 'is_blocked' => true]);
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     Livewire::test(Login::class)
         ->set('email', $user->email)
@@ -78,8 +78,8 @@ it('rejects a blocked vendor, even with the correct password', function () {
 
 it('rejects a wrong password', function () {
     $user = User::factory()->create(['password' => 'correct-password']);
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     Livewire::test(Login::class)
         ->set('email', $user->email)
@@ -90,17 +90,17 @@ it('rejects a wrong password', function () {
     expect(auth()->check())->toBeFalse();
 });
 
-it('sends an already-authenticated valid vendor straight to the dashboard on mount', function () {
+it('sends an already-authenticated valid dealer straight to the dashboard on mount', function () {
     $user = User::factory()->create();
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     Livewire::actingAs($user)
         ->test(Login::class)
-        ->assertRedirect(route('vendor.dashboard'));
+        ->assertRedirect(route('dealer.dashboard'));
 });
 
-it('logs out a stale non-vendor session on mount instead of leaving it stuck on the login form', function () {
+it('logs out a stale non-dealer session on mount instead of leaving it stuck on the login form', function () {
     $admin = User::factory()->admin()->create();
 
     Livewire::actingAs($admin)->test(Login::class);
@@ -108,14 +108,14 @@ it('logs out a stale non-vendor session on mount instead of leaving it stuck on 
     expect(auth()->check())->toBeFalse();
 });
 
-it('logs a vendor out via its own logout route back to the vendor login', function () {
+it('logs a dealer out via its own logout route back to the dealer login', function () {
     $user = User::factory()->create();
-    $user->assignRole('vendor');
-    ProductVendor::factory()->create()->users()->attach($user);
+    $user->assignRole('dealer');
+    ProductDealer::factory()->create()->users()->attach($user);
 
     $this->actingAs($user)
-        ->post(route('vendor.logout'))
-        ->assertRedirect(route('vendor.login'));
+        ->post(route('dealer.logout'))
+        ->assertRedirect(route('dealer.login'));
 
     expect(auth()->check())->toBeFalse();
 });

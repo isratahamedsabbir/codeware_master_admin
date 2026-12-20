@@ -1,10 +1,10 @@
 <?php
 
+use App\Livewire\Admin\ProductDealers\Form as ProductDealerForm;
+use App\Livewire\Admin\ProductDealers\Index as ProductDealerIndex;
 use App\Livewire\Admin\Products\Form as ProductForm;
-use App\Livewire\Admin\ProductVendors\Form as ProductVendorForm;
-use App\Livewire\Admin\ProductVendors\Index as ProductVendorIndex;
 use App\Models\Product;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use App\Support\EnvFile;
 use Database\Seeders\RolePermissionSeeder;
@@ -14,8 +14,8 @@ use Spatie\Permission\Models\Role;
 beforeEach(function () {
     // EnvFile must never touch the real project .env during tests — see
     // tests/Feature/Cms/AdminSettingsEnvTest.php for the same pattern.
-    $this->envPath = sys_get_temp_dir().'/product-vendors-test-'.uniqid().'.env';
-    file_put_contents($this->envPath, "APP_NAME=Test\nVENDOR_URL=\n");
+    $this->envPath = sys_get_temp_dir().'/product-dealers-test-'.uniqid().'.env';
+    file_put_contents($this->envPath, "APP_NAME=Test\nDEALER_URL=\n");
     EnvFile::$pathOverride = $this->envPath;
 
     $this->seed(RolePermissionSeeder::class);
@@ -28,26 +28,26 @@ afterEach(function () {
     @unlink($this->envPath);
 });
 
-test('guests and non-admins are blocked from the product vendors screen', function () {
+test('guests and non-admins are blocked from the product dealers screen', function () {
     auth()->logout();
-    $this->get(route('admin.product-vendors'))->assertRedirect('/login');
+    $this->get(route('admin.product-dealers'))->assertRedirect('/login');
 
     $this->actingAs(User::factory()->create());
-    $this->get(route('admin.product-vendors'))->assertForbidden();
+    $this->get(route('admin.product-dealers'))->assertForbidden();
 });
 
-it('renders the product vendors index with existing vendors', function () {
-    ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+it('renders the product dealers index with existing dealers', function () {
+    ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
-    Livewire::test(ProductVendorIndex::class)
+    Livewire::test(ProductDealerIndex::class)
         ->assertOk()
         ->assertSee('Acme Supplies');
 });
 
-it('shows a Settings modal to edit the vendor portal url for an admin, but not for staff', function () {
-    $this->get(route('admin.product-vendors'))
+it('shows a Settings modal to edit the dealer portal url for an admin, but not for staff', function () {
+    $this->get(route('admin.product-dealers'))
         ->assertOk()
-        ->assertSee('vendor-url-settings', false);
+        ->assertSee('dealer-url-settings', false);
 
     $this->seed(RolePermissionSeeder::class);
     activateRoles('staff');
@@ -55,190 +55,190 @@ it('shows a Settings modal to edit the vendor portal url for an admin, but not f
     $staff->assignRole('staff');
 
     $this->actingAs($staff)
-        ->get(route('admin.product-vendors'))
+        ->get(route('admin.product-dealers'))
         ->assertOk()
-        ->assertDontSee('vendor-url-settings', false);
+        ->assertDontSee('dealer-url-settings', false);
 });
 
-it('blocks staff from saving the vendor portal url even by calling the component method directly', function () {
+it('blocks staff from saving the dealer portal url even by calling the component method directly', function () {
     $this->seed(RolePermissionSeeder::class);
     $staff = User::factory()->create();
     $staff->assignRole('staff');
 
     Livewire::actingAs($staff)
-        ->test(ProductVendorIndex::class)
-        ->set('vendorUrl', 'https://vendor.codeware.com')
-        ->call('saveVendorUrl')
+        ->test(ProductDealerIndex::class)
+        ->set('dealerUrl', 'https://dealer.codeware.com')
+        ->call('saveDealerUrl')
         ->assertForbidden();
 
-    expect(EnvFile::get('VENDOR_URL'))->toBe('');
+    expect(EnvFile::get('DEALER_URL'))->toBe('');
 });
 
-it('loads the current vendor portal url into the settings modal', function () {
-    EnvFile::set(['VENDOR_URL' => 'https://vendor.codeware.test']);
+it('loads the current dealer portal url into the settings modal', function () {
+    EnvFile::set(['DEALER_URL' => 'https://dealer.codeware.test']);
 
-    Livewire::test(ProductVendorIndex::class)
-        ->assertSet('vendorUrl', 'https://vendor.codeware.test');
+    Livewire::test(ProductDealerIndex::class)
+        ->assertSet('dealerUrl', 'https://dealer.codeware.test');
 });
 
-it('saves a new vendor portal url', function () {
-    Livewire::test(ProductVendorIndex::class)
-        ->set('vendorUrl', 'https://vendor.codeware.com')
-        ->call('saveVendorUrl');
+it('saves a new dealer portal url', function () {
+    Livewire::test(ProductDealerIndex::class)
+        ->set('dealerUrl', 'https://dealer.codeware.com')
+        ->call('saveDealerUrl');
 
-    expect(EnvFile::get('VENDOR_URL'))->toBe('https://vendor.codeware.com');
+    expect(EnvFile::get('DEALER_URL'))->toBe('https://dealer.codeware.com');
 });
 
-it('rejects an invalid vendor portal url', function () {
-    Livewire::test(ProductVendorIndex::class)
-        ->set('vendorUrl', 'not-a-url')
-        ->call('saveVendorUrl')
-        ->assertHasErrors(['vendorUrl']);
+it('rejects an invalid dealer portal url', function () {
+    Livewire::test(ProductDealerIndex::class)
+        ->set('dealerUrl', 'not-a-url')
+        ->call('saveDealerUrl')
+        ->assertHasErrors(['dealerUrl']);
 });
 
-it('allows clearing the vendor portal url', function () {
-    EnvFile::set(['VENDOR_URL' => 'https://vendor.codeware.test']);
+it('allows clearing the dealer portal url', function () {
+    EnvFile::set(['DEALER_URL' => 'https://dealer.codeware.test']);
 
-    Livewire::test(ProductVendorIndex::class)
-        ->set('vendorUrl', '')
-        ->call('saveVendorUrl')
+    Livewire::test(ProductDealerIndex::class)
+        ->set('dealerUrl', '')
+        ->call('saveDealerUrl')
         ->assertHasNoErrors();
 
-    expect(EnvFile::get('VENDOR_URL'))->toBe('');
+    expect(EnvFile::get('DEALER_URL'))->toBe('');
 });
 
-it('filters vendors by search', function () {
-    ProductVendor::factory()->create(['name' => 'Acme Supplies']);
-    ProductVendor::factory()->create(['name' => 'Globex Trading']);
+it('filters dealers by search', function () {
+    ProductDealer::factory()->create(['name' => 'Acme Supplies']);
+    ProductDealer::factory()->create(['name' => 'Globex Trading']);
 
-    Livewire::test(ProductVendorIndex::class)
+    Livewire::test(ProductDealerIndex::class)
         ->set('search', 'Acme')
         ->assertSee('Acme Supplies')
         ->assertDontSee('Globex Trading');
 });
 
-it('creates a vendor, active by default', function () {
-    Livewire::test(ProductVendorForm::class)
+it('creates a dealer, active by default', function () {
+    Livewire::test(ProductDealerForm::class)
         ->set('name', 'Acme Supplies')
         ->set('logo', '/storage/media/acme.png')
         ->call('save');
 
-    $vendor = ProductVendor::sole();
-    expect($vendor->name)->toBe('Acme Supplies')
-        ->and($vendor->logo)->toBe('/storage/media/acme.png')
-        ->and($vendor->status)->toBe('active');
+    $dealer = ProductDealer::sole();
+    expect($dealer->name)->toBe('Acme Supplies')
+        ->and($dealer->logo)->toBe('/storage/media/acme.png')
+        ->and($dealer->status)->toBe('active');
 });
 
-it('creates a vendor with an address', function () {
-    Livewire::test(ProductVendorForm::class)
+it('creates a dealer with an address', function () {
+    Livewire::test(ProductDealerForm::class)
         ->set('name', 'Acme Supplies')
         ->set('address', '123 Market St')
         ->call('save');
 
-    $vendor = ProductVendor::sole();
-    expect($vendor->address)->toBe('123 Market St');
+    $dealer = ProductDealer::sole();
+    expect($dealer->address)->toBe('123 Market St');
 });
 
-it('creates a vendor with a mobile number and email', function () {
-    Livewire::test(ProductVendorForm::class)
+it('creates a dealer with a mobile number and email', function () {
+    Livewire::test(ProductDealerForm::class)
         ->set('name', 'Acme Supplies')
         ->set('mobile', '+880 1234-567890')
         ->set('email', 'acme@example.com')
         ->call('save');
 
-    $vendor = ProductVendor::sole();
-    expect($vendor->mobile)->toBe('+880 1234-567890')
-        ->and($vendor->email)->toBe('acme@example.com');
+    $dealer = ProductDealer::sole();
+    expect($dealer->mobile)->toBe('+880 1234-567890')
+        ->and($dealer->email)->toBe('acme@example.com');
 });
 
-it('rejects an invalid vendor email', function () {
-    Livewire::test(ProductVendorForm::class)
+it('rejects an invalid dealer email', function () {
+    Livewire::test(ProductDealerForm::class)
         ->set('name', 'Acme Supplies')
         ->set('email', 'not-an-email')
         ->call('save')
         ->assertHasErrors(['email']);
 });
 
-it('loads an existing vendor\'s mobile and email into the form', function () {
-    $vendor = ProductVendor::factory()->create(['mobile' => '+880 1234-567890', 'email' => 'acme@example.com']);
+it('loads an existing dealer\'s mobile and email into the form', function () {
+    $dealer = ProductDealer::factory()->create(['mobile' => '+880 1234-567890', 'email' => 'acme@example.com']);
 
-    Livewire::test(ProductVendorForm::class, ['id' => $vendor->id])
+    Livewire::test(ProductDealerForm::class, ['id' => $dealer->id])
         ->assertSet('mobile', '+880 1234-567890')
         ->assertSet('email', 'acme@example.com');
 });
 
-it('rejects a duplicate vendor name', function () {
-    ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+it('rejects a duplicate dealer name', function () {
+    ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
-    Livewire::test(ProductVendorForm::class)
+    Livewire::test(ProductDealerForm::class)
         ->set('name', 'Acme Supplies')
         ->call('save')
         ->assertHasErrors(['name']);
 });
 
-it('updates an existing vendor, allowing it to keep its own name', function () {
-    $vendor = ProductVendor::factory()->create(['name' => 'Acme Supplies', 'status' => 'active']);
+it('updates an existing dealer, allowing it to keep its own name', function () {
+    $dealer = ProductDealer::factory()->create(['name' => 'Acme Supplies', 'status' => 'active']);
 
-    Livewire::test(ProductVendorForm::class, ['id' => $vendor->id])
+    Livewire::test(ProductDealerForm::class, ['id' => $dealer->id])
         ->assertSet('name', 'Acme Supplies')
         ->set('name', 'Acme Global Supplies')
         ->call('save');
 
-    expect($vendor->fresh()->name)->toBe('Acme Global Supplies');
+    expect($dealer->fresh()->name)->toBe('Acme Global Supplies');
 });
 
-it('does not reset an inactive vendor back to active when saved from the form', function () {
-    $vendor = ProductVendor::factory()->inactive()->create(['name' => 'Acme Supplies']);
+it('does not reset an inactive dealer back to active when saved from the form', function () {
+    $dealer = ProductDealer::factory()->inactive()->create(['name' => 'Acme Supplies']);
 
-    Livewire::test(ProductVendorForm::class, ['id' => $vendor->id])
+    Livewire::test(ProductDealerForm::class, ['id' => $dealer->id])
         ->set('name', 'Acme Global Supplies')
         ->call('save');
 
-    expect($vendor->fresh()->status)->toBe('inactive');
+    expect($dealer->fresh()->status)->toBe('inactive');
 });
 
-it('toggles a vendor\'s status from the index', function () {
-    $vendor = ProductVendor::factory()->create(['status' => 'active']);
+it('toggles a dealer\'s status from the index', function () {
+    $dealer = ProductDealer::factory()->create(['status' => 'active']);
 
-    Livewire::test(ProductVendorIndex::class)
-        ->call('toggleStatus', $vendor->id);
+    Livewire::test(ProductDealerIndex::class)
+        ->call('toggleStatus', $dealer->id);
 
-    expect($vendor->refresh()->status)->toBe('inactive');
+    expect($dealer->refresh()->status)->toBe('inactive');
 });
 
-it('deletes a vendor, leaving products that used it with no vendor', function () {
-    $vendor = ProductVendor::factory()->create();
-    $product = Product::factory()->create(['vendor_id' => $vendor->id]);
+it('deletes a dealer, leaving products that used it with no dealer', function () {
+    $dealer = ProductDealer::factory()->create();
+    $product = Product::factory()->create(['dealer_id' => $dealer->id]);
 
-    Livewire::test(ProductVendorIndex::class)
-        ->call('confirmDelete', $vendor->id)
+    Livewire::test(ProductDealerIndex::class)
+        ->call('confirmDelete', $dealer->id)
         ->call('delete');
 
-    expect(ProductVendor::find($vendor->id))->toBeNull();
-    expect($product->fresh()->vendor)->toBeNull();
+    expect(ProductDealer::find($dealer->id))->toBeNull();
+    expect($product->fresh()->dealer)->toBeNull();
 });
 
-it('hides the product form\'s Vendor card while the vendor role is deactivated, keeping any existing assignment', function () {
-    activateRoles('vendor');
-    $vendor = ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+it('hides the product form\'s Dealer card while the dealer role is deactivated, keeping any existing assignment', function () {
+    activateRoles('dealer');
+    $dealer = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
     Livewire::test(ProductForm::class)
         ->assertOk()
-        ->assertSee('Vendor')
+        ->assertSee('Dealer')
         ->assertSee('Acme Supplies');
 
-    Role::where('name', 'vendor')->update(['status' => 'inactive']);
+    Role::where('name', 'dealer')->update(['status' => 'inactive']);
 
-    // The card is gone, but vendor_id is left on the component rather than
+    // The card is gone, but dealer_id is left on the component rather than
     // nulled, so saving through the hidden card can't silently drop a product's
-    // vendor — it reappears the moment the role is switched back on.
-    $product = Product::factory()->create(['vendor_id' => $vendor->id]);
+    // dealer — it reappears the moment the role is switched back on.
+    $product = Product::factory()->create(['dealer_id' => $dealer->id]);
 
     Livewire::test(ProductForm::class, ['id' => $product->id])
         ->assertOk()
         ->assertDontSee('Acme Supplies')
-        ->assertSet('vendor_id', $vendor->id)
+        ->assertSet('dealer_id', $dealer->id)
         ->call('save');
 
-    expect($product->fresh()->vendor_id)->toBe($vendor->id);
+    expect($product->fresh()->dealer_id)->toBe($dealer->id);
 });

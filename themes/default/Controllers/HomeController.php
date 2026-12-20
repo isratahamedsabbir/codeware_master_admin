@@ -9,7 +9,7 @@ use App\Http\Controllers\Themes\ThemeController;
  * The "default" theme's homepage.
  *
  * This class is the whole of that theme's storefront, which is also its sign-in
- * screen: the template shows the admin/vendor/delivery logins and the owner's
+ * screen: the template shows the admin/dealer/delivery logins and the owner's
  * intro, and the theme ships no other page. It was FrontendController before —
  * a class of 600 lines that also answered for the ecommerce theme's shop and
  * the portfolio theme's blog — so a theme's pages were spread across files

@@ -5,7 +5,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Laravel\Sanctum\Sanctum;
@@ -139,20 +139,20 @@ it('rejects a product with a non-existent brand_id', function () {
     ])->assertStatus(422)->assertJsonValidationErrors('brand_id');
 });
 
-it('admin can create a product with a vendor and sku', function () {
+it('admin can create a product with a dealer and sku', function () {
     Sanctum::actingAs($this->admin);
-    $vendor = ProductVendor::factory()->create();
+    $dealer = ProductDealer::factory()->create();
 
     $response = $this->postJson('/api/v1/admin/products', [
         'name' => ['en' => 'Vendored Product', 'bn' => ''],
-        'vendor_id' => $vendor->id,
+        'dealer_id' => $dealer->id,
         'sku' => 'ABC-123',
         'status' => 'inactive',
     ])->assertCreated();
 
     $product = Product::findOrFail($response->json('data.id'));
-    expect($product->vendor_id)->toBe($vendor->id);
-    expect($product->vendor->name)->toBe($vendor->name);
+    expect($product->dealer_id)->toBe($dealer->id);
+    expect($product->dealer->name)->toBe($dealer->name);
     expect($product->sku)->toBe('ABC-123');
 });
 
@@ -166,18 +166,18 @@ it('rejects a duplicate sku', function () {
     ])->assertStatus(422)->assertJsonValidationErrors('sku');
 });
 
-it('admin can update a product\'s vendor and sku', function () {
+it('admin can update a product\'s dealer and sku', function () {
     Sanctum::actingAs($this->admin);
     $product = Product::factory()->create();
-    $vendor = ProductVendor::factory()->create();
+    $dealer = ProductDealer::factory()->create();
 
     $this->putJson("/api/v1/admin/products/{$product->id}", [
-        'vendor_id' => $vendor->id,
+        'dealer_id' => $dealer->id,
         'sku' => 'XYZ-789',
     ])->assertOk();
 
     $product->refresh();
-    expect($product->vendor_id)->toBe($vendor->id);
+    expect($product->dealer_id)->toBe($dealer->id);
     expect($product->sku)->toBe('XYZ-789');
 });
 

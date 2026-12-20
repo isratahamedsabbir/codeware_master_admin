@@ -107,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
         // hasInactiveRole() also cuts off an already-open session the moment
         // its role is deactivated (Admin → Roles), not just fresh logins —
         // the login-time checks in FortifyServiceProvider and
-        // Vendor\Auth\Login give a clearer message at the login form itself,
+        // Dealer\Auth\Login give a clearer message at the login form itself,
         // but a session opened before the role was deactivated would
         // otherwise keep working until it logged out on its own.
         Gate::define('access-admin', fn ($user) => ! $user->hasInactiveRole()
@@ -115,21 +115,21 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('access-admin-system', fn ($user) => $user->hasRole('admin') && ! $user->hasInactiveRole());
 
-        // Vendor portal (App\Livewire\Vendor\*) — a separate, unrelated door from
-        // access-admin above: a vendor-assigned user is never admin/staff,
+        // Dealer portal (App\Livewire\Dealer\*) — a separate, unrelated door from
+        // access-admin above: a dealer-assigned user is never admin/staff,
         // and the portal deliberately doesn't reuse any admin route/gate, so it
         // can't accidentally inherit access to the rest of the admin panel. Requires both
-        // the 'vendor' role AND at least one assigned vendor — the role alone (with
-        // no vendor assigned yet) or a vendor assignment left over without the role
-        // (see Users\Form::save(), which clears vendor_ids when the role is removed)
+        // the 'dealer' role AND at least one assigned dealer — the role alone (with
+        // no dealer assigned yet) or a dealer assignment left over without the role
+        // (see Users\Form::save(), which clears dealer_ids when the role is removed)
         // should never be enough on its own.
-        Gate::define('access-vendor-portal', fn ($user) => $user->hasRole('vendor')
-            && $user->vendors()->exists()
+        Gate::define('access-dealer-portal', fn ($user) => $user->hasRole('dealer')
+            && $user->dealers()->exists()
             && ! $user->hasInactiveRole());
 
         // Delivery-rider portal (App\Livewire\Delivery\*) — another separate
-        // door, like the vendor portal: the 'delivery_boy' role, never
-        // combined with admin/staff/vendor — see User::isDeliveryBoy().
+        // door, like the dealer portal: the 'delivery_boy' role, never
+        // combined with admin/staff/dealer — see User::isDeliveryBoy().
         Gate::define('access-delivery-portal', fn ($user) => $user->isDeliveryBoy()
             && ! $user->hasInactiveRole());
 
@@ -181,8 +181,8 @@ class AppServiceProvider extends ServiceProvider
         // Fortify::redirects('login') is a getter (config('fortify.home') is the
         // actual default, currently '/dashboard' — see config/fortify.php), not a
         // registrable hook, so post-login routing lives in routes/web.php's
-        // /dashboard route instead of here. The vendor portal has its own
-        // separate login on its own host (App\Livewire\Vendor\Auth\Login) and
+        // /dashboard route instead of here. The dealer portal has its own
+        // separate login on its own host (App\Livewire\Dealer\Auth\Login) and
         // was never reachable through this one anyway.
 
         $this->configureCustomerAuthNotificationUrls();

@@ -104,12 +104,12 @@
         <div class="w-[320px] shrink-0 space-y-5">
 
             {{-- Delivery Portal — shown once the delivery_boy role (left) is
-                 selected, the same way Vendor Access follows the vendor role. --}}
+                 selected, the same way Dealer Access follows the dealer role. --}}
             @if (in_array(\App\Models\User::DELIVERY_ROLE, $selectedRoles))
                 @php $deliveryConflict = array_intersect(\App\Models\User::DELIVERY_INELIGIBLE_ROLES, $selectedRoles) !== []; @endphp
                 <x-admin-section-card variant="postbox" persist-key="user-delivery" title="Delivery Portal" :collapsed="false">
                     @if ($deliveryConflict)
-                        <p class="text-xs text-red-600">A delivery boy can't also be admin, staff or vendor — untick that role.</p>
+                        <p class="text-xs text-red-600">A delivery boy can't also be admin, staff or dealer — untick that role.</p>
                     @else
                         <p class="text-xs text-zinc-500">
                             Logs in at <span class="font-medium text-zinc-700">{{ config('app.delivery_host') }}</span>
@@ -119,22 +119,22 @@
                 </x-admin-section-card>
             @endif
 
-            {{-- Vendor Access — only meaningful once the Vendor role (below) is
+            {{-- Dealer Access — only meaningful once the Dealer role (below) is
                  selected; see Form::save(), which clears any assignment made here
                  if that role isn't checked when saved. --}}
-            @if (in_array('vendor', $selectedRoles))
-                <x-admin-section-card variant="postbox" persist-key="user-vendor-access" title="Vendor Access" :collapsed="false"
-                    description="Vendors this user can log in and see in the Vendor Portal.">
-                    <flux:checkbox.group wire:model="vendor_ids" class="flex-col items-stretch gap-0.5 max-h-56 overflow-y-auto">
-                        @forelse ($vendors as $vendor)
+            @if (in_array('dealer', $selectedRoles))
+                <x-admin-section-card variant="postbox" persist-key="user-dealer-access" title="Dealer Access" :collapsed="false"
+                    description="Dealers this user can log in and see in the Dealer Portal.">
+                    <flux:checkbox.group wire:model="dealer_ids" class="flex-col items-stretch gap-0.5 max-h-56 overflow-y-auto">
+                        @forelse ($dealers as $dealer)
                             <div class="rounded-md py-1 px-1 hover:bg-zinc-50 transition-colors">
-                                <flux:checkbox value="{{ $vendor->id }}" label="{{ $vendor->name }}" />
+                                <flux:checkbox value="{{ $dealer->id }}" label="{{ $dealer->name }}" />
                             </div>
                         @empty
-                            <p class="text-xs text-zinc-400 px-2 py-1">No vendors yet.</p>
+                            <p class="text-xs text-zinc-400 px-2 py-1">No dealers yet.</p>
                         @endforelse
                     </flux:checkbox.group>
-                    <flux:error name="vendor_ids" />
+                    <flux:error name="dealer_ids" />
                 </x-admin-section-card>
             @endif
 

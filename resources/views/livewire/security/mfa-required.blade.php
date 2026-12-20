@@ -5,7 +5,7 @@
 
     Two panes on a wide card: what is happening and what is left to do on the
     left, the shared App\Livewire\Security\MfaPanel on the right. Mounted once
-    per portal (admin.mfa.required / vendor.mfa.required / delivery.mfa.required)
+    per portal (admin.mfa.required / dealer.mfa.required / delivery.mfa.required)
     so the panel, the passkey routes it drives and the session stay on the host
     whose policy is being enforced.
 

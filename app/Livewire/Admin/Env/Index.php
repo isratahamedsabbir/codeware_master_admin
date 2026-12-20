@@ -96,13 +96,13 @@ class Index extends Component
                 // not here — it gets its own save action and confirm modal there.
                 'APP_URL' => ['label' => 'App URL', 'type' => 'text'],
                 'FRONTEND_URL' => ['label' => 'Frontend URL', 'type' => 'text'],
-                // Vendor Portal subdomain (see bootstrap/app.php) — e.g.
-                // https://vendor.codeware.test locally, https://vendor.codeware.com
+                // Dealer Portal subdomain (see bootstrap/app.php) — e.g.
+                // https://dealer.codeware.test locally, https://dealer.codeware.com
                 // in production. Requires the corresponding DNS/hosts entry to
                 // already exist; this only changes which host Laravel routes to
-                // App\Livewire\Vendor\* and where vendor.* URLs point.
-                'VENDOR_URL' => ['label' => 'Vendor Portal URL', 'type' => 'text'],
-                // Delivery Portal subdomain — same idea as VENDOR_URL, for
+                // App\Livewire\Dealer\* and where dealer.* URLs point.
+                'DEALER_URL' => ['label' => 'Dealer Portal URL', 'type' => 'text'],
+                // Delivery Portal subdomain — same idea as DEALER_URL, for
                 // App\Livewire\Delivery\* (e.g. https://deliveryboy.codeware.test).
                 'DELIVERY_URL' => ['label' => 'Delivery Portal URL', 'type' => 'text'],
                 // REST API host (routes/api.php is bound to it in bootstrap/app.php),
@@ -170,7 +170,7 @@ class Index extends Component
             // These may reference another key, e.g. ${APP_URL} or ${APP_URL}/shop —
             // phpdotenv resolves it at runtime (EnvFile writes it unquoted).
             'env.FRONTEND_URL' => ['nullable', $this->urlOrReference()],
-            'env.VENDOR_URL' => ['nullable', $this->urlOrReference()],
+            'env.DEALER_URL' => ['nullable', $this->urlOrReference()],
             'env.DELIVERY_URL' => ['nullable', $this->urlOrReference()],
             'env.API_URL' => ['nullable', $this->urlOrReference()],
             'env.CACHE_STORE' => 'required|in:database,file,redis',
@@ -302,7 +302,7 @@ class Index extends Component
 
         Artisan::call('config:clear');
 
-        // VENDOR_URL/DELIVERY_URL control which host each portal's route group binds to
+        // DEALER_URL/DELIVERY_URL control which host each portal's route group binds to
         // (see bootstrap/app.php) — if routes are ever cached (route:cache, as a
         // production deploy might run), that cache would keep serving the old
         // host until cleared here too.

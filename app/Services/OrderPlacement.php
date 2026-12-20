@@ -263,7 +263,7 @@ class OrderPlacement
      * cannot be signed into: the real one is set by redeeming the code mailed
      * out by SendGuestAccountClaimEmail, the same way a forgotten one would be.
      * Roles are left empty, so a self-registered-looking row here has no admin,
-     * staff, vendor or delivery power — every one of those is granted from the
+     * staff, dealer or delivery power — every one of those is granted from the
      * admin panel only.
      *
      * @param  array{customer_name: string, customer_email: string}  $customer

@@ -243,29 +243,29 @@ it('hides an inactive item from the live sidebar but keeps it in the management 
     Livewire::test(MenuIndex::class)->assertSee('Contacts');
 });
 
-it('hides the Vendors link from Access Control once the vendor role is deactivated, and brings it back when reactivated', function () {
+it('hides the Dealers link from Access Control once the dealer role is deactivated, and brings it back when reactivated', function () {
     $this->seed(AdminMenuSeeder::class);
-    activateRoles('vendor');
+    activateRoles('dealer');
 
-    $this->get(config('app.admin_url'))->assertOk()->assertSee('Vendors');
+    $this->get(config('app.admin_url'))->assertOk()->assertSee('Dealers');
 
-    Role::where('name', 'vendor')->update(['status' => 'inactive']);
+    Role::where('name', 'dealer')->update(['status' => 'inactive']);
 
     // Roles, Permissions and Users are siblings in the same group, so the group
-    // survives its Vendors child dropping out rather than vanishing whole.
+    // survives its Dealers child dropping out rather than vanishing whole.
     $dashboard = $this->get(config('app.admin_url'))->assertOk();
-    $dashboard->assertDontSee('Vendors')->assertSeeInOrder(['Access Control', 'Users']);
+    $dashboard->assertDontSee('Dealers')->assertSeeInOrder(['Access Control', 'Users']);
 
-    activateRoles('vendor');
+    activateRoles('dealer');
 
-    $this->get(config('app.admin_url'))->assertOk()->assertSee('Vendors');
+    $this->get(config('app.admin_url'))->assertOk()->assertSee('Dealers');
 });
 
-it('drops the Vendors link when the vendor role is deleted outright, not just deactivated', function () {
+it('drops the Dealers link when the dealer role is deleted outright, not just deactivated', function () {
     $this->seed(AdminMenuSeeder::class);
-    Role::where('name', 'vendor')->delete();
+    Role::where('name', 'dealer')->delete();
 
-    $this->get(config('app.admin_url'))->assertOk()->assertDontSee('Vendors');
+    $this->get(config('app.admin_url'))->assertOk()->assertDontSee('Dealers');
 });
 
 it('can toggle a menu item into and out of the short menu', function () {

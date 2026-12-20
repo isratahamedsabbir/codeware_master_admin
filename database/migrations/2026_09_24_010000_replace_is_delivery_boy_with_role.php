@@ -8,7 +8,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Delivery boy used to be a users.is_delivery_boy flag; it's now a Spatie role
- * ('delivery_boy'), exactly like 'vendor'. Moves every flagged user onto the
+ * ('delivery_boy'), exactly like 'dealer'. Moves every flagged user onto the
  * role, then drops the column. Standalone rather than editing the users
  * create migration for the same reason as
  * 2026_09_18_000000_add_is_delivery_boy_to_users_table.php — replaying it

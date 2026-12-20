@@ -1,6 +1,6 @@
 <div>
     <div class="flex flex-col gap-5 w-full">
-        {{-- Which login this is — same visual design as the vendor login, so
+        {{-- Which login this is — same visual design as the dealer login, so
              this small badge is the only thing telling the two apart at a
              glance (besides the URL). --}}
         <div class="flex justify-center">

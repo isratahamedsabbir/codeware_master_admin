@@ -672,7 +672,7 @@
             <flux:text class="text-sm text-zinc-500">
                 Upload a CSV with the same columns as the export. Only <span class="font-medium text-zinc-700">Name (EN)</span>
                 is required — match an existing product by its ID, slug or SKU. Categories are comma-separated; brands and
-                vendors are matched by name. Blank optional cells leave existing values untouched.
+                dealers are matched by name. Blank optional cells leave existing values untouched.
             </flux:text>
 
             <flux:field>

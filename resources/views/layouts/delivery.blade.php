@@ -142,7 +142,7 @@
             </flux:dropdown>
         </flux:header>
 
-        <flux:main class="vendor-main">
+        <flux:main class="dealer-main">
             <div class="flex-1 p-3 max-w-[1600px] w-full mx-auto">
                 @unless ($hideHeading ?? false)
                     <div class="mb-5 flex items-center justify-between gap-4 flex-wrap">

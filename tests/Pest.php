@@ -118,7 +118,7 @@ function pairPageFor(Model $entity, string $type, string $slug, int $userId): Pa
 
 /**
  * Switches on the roles RolePermissionSeeder creates switched off
- * (staff/vendor/delivery_boy/customer — see the seeder's createInactiveRole()).
+ * (staff/dealer/delivery_boy/customer — see the seeder's createInactiveRole()).
  *
  * A test that exercises one of those tiers has to stand in for the admin
  * enabling the role from Admin → Roles first: an inactive role rejects its

@@ -6,7 +6,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Support\Slug;
 use Illuminate\Support\Str;
 
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  *
  *   ID, Name (EN), Name (BN), Slug, Category, Price, Status, Featured,
  *   Sort Order, Created At, SKU, Quantity, Discount Price, Product Type,
- *   Charge Shipping, Upcoming, Brand, Vendor, Excerpt (EN), Excerpt (BN),
+ *   Charge Shipping, Upcoming, Brand, Dealer, Excerpt (EN), Excerpt (BN),
  *   Description (EN), Description (BN)
  *
  * Only Name (EN) is required for a new row. Existing products are found by
@@ -130,8 +130,8 @@ class ProductCsvImporter extends CsvImporter
             $data['brand_id'] = $this->resolveBrand($this->value($row, 'brand'), $warnings);
         }
 
-        if ($this->has($row, 'vendor') && ! $this->empty($row, 'vendor')) {
-            $data['vendor_id'] = $this->resolveVendor($this->value($row, 'vendor'), $warnings);
+        if ($this->has($row, 'dealer') && ! $this->empty($row, 'dealer')) {
+            $data['dealer_id'] = $this->resolveDealer($this->value($row, 'dealer'), $warnings);
         }
 
         if ($this->hasAny($row, ['excerpt en', 'excerpt bn'])) {
@@ -304,21 +304,21 @@ class ProductCsvImporter extends CsvImporter
     /**
      * @param  list<string>  $warnings
      */
-    protected function resolveVendor(string $name, array &$warnings): ?int
+    protected function resolveDealer(string $name, array &$warnings): ?int
     {
         if ($name === '') {
             return null;
         }
 
-        $vendor = ProductVendor::query()->where('name', $name)->first();
+        $dealer = ProductDealer::query()->where('name', $name)->first();
 
-        if (! $vendor) {
-            $warnings[] = 'Vendor "'.$name.'" was not found; the product was imported without it.';
+        if (! $dealer) {
+            $warnings[] = 'Dealer "'.$name.'" was not found; the product was imported without it.';
 
             return null;
         }
 
-        return $vendor->id;
+        return $dealer->id;
     }
 
     /**

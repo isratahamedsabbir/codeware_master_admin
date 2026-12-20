@@ -5,7 +5,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
-use App\Models\ProductVendor;
+use App\Models\ProductDealer;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\UploadedFile;
@@ -23,7 +23,7 @@ function productImportCsv(array $rows, ?array $header = null): string
     $header ??= [
         'ID', 'Name (EN)', 'Name (BN)', 'Slug', 'Category', 'Price', 'Status',
         'Featured', 'Sort Order', 'Created At', 'SKU', 'Quantity', 'Discount Price',
-        'Product Type', 'Charge Shipping', 'Upcoming', 'Brand', 'Vendor',
+        'Product Type', 'Charge Shipping', 'Upcoming', 'Brand', 'Dealer',
         'Excerpt (EN)', 'Excerpt (BN)', 'Description (EN)', 'Description (BN)',
     ];
 
@@ -55,7 +55,7 @@ beforeEach(function () {
 it('imports a new product with all exported fields', function () {
     $category = ProductCategory::factory()->create(['name' => ['en' => 'Electronics', 'bn' => 'ইলেকট্রনিক্স']]);
     $brand = ProductBrand::factory()->create(['name' => ['en' => 'Acme', 'bn' => '']]);
-    $vendor = ProductVendor::factory()->create(['name' => 'Acme Supplies']);
+    $dealer = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
     $component = ($this->import)(productImportCsv([[
         'Name (EN)' => 'Laptop',
@@ -73,7 +73,7 @@ it('imports a new product with all exported fields', function () {
         'Charge Shipping' => 'No',
         'Upcoming' => 'Yes',
         'Brand' => 'Acme',
-        'Vendor' => 'Acme Supplies',
+        'Dealer' => 'Acme Supplies',
         'Excerpt (EN)' => 'Short summary',
         'Excerpt (BN)' => 'সংক্ষিপ্ত সারাংশ',
         'Description (EN)' => 'Full description',
@@ -102,7 +102,7 @@ it('imports a new product with all exported fields', function () {
         ->and($product->sort_order)->toBe(5)
         ->and($product->status)->toBe('active')
         ->and($product->brand_id)->toBe($brand->id)
-        ->and($product->vendor_id)->toBe($vendor->id)
+        ->and($product->dealer_id)->toBe($dealer->id)
         ->and($product->created_by)->toBe($this->admin->id)
         ->and($product->getTranslation('excerpt', 'en'))->toBe('Short summary')
         ->and($product->getTranslation('description', 'bn'))->toBe('বিস্তারিত বর্ণনা')
@@ -118,7 +118,7 @@ it('imports a new product with all exported fields', function () {
 it('keeps existing values when optional cells are blank on an update', function () {
     $category = ProductCategory::factory()->create(['name' => ['en' => 'Hardware', 'bn' => '']]);
     $brand = ProductBrand::factory()->create(['name' => ['en' => 'Acme', 'bn' => '']]);
-    $vendor = ProductVendor::factory()->create();
+    $dealer = ProductDealer::factory()->create();
 
     $product = Product::factory()->published()->create([
         'name' => ['en' => 'Old Name', 'bn' => 'পুরনো নাম'],
@@ -131,7 +131,7 @@ it('keeps existing values when optional cells are blank on an update', function 
         'charge_shipping' => false,
         'sort_order' => 3,
         'brand_id' => $brand->id,
-        'vendor_id' => $vendor->id,
+        'dealer_id' => $dealer->id,
         'excerpt' => ['en' => 'Old excerpt', 'bn' => ''],
         'description' => ['en' => 'Old description', 'bn' => ''],
     ]);
@@ -160,7 +160,7 @@ it('keeps existing values when optional cells are blank on an update', function 
         ->and($product->charge_shipping)->toBeFalse()
         ->and($product->sort_order)->toBe(3)
         ->and($product->brand_id)->toBe($brand->id)
-        ->and($product->vendor_id)->toBe($vendor->id)
+        ->and($product->dealer_id)->toBe($dealer->id)
         ->and($product->status)->toBe('active')
         ->and($product->categories->modelKeys())->toBe([$category->id])
         ->and($product->getTranslation('excerpt', 'en'))->toBe('Old excerpt')
@@ -248,12 +248,12 @@ it('rejects reusing another existing product\'s SKU', function () {
         ->and(Product::count())->toBe(2);
 });
 
-it('warns about unknown categories, brands and vendors but still imports the product', function () {
+it('warns about unknown categories, brands and dealers but still imports the product', function () {
     $component = ($this->import)(productImportCsv([[
         'Name (EN)' => 'Mystery Product',
         'Category' => 'Missing Category, Another Missing',
         'Brand' => 'Missing Brand',
-        'Vendor' => 'Missing Vendor',
+        'Dealer' => 'Missing Dealer',
     ]]));
 
     $result = $component->get('importResult');
@@ -263,7 +263,7 @@ it('warns about unknown categories, brands and vendors but still imports the pro
         ->and($result['errors'])->toBe([])
         ->and($result['warnings'])->toHaveCount(4)
         ->and($product->brand_id)->toBeNull()
-        ->and($product->vendor_id)->toBeNull()
+        ->and($product->dealer_id)->toBeNull()
         ->and($product->categories)->toBeEmpty();
 });
 

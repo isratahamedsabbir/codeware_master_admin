@@ -22,7 +22,7 @@ class ProductBrand extends Model
     //
     // Unlike the two category models, a brand is NOT locked to one pool: the
     // admin Brand screen manages both and filters by `type_id`, while the
-    // pickers that need a single pool (the Product and Vendor product forms)
+    // pickers that need a single pool (the Product and Dealer product forms)
     // narrow with Type::subquery() themselves. So there is no TYPE constant here
     // — which is also what tells App\Support\Taxonomy not to add a pool
     // constraint to a rule built from this model.

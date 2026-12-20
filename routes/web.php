@@ -98,8 +98,8 @@ Route::middleware('signed')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     // The admin panel moved onto its own host with its own login (see
     // bootstrap/app.php), so the post-login redirect points at that host. The
-    // vendor portal likewise has its own separate login/session on its own
-    // host (App\Livewire\Vendor\Auth\Login), and a session here never carries
+    // dealer portal likewise has its own separate login/session on its own
+    // host (App\Livewire\Dealer\Auth\Login), and a session here never carries
     // over to either panel (host-only cookies, see .env's SESSION_DOMAIN).
     Route::get('dashboard', fn () => redirect(config('app.admin_url')))->name('dashboard');
 });
@@ -142,7 +142,7 @@ Route::get('/chat-widget', ChatWidgetFragmentController::class)->name('chat-widg
  * Domainless for the same reason /two-factor-challenge is: each portal's login
  * parks `login.id` on its own host-scoped session (see App\Support\Mfa), so these
  * two have to answer on whichever host the challenge was started on — a
- * domain-scoped pair would strand every vendor and delivery sign-in.
+ * domain-scoped pair would strand every dealer and delivery sign-in.
  *
  * Throttled under the same 'two-factor' bucket Fortify's own challenge POST uses,
  * rather than the passkey registration bucket: this is a login-time guess at a
