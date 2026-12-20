@@ -34,7 +34,7 @@ class Index extends Component
 
         $gateway = $this->gateways[$code];
 
-        PaymentGateway::where('code', $code)->update([
+        $n = PaymentGateway::where('code', $code)->update([
             'name' => $gateway['name'],
             'is_enabled' => (bool) $gateway['is_enabled'],
             'mode' => $gateway['mode'],
@@ -66,7 +66,7 @@ class Index extends Component
 
         AdminActivity::log('updated', "Payment gateway {$gateway['name']} enable status updated");
 
-        $this->dispatch('notify', message: "{$gateway['name']} " . ($gateway['is_enabled'] ? 'enabled' : 'disabled') . '.');
+        $this->dispatch('notify', message: "{$gateway['name']} ".($gateway['is_enabled'] ? 'enabled' : 'disabled').'.');
     }
 
     public function render()

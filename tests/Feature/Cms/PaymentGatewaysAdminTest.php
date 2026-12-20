@@ -52,6 +52,7 @@ it('saves gateway credentials and enabled state through the form', function () {
         ->set('gateways.stripe.mode', 'live')
         ->set('gateways.stripe.credentials.publishable_key', 'pk_live_123')
         ->set('gateways.stripe.credentials.secret_key', 'sk_live_123')
+        ->call('save', 'stripe')
         ->assertHasNoErrors();
 
     $stripe = PaymentGateway::where('code', 'stripe')->firstOrFail();
