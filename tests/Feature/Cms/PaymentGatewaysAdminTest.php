@@ -50,8 +50,8 @@ it('saves gateway credentials and enabled state through the form', function () {
     Livewire::test(PaymentGatewaysIndex::class)
         ->set('gateways.stripe.is_enabled', true)
         ->set('gateways.stripe.mode', 'live')
-        ->set('gateways.stripe.credentials.publishable_key', 'pk_live_123')
-        ->set('gateways.stripe.credentials.secret_key', 'sk_live_123')
+        ->set('gateways.stripe.credentials.live.publishable_key', 'pk_live_123')
+        ->set('gateways.stripe.credentials.live.secret_key', 'sk_live_123')
         ->call('save', 'stripe')
         ->assertHasNoErrors();
 
@@ -82,4 +82,29 @@ it('blocks staff from the payment gateways screen', function () {
     $staff->assignRole('staff');
 
     $this->actingAs($staff)->get(route('admin.payment-gateways'))->assertForbidden();
+});
+
+it('keeps test and live credentials side by side and reads the set of the selected mode', function () {
+    $this->artisan('db:seed', ['--class' => PaymentGatewaySeeder::class]);
+
+    Livewire::test(PaymentGatewaysIndex::class)
+        ->set('gateways.stripe.credentials.test.secret_key', 'sk_test_1')
+        ->set('gateways.stripe.mode', 'live')
+        ->set('gateways.stripe.credentials.live.secret_key', 'sk_live_1')
+        ->call('save', 'stripe');
+
+    $stripe = PaymentGateway::where('code', 'stripe')->firstOrFail();
+
+    expect($stripe->credential('secret_key'))->toBe('sk_live_1');
+
+    $stripe->mode = 'test';
+
+    expect($stripe->credential('secret_key'))->toBe('sk_test_1');
+});
+
+it('treats credentials saved before the split as belonging to the current mode', function () {
+    $gateway = new PaymentGateway(['mode' => 'sandbox', 'credentials' => ['store_id' => 'old']]);
+
+    expect($gateway->credentialsForForm())->toBe(['sandbox' => ['store_id' => 'old']])
+        ->and($gateway->credential('store_id'))->toBe('old');
 });

@@ -10,19 +10,19 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model="gateways.paypal.mode"
+                <select wire:model.live="gateways.paypal.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
                 </select>
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="paypal-{{ $gateways['paypal']['mode'] }}-client_id">
                 <flux:label>Client ID</flux:label>
-                <flux:input wire:model="gateways.paypal.credentials.client_id" />
+                <flux:input wire:model="gateways.paypal.credentials.{{ $gateways['paypal']['mode'] }}.client_id" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="paypal-{{ $gateways['paypal']['mode'] }}-client_secret">
                 <flux:label>Client Secret</flux:label>
-                <flux:input type="password" wire:model="gateways.paypal.credentials.client_secret" />
+                <flux:input type="password" wire:model="gateways.paypal.credentials.{{ $gateways['paypal']['mode'] }}.client_secret" />
             </flux:field>
             <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('paypal')">Save</flux:button></div>
         </x-admin-section-card>
@@ -37,23 +37,23 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model="gateways.stripe.mode"
+                <select wire:model.live="gateways.stripe.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="test">Test</option>
                     <option value="live">Live</option>
                 </select>
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="stripe-{{ $gateways['stripe']['mode'] }}-publishable_key">
                 <flux:label>Publishable Key</flux:label>
-                <flux:input wire:model="gateways.stripe.credentials.publishable_key" />
+                <flux:input wire:model="gateways.stripe.credentials.{{ $gateways['stripe']['mode'] }}.publishable_key" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="stripe-{{ $gateways['stripe']['mode'] }}-secret_key">
                 <flux:label>Secret Key</flux:label>
-                <flux:input type="password" wire:model="gateways.stripe.credentials.secret_key" />
+                <flux:input type="password" wire:model="gateways.stripe.credentials.{{ $gateways['stripe']['mode'] }}.secret_key" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="stripe-{{ $gateways['stripe']['mode'] }}-webhook_secret">
                 <flux:label>Webhook Secret</flux:label>
-                <flux:input type="password" wire:model="gateways.stripe.credentials.webhook_secret" />
+                <flux:input type="password" wire:model="gateways.stripe.credentials.{{ $gateways['stripe']['mode'] }}.webhook_secret" />
             </flux:field>
             <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('stripe')">Save</flux:button></div>
         </x-admin-section-card>
@@ -68,27 +68,27 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model="gateways.bkash.mode"
+                <select wire:model.live="gateways.bkash.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
                 </select>
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="bkash-{{ $gateways['bkash']['mode'] }}-username">
                 <flux:label>Username</flux:label>
-                <flux:input wire:model="gateways.bkash.credentials.username" />
+                <flux:input wire:model="gateways.bkash.credentials.{{ $gateways['bkash']['mode'] }}.username" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="bkash-{{ $gateways['bkash']['mode'] }}-password">
                 <flux:label>Password</flux:label>
-                <flux:input type="password" wire:model="gateways.bkash.credentials.password" />
+                <flux:input type="password" wire:model="gateways.bkash.credentials.{{ $gateways['bkash']['mode'] }}.password" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="bkash-{{ $gateways['bkash']['mode'] }}-app_key">
                 <flux:label>App Key</flux:label>
-                <flux:input wire:model="gateways.bkash.credentials.app_key" />
+                <flux:input wire:model="gateways.bkash.credentials.{{ $gateways['bkash']['mode'] }}.app_key" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="bkash-{{ $gateways['bkash']['mode'] }}-app_secret">
                 <flux:label>App Secret</flux:label>
-                <flux:input type="password" wire:model="gateways.bkash.credentials.app_secret" />
+                <flux:input type="password" wire:model="gateways.bkash.credentials.{{ $gateways['bkash']['mode'] }}.app_secret" />
             </flux:field>
             <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('bkash')">Save</flux:button></div>
         </x-admin-section-card>
@@ -103,19 +103,19 @@
 
             <flux:field>
                 <flux:label>Mode</flux:label>
-                <select wire:model="gateways.sslcommerz.mode"
+                <select wire:model.live="gateways.sslcommerz.mode"
                     class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-700">
                     <option value="sandbox">Sandbox</option>
                     <option value="live">Live</option>
                 </select>
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="sslcommerz-{{ $gateways['sslcommerz']['mode'] }}-store_id">
                 <flux:label>Store ID</flux:label>
-                <flux:input wire:model="gateways.sslcommerz.credentials.store_id" />
+                <flux:input wire:model="gateways.sslcommerz.credentials.{{ $gateways['sslcommerz']['mode'] }}.store_id" />
             </flux:field>
-            <flux:field>
+            <flux:field wire:key="sslcommerz-{{ $gateways['sslcommerz']['mode'] }}-store_password">
                 <flux:label>Store Password</flux:label>
-                <flux:input type="password" wire:model="gateways.sslcommerz.credentials.store_password" />
+                <flux:input type="password" wire:model="gateways.sslcommerz.credentials.{{ $gateways['sslcommerz']['mode'] }}.store_password" />
             </flux:field>
             <div class="mt-5 flex justify-end"><flux:button variant="primary" wire:click="save('sslcommerz')">Save</flux:button></div>
         </x-admin-section-card>

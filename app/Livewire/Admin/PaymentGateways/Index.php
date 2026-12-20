@@ -8,7 +8,7 @@ use Livewire\Component;
 
 class Index extends Component
 {
-    /** @var array<string, array{id: int, name: string, is_enabled: bool, mode: ?string, credentials: array<string, string>}> */
+    /** @var array<string, array{id: int, name: string, is_enabled: bool, mode: ?string, credentials: array<string, mixed>}> */
     public array $gateways = [];
 
     public function mount(): void
@@ -20,7 +20,7 @@ class Index extends Component
                     'name' => $gateway->name,
                     'is_enabled' => $gateway->is_enabled,
                     'mode' => $gateway->mode,
-                    'credentials' => $gateway->credentials ?? [],
+                    'credentials' => $gateway->credentialsForForm(),
                 ],
             ])
             ->all();
