@@ -43,8 +43,8 @@ class EmailTemplatesSeeder extends Seeder
                 'name' => 'Order Notification (Admin)',
                 'description' => 'Sent to admin when a new order is placed.',
                 'subject_template' => 'New Order – #{{order_id}} | {{customer_name}}',
-                'body_template' => '<p>Dear Admin,</p><p>A new order has been placed on your website. Please find the details below:</p><p>🧾 Order Number: <strong>#{{order_id}}</strong><br>🔹 Customer Name: {{customer_name}}<br>🔹 Phone: {{customer_phone}}<br>🔹 Email: {{customer_email}}<br>💳 Payment Method: {{payment_method}}<br>💰 Total Amount: {{order_total}}</p><p>📅 Order Date: {{order_date}}</p><p>Please review the order and ensure it is processed on time.</p><p>Best regards,<br>Website Order System</p>',
-                'variables' => ['order_id', 'customer_name', 'customer_phone', 'customer_email', 'payment_method', 'order_total', 'order_date'],
+                'body_template' => '<p>Dear Admin,</p><p>A new order has been placed on your website. Please find the details below:</p><p>🔖 Source: {{source}}<br>🧾 Order Number: <strong>#{{order_id}}</strong><br>🔹 Customer Name: {{customer_name}}<br>🔹 Phone: {{customer_phone}}<br>🔹 Email: {{customer_email}}<br>💳 Payment Method: {{payment_method}}<br>💰 Total Amount: {{order_total}}</p><p>📅 Order Date: {{order_date}}</p><p>Please review the order and ensure it is processed on time.</p><p>Best regards,<br>Website Order System</p>',
+                'variables' => ['source', 'order_id', 'customer_name', 'customer_phone', 'customer_email', 'payment_method', 'order_total', 'order_date'],
                 'active' => true,
             ],
             [

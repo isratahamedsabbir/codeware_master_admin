@@ -52,6 +52,9 @@
                             @endif
                         </span>
                         <span class="min-w-0 flex-1">
+                            @if ($notification->data['source'] ?? null)
+                                <span class="inline-block mb-0.5 px-1.5 py-px rounded bg-zinc-100 text-[9px] font-semibold uppercase tracking-wide text-zinc-500">{{ $notification->data['source'] }}</span>
+                            @endif
                             <span
                                 class="block text-[13px] leading-snug {{ $notification->read_at ? 'font-medium text-zinc-500' : 'font-semibold text-zinc-800' }}">
                                 {{ $notification->data['title'] }}

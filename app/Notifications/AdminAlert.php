@@ -18,6 +18,7 @@ class AdminAlert extends Notification
         public string $title,
         public ?string $message = null,
         public ?string $link = null,
+        public ?string $source = null,
     ) {}
 
     /**
@@ -37,6 +38,9 @@ class AdminAlert extends Notification
             'title' => $this->title,
             'message' => $this->message,
             'link' => $this->link,
+            // Where the alert came from (e.g. 'Order', 'Service booking') — shown
+            // as a badge in the bell. Null for alerts with no particular origin.
+            'source' => $this->source,
         ];
     }
 }

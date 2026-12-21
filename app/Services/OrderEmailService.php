@@ -113,6 +113,7 @@ class OrderEmailService
     {
         return [
             'order_id' => $order->order_number,
+            'source' => 'Order',
             'customer_name' => $order->customer_name,
             'customer_phone' => $order->customer_phone,
             'customer_email' => $order->customer_email,

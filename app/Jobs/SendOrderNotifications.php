@@ -3,6 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\Order;
+use App\Models\User;
+use App\Notifications\AdminAlert;
 use App\Services\OrderEmailService;
 use App\Support\Telegram;
 use Illuminate\Bus\Queueable;
@@ -11,6 +13,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 /**
@@ -45,6 +48,15 @@ class SendOrderNotifications implements ShouldQueue
             'customer email' => fn () => $emails->sendCustomerConfirmation($order),
             'admin email' => fn () => $emails->sendAdminNotification($order),
             'telegram' => fn () => Telegram::notifyOrder($order),
+            'admin bell' => fn () => Notification::send(
+                User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->get(),
+                new AdminAlert(
+                    'New order '.$order->order_number,
+                    "{$order->customer_name} — {$order->currency} ".number_format((float) $order->total, 2),
+                    route('admin.orders.show', $order->id),
+                    'Order',
+                ),
+            ),
         ];
 
         foreach ($channels as $name => $send) {

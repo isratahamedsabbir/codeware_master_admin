@@ -79,6 +79,7 @@ final class Telegram
 
             $lines = array_filter([
                 "New order {$order->order_number}",
+                'Source: Order',
                 '',
                 "Customer: {$order->customer_name}",
                 "Phone: {$order->customer_phone}",

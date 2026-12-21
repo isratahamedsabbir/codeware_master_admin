@@ -86,6 +86,7 @@ class Booking extends Model
                         'New service booking',
                         "{$booking->full_name} requested ".($serviceName ?: 'a service'),
                         route('admin.bookings'),
+                        'Service',
                     ),
                 );
 
@@ -107,6 +108,7 @@ class Booking extends Model
     protected static function bodyFor(Booking $booking): string
     {
         $rows = [
+            'Source' => 'Service booking',
             'Booking ID' => e($booking->code),
             'Name' => e($booking->full_name),
             'Email' => '<a href="mailto:'.e($booking->email).'">'.e($booking->email).'</a>',
