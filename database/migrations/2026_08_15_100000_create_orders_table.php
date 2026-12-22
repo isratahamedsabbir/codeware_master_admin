@@ -28,6 +28,9 @@ return new class extends Migration
             // Fulfillment progress — separate from payment_status below, since an
             // order can be e.g. "processing" while payment is still "pending" (COD).
             $table->string('status', 20)->default('pending');
+            // Where the order was placed: website (storefront checkout), landing
+            // (landing-page order form), admin (keyed in by staff) or api.
+            $table->string('source', 20)->default('website');
             $table->string('payment_method', 30);
             $table->string('payment_status', 20)->default('pending');
             $table->string('currency', 3)->default('BDT');
@@ -58,6 +61,7 @@ return new class extends Migration
             $table->index(['status', 'created_at']);
             $table->index(['payment_status', 'created_at']);
             $table->index(['payment_method', 'created_at']);
+            $table->index(['source', 'created_at']);
             $table->index(['user_id', 'created_at']);
         });
     }

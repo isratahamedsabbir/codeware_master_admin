@@ -103,14 +103,15 @@
             <table class="w-full divide-y divide-gray-200">
                 <colgroup>
                     <col style="width:3%">
-                    <col style="width:23%">
-                    <col class="hidden lg:table-column" style="width:7%">
-                    <col style="width:11%">
-                    <col style="width:11%">
-                    <col style="width:11%">
-                    <col class="hidden lg:table-column" style="width:11%">
+                    <col style="width:21%">
+                    <col class="hidden lg:table-column" style="width:6%">
+                    <col style="width:10%">
+                    <col style="width:10%">
+                    <col style="width:10%">
+                    <col class="hidden lg:table-column" style="width:9%">
+                    <col class="hidden lg:table-column" style="width:9%">
                     <col class="hidden lg:table-column" style="width:12%">
-                    <col style="width:11%">
+                    <col style="width:10%">
                 </colgroup>
                 <thead>
                     <tr class="bg-zinc-50/80 border-b border-zinc-200">
@@ -120,6 +121,7 @@
                         <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Total</th>
                         <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Payment</th>
                         <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Status</th>
+                        <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Source</th>
                         <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Ref</th>
                         <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Placed</th>
                         <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-3 text-center text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Actions</th>
@@ -189,6 +191,9 @@
                                     </select>
                             </td>
                             <td class="hidden lg:table-cell px-4 py-3">
+                                <span class="inline-flex items-center whitespace-nowrap rounded-full bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 ring-1 ring-inset ring-violet-600/20">{{ $order->sourceLabel() }}</span>
+                            </td>
+                            <td class="hidden lg:table-cell px-4 py-3">
                                 {{-- Who sent this buyer here. Em-dash rather than an
                                      empty cell, so a column of un-referred orders
                                      doesn't read as missing data. --}}
@@ -239,8 +244,9 @@
                             </td>
                         </tr>
                         @if ($viewingId === $order->id)
-                            <x-admin-row-details colspan="9">
+                            <x-admin-row-details colspan="10">
                                 <x-admin-row-details.item label="Items">{{ $order->items_count }}</x-admin-row-details.item>
+                                <x-admin-row-details.item label="Source">{{ $order->sourceLabel() }}</x-admin-row-details.item>
                                 <x-admin-row-details.item label="Payment method">{{ \App\Support\PaymentMethods::label($order->payment_method) }}</x-admin-row-details.item>
                                 <x-admin-row-details.item label="Payment status">{{ ucfirst($order->payment_status) }}</x-admin-row-details.item>
                                 {{-- Repeat of the column above, for the small screens that
@@ -257,7 +263,7 @@
                         @endif
                     @empty
                         <tr>
-                            <td colspan="9" class="px-6 py-16 text-center">
+                            <td colspan="10" class="px-6 py-16 text-center">
                                 <flux:icon.shopping-bag class="w-10 h-10 text-zinc-200 mx-auto mb-3" />
                                 <p class="text-sm font-medium text-zinc-700">No orders found</p>
                                 <p class="mt-1 text-xs text-zinc-400">Try a different date range or clear the filters.</p>

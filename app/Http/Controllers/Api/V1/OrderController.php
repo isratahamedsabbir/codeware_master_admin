@@ -164,6 +164,7 @@ class OrderController extends Controller
         return DB::transaction(function () use ($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency) {
             $order = Order::create([
                 'user_id' => auth('sanctum')->id(),
+                'source' => 'api',
                 'customer_name' => $validated['customer_name'],
                 'customer_email' => $validated['customer_email'],
                 'customer_phone' => $validated['customer_phone'],

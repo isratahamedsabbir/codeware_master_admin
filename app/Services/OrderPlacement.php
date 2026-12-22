@@ -51,7 +51,7 @@ class OrderPlacement
      *     payment_meta?: ?array{trx_id: string, payer_number: string},
      * }  $customer
      */
-    public function placeProducts(array $items, array $customer, ?string $couponCode = null, ?int $shippingMethodId = null, bool $onBehalfOfCustomer = false): Order
+    public function placeProducts(array $items, array $customer, ?string $couponCode = null, ?int $shippingMethodId = null, bool $onBehalfOfCustomer = false, string $source = 'website'): Order
     {
         $context = [
             'email' => $customer['customer_email'] ?? null,
@@ -59,10 +59,11 @@ class OrderPlacement
             'items' => collect($items)->map(fn ($i) => ($i['product_id'] ?? '?').'×'.($i['quantity'] ?? 1))->implode(','),
             'coupon' => $couponCode,
             'on_behalf' => $onBehalfOfCustomer ?: null,
+            'source' => $source,
         ];
 
         try {
-            $order = $this->createOrder($items, $customer, $couponCode, $shippingMethodId, $onBehalfOfCustomer);
+            $order = $this->createOrder($items, $customer, $couponCode, $shippingMethodId, $onBehalfOfCustomer, $source);
         } catch (ValidationException $e) {
             OrderLog::rejected(collect($e->errors())->flatten()->implode(' | '), $context + ['fields' => implode(',', array_keys($e->errors()))]);
 
@@ -82,7 +83,7 @@ class OrderPlacement
     /**
      * @see placeProducts()
      */
-    private function createOrder(array $items, array $customer, ?string $couponCode, ?int $shippingMethodId, bool $onBehalfOfCustomer): Order
+    private function createOrder(array $items, array $customer, ?string $couponCode, ?int $shippingMethodId, bool $onBehalfOfCustomer, string $source = 'website'): Order
     {
         $rawItems = collect($items);
 
@@ -170,12 +171,13 @@ class OrderPlacement
         // what decides whether an account-claim email is owed.
         $buyer = ['id' => $signedInId, 'created' => false, 'email' => null];
 
-        $order = DB::transaction(function () use ($customer, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency, $signedInId, $referrerId, &$buyer) {
+        $order = DB::transaction(function () use ($customer, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency, $signedInId, $referrerId, $source, &$buyer) {
             $buyer = $this->resolveBuyer($customer, $signedInId);
 
             $order = Order::create([
                 'user_id' => $buyer['id'],
                 'ref' => $referrerId,
+                'source' => $source,
                 'customer_name' => $customer['customer_name'],
                 'customer_email' => $customer['customer_email'],
                 'customer_phone' => $customer['customer_phone'],

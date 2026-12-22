@@ -42,6 +42,9 @@
                             <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset {{ $stTone }}">Order: {{ ucfirst($order->status) }}</span>
                             <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset {{ $payTone }}">Payment: {{ ucfirst($order->payment_status) }}</span>
                             <span class="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">{{ \App\Support\PaymentMethods::label($order->payment_method) }}</span>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-inset ring-violet-600/20" title="Where this order was placed from">
+                                <flux:icon.globe-alt class="size-3.5" /> {{ $order->sourceLabel() }}
+                            </span>
                         </div>
                     </div>
                     <div class="text-right">

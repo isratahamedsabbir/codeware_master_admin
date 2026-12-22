@@ -269,6 +269,7 @@ class Index extends Component
                 $this->newCoupon ?: null,
                 $this->newShippingMethodId !== '' ? (int) $this->newShippingMethodId : null,
                 onBehalfOfCustomer: true,
+                source: 'admin',
             );
         } catch (ValidationException $e) {
             // Service errors use API field names; surface them on this form's fields.

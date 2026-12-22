@@ -238,6 +238,7 @@ class LandingOrder extends Component
                 ],
                 null,
                 $validated['shipping_method_id'],
+                source: 'landing',
             );
         } catch (ValidationException $e) {
             foreach ($e->errors() as $messages) {

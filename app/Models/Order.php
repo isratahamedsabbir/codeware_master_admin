@@ -26,9 +26,22 @@ class Order extends Model
      */
     public const FULFILLMENT_PROGRESSION = ['pending', 'processing', 'shipped', 'delivered'];
 
+    /** Where an order was placed from, as stored in `orders.source` => label. */
+    public const SOURCES = [
+        'website' => 'Website checkout',
+        'landing' => 'Landing page',
+        'admin' => 'Admin panel',
+        'api' => 'API / app',
+    ];
+
+    public function sourceLabel(): string
+    {
+        return self::SOURCES[$this->source] ?? ucfirst((string) $this->source);
+    }
+
     protected $fillable = [
         'user_id', 'order_number', 'customer_name', 'customer_email', 'customer_phone',
-        'shipping_address', 'status', 'payment_method', 'payment_status',
+        'shipping_address', 'status', 'source', 'payment_method', 'payment_status',
         'currency', 'subtotal', 'coupon_code', 'discount', 'vat_amount', 'vat_rate',
         'shipping_method', 'shipping_cost', 'extra_charge', 'total', 'notes',
         'delivery_boy_id', 'delivered_at',
