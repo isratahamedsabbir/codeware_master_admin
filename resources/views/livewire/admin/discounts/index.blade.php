@@ -5,11 +5,7 @@
             @include('partials._admin-breadcrumbs', ['routeName' => 'admin.discounts'])
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            @if (count($selectedIds) > 0)
-                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                    Delete ({{ count($selectedIds) }})
-                </flux:button>
-            @endif
+
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.discounts.create') }}" wire:navigate>
                     New discount
@@ -40,7 +36,15 @@
             <option value="fixed">Fixed</option>
         </select>
         {{-- Search --}}
-        <div class="relative max-w-xs ml-auto">
+        {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
+        <div class="ml-auto flex items-center gap-2">
+            @if (count($selectedIds) > 0)
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
+                        Delete ({{ count($selectedIds) }})
+                    </flux:button>
+                @endif
+        </div>
+        <div class="relative max-w-xs">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8" />

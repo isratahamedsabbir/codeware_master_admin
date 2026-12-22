@@ -10,15 +10,7 @@
             @include('partials._admin-breadcrumbs', ['routeName' => 'admin.categories'])
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            @if (count($selectedIds) > 0)
-                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                    Delete ({{ count($selectedIds) }})
-                </flux:button>
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.categories.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
-            @endif
+
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
                     <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
@@ -56,8 +48,21 @@
             <option value="inactive">Inactive</option>
         </select>
 
+        {{-- Bulk actions sit at the right of the toolbar, before the search. --}}
+        <div class="ml-auto flex items-center gap-2">
+            @if (count($selectedIds) > 0)
+                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
+                    Delete ({{ count($selectedIds) }})
+                </flux:button>
+                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
+                    href="{{ route('admin.categories.export', ['ids' => $selectedIds]) }}">
+                    Export ({{ count($selectedIds) }})
+                </flux:button>
+            @endif
+        </div>
+
         {{-- Search --}}
-        <div class="relative max-w-xs ml-auto">
+        <div class="relative max-w-xs">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8" />

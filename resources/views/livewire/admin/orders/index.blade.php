@@ -17,13 +17,7 @@
             @include('partials._admin-breadcrumbs', ['routeName' => 'admin.orders'])
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            @if (count($selectedIds) > 0)
-                {{-- Orders is deliberately export-only — no bulk delete button. --}}
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.orders.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
-            @endif
+
             {{-- .page-header-actions gives this the same solid "primary action"
                  look as every other admin index page's header buttons
                  (see resources/css/app.css). --}}
@@ -73,7 +67,17 @@
                 @endforeach
             </flux:select>
 
-            <div class="relative max-w-xs ml-auto">
+            {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
+            <div class="ml-auto flex items-center gap-2">
+            @if (count($selectedIds) > 0)
+                    {{-- Orders is deliberately export-only — no bulk delete button. --}}
+                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
+                        href="{{ route('admin.orders.export', ['ids' => $selectedIds]) }}">
+                        Export ({{ count($selectedIds) }})
+                    </flux:button>
+                @endif
+            </div>
+            <div class="relative max-w-xs">
                 <flux:input wire:model.live.debounce.300ms="search" placeholder="Search order #, name, or email…" icon="magnifying-glass" />
             </div>
         </div>

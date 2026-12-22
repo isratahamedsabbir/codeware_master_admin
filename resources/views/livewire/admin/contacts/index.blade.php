@@ -23,12 +23,7 @@
                 <flux:button variant="outline" size="sm" icon="bell">Notifications</flux:button>
             </flux:modal.trigger>
 
-            @if (count($selectedIds) > 0)
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.contacts.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
-            @endif
+
         </div>
     </div>
 
@@ -44,7 +39,16 @@
             <option value="unread">Unread</option>
             <option value="read">Read</option>
         </select>
-        <div class="relative max-w-xs ml-auto">
+        {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
+        <div class="ml-auto flex items-center gap-2">
+            @if (count($selectedIds) > 0)
+                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
+                        href="{{ route('admin.contacts.export', ['ids' => $selectedIds]) }}">
+                        Export ({{ count($selectedIds) }})
+                    </flux:button>
+                @endif
+        </div>
+        <div class="relative max-w-xs">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8" />

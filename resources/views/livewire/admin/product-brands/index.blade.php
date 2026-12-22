@@ -17,19 +17,7 @@
             @include('partials._admin-breadcrumbs', ['routeName' => 'admin.product-brands'])
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            @if (count($selectedIds) > 0)
-                {{-- Not wrapped in .page-header-actions (see below) — that class
-                     forces every button inside it to the solid blue "primary
-                     action" look (resources/css/app.css), which would swallow
-                     Delete's red/danger and Export's outline styling. --}}
-                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                    Delete ({{ count($selectedIds) }})
-                </flux:button>
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.product-brands.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
-            @endif
+
             {{-- .page-header-actions restores the solid blue "primary action"
                  look this button had when it lived in @push('page-header-actions')
                  (see resources/css/app.css). --}}
@@ -64,7 +52,23 @@
             @endforeach
         </select>
         {{-- Search --}}
-        <div class="relative max-w-xs ml-auto">
+        {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
+        <div class="ml-auto flex items-center gap-2">
+            @if (count($selectedIds) > 0)
+                    {{-- Not wrapped in .page-header-actions (see below) — that class
+                         forces every button inside it to the solid blue "primary
+                         action" look (resources/css/app.css), which would swallow
+                         Delete's red/danger and Export's outline styling. --}}
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
+                        Delete ({{ count($selectedIds) }})
+                    </flux:button>
+                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
+                        href="{{ route('admin.product-brands.export', ['ids' => $selectedIds]) }}">
+                        Export ({{ count($selectedIds) }})
+                    </flux:button>
+                @endif
+        </div>
+        <div class="relative max-w-xs">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8" />
