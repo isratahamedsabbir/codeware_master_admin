@@ -48,6 +48,8 @@ return new class extends Migration
             // (e.g. Store Pickup, or a cart that is collected in person).
             $table->string('shipping_method')->nullable();
             $table->decimal('shipping_cost', 10, 2)->default(0);
+            // Manual surcharge added by an admin on the order page (0.00 when none).
+            $table->decimal('extra_charge', 10, 2)->default(0);
             $table->decimal('total', 10, 2);
             $table->text('notes')->nullable();
             $table->timestamps();

@@ -30,7 +30,7 @@ class Order extends Model
         'user_id', 'order_number', 'customer_name', 'customer_email', 'customer_phone',
         'shipping_address', 'status', 'payment_method', 'payment_status',
         'currency', 'subtotal', 'coupon_code', 'discount', 'vat_amount', 'vat_rate',
-        'shipping_method', 'shipping_cost', 'total', 'notes',
+        'shipping_method', 'shipping_cost', 'extra_charge', 'total', 'notes',
         'delivery_boy_id', 'delivered_at',
         'ref',
     ];
@@ -43,6 +43,7 @@ class Order extends Model
             'discount' => 'decimal:2',
             'vat_amount' => 'decimal:2',
             'shipping_cost' => 'decimal:2',
+            'extra_charge' => 'decimal:2',
             'total' => 'decimal:2',
         ];
     }

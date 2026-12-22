@@ -22,6 +22,13 @@ class Show extends Component
     /** Assigned delivery rider's user id, '' for none — see assignDeliveryBoy(). */
     public string $deliveryBoyId = '';
 
+    /** Manual adjustment the admin is about to add — see applyAdjustment(). */
+    public string $adjustType = 'discount';
+
+    public string $adjustAmount = '';
+
+    public string $adjustNote = '';
+
     public function mount(int $id): void
     {
         $order = Order::findOrFail($id);
@@ -57,6 +64,56 @@ class Show extends Component
         AdminActivity::log('updated', "Order #{$order->order_number}: delivery boy ".($order->delivery_boy_id ? 'assigned' : 'unassigned'));
 
         $this->dispatch('notify', message: $order->delivery_boy_id ? 'Delivery boy assigned' : 'Delivery boy removed');
+    }
+
+    /**
+     * Manual price adjustment: a discount (added to `discount`, on top of any
+     * coupon) or an extra charge (added to `extra_charge`). The total — and an
+     * unpaid transaction's amount — is recomputed from the stored parts.
+     */
+    public function applyAdjustment(): void
+    {
+        $this->validate([
+            'adjustType' => 'required|in:discount,charge',
+            'adjustAmount' => 'required|numeric|gt:0|max:99999999',
+        ]);
+
+        $order = Order::findOrFail($this->orderId);
+
+        if (in_array($order->status, ['delivered', 'cancelled'], true) || $order->payment_status === 'paid') {
+            $this->addError('adjustAmount', 'The total can only be changed while the order is unpaid and not delivered or cancelled.');
+
+            return;
+        }
+
+        $amount = round((float) $this->adjustAmount, 2);
+        $discount = (float) $order->discount;
+        $charge = (float) $order->extra_charge;
+
+        if ($this->adjustType === 'discount') {
+            $discount = round($discount + $amount, 2);
+        } else {
+            $charge = round($charge + $amount, 2);
+        }
+
+        $newTotal = round((float) $order->subtotal - $discount + (float) $order->vat_amount + (float) $order->shipping_cost + $charge, 2);
+
+        if ($newTotal < 0) {
+            $this->addError('adjustAmount', 'The discount is more than the order total.');
+
+            return;
+        }
+
+        $order->update(['discount' => $discount, 'extra_charge' => $charge, 'total' => $newTotal]);
+
+        $order->transactions()->where('status', 'pending')->update(['amount' => $newTotal]);
+
+        $label = $this->adjustType === 'discount' ? 'discount' : 'extra charge';
+        OrderLog::payment($this->adjustType === 'discount' ? 'discount_added' : 'charge_added', $order, ['amount' => (string) $amount, 'total' => (string) $newTotal, 'note' => $this->adjustNote ?: null, 'by_admin' => auth()->id()]);
+        AdminActivity::log('updated', "Order #{$order->order_number}: {$label} of {$amount} added");
+
+        $this->reset('adjustAmount', 'adjustNote');
+        $this->dispatch('notify', message: ucfirst($label).' applied');
     }
 
     public function updateStatus(): void

@@ -25,28 +25,66 @@
         {{-- Main --}}
         <div class="flex-1 min-w-0 space-y-5">
 
-            {{-- Customer & shipping --}}
-            <div class="bg-white rounded-[5px] border border-zinc-100 shadow-sm p-6">
-                <flux:heading size="lg" class="mb-1">Order {{ $order->order_number }}</flux:heading>
-                <p class="text-sm text-zinc-500 mb-5">Placed {{ $order->created_at->toDisplay() }}</p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Customer</h3>
-                        <p class="text-sm text-zinc-800">{{ $order->customer_name }}</p>
-                        <p class="text-sm text-zinc-500">{{ $order->customer_email }}</p>
-                        <p class="text-sm text-zinc-500">{{ $order->customer_phone }}</p>
+            {{-- Order summary: number, state, total, then who/where --}}
+            @php
+                $stTone = match ($order->status) {
+                    'delivered' => 'bg-green-50 text-green-700 ring-green-600/20',
+                    'cancelled' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                    'shipped' => 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
+                    'processing' => 'bg-cyan-50 text-cyan-700 ring-cyan-600/20',
+                    default => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                };
+                $payTone = match ($order->payment_status) {
+                    'paid' => 'bg-green-50 text-green-700 ring-green-600/20',
+                    'failed' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                    'refunded' => 'bg-zinc-100 text-zinc-600 ring-zinc-500/20',
+                    default => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                };
+            @endphp
+            <div class="bg-white rounded-[5px] border border-zinc-100 shadow-sm overflow-hidden">
+                <div class="flex flex-wrap items-start justify-between gap-4 p-6">
+                    <div class="min-w-0">
+                        <flux:heading size="lg" class="mb-1">Order {{ $order->order_number }}</flux:heading>
+                        <p class="text-sm text-zinc-500">Placed {{ $order->created_at->toDisplay() }}</p>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset {{ $stTone }}">Order: {{ ucfirst($order->status) }}</span>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset {{ $payTone }}">Payment: {{ ucfirst($order->payment_status) }}</span>
+                            <span class="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">{{ \App\Support\PaymentMethods::label($order->payment_method) }}</span>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Shipping Address</h3>
-                        <p class="text-sm text-zinc-800 whitespace-pre-line">{{ $order->shipping_address }}</p>
+                    <div class="text-right">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Order total</p>
+                        <p class="text-2xl font-bold text-zinc-900 tabular-nums">{{ number_format((float) $order->total, 2) }} <span class="text-sm font-semibold text-zinc-500">{{ $order->currency }}</span></p>
+                        <p class="text-xs text-zinc-400">{{ $order->items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $order->items->sum('quantity')) }}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 border-t border-zinc-100 bg-zinc-50/50 p-6 sm:grid-cols-2">
+                    <div class="flex gap-3">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600"><flux:icon.user class="size-5" /></span>
+                        <div class="min-w-0">
+                            <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Customer</h3>
+                            <p class="text-sm font-medium text-zinc-800">{{ $order->customer_name }}</p>
+                            <a href="mailto:{{ $order->customer_email }}" class="block truncate text-sm text-zinc-500 hover:text-indigo-600">{{ $order->customer_email }}</a>
+                            <a href="tel:{{ $order->customer_phone }}" class="block text-sm text-zinc-500 hover:text-indigo-600">{{ $order->customer_phone }}</a>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600"><flux:icon.map-pin class="size-5" /></span>
+                        <div class="min-w-0">
+                            <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Shipping Address</h3>
+                            <p class="text-sm text-zinc-800 whitespace-pre-line">{{ $order->shipping_address ?: '—' }}</p>
+                        </div>
                     </div>
                 </div>
 
                 @if ($order->notes)
-                    <div class="mt-5">
-                        <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Notes</h3>
-                        <p class="text-sm text-zinc-700">{{ $order->notes }}</p>
+                    <div class="flex gap-3 border-t border-zinc-100 bg-amber-50/40 p-6">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600"><flux:icon.chat-bubble-left class="size-5" /></span>
+                        <div class="min-w-0">
+                            <h3 class="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Customer Note</h3>
+                            <p class="text-sm text-zinc-700 whitespace-pre-line">{{ $order->notes }}</p>
+                        </div>
                     </div>
                 @endif
             </div>
@@ -115,45 +153,26 @@
                             </tr>
                         @endforeach
                     </tbody>
-                    <tfoot>
-                        <tr class="border-t border-zinc-100">
-                            <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Subtotal</td>
-                            <td class="px-6 py-3 text-sm font-semibold text-zinc-900 text-right">{{ number_format((float) $order->subtotal, 2) }} {{ $order->currency }}</td>
-                        </tr>
+                </table>
+
+                <div class="flex justify-end border-t border-zinc-100 bg-zinc-50/50 px-6 py-5">
+                    <dl class="w-full max-w-xs space-y-2 text-sm">
+                        <div class="flex justify-between"><dt class="text-zinc-500">Subtotal</dt><dd class="font-medium tabular-nums text-zinc-900">{{ number_format((float) $order->subtotal, 2) }}</dd></div>
                         @if ((float) $order->discount > 0)
-                            <tr>
-                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">Discount</td>
-                                <td class="px-6 py-3 text-sm font-semibold text-emerald-600 text-right">-{{ number_format((float) $order->discount, 2) }} {{ $order->currency }}</td>
-                            </tr>
+                            <div class="flex justify-between"><dt class="text-zinc-500">Discount @if ($order->coupon_code)<span class="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] text-emerald-700">{{ $order->coupon_code }}</span>@endif</dt><dd class="font-medium tabular-nums text-emerald-600">&minus; {{ number_format((float) $order->discount, 2) }}</dd></div>
                         @endif
                         @if ((float) $order->vat_amount > 0)
-                            <tr>
-                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
-                                    @if ($order->vat_rate !== null)
-                                        <span>{{ $order->vat_rate }}% </span>
-                                    @endif
-                                    {{ \App\Models\Setting::vatLabel() }}
-                                </td>
-                                <td class="px-6 py-3 text-sm font-semibold text-zinc-900 text-right">{{ number_format((float) $order->vat_amount, 2) }} {{ $order->currency }}</td>
-                            </tr>
+                            <div class="flex justify-between"><dt class="text-zinc-500">@if ($order->vat_rate !== null){{ $order->vat_rate }}% @endif{{ \App\Models\Setting::vatLabel() }}</dt><dd class="font-medium tabular-nums text-zinc-900">{{ number_format((float) $order->vat_amount, 2) }}</dd></div>
                         @endif
                         @if ((float) $order->shipping_cost > 0)
-                            <tr>
-                                <td colspan="4" class="px-6 py-3 text-sm font-semibold text-zinc-700 text-right">
-                                    Shipping
-                                    @if ($order->shipping_method)
-                                        <span class="text-zinc-400">({{ $order->shipping_method }})</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-3 text-sm font-semibold text-zinc-900 text-right">{{ number_format((float) $order->shipping_cost, 2) }} {{ $order->currency }}</td>
-                            </tr>
+                            <div class="flex justify-between"><dt class="text-zinc-500">Shipping @if ($order->shipping_method)<span class="text-zinc-400">({{ $order->shipping_method }})</span>@endif</dt><dd class="font-medium tabular-nums text-zinc-900">{{ number_format((float) $order->shipping_cost, 2) }}</dd></div>
                         @endif
-                        <tr>
-                            <td colspan="4" class="px-6 py-3 text-sm font-bold text-zinc-800 text-right">Total</td>
-                            <td class="px-6 py-3 text-sm font-bold text-zinc-900 text-right">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                        @if ((float) $order->extra_charge > 0)
+                            <div class="flex justify-between"><dt class="text-zinc-500">Extra charge</dt><dd class="font-medium tabular-nums text-zinc-900">{{ number_format((float) $order->extra_charge, 2) }}</dd></div>
+                        @endif
+                        <div class="flex justify-between border-t border-zinc-200 pt-3 text-base"><dt class="font-bold text-zinc-900">Total</dt><dd class="font-bold tabular-nums text-zinc-900">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</dd></div>
+                    </dl>
+                </div>
             </x-admin-section-card>
 
             {{-- Transactions --}}
@@ -181,7 +200,16 @@
                                 </td>
                                 <td class="px-6 py-3 text-sm text-zinc-600">{{ \App\Support\PaymentMethods::label($transaction->payment_method) }}</td>
                                 <td class="px-6 py-3 text-sm text-zinc-900 text-right">{{ number_format((float) $transaction->amount, 2) }}</td>
-                                <td class="px-6 py-3 text-sm text-zinc-600">{{ ucfirst($transaction->status) }}</td>
+                                <td class="px-6 py-3 text-sm">
+                                    @php
+                                        $trTone = match ($transaction->status) {
+                                            'success' => 'bg-green-50 text-green-700 ring-green-600/20',
+                                            'failed' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                                            default => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset {{ $trTone }}">{{ ucfirst($transaction->status) }}</span>
+                                </td>
                                 <td class="px-6 py-3 text-xs text-zinc-500">{{ $transaction->paid_at?->toDisplay() ?? '—' }}</td>
                                 <td class="px-6 py-3 text-right whitespace-nowrap">
                                     @if (\App\Support\PaymentMethods::isManual($transaction->payment_method) && $transaction->status === 'pending')
@@ -234,10 +262,40 @@
                 </flux:button>
             </x-admin-section-card>
 
+            {{-- Manual adjustment: discount subtracts, extra charge adds; total recalculated. --}}
+            <x-admin-section-card icon="receipt-percent" title="Adjust Total" icon-color="bg-amber-500/10 text-amber-600" collapsible collapsed>
+                @if (in_array($order->status, ['delivered', 'cancelled'], true) || $order->payment_status === 'paid')
+                    <p class="text-sm text-zinc-500">The total can only be changed while the order is unpaid and not delivered or cancelled.</p>
+                @else
+                    <flux:field>
+                        <flux:label>Type</flux:label>
+                        <flux:select wire:model="adjustType">
+                            <flux:select.option value="discount">Discount (subtract)</flux:select.option>
+                            <flux:select.option value="charge">Extra charge (add)</flux:select.option>
+                        </flux:select>
+                    </flux:field>
+
+                    <flux:field>
+                        <flux:label>Amount ({{ $order->currency }})</flux:label>
+                        <flux:input type="number" step="0.01" min="0" wire:model="adjustAmount" placeholder="e.g. 100" />
+                        <flux:error name="adjustAmount" />
+                    </flux:field>
+
+                    <flux:field>
+                        <flux:label>Reason (optional)</flux:label>
+                        <flux:input wire:model="adjustNote" placeholder="e.g. Loyal customer" />
+                    </flux:field>
+
+                    <flux:button size="sm" variant="primary" wire:click="applyAdjustment" wire:loading.attr="disabled" wire:confirm="Apply this change to the order total?" class="w-full">
+                        Apply
+                    </flux:button>
+                @endif
+            </x-admin-section-card>
+
             {{-- Delivery boy — only customer accounts flagged in Admin → Users.
                  The rider sees this order at the delivery portal and marks it
                  delivered with the OTP emailed to the customer. --}}
-            <x-admin-section-card icon="truck" title="Delivery Boy" icon-color="bg-emerald-500/10 text-emerald-600">
+            <x-admin-section-card icon="truck" title="Delivery Boy" icon-color="bg-emerald-500/10 text-emerald-600" collapsible collapsed>
                 @if ($order->status === 'delivered')
                     <p class="text-sm text-zinc-700">
                         Delivered by <span class="font-medium">{{ $order->deliveryBoy?->name ?? '—' }}</span>

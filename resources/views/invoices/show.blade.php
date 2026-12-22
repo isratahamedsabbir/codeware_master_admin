@@ -165,6 +165,12 @@
                             <td class="value">{{ number_format((float) $order->vat_amount, 2) }} {{ $order->currency }}</td>
                         </tr>
                     @endif
+                    @if ((float) $order->extra_charge > 0)
+                        <tr>
+                            <td class="label">{{ __('Extra charge') }}</td>
+                            <td class="value">{{ number_format((float) $order->extra_charge, 2) }} {{ $order->currency }}</td>
+                        </tr>
+                    @endif
                     @if ((float) $order->shipping_cost > 0)
                         <tr>
                             <td class="label">{{ __('Shipping') }}{{ $order->shipping_method ? ' ('.$order->shipping_method.')' : '' }}</td>

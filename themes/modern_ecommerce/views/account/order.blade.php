@@ -113,6 +113,12 @@
                             <dd class="font-semibold tabular-nums text-emerald-600">&minus; {{ format_money($order->discount) }}</dd>
                         </div>
                     @endif
+                    @if ((float) $order->extra_charge > 0)
+                        <div class="flex items-center justify-between">
+                            <dt class="text-gray-500">{{ __('Extra charge') }}</dt>
+                            <dd class="font-semibold tabular-nums">{{ format_money($order->extra_charge) }}</dd>
+                        </div>
+                    @endif
                     @if ((float) $order->vat_amount > 0)
                         <div class="flex items-center justify-between">
                             <dt class="text-gray-500">{{ $order->vat_rate !== null ? $order->vat_rate.'% ' : '' }}{{ \App\Models\Setting::vatLabel() }}</dt>
