@@ -22,11 +22,11 @@
                  look as every other admin index page's header buttons
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
-                <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateOrder" square title="Create Order" aria-label="Create Order"></flux:button>
                 @can('access-admin-system')
                     <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })" square title="Cancellation Rule" aria-label="Cancellation Rule"></flux:button>
                     <flux:button variant="ghost" size="sm" icon="bell" x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })" square title="Notifications" aria-label="Notifications"></flux:button>
                 @endcan
+                <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateOrder" square title="Create Order" aria-label="Create Order"></flux:button>
             </div>
         </div>
     </div>
