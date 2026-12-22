@@ -75,13 +75,10 @@
     {{-- Connect to the CDN before the first byte of it is asked for. --}}
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     {{-- Pinned, not "latest": "latest" is a redirect to a version on every cold load. --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js" crossorigin="anonymous"
         referrerpolicy="no-referrer"></script>
     {{-- Jodit (~600 KB) is only needed on the three pages with a rich-text editor, so
          it is fetched on demand by the editor component instead of blocking every
@@ -252,19 +249,23 @@
         })();
     </script>
 
+    {{-- Session flash messages, shown as SweetAlert2 toasts (window.toastr is the
+         shim from resources/js/app.js, which is ready once the page has parsed). --}}
     <script>
-        @if (session('success'))
-            toastr.success("{{ session('success') }}");
-        @endif
-        @if (session('error'))
-            toastr.error("{{ session('error') }}");
-        @endif
-        @if (session('warning'))
-            toastr.warning("{{ session('warning') }}");
-        @endif
-        @if (session('info'))
-            toastr.info("{{ session('info') }}");
-        @endif
+        document.addEventListener('DOMContentLoaded', () => {
+            @if (session('success'))
+                toastr.success(@js(session('success')));
+            @endif
+            @if (session('error'))
+                toastr.error(@js(session('error')));
+            @endif
+            @if (session('warning'))
+                toastr.warning(@js(session('warning')));
+            @endif
+            @if (session('info'))
+                toastr.info(@js(session('info')));
+            @endif
+        });
     </script>
 
     @php
@@ -719,7 +720,7 @@
             @if (Auth::check())
                 window.Echo.private('test-private-channel.{{ Auth::id() }}').listen('TestPrivateChannel', (
                     e) => {
-                    alert('Private channel event received: ' + JSON.stringify(e.msg));
+                    Swal.fire({ icon: 'info', title: 'Private channel event received', text: JSON.stringify(e.msg) });
                 });
             @endif
         });
@@ -728,7 +729,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             window.Echo.channel('test-public-channel').listen('TestPublicChannel', (e) => {
-                alert('Public channel event received: ' + JSON.stringify(e.msg));
+                Swal.fire({ icon: 'info', title: 'Public channel event received', text: JSON.stringify(e.msg) });
             });
         });
     </script>

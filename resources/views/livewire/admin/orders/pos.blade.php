@@ -42,7 +42,7 @@
                         @continue($pk['items']->isEmpty())
                         <div class="relative" x-data="{ open: false, q: '' }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false" wire:key="picker-{{ $pk['key'] }}">
                             <button type="button" x-on:click="open = ! open; if (open) $nextTick(() => $refs.q.focus())"
-                                class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition {{ $pk['active'] ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-zinc-200 bg-white text-zinc-700 hover:border-indigo-300' }}">
+                                class="flex h-8 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition {{ $pk['active'] ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-zinc-200 bg-white text-zinc-700 hover:border-indigo-300' }}">
                                 <x-dynamic-component :component="'flux::icon.'.$pk['icon']" class="size-4" />
                                 <span class="text-zinc-400">{{ $pk['label'] }}:</span>
                                 <span class="max-w-[160px] truncate">{{ $pk['active'] ? $catName($pk['active']) : 'All' }}</span>
@@ -75,7 +75,7 @@
 
                     {{-- Active filters, one tap to drop each --}}
                     @if ($categoryId !== '' || $brandId !== '' || $search !== '')
-                        <button type="button" wire:click="resetFilters" class="ml-auto flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50">
+                        <button type="button" wire:click="resetFilters" class="ml-auto flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50">
                             <flux:icon.x-mark class="size-4" /> Reset filters
                         </button>
                     @endif
@@ -212,9 +212,9 @@
                 </div>
 
                 <div class="grid shrink-0 grid-cols-2 gap-2 border-t border-zinc-200 bg-zinc-50/70 p-4">
-                    <flux:button variant="outline" icon="printer" href="{{ route('admin.orders.invoice', $lastOrder) }}" target="_blank">Print invoice</flux:button>
-                    <flux:button variant="outline" icon="eye" href="{{ route('admin.orders.show', $lastOrder->id) }}" wire:navigate>View order</flux:button>
-                    <flux:button variant="primary" icon="plus" wire:click="newSale" class="col-span-2 !py-3 text-base">New sale</flux:button>
+                    <flux:button variant="outline" icon="printer" class="!h-8" href="{{ route('admin.orders.invoice', $lastOrder) }}" target="_blank">Print invoice</flux:button>
+                    <flux:button variant="outline" icon="eye" class="!h-8" href="{{ route('admin.orders.show', $lastOrder->id) }}" wire:navigate>View order</flux:button>
+                    <flux:button variant="primary" icon="plus" wire:click="newSale" class="col-span-2 !h-8 text-base">New sale</flux:button>
                 </div>
             @else
                 {{-- Header --}}
@@ -275,26 +275,33 @@
 
                     <div x-show="cust" x-cloak class="space-y-2 border-b border-zinc-200 bg-white px-5 py-3">
                         <div class="grid grid-cols-2 gap-2">
-                            <flux:input size="sm" wire:model.live.debounce.400ms="customerName" placeholder="Name" />
-                            <flux:input size="sm" wire:model="customerPhone" placeholder="Phone" />
+                            <flux:input wire:model.live.debounce.400ms="customerName" placeholder="Name" />
+                            <flux:input wire:model="customerPhone" placeholder="Phone" />
                         </div>
-                        <flux:input size="sm" type="email" wire:model="customerEmail" placeholder="Email (for invoice / account)" />
+                        <flux:input type="email" wire:model="customerEmail" placeholder="Email (for invoice / account)" />
                         <flux:error name="customerEmail" />
-                        <flux:input size="sm" wire:model="notes" placeholder="Note (optional)" />
+                        <p class="text-[11px] leading-snug {{ trim($customerEmail) !== '' ? 'text-indigo-600' : 'text-zinc-400' }}">
+                            @if (trim($customerEmail) !== '')
+                                A customer account is created (or matched) from this name &amp; email, and the order is added to it.
+                            @else
+                                Add an email to create a customer account; leave blank for a walk-in sale.
+                            @endif
+                        </p>
+                        <flux:input wire:model="notes" placeholder="Note (optional)" />
                     </div>
 
                     <div x-show="adj" x-cloak class="grid grid-cols-3 gap-2 border-b border-zinc-200 bg-white px-5 py-3">
                         <flux:field>
                             <flux:label class="text-xs">Coupon</flux:label>
-                            <flux:input size="sm" wire:model="coupon" placeholder="Code" />
+                            <flux:input wire:model="coupon" placeholder="Code" />
                         </flux:field>
                         <flux:field>
                             <flux:label class="text-xs">Discount</flux:label>
-                            <flux:input size="sm" type="number" min="0" step="0.01" wire:model.live.debounce.300ms="discount" placeholder="0" />
+                            <flux:input type="number" min="0" step="0.01" wire:model.live.debounce.300ms="discount" placeholder="0" />
                         </flux:field>
                         <flux:field>
                             <flux:label class="text-xs">Extra charge</flux:label>
-                            <flux:input size="sm" type="number" min="0" step="0.01" wire:model.live.debounce.300ms="extraCharge" placeholder="0" />
+                            <flux:input type="number" min="0" step="0.01" wire:model.live.debounce.300ms="extraCharge" placeholder="0" />
                         </flux:field>
                     </div>
 
@@ -319,7 +326,7 @@
                     <div class="flex flex-wrap gap-2 px-5 pt-3">
                         @foreach ($paymentMethods as $key => $label)
                             <button type="button" wire:key="pm-{{ $key }}" wire:click="$set('paymentMethod', '{{ $key }}')"
-                                class="rounded-lg border px-3 py-1.5 text-xs font-medium transition {{ $paymentMethod === $key ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-indigo-300' }}">{{ $label }}</button>
+                                class="flex h-8 items-center rounded-lg border px-3 text-sm font-medium transition {{ $paymentMethod === $key ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-indigo-300' }}">{{ $label }}</button>
                         @endforeach
                     </div>
                     <flux:error name="paymentMethod" class="px-5" />
@@ -327,14 +334,14 @@
                     {{-- Cash tendered + quick amounts --}}
                     <div class="px-5 pt-3">
                         <div class="flex items-center gap-2">
-                            <flux:input size="sm" type="number" min="0" step="0.01" wire:model.live.debounce.250ms="received" placeholder="Cash received" class="flex-1" />
+                            <flux:input type="number" min="0" step="0.01" wire:model.live.debounce.250ms="received" placeholder="Cash received" class="flex-1" />
                             @if ($lines->isNotEmpty())
                                 @php
                                     $t = $totals['total'];
                                     $quick = collect([$t, ceil($t / 100) * 100, ceil($t / 500) * 500, ceil($t / 1000) * 1000])->map(fn ($v) => round($v, 2))->unique()->filter(fn ($v) => $v > 0)->take(4);
                                 @endphp
                                 @foreach ($quick as $q)
-                                    <button type="button" wire:click="setReceived('{{ $q }}')" class="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-xs font-medium tabular-nums text-zinc-700 hover:border-indigo-300 hover:text-indigo-600">{{ $q == $t ? 'Exact' : number_format($q, 0) }}</button>
+                                    <button type="button" wire:click="setReceived('{{ $q }}')" class="flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium tabular-nums text-zinc-700 hover:border-indigo-300 hover:text-indigo-600">{{ $q == $t ? 'Exact' : number_format($q, 0) }}</button>
                                 @endforeach
                             @endif
                         </div>
@@ -347,7 +354,7 @@
 
                     <div class="space-y-2.5 p-5 pt-3">
                         <flux:checkbox wire:model="markPaid" label="Paid in full — complete & deliver now" />
-                        <flux:button variant="primary" class="w-full !py-3 text-base" icon="check" wire:click="placeOrder" wire:loading.attr="disabled" wire:target="placeOrder" :disabled="$lines->isEmpty()">
+                        <flux:button variant="primary" class="w-full !h-8 text-base" icon="check" wire:click="placeOrder" wire:loading.attr="disabled" wire:target="placeOrder" :disabled="$lines->isEmpty()">
                             Place sale · {{ number_format($totals['total'], 2) }}
                         </flux:button>
                     </div>

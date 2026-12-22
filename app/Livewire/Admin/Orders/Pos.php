@@ -133,6 +133,10 @@ class Pos extends Component
 
     public function addProduct(int $productId): void
     {
+        // Picking a product while the last sale's receipt is still on screen
+        // starts the next sale — no need to press "New sale" first.
+        $this->newSale();
+
         $product = Product::active()->where('is_upcoming', false)->findOrFail($productId);
 
         if ($product->hasVisibleVariations()) {
@@ -291,7 +295,9 @@ class Pos extends Component
             $order = $placement->placeProducts(
                 collect($this->cart)->map(fn (array $l) => ['product_id' => $l['product_id'], 'quantity' => $l['quantity'], 'attributes' => $l['attributes']])->all(),
                 [
-                    'customer_name' => trim($this->customerName) ?: 'Walk-in customer',
+                    // With an email the sale creates (or finds) that customer's account,
+                    // so a blank name falls back to the part before the @.
+                    'customer_name' => trim($this->customerName) ?: (trim($this->customerEmail) !== '' ? Str::before(trim($this->customerEmail), '@') : 'Walk-in customer'),
                     // A walk-in has no address on file: the reserved .invalid
                     // domain is skipped by OrderPlacement, so no account or mail.
                     'customer_email' => trim($this->customerEmail) ?: 'walk-in@pos.invalid',

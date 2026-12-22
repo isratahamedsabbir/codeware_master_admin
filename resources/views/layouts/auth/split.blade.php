@@ -40,7 +40,6 @@
     {{-- No font preconnect: Plus Jakarta Sans is self-hosted and preloaded by
          partials._head above. The Google Fonts preconnects that used to sit here
          opened a connection to two hosts that this page no longer talks to. --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
     <style>
         /* ── Auth Layout: Brand-themed premium design ── */
         /* Primary: #1e7bc4 (blue) | Secondary: #7cc242 (green) | Base: sidebar navy */
@@ -332,8 +331,6 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" crossorigin="anonymous"
         referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
 
     {{-- Surfaces a rejected login (blocked account, deactivated role — see
          FortifyServiceProvider and Dealer\Auth\Login) as a toast in addition
@@ -343,9 +340,11 @@
          either login flow can reach this shared layout. --}}
     <div x-data x-on:notify.window="toastr[$event.detail.type || 'success']($event.detail.message)"></div>
     <script>
-        @if (session('error'))
-            toastr.error("{{ session('error') }}");
-        @endif
+        document.addEventListener('DOMContentLoaded', () => {
+            @if (session('error'))
+                toastr.error(@js(session('error')));
+            @endif
+        });
     </script>
 
     @fluxScripts

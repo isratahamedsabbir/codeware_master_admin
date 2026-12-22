@@ -109,3 +109,55 @@ it('filters the grid by category and brand', function () {
         ->assertSee('Matching Item')
         ->assertDontSee('Other Item');
 });
+
+it('creates a customer account from the name and email given at the POS and links the order to it', function () {
+    \Illuminate\Support\Facades\Queue::fake();
+    $product = Product::factory()->published()->create(['price' => 100, 'discount_price' => null, 'quantity' => 5]);
+
+    Livewire::test(Pos::class)
+        ->call('addProduct', $product->id)
+        ->set('customerName', 'Rina Akter')
+        ->set('customerPhone', '01711000000')
+        ->set('customerEmail', 'Rina@Example.com')
+        ->call('placeOrder')
+        ->assertHasNoErrors();
+
+    $user = User::where('email', 'rina@example.com')->first();
+    $order = Order::latest('id')->first();
+
+    expect($user)->not->toBeNull()
+        ->and($user->name)->toBe('Rina Akter')
+        ->and($order->user_id)->toBe($user->id)
+        ->and($order->customer_phone)->toBe('01711000000');
+
+    \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendGuestAccountClaimEmail::class);
+});
+
+it('reuses the existing account when the email already has one', function () {
+    $existing = User::factory()->create(['email' => 'known@example.com']);
+    $product = Product::factory()->published()->create(['price' => 100, 'discount_price' => null, 'quantity' => 5]);
+    $users = User::count();
+
+    Livewire::test(Pos::class)
+        ->call('addProduct', $product->id)
+        ->set('customerEmail', 'known@example.com')
+        ->call('placeOrder')
+        ->assertHasNoErrors();
+
+    expect(User::count())->toBe($users)
+        ->and(Order::latest('id')->first()->user_id)->toBe($existing->id);
+});
+
+it('starts a new sale when a product is tapped while the receipt is showing', function () {
+    $product = Product::factory()->published()->create(['price' => 100, 'discount_price' => null, 'quantity' => 5]);
+
+    Livewire::test(Pos::class)
+        ->call('addProduct', $product->id)
+        ->call('placeOrder')
+        ->assertSet('cart', [])
+        ->assertSee('Sale complete')
+        ->call('addProduct', $product->id)
+        ->assertSet('lastOrderId', null)
+        ->assertSet('cart.0.product_id', $product->id)
+        ->assertDontSee('Sale complete');
+});
