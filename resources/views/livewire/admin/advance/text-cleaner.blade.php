@@ -1,8 +1,5 @@
 @push('page-header-actions')
-    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-        x-on:click="$dispatch('open-modal', { name: 'text-cleaner-settings' })">
-        Settings
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'text-cleaner-settings' })">Settings</flux:button>
 @endpush
 
 {{-- The Alpine state sits on the outermost element so the card's header actions share it. --}}

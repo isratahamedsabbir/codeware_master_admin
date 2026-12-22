@@ -37,9 +37,7 @@
         <div class="ml-auto flex items-center gap-2">
         @if (count($selectedIds) > 0)
                 <div class="flex items-center gap-2 shrink-0">
-                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                        Delete ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
                 </div>
             @endif
         </div>

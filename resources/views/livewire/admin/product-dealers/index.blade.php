@@ -23,14 +23,9 @@
              (see resources/css/app.css). --}}
         <div class="page-header-actions flex items-center gap-2 shrink-0">
             @can('access-admin-system')
-                <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                    x-on:click="$dispatch('open-modal', { name: 'dealer-url-settings' })">
-                    Settings
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'dealer-url-settings' })" square title="Settings" aria-label="Settings"></flux:button>
             @endcan
-            <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.product-dealers.create') }}" wire:navigate>
-                New dealer
-            </flux:button>
+            <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.product-dealers.create') }}" wire:navigate square title="New dealer" aria-label="New dealer"></flux:button>
         </div>
     </div>
 </div>
@@ -48,13 +43,8 @@
                      forces every button inside it to the solid blue "primary
                      action" look (resources/css/app.css), which would swallow
                      Delete's red/danger and Export's outline styling. --}}
-                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                    Delete ({{ count($selectedIds) }})
-                </flux:button>
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.product-dealers.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
+                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
+                <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('admin.product-dealers.export', ['ids' => $selectedIds]) }}" square title="Export ({{ count($selectedIds) }})" aria-label="Export ({{ count($selectedIds) }})"></flux:button>
             @endif
         </div>
         <div class="relative max-w-xs">

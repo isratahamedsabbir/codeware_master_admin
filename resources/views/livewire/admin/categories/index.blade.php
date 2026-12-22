@@ -13,14 +13,9 @@
 
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                        x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })">
-                        Settings
-                    </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'pages-listing-settings' })" square title="Settings" aria-label="Settings"></flux:button>
                 @endcan
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.categories.create', ['type' => $typeFilter ?: null]) }}" wire:navigate>
-                    New category
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.categories.create', ['type' => $typeFilter ?: null]) }}" wire:navigate square title="New category" aria-label="New category"></flux:button>
             </div>
         </div>
     </div>
@@ -51,13 +46,8 @@
         {{-- Bulk actions sit at the right of the toolbar, before the search. --}}
         <div class="ml-auto flex items-center gap-2">
             @if (count($selectedIds) > 0)
-                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                    Delete ({{ count($selectedIds) }})
-                </flux:button>
-                <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                    href="{{ route('admin.categories.export', ['ids' => $selectedIds]) }}">
-                    Export ({{ count($selectedIds) }})
-                </flux:button>
+                <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
+                <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('admin.categories.export', ['ids' => $selectedIds]) }}" square title="Export ({{ count($selectedIds) }})" aria-label="Export ({{ count($selectedIds) }})"></flux:button>
             @endif
         </div>
 

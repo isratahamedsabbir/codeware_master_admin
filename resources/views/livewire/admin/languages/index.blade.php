@@ -1,10 +1,6 @@
 @push('page-header-actions')
-    <flux:button variant="ghost" size="sm" icon="language" href="{{ route('admin.translations') }}" wire:navigate>
-        {{ __('Translations') }}
-    </flux:button>
-    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.languages.create') }}" wire:navigate>
-        {{ __('New language') }}
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="language" href="{{ route('admin.translations') }}" wire:navigate>{{ __('Translations') }}</flux:button>
+    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.languages.create') }}" wire:navigate>{{ __('New language') }}</flux:button>
 @endpush
 
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">

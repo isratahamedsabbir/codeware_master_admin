@@ -23,14 +23,9 @@
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                        x-on:click="$dispatch('open-modal', { name: 'module-settings-menu' })">
-                        Settings
-                    </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'module-settings-menu' })" square title="Settings" aria-label="Settings"></flux:button>
                 @endcan
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.posts.create') }}" wire:navigate>
-                    New post
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.posts.create') }}" wire:navigate square title="New post" aria-label="New post"></flux:button>
             </div>
         </div>
     </div>
@@ -58,24 +53,19 @@
                          forces every button inside it to the solid blue "primary
                          action" look (resources/css/app.css), which would swallow
                          Delete's red/danger and Export's outline styling. --}}
-                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                        Delete ({{ count($selectedIds) }})
-                    </flux:button>
-                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                        href="{{ route('admin.posts.export', ['ids' => $selectedIds]) }}">
-                        Export ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
                 @endif
         </div>
-        <div class=" flex items-center gap-2">
-            <flux:button size="sm" variant="ghost" icon="arrow-down-tray"
-                href="{{ route('admin.posts.export', ['search' => $search, 'status' => $statusFilter]) }}">
-                Export CSV
-            </flux:button>
-            <flux:button size="sm" variant="ghost" icon="arrow-up-tray" wire:click="openImport">
-                Import CSV
-            </flux:button>
-        </div>
+        <flux:dropdown position="bottom" align="end">
+            <flux:button size="sm" variant="outline" icon="arrows-up-down">Import / Export</flux:button>
+            <flux:menu>
+                <flux:menu.item icon="arrow-down-tray" href="{{ route('admin.posts.export', ['search' => $search, 'status' => $statusFilter]) }}">Export CSV</flux:menu.item>
+                @if (count($selectedIds) > 0)
+                    <flux:menu.item icon="arrow-down-tray" href="{{ route('admin.posts.export', ['ids' => $selectedIds]) }}">Export selected ({{ count($selectedIds) }})</flux:menu.item>
+                @endif
+                <flux:menu.item icon="arrow-up-tray" wire:click="openImport">Import CSV</flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
         <div class="relative max-w-xs">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2">

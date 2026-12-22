@@ -1,7 +1,5 @@
 @push('page-header-actions')
-    <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.cms', ['pageId' => $pageId]) }}" wire:navigate>
-        Back
-    </flux:button>
+    <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.cms', ['pageId' => $pageId]) }}" wire:navigate>Back</flux:button>
 @endpush
 
 <div class="w-full space-y-5">

@@ -1,7 +1,5 @@
 @push('page-header-actions')
-    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.users.create') }}" wire:navigate>
-        New user
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.users.create') }}" wire:navigate>New user</flux:button>
 @endpush
 
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">

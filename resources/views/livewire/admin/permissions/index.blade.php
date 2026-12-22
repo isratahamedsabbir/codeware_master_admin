@@ -3,9 +3,7 @@
          header (outside this Livewire component's own DOM root via @push/@stack),
          so wire:click has no component to route to. Livewire.dispatch() works
          regardless of DOM position; see the #[On(...)] listener in Index.php. --}}
-    <flux:button variant="ghost" size="sm" icon="plus" onclick="Livewire.dispatch('open-permission-create-modal')">
-        New permission
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="plus" onclick="Livewire.dispatch('open-permission-create-modal')">New permission</flux:button>
 @endpush
 
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">

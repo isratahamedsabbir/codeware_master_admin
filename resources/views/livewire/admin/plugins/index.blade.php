@@ -2,14 +2,8 @@
     {{-- Rendered by the layout header, outside this component's DOM root, so it
          dispatches a window event the root <div> forwards (same pattern as the
          Theme Settings "Install Theme" button). --}}
-    <flux:button variant="outline" size="sm" icon="plus"
-        onclick="window.dispatchEvent(new CustomEvent('open-plugin-create'))">
-        New Plugin
-    </flux:button>
-    <flux:button variant="outline" size="sm" icon="arrow-up-tray"
-        onclick="window.dispatchEvent(new CustomEvent('open-plugin-install'))">
-        Install Plugin
-    </flux:button>
+    <flux:button variant="outline" size="sm" icon="plus" onclick="window.dispatchEvent(new CustomEvent('open-plugin-create'))">New Plugin</flux:button>
+    <flux:button variant="outline" size="sm" icon="arrow-up-tray" onclick="window.dispatchEvent(new CustomEvent('open-plugin-install'))">Install Plugin</flux:button>
 @endpush
 
 <div class="space-y-5"

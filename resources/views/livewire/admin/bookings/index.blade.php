@@ -19,9 +19,7 @@
         {{-- Bookings normally arrive from the storefront; this lets an admin
              key in one taken by phone or in person. --}}
         <div class="page-header-actions flex items-center gap-2 shrink-0">
-            <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateBooking">
-                Create Booking
-            </flux:button>
+            <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateBooking" square title="Create Booking" aria-label="Create Booking"></flux:button>
         </div>
     </div>
 

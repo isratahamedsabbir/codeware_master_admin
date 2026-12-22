@@ -1,13 +1,9 @@
 @push('page-header-actions')
     <flux:modal.trigger name="send-custom-email">
-        <flux:button variant="outline" size="sm" icon="paper-airplane">
-            Send Email
-        </flux:button>
+        <flux:button variant="outline" size="sm" icon="paper-airplane">Send Email</flux:button>
     </flux:modal.trigger>
     <flux:modal.trigger name="mail-settings">
-        <flux:button variant="outline" size="sm" icon="envelope">
-            Mail Settings
-        </flux:button>
+        <flux:button variant="outline" size="sm" icon="envelope">Mail Settings</flux:button>
     </flux:modal.trigger>
 @endpush
 

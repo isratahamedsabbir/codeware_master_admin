@@ -1,15 +1,9 @@
 <div class="max-w-[1200px] w-full mx-auto space-y-5">
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" icon="pencil" href="{{ route('admin.products.edit', $product->id) }}" wire:navigate>
-            Edit
-        </flux:button>
-        <flux:button variant="ghost" size="sm" icon="tag" href="{{ route('admin.products.label', $product->id) }}">
-            Print Label
-        </flux:button>
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.products') }}" wire:navigate>
-            Back to Products
-        </flux:button>
+        <flux:button variant="ghost" size="sm" icon="pencil" href="{{ route('admin.products.edit', $product->id) }}" wire:navigate>Edit</flux:button>
+        <flux:button variant="ghost" size="sm" icon="tag" href="{{ route('admin.products.label', $product->id) }}">Print Label</flux:button>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.products') }}" wire:navigate>Back to Products</flux:button>
     @endpush
 
     {{-- Product details --}}

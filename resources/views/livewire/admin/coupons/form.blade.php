@@ -6,9 +6,7 @@
 <div class="max-w-[1600px] w-full mx-auto flex-1">
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.coupons') }}" wire:navigate>
-            Back
-        </flux:button>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.coupons') }}" wire:navigate>Back</flux:button>
     @endpush
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">

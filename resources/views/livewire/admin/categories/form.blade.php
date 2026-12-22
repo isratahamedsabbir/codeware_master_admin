@@ -1,10 +1,7 @@
 <div class="max-w-[1600px] w-full mx-auto flex-1">
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left"
-            href="{{ route('admin.categories', ['type' => $typeId]) }}" wire:navigate>
-            Back
-        </flux:button>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.categories', ['type' => $typeId]) }}" wire:navigate>Back</flux:button>
     @endpush
 
     <div class="flex gap-5 items-start">

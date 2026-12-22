@@ -1,23 +1,15 @@
 <div class="w-full">
 
     @push('page-header-actions')
-        <flux:button variant="primary" size="sm" icon="document-text" href="{{ route('admin.orders.invoice', $order) }}" target="_blank">
-            View Invoice
-        </flux:button>
+        <flux:button variant="primary" size="sm" icon="document-text" href="{{ route('admin.orders.invoice', $order) }}" target="_blank">View Invoice</flux:button>
 
-        <flux:button variant="outline" size="sm" icon="printer" href="{{ route('admin.orders.address', $order) }}" target="_blank">
-            Print Address
-        </flux:button>
+        <flux:button variant="outline" size="sm" icon="printer" href="{{ route('admin.orders.address', $order) }}" target="_blank">Print Address</flux:button>
 
         @if ($order->items->contains(fn ($item) => $item->product?->hasWarranty()))
-            <flux:button variant="outline" size="sm" icon="shield-check" href="{{ route('admin.orders.warranty', $order) }}" target="_blank">
-                Warranty Card
-            </flux:button>
+            <flux:button variant="outline" size="sm" icon="shield-check" href="{{ route('admin.orders.warranty', $order) }}" target="_blank">Warranty Card</flux:button>
         @endif
 
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.orders') }}" wire:navigate>
-            Back to Orders
-        </flux:button>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.orders') }}" wire:navigate>Back to Orders</flux:button>
     @endpush
 
     <div class="flex gap-5 items-start flex-wrap lg:flex-nowrap">

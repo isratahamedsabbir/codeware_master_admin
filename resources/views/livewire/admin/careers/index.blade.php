@@ -4,7 +4,7 @@
             @include('partials._admin-breadcrumbs', ['routeName' => 'admin.careers'])
         </div>
         <div class="page-header-actions flex items-center gap-2 shrink-0">
-            <flux:button variant="ghost" size="sm" icon="plus" wire:click="create">New Job Post</flux:button>
+            <flux:button variant="ghost" size="sm" icon="plus" wire:click="create" square title="New Job Post" aria-label="New Job Post"></flux:button>
         </div>
     </div>
 

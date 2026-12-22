@@ -7,9 +7,7 @@
         <div class="flex items-center gap-2 shrink-0">
 
             <div class="page-header-actions flex items-center gap-2 shrink-0">
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.advertisements.create') }}" wire:navigate>
-                    New advertisement
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.advertisements.create') }}" wire:navigate square title="New advertisement" aria-label="New advertisement"></flux:button>
             </div>
         </div>
     </div>
@@ -23,9 +21,7 @@
         {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
         <div class="ml-auto flex items-center gap-2">
             @if (count($selectedIds) > 0)
-                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                        Delete ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
                 @endif
         </div>
         <div class="relative max-w-xs">

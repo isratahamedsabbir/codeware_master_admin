@@ -4,10 +4,7 @@
          it has no wire:id ancestor: a plain window event opens the modal. Not
          saved on change like the widgets — a wrong APP_ENV can take the site
          down, so it keeps an explicit Save plus a confirmation. --}}
-    <flux:button size="sm" variant="primary" icon="rocket-launch"
-        onclick="window.dispatchEvent(new CustomEvent('open-modal', { detail: { name: 'settings-env' } }))">
-        {{ __('Environment') }}: {{ config('app.env') }}
-    </flux:button>
+    <flux:button size="sm" variant="primary" icon="rocket-launch" onclick="window.dispatchEvent(new CustomEvent('open-modal', { detail: { name: 'settings-env' } }))">{{ __('Environment') }}: {{ config('app.env') }}</flux:button>
 @endpush
 
 <div>

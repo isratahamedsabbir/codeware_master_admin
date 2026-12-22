@@ -22,18 +22,10 @@
                  look as every other admin index page's header buttons
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
-                <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateOrder">
-                    Create Order
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateOrder" square title="Create Order" aria-label="Create Order"></flux:button>
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                        x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })">
-                        Cancellation Rule
-                    </flux:button>
-                    <flux:button variant="ghost" size="sm" icon="bell"
-                        x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })">
-                        Notifications
-                    </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })" square title="Cancellation Rule" aria-label="Cancellation Rule"></flux:button>
+                    <flux:button variant="ghost" size="sm" icon="bell" x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })" square title="Notifications" aria-label="Notifications"></flux:button>
                 @endcan
             </div>
         </div>
@@ -71,10 +63,7 @@
             <div class="ml-auto flex items-center gap-2">
             @if (count($selectedIds) > 0)
                     {{-- Orders is deliberately export-only — no bulk delete button. --}}
-                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                        href="{{ route('admin.orders.export', ['ids' => $selectedIds]) }}">
-                        Export ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('admin.orders.export', ['ids' => $selectedIds]) }}" square title="Export ({{ count($selectedIds) }})" aria-label="Export ({{ count($selectedIds) }})"></flux:button>
                 @endif
             </div>
             <div class="relative max-w-xs">

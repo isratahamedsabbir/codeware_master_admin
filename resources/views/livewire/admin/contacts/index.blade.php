@@ -42,10 +42,7 @@
         {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
         <div class="ml-auto flex items-center gap-2">
             @if (count($selectedIds) > 0)
-                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                        href="{{ route('admin.contacts.export', ['ids' => $selectedIds]) }}">
-                        Export ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="outline" size="sm" icon="arrow-down-tray" href="{{ route('admin.contacts.export', ['ids' => $selectedIds]) }}" square title="Export ({{ count($selectedIds) }})" aria-label="Export ({{ count($selectedIds) }})"></flux:button>
                 @endif
         </div>
         <div class="relative max-w-xs">
@@ -303,9 +300,7 @@
                 </div>
 
                 <div class="flex gap-2 pt-1">
-                    <flux:button size="sm" variant="primary" icon="envelope" wire:click="openCustomEmailFor({{ $viewingContact->id }})">
-                        Reply by Email
-                    </flux:button>
+                    <flux:button size="sm" variant="primary" icon="envelope" wire:click="openCustomEmailFor({{ $viewingContact->id }})">Reply by Email</flux:button>
                     <flux:modal.close>
                         <flux:button size="sm" variant="ghost">Close</flux:button>
                     </flux:modal.close>

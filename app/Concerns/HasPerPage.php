@@ -11,6 +11,9 @@ use App\Models\Setting;
  */
 trait HasPerPage
 {
+    /** Sentinel page size meaning "show every row". */
+    public const PER_PAGE_ALL = 100000;
+
     public int $perPage = 10;
 
     public function mountHasPerPage(): void
@@ -28,6 +31,10 @@ trait HasPerPage
      */
     public function perPageOptions(): array
     {
-        return array_values(array_unique([Setting::perPage(), 25, 50, 100]));
+        $options = array_unique([Setting::perPage(), 25, 50, 100, 500]);
+        sort($options);
+
+        // "All" is a page size no table will ever reach (rendered as "All").
+        return [...$options, self::PER_PAGE_ALL];
     }
 }

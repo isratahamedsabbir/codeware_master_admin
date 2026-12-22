@@ -46,18 +46,12 @@
          buttons): this is rendered by the layout's header via @push/@stack, so
          it has no wire:id ancestor to call $wire on. The root <div> below
          forwards the event (x-on:open-theme-install.window) to openInstallModal(). --}}
-    <flux:button variant="outline" size="sm" icon="arrow-up-tray"
-        onclick="window.dispatchEvent(new CustomEvent('open-theme-install'))">
-        Install Theme
-    </flux:button>
+    <flux:button variant="outline" size="sm" icon="arrow-up-tray" onclick="window.dispatchEvent(new CustomEvent('open-theme-install'))">Install Theme</flux:button>
 
     {{-- Next to Install rather than inside the upload modal: building a theme
          from scratch and adding someone else's are two different jobs, and only
          one of them starts with a zip. --}}
-    <flux:button variant="primary" size="sm" icon="plus"
-        onclick="window.dispatchEvent(new CustomEvent('open-theme-create'))">
-        New Theme
-    </flux:button>
+    <flux:button variant="primary" size="sm" icon="plus" onclick="window.dispatchEvent(new CustomEvent('open-theme-create'))">New Theme</flux:button>
 @endpush
 
 <div class="space-y-5" x-on:open-theme-install.window="$wire.openInstallModal()" x-on:open-theme-create.window="$wire.openCreateModal()">

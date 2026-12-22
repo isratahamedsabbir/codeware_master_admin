@@ -1,9 +1,7 @@
 <div class="max-w-[1600px] w-full mx-auto flex-1">
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.flash-deals') }}" wire:navigate>
-            Back
-        </flux:button>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.flash-deals') }}" wire:navigate>Back</flux:button>
     @endpush
 
     <x-admin-section-card variant="postbox" title="Flash Deal Details" :collapsible="false" class="w-full">

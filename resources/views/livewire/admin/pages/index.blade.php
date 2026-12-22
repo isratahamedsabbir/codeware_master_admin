@@ -23,25 +23,18 @@
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth"
-                        x-on:click="$dispatch('open-modal', { name: 'frontend-url-settings' })">
-                        Frontend URL
-                    </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'frontend-url-settings' })" square title="Frontend URL" aria-label="Frontend URL"></flux:button>
 
                     {{-- Both of this page's settings modals write .env keys, so
                          both are admin-only (the same bar as the Frontend URL
                          button above) rather than open to staff. --}}
                     <flux:modal.trigger name="editor-settings">
-                        <flux:button variant="ghost" size="sm" icon="cog-6-tooth">
-                            Settings
-                        </flux:button>
+                        <flux:button variant="ghost" size="sm" icon="cog-6-tooth" square title="Settings" aria-label="Settings"></flux:button>
                     </flux:modal.trigger>
                 @endcan
 
                 <flux:dropdown position="bottom" align="end">
-                    <flux:button variant="ghost" size="sm" icon="window" icon-trailing="chevron-down">
-                        Layout
-                    </flux:button>
+                    <flux:button variant="ghost" size="sm" icon="window" icon-trailing="chevron-down" square title="Layout" aria-label="Layout"></flux:button>
                     <flux:menu>
                         <flux:menu.item wire:click="openLayoutEditor('header')" icon="window">
                             Edit Header
@@ -52,9 +45,7 @@
                     </flux:menu>
                 </flux:dropdown>
 
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.pages.create') }}" wire:navigate>
-                    New page
-                </flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.pages.create') }}" wire:navigate square title="New page" aria-label="New page"></flux:button>
             </div>
         </div>
     </div>
@@ -81,24 +72,19 @@
                          forces every button inside it to the solid blue "primary
                          action" look (resources/css/app.css), which would swallow
                          Delete's red/danger and Export's outline styling. --}}
-                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete">
-                        Delete ({{ count($selectedIds) }})
-                    </flux:button>
-                    <flux:button variant="outline" size="sm" icon="arrow-down-tray"
-                        href="{{ route('admin.pages.export', ['ids' => $selectedIds]) }}">
-                        Export ({{ count($selectedIds) }})
-                    </flux:button>
+                    <flux:button variant="danger" size="sm" icon="trash" wire:click="confirmBulkDelete" square title="Delete ({{ count($selectedIds) }})" aria-label="Delete ({{ count($selectedIds) }})"></flux:button>
                 @endif
         </div>
-        <div class=" flex items-center gap-2">
-            <flux:button size="sm" variant="ghost" icon="arrow-down-tray"
-                href="{{ route('admin.pages.export', ['search' => $search, 'type' => $typeFilter]) }}">
-                Export CSV
-            </flux:button>
-            <flux:button size="sm" variant="ghost" icon="arrow-up-tray" wire:click="openImport">
-                Import CSV
-            </flux:button>
-        </div>
+        <flux:dropdown position="bottom" align="end">
+            <flux:button size="sm" variant="outline" icon="arrows-up-down">Import / Export</flux:button>
+            <flux:menu>
+                <flux:menu.item icon="arrow-down-tray" href="{{ route('admin.pages.export', ['search' => $search, 'type' => $typeFilter]) }}">Export CSV</flux:menu.item>
+                @if (count($selectedIds) > 0)
+                    <flux:menu.item icon="arrow-down-tray" href="{{ route('admin.pages.export', ['ids' => $selectedIds]) }}">Export selected ({{ count($selectedIds) }})</flux:menu.item>
+                @endif
+                <flux:menu.item icon="arrow-up-tray" wire:click="openImport">Import CSV</flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
 
         {{-- Search --}}
         <div class="relative max-w-xs">

@@ -10,20 +10,14 @@
          outside this component's root, so it dispatches a window event that the
          root <div> below (x-on:link-storage.window) forwards to Livewire. --}}
     @if (app()->environment('developer') && Gate::allows('access-admin-system') && ! $this->hasStorageLink())
-        <flux:button variant="ghost" size="sm" icon="link"
-            onclick="window.dispatchEvent(new CustomEvent('link-storage'))">
-            Link Storage
-        </flux:button>
+        <flux:button variant="ghost" size="sm" icon="link" onclick="window.dispatchEvent(new CustomEvent('link-storage'))">Link Storage</flux:button>
     @endif
 
     {{-- Same cross-DOM event approach as Upload Files: the header renders outside
          this component's root, so this dispatches a window event that the root
          <div> below (x-on:open-watermark-modal.window) forwards to
          openWatermarkModal() in Index.php. --}}
-    <flux:button variant="ghost" size="sm" icon="photo"
-        onclick="window.dispatchEvent(new CustomEvent('open-watermark-modal'))">
-        Watermark
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="photo" onclick="window.dispatchEvent(new CustomEvent('open-watermark-modal'))">Watermark</flux:button>
 
     {{-- Opens the same shared picker/upload modal every other admin screen uses
          (<x-media-picker>'s openPicker()) so the upload experience — including
@@ -32,10 +26,7 @@
          onclick since this button is rendered by the layout's header (outside
          this Livewire component's own DOM root via @push/@stack). Handled by
          onMediaPickerSelected() in Index.php. --}}
-    <flux:button variant="ghost" size="sm" icon="arrow-up-tray"
-        onclick="window.dispatchEvent(new CustomEvent('open-media-picker', { detail: { pickerId: 'media-library-manage-picker', onlyImages: false, mimes: 'jpg,jpeg,png,gif,webp,avif,pdf,mp4,mp3,doc,docx,xls,xlsx', maxSizeKb: 10240 } }))">
-        Upload Files
-    </flux:button>
+    <flux:button variant="ghost" size="sm" icon="arrow-up-tray" onclick="window.dispatchEvent(new CustomEvent('open-media-picker', { detail: { pickerId: 'media-library-manage-picker', onlyImages: false, mimes: 'jpg,jpeg,png,gif,webp,avif,pdf,mp4,mp3,doc,docx,xls,xlsx', maxSizeKb: 10240 } }))">Upload Files</flux:button>
 @endpush
 
 <div class="space-y-5" x-data
