@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('brand_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignId('dealer_id')->nullable()->constrained('product_dealers')->nullOnDelete();
             $table->string('sku')->nullable()->unique();
+            // What a scanner reads off the pack (EAN/UPC…); the POS finds a product by it.
+            $table->string('barcode', 64)->nullable()->unique();
             $table->json('name');
             $table->json('excerpt')->nullable();
             $table->json('description')->nullable();

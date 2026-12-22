@@ -45,7 +45,7 @@ class Order extends Model
         'shipping_address', 'status', 'source', 'payment_method', 'payment_status',
         'currency', 'subtotal', 'coupon_code', 'discount', 'vat_amount', 'vat_rate',
         'shipping_method', 'shipping_cost', 'extra_charge', 'total', 'notes',
-        'delivery_boy_id', 'delivered_at',
+        'delivery_boy_id', 'delivered_at', 'cashier_id', 'payment_breakdown',
         'ref',
     ];
 
@@ -53,6 +53,7 @@ class Order extends Model
     {
         return [
             'delivered_at' => 'datetime',
+            'payment_breakdown' => 'array',
             'subtotal' => 'decimal:2',
             'discount' => 'decimal:2',
             'vat_amount' => 'decimal:2',
@@ -94,6 +95,38 @@ class Order extends Model
     protected function uniqueCodePrefix(): string
     {
         return 'ORD';
+    }
+
+    /** The staff member who rang this sale up at the POS. */
+    public function cashier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cashier_id');
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(OrderRefund::class);
+    }
+
+    /** How much of the order has been given back so far. */
+    public function refundedTotal(): float
+    {
+        return round((float) $this->refunds->sum('amount'), 2);
+    }
+
+    /**
+     * What was paid with which method: the split recorded at the POS, else the
+     * whole total on the single method.
+     *
+     * @return array<int, array{method: string, amount: float}>
+     */
+    public function paymentParts(): array
+    {
+        if (is_array($this->payment_breakdown) && $this->payment_breakdown !== []) {
+            return array_map(fn ($p) => ['method' => (string) $p['method'], 'amount' => round((float) $p['amount'], 2)], $this->payment_breakdown);
+        }
+
+        return [['method' => (string) $this->payment_method, 'amount' => round((float) $this->total, 2)]];
     }
 
     public function items(): HasMany

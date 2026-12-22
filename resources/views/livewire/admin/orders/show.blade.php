@@ -45,6 +45,9 @@
                             <span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-inset ring-violet-600/20" title="Where this order was placed from">
                                 <flux:icon.globe-alt class="size-3.5" /> {{ $order->sourceLabel() }}
                             </span>
+                            @if ($order->cashier)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600" title="Cashier"><flux:icon.user class="size-3.5" /> {{ $order->cashier->name }}</span>
+                            @endif
                         </div>
                     </div>
                     <div class="text-right">

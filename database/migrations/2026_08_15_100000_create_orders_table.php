@@ -31,6 +31,9 @@ return new class extends Migration
             // Where the order was placed: website (storefront checkout), landing
             // (landing-page order form), admin (keyed in by staff) or api.
             $table->string('source', 20)->default('website');
+            // The staff member who rang up a POS sale, and how it was paid when split over several methods ([{method, amount}]).
+            $table->foreignId('cashier_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->json('payment_breakdown')->nullable();
             $table->string('payment_method', 30);
             $table->string('payment_status', 20)->default('pending');
             $table->string('currency', 3)->default('BDT');

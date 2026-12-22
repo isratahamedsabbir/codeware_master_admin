@@ -53,6 +53,8 @@ class Form extends Component
     #[Validate('nullable|string|max:100')]
     public string $sku = '';
 
+    public string $barcode = '';
+
     #[Validate('nullable|string|max:40')]
     public string $label = '';
 
@@ -223,6 +225,7 @@ class Form extends Component
             $this->brand_id = $product->brand_id !== null ? (string) $product->brand_id : '';
             $this->dealer_id = $product->dealer_id !== null ? (string) $product->dealer_id : '';
             $this->sku = $product->sku ?? '';
+            $this->barcode = $product->barcode ?? '';
             $this->label = $product->label ?? '';
             $this->product_type = $product->product_type;
             $this->digital_files = $product->files->map(fn ($f) => [
@@ -868,6 +871,10 @@ class Form extends Component
             'nullable', 'string', 'max:100',
             $this->productId ? 'unique:products,sku,'.$this->productId : 'unique:products,sku',
         ];
+        $rules['barcode'] = [
+            'nullable', 'string', 'max:64',
+            $this->productId ? 'unique:products,barcode,'.$this->productId : 'unique:products,barcode',
+        ];
         $rules['variations.*.price'] = 'nullable|numeric|min:0';
         $rules['variations.*.discount_price'] = 'nullable|numeric|min:0|lt:variations.*.price';
         $rules['variations.*.quantity'] = 'nullable|integer|min:0|lte:quantity';
@@ -917,6 +924,10 @@ class Form extends Component
             'nullable', 'string', 'max:100',
             $this->productId ? 'unique:products,sku,'.$this->productId : 'unique:products,sku',
         ];
+        $rules['barcode'] = [
+            'nullable', 'string', 'max:64',
+            $this->productId ? 'unique:products,barcode,'.$this->productId : 'unique:products,barcode',
+        ];
         $rules['variations.*.price'] = 'nullable|numeric|min:0';
         $rules['variations.*.discount_price'] = 'nullable|numeric|min:0|lt:variations.*.price';
         $rules['variations.*.quantity'] = 'nullable|integer|min:0|lte:quantity';
@@ -956,6 +967,7 @@ class Form extends Component
             'brand_id' => $this->brand_id !== '' ? (int) $this->brand_id : null,
             'dealer_id' => $this->dealer_id !== '' ? (int) $this->dealer_id : null,
             'sku' => $this->sku !== '' ? $this->sku : null,
+            'barcode' => trim($this->barcode) !== '' ? trim($this->barcode) : null,
             'label' => trim($this->label) !== '' ? trim($this->label) : null,
             'product_type' => $this->product_type,
             'price' => $this->price,

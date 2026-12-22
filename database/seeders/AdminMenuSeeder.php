@@ -18,7 +18,8 @@ class AdminMenuSeeder extends Seeder
 
         $this->standalone('Dashboard', 'home', 'admin.dashboard', 1);
 
-        $this->standalone('Reports', 'chart-bar', 'admin.reports', 2);
+        // No Reports link: the orders report opens from the chart button in the
+        // Orders page header (admin.reports is still a route, just not a menu item).
 
         $this->standalone('Chat', 'chat-bubble-left-right', 'admin.chat', 3);
 
@@ -64,6 +65,7 @@ class AdminMenuSeeder extends Seeder
         $this->group('Products', 8, [
             ['Attributes', 'list-bullet', 'admin.product-attributes'],
             ['Products', 'cube', 'admin.products'],
+            ['Inventory', 'archive-box', 'admin.inventory'],
             ['Orders', 'shopping-bag', 'admin.orders'],
         ]);
 

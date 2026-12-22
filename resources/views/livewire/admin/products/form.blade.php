@@ -65,6 +65,12 @@
                         <flux:error name="sku" />
                     </flux:field>
 
+                    <flux:field>
+                        <flux:label>Barcode<x-field-hint text="The EAN/UPC printed on the pack. The POS adds the product when this is scanned. Leave blank if it has none." /></flux:label>
+                        <flux:input wire:model="barcode" placeholder="Scan or type the barcode" class="font-mono" />
+                        <flux:error name="barcode" />
+                    </flux:field>
+
                 {{-- Pricing & Stock (not translatable — shown regardless of locale tab) --}}
                 <div class="mt-4" wire:key="pricing-stock-panel">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

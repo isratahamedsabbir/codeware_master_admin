@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\TagExportController;
 use App\Http\Controllers\Admin\UpazilaExportController;
 use App\Http\Controllers\Admin\UserCardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PosReportController;
 use App\Http\Controllers\ProductLabelController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WarrantyController;
@@ -39,6 +40,7 @@ use App\Livewire\Admin\Auth\Login;
 use App\Livewire\Admin\Careers\Applications;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\DeveloperGuide;
+use App\Livewire\Admin\Orders\Pos;
 use App\Livewire\Admin\Orders\Show;
 use App\Livewire\Admin\Posts\Form;
 use App\Livewire\Admin\Posts\Index;
@@ -228,6 +230,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
     // (feature:taxonomy above).
     Route::middleware('feature:products')->group(function () {
         Route::get('/products', App\Livewire\Admin\Products\Index::class)->name('products');
+        Route::get('/inventory', App\Livewire\Admin\Inventory\Index::class)->name('inventory');
         Route::get('/products/export', [ProductExportController::class, 'export'])->name('products.export');
         Route::get('/products/create', App\Livewire\Admin\Products\Form::class)->name('products.create');
         Route::get('/products/{id}', App\Livewire\Admin\Products\Show::class)->name('products.show');
@@ -407,7 +410,9 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::middleware('feature:orders')->group(function () {
             Route::get('/orders', App\Livewire\Admin\Orders\Index::class)->name('orders');
             Route::get('/orders/export', [ReportExportController::class, 'export'])->name('orders.export');
-            Route::get('/orders/pos', App\Livewire\Admin\Orders\Pos::class)->name('orders.pos');
+            Route::get('/orders/pos', Pos::class)->name('orders.pos');
+            Route::get('/orders/pos/shifts/{shift}', [PosReportController::class, 'zreport'])->name('orders.pos.shift');
+            Route::get('/orders/{order}/receipt', [PosReportController::class, 'receipt'])->name('orders.receipt');
             Route::get('/orders/{id}', Show::class)->name('orders.show');
             Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
             Route::get('/orders/{order}/invoice/download', [InvoiceController::class, 'download'])->name('orders.invoice.download');
