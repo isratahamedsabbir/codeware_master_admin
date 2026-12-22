@@ -26,7 +26,7 @@
                     <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })" square title="Cancellation Rule" aria-label="Cancellation Rule"></flux:button>
                     <flux:button variant="ghost" size="sm" icon="bell" x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })" square title="Notifications" aria-label="Notifications"></flux:button>
                 @endcan
-                <flux:button variant="ghost" size="sm" icon="plus" wire:click="openCreateOrder" square title="Create Order" aria-label="Create Order"></flux:button>
+                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.orders.pos') }}" wire:navigate square title="New sale (POS)" aria-label="New sale (POS)"></flux:button>
             </div>
         </div>
     </div>

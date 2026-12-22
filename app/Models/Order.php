@@ -31,6 +31,7 @@ class Order extends Model
         'website' => 'Website checkout',
         'landing' => 'Landing page',
         'admin' => 'Admin panel',
+        'pos' => 'POS',
         'api' => 'API / app',
     ];
 

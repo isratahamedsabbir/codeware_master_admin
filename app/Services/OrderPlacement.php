@@ -282,6 +282,12 @@ class OrderPlacement
         // which the unique index would reject.
         $email = Str::lower(trim((string) $customer['customer_email']));
 
+        // The reserved .invalid TLD is never deliverable (walk-in sales use it):
+        // no account to create and no claim mail to send, the order stays unowned.
+        if (str_ends_with($email, '.invalid')) {
+            return ['id' => null, 'created' => false, 'email' => null];
+        }
+
         $user = User::where('email', $email)->first();
 
         if ($user) {

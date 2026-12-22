@@ -25,6 +25,11 @@ class OrderEmailService
 
     public function sendCustomerConfirmation(Order $order): bool
     {
+        // Walk-in POS sales carry a reserved .invalid address: nobody to mail.
+        if (str_ends_with(strtolower((string) $order->customer_email), '.invalid')) {
+            return false;
+        }
+
         return $this->attempt(
             'order_confirmation',
             $order->customer_email,
