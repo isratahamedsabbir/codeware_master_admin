@@ -121,6 +121,11 @@ class DemoContentSeeder extends Seeder
                 $payload,
                 $this->demoProductDetails(),
             )));
+        // Every demo product gets a SKU and an EAN-style barcode, so Inventory and the POS scanner have something to show.
+        $products->each(fn (Product $product) => $product->update([
+            'sku' => $product->sku ?: sprintf('PRD-%04d', $product->id),
+            'barcode' => $product->barcode ?: sprintf('890%010d', $product->id),
+        ]));
         $products->each(fn (Product $product) => $product->categories()->attach($productCategories->random()->id));
         $products->random(3)->each(fn (Product $p) => $p->update(['is_featured' => true]));
         $products->each(fn (Product $product) => $this->createPage(

@@ -47,7 +47,7 @@
         @if ($tab === 'stock')
             <table class="w-full text-sm">
                 <thead class="border-y border-zinc-100 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
-                    <tr><th class="px-4 py-2">Product</th><th class="px-4 py-2">SKU / barcode</th><th class="px-4 py-2 text-right">On hand</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+                    <tr><th class="px-4 py-2">Product</th><th class="px-4 py-2">SKU / barcode</th><th class="px-4 py-2 !text-right">On hand</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($products as $product)
@@ -92,7 +92,7 @@
         @else
             <table class="w-full text-sm">
                 <thead class="border-y border-zinc-100 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
-                    <tr><th class="px-4 py-2">When</th><th class="px-4 py-2">Product</th><th class="px-4 py-2">Type</th><th class="px-4 py-2 text-right">Change</th><th class="px-4 py-2 text-right">Balance</th><th class="px-4 py-2">By / note</th></tr>
+                    <tr><th class="px-4 py-2">When</th><th class="px-4 py-2">Product</th><th class="px-4 py-2">Type</th><th class="px-4 py-2 !text-right">Change</th><th class="px-4 py-2 !text-right">Balance</th><th class="px-4 py-2">By / note</th></tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($movements as $m)
