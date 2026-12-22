@@ -28,7 +28,7 @@
         'subscribers'        => ['Client Queries', 'admin.contacts'],
         'careers'            => ['Careers', 'admin.careers'],
         'career-applications' => ['Careers', 'admin.careers'],
-        'reports'            => ['Sales', 'admin.reports'],
+        'reports'            => ['Sales', 'admin.reports.orders'],
         'media-library'      => ['Library & System', 'admin.media-library'],
         'settings'           => ['Library & System', 'admin.settings'],
         'seo'                => ['Library & System', 'admin.seo'],

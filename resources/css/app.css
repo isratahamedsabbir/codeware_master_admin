@@ -830,6 +830,17 @@ input[data-flux-control], select[data-flux-control] {
     padding-bottom: 0 !important;
 }
 
+/* Buttons match inputs: Flux's default (base) button is 40px, which sits taller
+   than the 32px inputs next to it ("Find" beside a search box, Apply beside a
+   coupon field). Base-size buttons drop to 32px; xs/sm buttons keep their own
+   size, and square icon buttons stay square. */
+[data-flux-button].h-10 {
+    height: 32px !important;
+}
+[data-flux-button].h-10.w-10 {
+    width: 32px !important;
+}
+
 /* Plain (non-Flux) <select> elements — filter dropdowns, form selects, etc. —
    get the same height/radius as everything else instead of their bigger
    Tailwind-utility defaults (py-2 + rounded-lg). */

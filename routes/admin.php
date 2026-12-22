@@ -419,8 +419,11 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::get('/orders/{order}/address', [InvoiceController::class, 'address'])->name('orders.address');
             Route::get('/orders/{order}/warranty', [WarrantyController::class, 'adminDownload'])->name('orders.warranty');
 
-            Route::get('/reports', App\Livewire\Admin\Reports\Index::class)->name('reports');
-            Route::get('/reports/export', [ReportExportController::class, 'export'])->name('reports.export');
+            // One URL per kind of report (/reports/orders, later /reports/bookings…).
+            // The bare /reports keeps working for old bookmarks.
+            Route::redirect('/reports', '/reports/orders')->name('reports');
+            Route::get('/reports/orders', App\Livewire\Admin\Reports\Index::class)->name('reports.orders');
+            Route::get('/reports/orders/export', [ReportExportController::class, 'export'])->name('reports.orders.export');
 
             Route::get('/coupons', App\Livewire\Admin\Coupons\Index::class)->name('coupons');
             Route::get('/coupons/export', [CouponExportController::class, 'export'])->name('coupons.export');

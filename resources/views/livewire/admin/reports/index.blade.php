@@ -87,7 +87,7 @@
 
             <div class="ml-auto flex items-center gap-2">
                 <flux:button size="sm" variant="ghost" icon="arrow-down-tray"
-                    href="{{ route('admin.reports.export', $this->filters()) }}">
+                    href="{{ route('admin.reports.orders.export', $this->filters()) }}">
                     Export CSV
                 </flux:button>
             </div>

@@ -147,7 +147,7 @@ it('blocks staff from the orders and reports screens', function () {
     $staff->assignRole('staff');
 
     $this->actingAs($staff)->get(route('admin.orders'))->assertForbidden();
-    $this->actingAs($staff)->get(route('admin.reports'))->assertForbidden();
+    $this->actingAs($staff)->get(route('admin.reports.orders'))->assertForbidden();
     $this->actingAs($staff)->get(route('admin.coupons'))->assertForbidden();
     $this->actingAs($staff)->get(route('admin.discounts'))->assertForbidden();
 });

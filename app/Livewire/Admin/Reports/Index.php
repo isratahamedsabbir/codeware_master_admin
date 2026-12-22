@@ -125,6 +125,6 @@ class Index extends Component
             'pendingCount' => (int) $totals->pending_count,
             'revenueByMethod' => $revenueByMethod,
             'ordersByStatus' => $ordersByStatus,
-        ])->layout('layouts.admin', ['title' => 'Reports']);
+        ])->layout('layouts.admin', ['title' => 'Orders Report']);
     }
 }
