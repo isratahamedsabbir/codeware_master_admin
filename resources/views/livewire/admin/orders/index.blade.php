@@ -106,32 +106,33 @@
 
     {{-- Table --}}
     <div class="overflow-x-auto">
-        <div class="border border-zinc-100 rounded-lg">
+        <div class="border-y border-zinc-200">
             <table class="w-full divide-y divide-gray-200">
                 <colgroup>
-                    <col style="width:5%">
-                    <col style="width:20%">
-                    <col class="hidden lg:table-column" style="width:10%">
-                    <col style="width:12%">
-                    <col style="width:13%">
+                    <col style="width:3%">
+                    <col style="width:23%">
+                    <col class="hidden lg:table-column" style="width:7%">
+                    <col style="width:11%">
+                    <col style="width:11%">
+                    <col style="width:11%">
+                    <col class="hidden lg:table-column" style="width:11%">
                     <col class="hidden lg:table-column" style="width:12%">
-                    <col class="hidden lg:table-column" style="width:14%">
-                    <col style="width:14%">
+                    <col style="width:11%">
                 </colgroup>
                 <thead>
-                    <tr class="bg-zinc-50">
-                        <th class="px-2 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-8"></th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Customer</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Items</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Total</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Payment</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Status</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Ref</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Placed</th>
-                        <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Actions</th>
+                    <tr class="bg-zinc-50/80 border-b border-zinc-200">
+                        <th class="px-2 py-3 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-8"></th>
+                        <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Customer</th>
+                        <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Items</th>
+                        <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Total</th>
+                        <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Payment</th>
+                        <th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Status</th>
+                        <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Ref</th>
+                        <th class="hidden lg:table-cell px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Placed</th>
+                        <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-3 text-center text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-zinc-100">
                     @forelse ($orders as $order)
                         <tr wire:key="order-{{ $order->id }}"
                             class="group/row hover:bg-indigo-50/30 transition-colors {{ in_array($order->id, $selectedIds, true) ? 'bg-indigo-50/50' : '' }}"
@@ -142,21 +143,25 @@
                                     wire:click="{{ $viewingId === $order->id ? 'closeDetails' : 'viewDetails('.$order->id.')' }}" />
                             </td>
 
-                            <td class="px-4 py-[5px]">
-                                <div class="font-medium text-zinc-900 text-[12.5px] leading-[1.15]"><x-truncate :text="$order->customer_name" /></div>
-                                <div class="leading-none">
-                                    <x-copy-text :text="$order->order_number" class="font-mono text-[10.5px] text-indigo-600 font-medium tracking-wide block leading-none">
-                                        <x-truncate :text="$order->order_number" />
-                                    </x-copy-text>
-                                </div>
-                                <div class="leading-none">
-                                    <x-copy-text :text="$order->customer_email" class="font-mono text-[10.5px] text-zinc-500 block leading-none">
-                                        <x-truncate :text="$order->customer_email" />
-                                    </x-copy-text>
+                            <td class="px-4 py-3">
+                                @php
+                                    $initials = collect(preg_split('/\s+/', trim($order->customer_name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                                @endphp
+                                <div class="flex items-center gap-3">
+                                    <span class="hidden sm:flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-600">{{ $initials ?: '?' }}</span>
+                                    <div class="min-w-0">
+                                        <div class="text-[13px] font-semibold text-zinc-900 leading-tight"><x-truncate :text="$order->customer_name" /></div>
+                                        <x-copy-text :text="$order->order_number" class="mt-0.5 block font-mono text-[11px] font-medium tracking-wide text-indigo-600 leading-tight">
+                                            <x-truncate :text="$order->order_number" />
+                                        </x-copy-text>
+                                        <x-copy-text :text="$order->customer_email" class="block text-[11px] text-zinc-500 leading-tight">
+                                            <x-truncate :text="$order->customer_email" />
+                                        </x-copy-text>
+                                    </div>
                                 </div>
                             </td>
-                            <td class="hidden lg:table-cell px-4 py-2 text-sm text-zinc-600">{{ $order->items_count }}</td>
-                            <td class="px-4 py-2 text-sm font-medium text-zinc-900">{{ number_format((float) $order->total, 2) }} {{ $order->currency }}</td>
+                            <td class="hidden lg:table-cell px-4 py-3 text-sm text-zinc-600 tabular-nums">{{ $order->items_count }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-zinc-900 tabular-nums">{{ number_format((float) $order->total, 2) }} <span class="text-[11px] font-medium text-zinc-400">{{ $order->currency }}</span></td>
                             @php
                                 $payTone = match ($order->payment_status) {
                                     'paid' => 'bg-green-50 text-green-700',
@@ -172,25 +177,25 @@
                                     default => 'bg-amber-50 text-amber-700',
                                 };
                             @endphp
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-3">
                                     <select wire:key="pay-{{ $order->id }}-{{ $order->payment_status }}" title="Change payment status"
                                         wire:change="setOrderField({{ $order->id }}, 'payment_status', $event.target.value)"
-                                        class="rounded-full border-0 pl-2 pr-5 py-0.5 text-[10.5px] font-medium cursor-pointer focus:ring-1 focus:ring-indigo-300 {{ $payTone }}">
+                                        class="rounded-full border-0 pl-3 pr-7 py-1 text-xs font-semibold cursor-pointer ring-1 ring-inset ring-black/5 focus:ring-2 focus:ring-indigo-300 {{ $payTone }}">
                                         @foreach (\App\Models\Order::PAYMENT_STATUSES as $opt)
                                             <option value="{{ $opt }}" @selected($opt === $order->payment_status)>{{ ucfirst($opt) }}</option>
                                         @endforeach
                                     </select>
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-3">
                                     <select wire:key="st-{{ $order->id }}-{{ $order->status }}" title="Change order status"
                                         wire:change="setOrderField({{ $order->id }}, 'status', $event.target.value)"
-                                        class="rounded-full border-0 pl-2 pr-5 py-0.5 text-[10.5px] font-medium cursor-pointer focus:ring-1 focus:ring-indigo-300 {{ $stTone }}">
+                                        class="rounded-full border-0 pl-3 pr-7 py-1 text-xs font-semibold cursor-pointer ring-1 ring-inset ring-black/5 focus:ring-2 focus:ring-indigo-300 {{ $stTone }}">
                                         @foreach (\App\Models\Order::STATUSES as $opt)
                                             <option value="{{ $opt }}" @selected($opt === $order->status)>{{ ucfirst($opt) }}</option>
                                         @endforeach
                                     </select>
                             </td>
-                            <td class="hidden lg:table-cell px-4 py-2">
+                            <td class="hidden lg:table-cell px-4 py-3">
                                 {{-- Who sent this buyer here. Em-dash rather than an
                                      empty cell, so a column of un-referred orders
                                      doesn't read as missing data. --}}
@@ -205,8 +210,11 @@
                                     <span class="text-zinc-400">—</span>
                                 @endif
                             </td>
-                            <td class="hidden lg:table-cell px-4 py-2 text-xs text-zinc-500">{{ $order->created_at->toDisplay() }}</td>
-                            <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
+                            <td class="hidden lg:table-cell px-4 py-3 whitespace-nowrap">
+                                <div class="text-[13px] text-zinc-800">{{ $order->created_at->format('d M Y') }}</div>
+                                <div class="text-[11px] text-zinc-400">{{ $order->created_at->format('h:i A') }} · {{ $order->created_at->diffForHumans() }}</div>
+                            </td>
+                            <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <x-admin-row-actions :actions="[
                                         ['href' => route('admin.orders.show', $order->id), 'icon' => 'eye', 'label' => 'View', 'color' => 'primary', 'disabled' => count($selectedIds) > 0],
@@ -258,7 +266,8 @@
                         <tr>
                             <td colspan="9" class="px-6 py-16 text-center">
                                 <flux:icon.shopping-bag class="w-10 h-10 text-zinc-200 mx-auto mb-3" />
-                                <p class="text-sm text-zinc-600">No orders found.</p>
+                                <p class="text-sm font-medium text-zinc-700">No orders found</p>
+                                <p class="mt-1 text-xs text-zinc-400">Try a different date range or clear the filters.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -267,7 +276,12 @@
         </div>
     </div>
 
-    <div class="px-6 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+        <p class="text-xs text-zinc-500">
+            @if ($orders->total() > 0)
+                Showing <span class="font-medium text-zinc-700">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span> of <span class="font-medium text-zinc-700">{{ $orders->total() }}</span> orders
+            @endif
+        </p>
         {{ $orders->links() }}
     </div>
 
