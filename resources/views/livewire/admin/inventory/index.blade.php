@@ -20,40 +20,49 @@
     </div>
 
     <div class="overflow-hidden rounded-[5px] bg-white shadow-sm">
-        <div class="flex flex-wrap items-center gap-3 p-4">
-            <div class="flex rounded-lg border border-zinc-200 p-0.5 text-sm">
-                <button type="button" wire:click="$set('tab', 'stock')" class="rounded-md px-3 py-1 font-medium {{ $tab === 'stock' ? 'bg-indigo-600 text-white' : 'text-zinc-600' }}">Stock</button>
-                <button type="button" wire:click="$set('tab', 'history')" class="rounded-md px-3 py-1 font-medium {{ $tab === 'history' ? 'bg-indigo-600 text-white' : 'text-zinc-600' }}">History</button>
+        {{-- Filters: same toolbar as the other admin tables, search on the right --}}
+        <div class="px-6 py-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <x-per-page-select :options="$this->perPageOptions()" />
+
+                <div class="flex rounded-lg border border-zinc-200 p-0.5 text-sm">
+                    <button type="button" wire:click="$set('tab', 'stock')" class="rounded-md px-3 py-1 font-medium {{ $tab === 'stock' ? 'bg-indigo-600 text-white' : 'text-zinc-600' }}">Stock</button>
+                    <button type="button" wire:click="$set('tab', 'history')" class="rounded-md px-3 py-1 font-medium {{ $tab === 'history' ? 'bg-indigo-600 text-white' : 'text-zinc-600' }}">History</button>
+                </div>
+
+                @if ($tab === 'stock')
+                    <flux:select wire:model.live="level" class="sm:w-[190px]">
+                        <flux:select.option value="all">All stock levels</flux:select.option>
+                        <flux:select.option value="in">In stock</flux:select.option>
+                        <flux:select.option value="low">Low stock ({{ $stats['low'] }})</flux:select.option>
+                        <flux:select.option value="out">Out of stock ({{ $stats['out'] }})</flux:select.option>
+                    </flux:select>
+                @else
+                    <flux:select wire:model.live="moveType" class="sm:w-[190px]">
+                        <flux:select.option value="">All movements</flux:select.option>
+                        @foreach (\App\Models\StockMovement::TYPES as $key => $label)
+                            <flux:select.option value="{{ $key }}">{{ $label }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
+
+                <span class="text-xs text-zinc-400 sm:ml-auto">Low stock = {{ $min }} or fewer</span>
+                <div class="relative max-w-xs">
+                    <flux:input wire:model.live.debounce.300ms="search" placeholder="Search product, SKU or barcode…" icon="magnifying-glass" />
+                </div>
             </div>
-            <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search product, SKU or barcode" class="max-w-xs" />
-            @if ($tab === 'stock')
-                <select wire:model.live="level" class="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm text-zinc-700">
-                    <option value="all">All stock levels</option>
-                    <option value="in">In stock</option>
-                    <option value="low">Low stock ({{ $stats['low'] }})</option>
-                    <option value="out">Out of stock ({{ $stats['out'] }})</option>
-                </select>
-            @else
-                <select wire:model.live="moveType" class="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm text-zinc-700">
-                    <option value="">All movements</option>
-                    @foreach (\App\Models\StockMovement::TYPES as $key => $label)
-                        <option value="{{ $key }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-            @endif
-            <span class="ml-auto text-xs text-zinc-400">Low stock = {{ $min }} or fewer (Products → settings)</span>
         </div>
 
         @if ($tab === 'stock')
-            <table class="w-full text-sm">
-                <thead class="border-y border-zinc-100 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
-                    <tr><th class="px-4 py-2">Product</th><th class="px-4 py-2">SKU / barcode</th><th class="px-4 py-2 !text-right">On hand</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+            <div class="overflow-x-auto"><div class="border-y border-zinc-200"><table class="w-full divide-y divide-gray-200">
+                <thead>
+                    <tr class="bg-zinc-50/80 border-b border-zinc-200"><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Product</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">SKU / barcode</th><th class="px-4 py-3 !text-right text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">On hand</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Status</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider"></th></tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($products as $product)
                         @php $qty = (int) $product->quantity; $out = $qty <= 0; $low = ! $out && $qty <= $min; @endphp
-                        <tr wire:key="inv-{{ $product->id }}">
-                            <td class="px-4 py-2.5">
+                        <tr wire:key="inv-{{ $product->id }}" class="hover:bg-indigo-50/30 transition-colors">
+                            <td class="px-4 py-3">
                                 <div class="flex items-start gap-3">
                                     <div class="size-10 shrink-0 overflow-hidden rounded-md bg-zinc-100">
                                         @if ($product->featured_image)<img src="{{ $product->featured_image }}" alt="" loading="lazy" decoding="async" class="size-full object-cover">@endif
@@ -74,42 +83,56 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-2.5 font-mono text-xs text-zinc-500">{{ $product->sku ?: '—' }}@if ($product->barcode)<br>{{ $product->barcode }}@endif</td>
-                            <td class="px-4 py-2.5 text-right text-base font-semibold tabular-nums {{ $out ? 'text-rose-600' : ($low ? 'text-amber-600' : 'text-zinc-900') }}">{{ $qty }}</td>
-                            <td class="px-4 py-2.5">
+                            <td class="px-4 py-3 font-mono text-xs text-zinc-500">{{ $product->sku ?: '—' }}@if ($product->barcode)<br>{{ $product->barcode }}@endif</td>
+                            <td class="px-4 py-3 text-right text-base font-semibold tabular-nums {{ $out ? 'text-rose-600' : ($low ? 'text-amber-600' : 'text-zinc-900') }}">{{ $qty }}</td>
+                            <td class="px-4 py-3">
                                 @if ($out)<span class="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">OUT OF STOCK</span>
                                 @elseif ($low)<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">LOW</span>
                                 @else<span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">IN STOCK</span>@endif
                             </td>
-                            <td class="px-4 py-2.5 text-right"><flux:button size="sm" variant="outline" wire:click="adjust({{ $product->id }})">Adjust</flux:button></td>
+                            <td class="px-4 py-3 text-right"><flux:button size="sm" variant="outline" wire:click="adjust({{ $product->id }})">Adjust</flux:button></td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="px-4 py-10 text-center text-zinc-400">No products match.</td></tr>
                     @endforelse
                 </tbody>
-            </table>
-            <div class="p-4">{{ $products->links() }}</div>
+            </table></div></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+                <p class="text-xs text-zinc-500">
+                    @if ($products->total() > 0)
+                        Showing <span class="font-medium text-zinc-700">{{ $products->firstItem() }}–{{ $products->lastItem() }}</span> of <span class="font-medium text-zinc-700">{{ $products->total() }}</span> products
+                    @endif
+                </p>
+                {{ $products->links() }}
+            </div>
         @else
-            <table class="w-full text-sm">
-                <thead class="border-y border-zinc-100 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
-                    <tr><th class="px-4 py-2">When</th><th class="px-4 py-2">Product</th><th class="px-4 py-2">Type</th><th class="px-4 py-2 !text-right">Change</th><th class="px-4 py-2 !text-right">Balance</th><th class="px-4 py-2">By / note</th></tr>
+            <div class="overflow-x-auto"><div class="border-y border-zinc-200"><table class="w-full divide-y divide-gray-200">
+                <thead>
+                    <tr class="bg-zinc-50/80 border-b border-zinc-200"><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">When</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Product</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Type</th><th class="px-4 py-3 !text-right text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Change</th><th class="px-4 py-3 !text-right text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Balance</th><th class="px-4 py-3 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">By / note</th></tr>
                 </thead>
                 <tbody class="divide-y divide-zinc-100">
                     @forelse ($movements as $m)
-                        <tr wire:key="mv-{{ $m->id }}">
-                            <td class="px-4 py-2 text-xs text-zinc-500">{{ $m->created_at->toDisplay() }}</td>
-                            <td class="px-4 py-2">{{ $m->product?->getTranslation('name', 'en', false) }}@if ($m->variation)<span class="block text-[11px] text-zinc-500">{{ $m->variation }}</span>@endif</td>
-                            <td class="px-4 py-2"><span class="rounded px-1.5 py-0.5 text-[11px] font-medium {{ $m->change < 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $m->typeLabel() }}</span>@if ($m->order)<a href="{{ route('admin.orders.show', $m->order->id) }}" class="ml-1 text-[11px] text-indigo-600 hover:underline">{{ $m->order->order_number }}</a>@endif @if ($m->supplier)<span class="block text-[11px] text-zinc-500">{{ $m->supplier }}</span>@endif</td>
-                            <td class="px-4 py-2 text-right font-semibold tabular-nums {{ $m->change < 0 ? 'text-rose-600' : 'text-emerald-600' }}">{{ $m->change > 0 ? '+' : '' }}{{ $m->change }}</td>
-                            <td class="px-4 py-2 text-right tabular-nums">{{ $m->balance }}</td>
-                            <td class="px-4 py-2 text-xs text-zinc-500">{{ $m->user?->name }}@if ($m->note) · {{ $m->note }}@endif</td>
+                        <tr wire:key="mv-{{ $m->id }}" class="hover:bg-indigo-50/30 transition-colors">
+                            <td class="px-4 py-3 text-xs text-zinc-500">{{ $m->created_at->toDisplay() }}</td>
+                            <td class="px-4 py-3">{{ $m->product?->getTranslation('name', 'en', false) }}@if ($m->variation)<span class="block text-[11px] text-zinc-500">{{ $m->variation }}</span>@endif</td>
+                            <td class="px-4 py-3"><span class="rounded px-1.5 py-0.5 text-[11px] font-medium {{ $m->change < 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $m->typeLabel() }}</span>@if ($m->order)<a href="{{ route('admin.orders.show', $m->order->id) }}" class="ml-1 text-[11px] text-indigo-600 hover:underline">{{ $m->order->order_number }}</a>@endif @if ($m->supplier)<span class="block text-[11px] text-zinc-500">{{ $m->supplier }}</span>@endif</td>
+                            <td class="px-4 py-3 text-right font-semibold tabular-nums {{ $m->change < 0 ? 'text-rose-600' : 'text-emerald-600' }}">{{ $m->change > 0 ? '+' : '' }}{{ $m->change }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $m->balance }}</td>
+                            <td class="px-4 py-3 text-xs text-zinc-500">{{ $m->user?->name }}@if ($m->note) · {{ $m->note }}@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="px-4 py-10 text-center text-zinc-400">No stock movements yet.</td></tr>
                     @endforelse
                 </tbody>
-            </table>
-            <div class="p-4">{{ $movements->links() }}</div>
+            </table></div></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-3">
+                <p class="text-xs text-zinc-500">
+                    @if ($movements->total() > 0)
+                        Showing <span class="font-medium text-zinc-700">{{ $movements->firstItem() }}–{{ $movements->lastItem() }}</span> of <span class="font-medium text-zinc-700">{{ $movements->total() }}</span> movements
+                    @endif
+                </p>
+                {{ $movements->links() }}
+            </div>
         @endif
     </div>
 
