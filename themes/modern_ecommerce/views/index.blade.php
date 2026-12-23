@@ -65,23 +65,44 @@
     $sf = fn (array $slide, string $field) => ($slide['_i'] ?? null) === null ? '' : \App\Support\SiteEditor::attr($heroKey, $slide['_i'], $field);
     $sample = 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2070&auto=format&fit=crop';
 
+    // Products off (Settings → Features): the home page carries no product
+    // sections, so skip the queries too and hand the partials empty lists.
+    $productsEnabled = \App\Support\Features::enabled('products');
+    $none = collect();
+
     $with = ['categories.page', 'brand', 'tags', 'page', 'flashDeals'];
 
-    $newArrivals = \App\Models\Product::active()->with($with)->withSoldQuantity()->latest()->limit(8)->get();
+    $featured = ! $productsEnabled ? $none : \App\Models\Product::active()->featured()
+        ->with($with)->withSoldQuantity()->orderBy('sort_order')->limit(8)->get();
 
-    $bestSellers = \App\Models\Product::active()->with($with)->withSoldQuantity()
+    // Top categories: the picture-card row near the top. Its own flag (Admin → Categories →
+    // "Top category"), separate from Featured, which drives the product rows further down.
+    $topCategories = ! $productsEnabled ? $none : \App\Models\ProductCategory::active()
+        ->where('top_category', true)
+        ->with('page')
+        ->orderBy('sort_order')
+        ->get()
+        ->filter(fn ($category) => $category->page !== null);
+
+    $newArrivals = ! $productsEnabled ? $none : \App\Models\Product::active()->with($with)->withSoldQuantity()->latest()->limit(8)->get();
+
+    // Ranked by total units sold on non-cancelled orders.
+    $bestSellers = ! $productsEnabled ? $none : \App\Models\Product::active()->with($with)->withSoldQuantity()
         ->whereHas('orderItems', fn ($q) => $q->whereHas('order', fn ($o) => $o->where('status', '!=', 'cancelled')))
         ->orderByDesc('sold_quantity')->limit(8)->get();
 
-    $digitalProducts = \App\Models\Product::active()->digital()->with($with)->withSoldQuantity()->orderBy('sort_order')->latest()->limit(8)->get();
+    // Digital products (PDF / Word / video downloads): a row of their own below the category rows.
+    $digitalProducts = ! $productsEnabled ? $none : \App\Models\Product::active()->digital()->with($with)->withSoldQuantity()->orderBy('sort_order')->latest()->limit(8)->get();
 
-    $homeCategories = \App\Models\ProductCategory::active()
+    $homeBrands = ! $productsEnabled ? $none : \App\Models\ProductBrand::active()->orderBy('sort_order')->take(10)->get();
+
+    // Featured categories: every one of them gets its own product row — no limit.
+    $homeCategories = ! $productsEnabled ? $none : \App\Models\ProductCategory::active()
         ->where('featured', true)
         ->with(['page', 'products' => fn ($q) => $q->active()->with($with)->withSoldQuantity()->orderBy('sort_order')->limit(8)])
         ->orderBy('sort_order')
         ->get()
-        ->filter(fn ($category) => $category->page !== null && $category->products->isNotEmpty())
-        ->take(4);
+        ->filter(fn ($category) => $category->page !== null && $category->products->isNotEmpty());
 @endphp
 
 @include('theme-modern_ecommerce::partials._header')
@@ -91,9 +112,11 @@
 
     @include('theme-modern_ecommerce::partials._home-promos')
 
-    @include('theme-modern_ecommerce::partials._home-categories')
+    @if ($productsEnabled)
+        @include('theme-modern_ecommerce::partials._home-top-categories')
 
-    @include('theme-modern_ecommerce::partials._home-product-rows')
+        @include('theme-modern_ecommerce::partials._home-product-rows')
+    @endif
 
     @include('theme-modern_ecommerce::partials._home-trust')
 

@@ -42,6 +42,55 @@
                 </div>
             </flux:field>
             <flux:field>
+                <flux:label>Home — "Featured products" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_featured_title" placeholder="Featured products" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_featured_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Home — "Digital products" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_digital_title" placeholder="Digital products" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_digital_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Home — "Brands" heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_brands_title" placeholder="Brands" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_brands_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — quick links heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_links_title" placeholder="Customer care" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_links_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — social heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_connect_title" placeholder="Connect" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_connect_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — newsletter heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_newsletter_title" placeholder="Newsletter" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_newsletter_title_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
+                <flux:label>Footer — note under the newsletter heading</flux:label>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_note" placeholder="Join our exclusive club for priority access to new collections…" />
+                    <flux:input wire:model="settings.theme_modern_ecommerce_footer_note_bn" placeholder="বাংলা" />
+                </div>
+            </flux:field>
+            <flux:field>
                 <flux:label>"View all" link label</flux:label>
                 <div class="grid gap-2 sm:grid-cols-2">
                     <flux:input wire:model="settings.theme_modern_ecommerce_view_all_label" placeholder="View all" />

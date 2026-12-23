@@ -1,17 +1,39 @@
 @php
     $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));
+    $siteIcon = \App\Models\Setting::get('site_icon');
     $siteTagline = \App\Models\Setting::get('site_tagline');
+    $contactAddress = \App\Models\Setting::get('contact_address');
     $contactPhone = \App\Models\Setting::get('contact_phone');
     $contactEmail = \App\Models\Setting::get('contact_email');
+    $editing = \App\Support\SiteEditor::active(request());
+    $tx = fn (string $name, string $default) => \App\Support\SiteEditor::text('modern_ecommerce', $name, $default);
+    $ex = fn (string $name) => \App\Support\SiteEditor::attr('theme_modern_ecommerce_'.$name);
+    $site = fn (string $key) => \App\Support\SiteEditor::attr($key);
+    $googlePlayUrl = \App\Models\MobileApp::url('google_play');
+    $appStoreUrl = \App\Models\MobileApp::url('app_store');
     $quickLinks = \App\Support\Frontend::quickLinks();
-    $socials = collect(['facebook' => 'Facebook', 'twitter' => 'Twitter', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn'])
+
+    // Fixed links rather than menu items: Careers follows the "careers" feature flag
+    // and only exists in themes that ship career.blade.php (this one does).
+    $showCareers = \App\Support\Features::enabled('careers')
+        && \App\Support\Themes::hasTemplateFor('modern_ecommerce', 'careers')
+        && ! $quickLinks->contains(fn ($item) => str_ends_with(rtrim((string) $item->url, '/'), '/careers'));
+
+    $socials = collect(['facebook' => 'Facebook', 'twitter' => 'Twitter / X', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn'])
         ->map(fn ($label, $platform) => ['url' => \App\Models\SocialLink::url($platform), 'label' => $label])
         ->filter(fn ($social) => filled($social['url']));
+    $socialPaths = [
+        'facebook' => 'M15 3h3v4h-3c-1.1 0-2 .9-2 2v2h4l-1 4h-3v7h-4v-7H7v-4h3V9c0-3 2-6 5-6Z',
+        'twitter' => 'M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5 21H1.9l7.3-8.3L2 3h6.4l4.4 5.8L17.7 3Zm-1.1 16h1.7L7.5 4.7H5.6L16.6 19Z',
+        'youtube' => 'M23 7.5c0-1.7-1.2-3-2.7-3.2C18.5 4 15.3 4 12 4s-6.5 0-8.3.3C2.2 4.5 1 5.8 1 7.5 1 9.2 1 12 1 12s0 2.8 1 4.5c0 1.7 1.2 3 2.7 3.2C5.5 20 8.7 20 12 20s6.5 0 8.3-.3c1.5-.2 2.7-1.5 2.7-3.2 1-1.7 1-4.5 1-4.5s0-2.8-1-4.5ZM10 15.5v-7l6 3.5-6 3.5Z',
+        'linkedin' => 'M4.98 3.5A2.49 2.49 0 0 0 2.5 6a2.49 2.49 0 0 0 2.48 2.5A2.49 2.49 0 0 0 7.46 6a2.49 2.49 0 0 0-2.48-2.5ZM3 11h4v9H3v-9Zm6 0h3.8v1.3h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.6 2.4 4.6 5.6V20h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5V20H9v-9Z',
+        'instagram' => 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm5.5-3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z',
+    ];
     $corporateLinks = collect([
         ['label' => __('About us'), 'url' => url('/about')],
         ['label' => __('Contact'), 'url' => url('/contact')],
         ['label' => __('FAQ'), 'url' => url('/faq')],
-        ['label' => __('Careers'), 'url' => \App\Support\Features::enabled('careers') ? route('careers') : null],
+        ['label' => __('Careers'), 'url' => $showCareers ? route('careers') : null],
     ])->filter(fn ($link) => filled($link['url']));
 @endphp
 
@@ -20,18 +42,33 @@
         <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-16">
             {{-- Brand & newsletter --}}
             <div>
-                <h2 class="mb-6 text-3xl font-black italic tracking-tighter text-gray-900">{{ $siteName }}<span style="color: var(--me-accent)">.</span></h2>
-                <p class="mb-8 text-sm font-medium leading-relaxed text-gray-500">
-                    {{ $siteTagline ?: __('Join our exclusive club for priority access to new collections, limited releases, and premium lifestyle updates.') }}
-                </p>
-                <div class="me-newsletter">
-                    <livewire:frontend.newsletter-subscribe :key="'footer-newsletter'" />
-                </div>
+                <a href="{{ url('/') }}" class="mb-6 flex items-center gap-2">
+                    @if ($siteIcon)
+                        <img loading="lazy" decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
+                    @else
+                        <span class="text-3xl font-black italic tracking-tighter text-gray-900" {!! $site('site_name') !!}>{{ $siteName }}<span style="color: var(--me-accent)">.</span></span>
+                    @endif
+                </a>
+                @if ($siteTagline || $editing)
+                    <p class="mb-4 text-sm font-medium leading-relaxed text-gray-500" {!! $site('site_tagline') !!}>{{ $siteTagline ?: __('Add a tagline') }}</p>
+                @endif
+                @if ($contactAddress || $editing)
+                    <p class="mb-6 whitespace-pre-line text-sm font-medium leading-relaxed text-gray-500">{{ __('Address') }}: <span {!! $site('contact_address') !!}>{{ $contactAddress ?: __('Add an address') }}</span></p>
+                @endif
+                @if (\App\Support\Features::enabled('newsletter'))
+                    <h3 class="mb-3 text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400" {!! $ex('footer_newsletter_title') !!}>{{ $tx('footer_newsletter_title', __('Newsletter')) }}</h3>
+                    <p class="mb-4 text-sm font-medium leading-relaxed text-gray-500" {!! $ex('footer_note') !!}>{{ $tx('footer_note', __('Join our exclusive club for priority access to new collections, limited releases, and premium lifestyle updates.')) }}</p>
+                    <div class="me-newsletter">
+                        <livewire:frontend.newsletter-subscribe :key="'footer-newsletter'" />
+                    </div>
+                @else
+                    <p class="text-sm font-medium leading-relaxed text-gray-500" {!! $ex('footer_note') !!}>{{ $tx('footer_note', __('We\'re always happy to hear from you.')) }}</p>
+                @endif
             </div>
 
             {{-- Customer care --}}
             <div class="flex flex-col gap-6">
-                <h3 class="text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400">{{ __('Customer care') }}</h3>
+                <h3 class="text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400" {!! $ex('footer_links_title') !!}>{{ $tx('footer_links_title', __('Customer care')) }}</h3>
                 <ul class="flex flex-col gap-3.5">
                     @foreach ($quickLinks as $link)
                         <li>
@@ -63,23 +100,62 @@
             <div class="flex flex-col gap-8">
                 @if ($socials->isNotEmpty())
                     <div class="flex flex-col gap-4">
-                        <h3 class="text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400">{{ __('Connect') }}</h3>
+                        <h3 class="text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400" {!! $ex('footer_connect_title') !!}>{{ $tx('footer_connect_title', __('Connect')) }}</h3>
                         <div class="flex flex-wrap gap-3">
-                            @foreach ($socials as $social)
+                            @foreach ($socials as $platform => $social)
                                 <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}"
                                     class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gray-50 text-gray-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--me-accent)] hover:text-white">
-                                    <span class="text-[0.6rem] font-black uppercase">{{ mb_substr($social['label'], 0, 2) }}</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true"><path d="{{ $socialPaths[$platform] }}" /></svg>
                                 </a>
                             @endforeach
                         </div>
                     </div>
                 @endif
 
-                @if ($contactPhone || $contactEmail)
+                @if ($contactPhone || $contactEmail || $editing)
                     <div class="rounded-lg border border-gray-100 bg-gray-50 p-5 transition hover:border-[var(--me-accent)]">
                         <span class="mb-1.5 block text-[0.6rem] font-black uppercase tracking-widest text-gray-400">{{ __('Quick support') }}</span>
-                        @if ($contactPhone)<p class="text-lg font-black text-gray-900">{{ $contactPhone }}</p>@endif
-                        @if ($contactEmail)<p class="text-sm font-semibold text-gray-600">{{ $contactEmail }}</p>@endif
+                        @if ($contactPhone || $editing)
+                            <a href="tel:{{ $contactPhone }}" class="block text-lg font-black text-gray-900 transition hover:text-[var(--me-accent)]" {!! $site('contact_phone') !!}>{{ $contactPhone ?: __('Add a phone number') }}</a>
+                        @endif
+                        @if ($contactEmail || $editing)
+                            <a href="mailto:{{ $contactEmail }}" class="block break-all text-sm font-semibold text-gray-600 transition hover:text-[var(--me-accent)]" {!! $site('contact_email') !!}>{{ $contactEmail ?: __('Add an email') }}</a>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($googlePlayUrl || $appStoreUrl)
+                    <div class="flex flex-col gap-3">
+                        <h3 class="text-[0.65rem] font-black uppercase tracking-[0.3em] text-gray-400">{{ __('Mobile Apps') }}</h3>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($googlePlayUrl)
+                                <a href="{{ $googlePlayUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('Get it on Google Play') }}"
+                                    class="inline-flex h-11 min-w-[145px] items-center gap-2 rounded-lg bg-[#111] px-3 text-white transition hover:bg-black">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="#34A853" d="M3.5 2.7c-.4.2-.6.6-.6 1.2v16.2c0 .6.2 1 .6 1.2l9.1-9.3L3.5 2.7Z"/>
+                                        <path fill="#4285F4" d="m3.5 2.7 11.1 6.1-2 3.2-9.1-9.3Z"/>
+                                        <path fill="#FBBC04" d="m3.5 21.3 11.1-6.1-2-3.2-9.1 9.3Z"/>
+                                        <path fill="#EA4335" d="m14.6 8.8 4.9 2.7c.9.5.9 1.4 0 1.9l-4.9 2.7-2-3.2 2-4.1Z"/>
+                                    </svg>
+                                    <span class="leading-none">
+                                        <span class="block text-[8px] uppercase tracking-wide text-white/80">{{ __('Get it on') }}</span>
+                                        <span class="mt-0.5 block text-[15px] font-semibold tracking-tight">Google Play</span>
+                                    </span>
+                                </a>
+                            @endif
+                            @if ($appStoreUrl)
+                                <a href="{{ $appStoreUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('Download on the App Store') }}"
+                                    class="inline-flex h-11 min-w-[145px] items-center gap-2 rounded-lg bg-[#111] px-3 text-white transition hover:bg-black">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M16.6 12.8c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.3.7-2.9.7s-1.5-.7-2.5-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.4 2 2.4 2s1.3-.6 2.5-.6 1.5.6 2.5.6 1.7-.9 2.3-1.9a8.4 8.4 0 0 0 1-2.1 3.3 3.3 0 0 1-1.8-3.3ZM14.7 6.9a3.6 3.6 0 0 0 .8-2.6 3.7 3.7 0 0 0-2.4 1.2 3.4 3.4 0 0 0-.8 2.5 3.1 3.1 0 0 0 2.4-1.1Z"/>
+                                    </svg>
+                                    <span class="leading-none">
+                                        <span class="block text-[8px] text-white/80">{{ __('Download on the') }}</span>
+                                        <span class="mt-0.5 block text-[15px] font-semibold tracking-tight">App Store</span>
+                                    </span>
+                                </a>
+                            @endif
+                        </div>
                     </div>
                 @endif
             </div>
@@ -87,6 +163,21 @@
     </div>
 
     <div class="border-t border-gray-50 py-8">
-        <p class="text-center text-[0.7rem] font-bold tracking-widest text-gray-400">&copy; {{ date('Y') }} {{ $siteName }}. {{ __('All rights reserved.') }}</p>
+        <div class="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 text-[0.7rem] font-bold tracking-widest text-gray-400 sm:flex-row sm:px-8">
+            <p>&copy; {{ now()->setTimezone(display_timezone())->year }} <span {!! $site('site_name') !!}>{{ $siteName }}</span>. {{ __('All rights reserved.') }}</p>
+            <a href="https://codewarelimited.com" target="_blank" rel="noopener" class="transition hover:text-[var(--me-accent)]">{{ __('Developed by Codeware Limited') }}</a>
+        </div>
     </div>
 </footer>
+
+
+{{-- Campaign landing pages pass `withoutPopup` — an ad click shouldn't land behind a modal. --}}
+@unless ($withoutPopup ?? false)
+    <livewire:frontend.announce-popup />
+
+    {{-- Floating cart + slide-in panel. Left off the cart and checkout pages, which are
+         the cart already, and off landing pages (see above). --}}
+    @if (\App\Support\Features::enabled('products') && ! request()->routeIs('cart', 'checkout', 'checkout.confirmation'))
+        <livewire:frontend.cart-drawer :key="'cart-drawer'" />
+    @endif
+@endunless

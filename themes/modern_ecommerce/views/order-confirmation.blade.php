@@ -50,6 +50,15 @@
 @endphp
 
 <main class="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-8">
+    @include('theme-modern_ecommerce::partials._breadcrumbs', [
+        'crumbs' => [
+            ['label' => __('Home'), 'url' => route('home')],
+            ['label' => __('My cart'), 'url' => route('cart')],
+            ['label' => __('Checkout'), 'url' => route('checkout')],
+            ['label' => __('Order confirmation'), 'url' => null],
+        ],
+    ])
+
     {{-- Success hero --}}
     <section class="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div class="absolute inset-x-0 top-0 h-1.5" style="background: linear-gradient(90deg, #10b981, var(--me-accent), #10b981)"></div>

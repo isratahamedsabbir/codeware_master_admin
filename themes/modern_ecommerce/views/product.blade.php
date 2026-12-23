@@ -248,6 +248,8 @@
                     />
                 </div>
 
+                @include('theme-modern_ecommerce::partials._share')
+
                 <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-6">
                     @foreach ($product->categories as $category)
                         <a href="{{ route('shop', ['category' => $category->slug]) }}" class="rounded-full border border-gray-200 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wide text-gray-600 transition hover:border-[var(--me-accent)] hover:text-[var(--me-accent)]">{{ $category->name }}</a>
@@ -265,12 +267,21 @@
     </div>
 
     @php
-    $hasProductDetails = filled($product->description) || filled($product->specifications);
-@endphp
+        $hasProductDetails = filled($product->description) || filled($product->specifications);
+        // In the on-site editor an empty ad slot stays visible (as a dashed box) so an ad can be picked for it.
+        $adEditing = \App\Support\SiteEditor::active(request()) && \App\Support\Features::enabled('advertisements');
+        $showAdSlot = $advertisement || $adEditing;
+    @endphp
 
-    @if ($hasProductDetails)
-        <section class="mt-12 max-w-3xl">
-            <div x-data="{ tab: @js($productDetailTab) }">
+    @if ($hasProductDetails || $showAdSlot)
+        {{-- Details tabs on the left, the sponsored banner beside them on large screens. --}}
+        <div @class([
+            'mt-12 grid items-start gap-8 lg:gap-10',
+            'lg:grid-cols-5' => $hasProductDetails && $showAdSlot,
+        ])>
+            @if ($hasProductDetails)
+                <section @class(['min-w-0', 'lg:col-span-3' => $showAdSlot, 'max-w-3xl' => ! $showAdSlot])>
+                    <div x-data="{ tab: @js($productDetailTab) }">
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="{{ __('Product details') }}">
                     @if (filled($product->description))
                         <button type="button" role="tab" @click="tab = 'description'" :aria-selected="tab === 'description'"
@@ -296,7 +307,50 @@
                     @endif
                 </div>
             </div>
-        </section>
+                </section>
+            @endif
+
+            @if ($showAdSlot)
+                <aside @class(['min-w-0', 'lg:col-span-2 lg:sticky lg:top-24' => $hasProductDetails, 'mx-auto w-full max-w-5xl' => ! $hasProductDetails])>
+                    @if (! $advertisement)
+                        <div data-ad-empty {!! \App\Support\SiteEditor::adSlot(\App\Support\HomeAdSlots::PRODUCT_SLOT) !!}
+                            class="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-white text-sm font-bold text-gray-500">
+                            + {{ __('Choose advertisement') }}
+                        </div>
+                    @else
+                        <a href="{{ route('advertisements.click', $advertisement->code) }}" target="_blank" rel="noopener noreferrer nofollow"
+                            {!! \App\Support\SiteEditor::adSlot(\App\Support\HomeAdSlots::PRODUCT_SLOT) !!}
+                            class="group block overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-xl">
+                            <span class="relative block">
+                                @if ($advertisement->image)
+                                    <img decoding="async" src="{{ $advertisement->image }}" alt="{{ $advertisement->name }}" loading="lazy"
+                                        @class([
+                                            'w-full object-cover transition duration-500 group-hover:scale-[1.02]',
+                                            $hasProductDetails ? 'aspect-[16/9] lg:aspect-[4/3]' : 'aspect-[21/8]',
+                                        ]) />
+                                @endif
+                                <span class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[0.6rem] font-black uppercase tracking-widest text-gray-600 shadow-sm backdrop-blur">{{ __('Sponsored') }}</span>
+                            </span>
+                            @if ($advertisement->name || $advertisement->url)
+                                <span class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-5 py-4">
+                                    @if ($advertisement->name)
+                                        <span class="text-sm font-bold text-[#1a1a1a]">{{ $advertisement->name }}</span>
+                                    @endif
+                                    @if ($advertisement->url)
+                                        <span class="text-xs font-bold text-[var(--me-accent)]">
+                                            {{ __('Learn more') }} <span aria-hidden="true">→</span>
+                                            @if ($host = parse_url($advertisement->url, PHP_URL_HOST))
+                                                <span class="font-medium text-gray-400">{{ $host }}</span>
+                                            @endif
+                                        </span>
+                                    @endif
+                                </span>
+                            @endif
+                        </a>
+                    @endif
+                </aside>
+            @endif
+        </div>
     @endif
 
     @if (\App\Support\Features::enabled('reviews'))
@@ -310,7 +364,7 @@
                 <h2 id="product-faq-title" class="text-xl font-black uppercase tracking-tight text-[#1a1a1a] md:text-2xl">{{ __('Frequently asked questions') }}</h2>
                 <span class="mt-3 block h-1 w-10 rounded-full bg-[var(--me-accent)]" aria-hidden="true"></span>
                 <p class="mt-4 max-w-sm text-sm leading-6 text-gray-500">{{ __('Find answers to common questions. Can’t find what you need?') }}
-                    <a href="{{ url('/contact-us') }}" class="font-bold text-[var(--me-accent)] underline underline-offset-2">{{ __('Contact us') }}</a>.
+                    <a href="{{ url('/contact') }}" class="font-bold text-[var(--me-accent)] underline underline-offset-2">{{ __('Contact us') }}</a>.
                 </p>
             </div>
             <div class="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">

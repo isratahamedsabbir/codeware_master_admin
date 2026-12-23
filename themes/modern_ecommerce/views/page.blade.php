@@ -73,6 +73,26 @@
                             @endforeach
                         </dl>
                     </div>
+                @elseif ($page->slug === 'about')
+                    {{-- Story: the intro on the left, the rest as numbered cards on the right. --}}
+                    <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-14">
+                        <div>
+                            <h2 class="text-3xl font-black uppercase tracking-tight text-[#1a1a1a] md:text-4xl" {!! \App\Support\SiteEditor::cmsName($section) !!}>{{ $section->name }}</h2>
+                            <span class="mt-4 block h-1 w-12 bg-[var(--me-accent)]" aria-hidden="true"></span>
+                            @if (! empty($cards[0]))
+                                <p class="mt-5 text-base leading-7 text-gray-600" {!! \App\Support\SiteEditor::cmsText($section, 0, 'description') !!}>{{ $cards[0]['description'] }}</p>
+                            @endif
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2" {!! \App\Support\SiteEditor::cmsList($section) !!}>
+                            @foreach (array_slice(array_values((array) $cards), 1, null, true) as $ci => $card)
+                                <div {!! \App\Support\SiteEditor::row($ci + 1) !!} class="group rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-xl">
+                                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--me-accent)]/10 text-sm font-black text-[var(--me-accent)] transition group-hover:bg-[var(--me-accent)] group-hover:text-white">{{ str_pad((string) ($ci + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    <h3 class="mt-4 text-base font-extrabold text-[#1a1a1a]" @if ($card['text_color']) style="color: {{ $card['text_color'] }}" @endif {!! \App\Support\SiteEditor::cmsText($section, $ci + 1, 'title') !!}>{{ $card['title'] }}</h3>
+                                    <p class="mt-2 text-sm leading-6 text-gray-500" {!! \App\Support\SiteEditor::cmsText($section, $ci + 1, 'description') !!}>{{ $card['description'] }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                 @else
                     <div class="mb-8 flex items-center gap-3">
                         <span class="h-7 w-1 bg-[var(--me-accent)]" aria-hidden="true"></span>

@@ -74,4 +74,5 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
     Route::get('/account/orders/{orderNumber}', [AccountController::class, 'orderShow'])->name('account.orders.show');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
+    Route::get('/account/password', [AccountController::class, 'password'])->name('account.password');
 });
