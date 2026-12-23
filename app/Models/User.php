@@ -83,6 +83,10 @@ class User extends Authenticatable implements PasskeyUser
      */
     protected static function booted(): void
     {
+        foreach (['saved', 'deleted'] as $event) {
+            Role::{$event}(fn () => self::flushRoleStatuses());
+        }
+
         // A changed password (reset, profile, admin edit) signs out every API
         // token — a stolen token must not outlive the credential it came from.
         static::updated(function (User $user) {
@@ -179,7 +183,12 @@ class User extends Authenticatable implements PasskeyUser
      */
     public function hasInactiveRole(): bool
     {
-        return $this->roles()->where('status', 'inactive')->exists();
+        // Read off the (eagerly loaded once) roles relation and the per-request
+        // role-status map instead of an EXISTS query: access-admin is a Gate
+        // that the sidebar evaluates for every menu item.
+        $statuses = self::roleStatuses();
+
+        return $this->roles->contains(fn ($role) => ($statuses[$role->name] ?? $role->status) === 'inactive');
     }
 
     /**
@@ -194,7 +203,30 @@ class User extends Authenticatable implements PasskeyUser
      */
     public static function isRoleActive(string $role): bool
     {
-        return Role::where('name', $role)->where('status', 'active')->exists();
+        return (self::roleStatuses()[$role] ?? null) === 'active';
+    }
+
+    /**
+     * name => status of every role, read once per request. The admin sidebar
+     * asks isRoleActive()/hasInactiveRole() for every menu item, which used to
+     * be one query each. Keyed by the current request object so it dies with the request
+     * (and per test app), and flushed whenever a role is saved or deleted.
+     *
+     * @var array<int, array<string, string>>
+     */
+    private static array $roleStatuses = [];
+
+    /** @return array<string, string> */
+    private static function roleStatuses(): array
+    {
+        $key = spl_object_id(request());
+
+        return self::$roleStatuses[$key] ??= Role::query()->pluck('status', 'name')->all();
+    }
+
+    public static function flushRoleStatuses(): void
+    {
+        self::$roleStatuses = [];
     }
 
     /**

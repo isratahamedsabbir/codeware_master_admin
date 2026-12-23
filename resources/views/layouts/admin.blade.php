@@ -72,14 +72,8 @@
         <link rel="preload" href="{{ $adminFontPreload }}" as="font" type="font/woff2" crossorigin>
     @endif
 
-    {{-- Connect to the CDN before the first byte of it is asked for. --}}
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    {{-- Pinned, not "latest": "latest" is a redirect to a version on every cold load. --}}
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
     {{-- Jodit (~600 KB) is only needed on the three pages with a rich-text editor, so
          it is fetched on demand by the editor component instead of blocking every
          admin page. window.loadJodit() resolves once the script and its stylesheet

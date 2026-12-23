@@ -690,7 +690,7 @@ it('404s an Advance tool until it is switched on, without touching the rest of A
     $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
 
     Feature::whereIn('key', ['advance', 'calendar'])->update(['is_enabled' => true]);
-    Cache::forget('features:enabled-map');
+    \App\Models\Feature::flushEnabledMap();
 
     $this->get(route('admin.advance.calendar'))->assertOk();
     $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
@@ -703,7 +703,7 @@ it('serves the Image Editor once its feature is on, and saves an edited image to
     $this->get(route('admin.advance.image-editor'))->assertNotFound();
 
     Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
-    Cache::forget('features:enabled-map');
+    \App\Models\Feature::flushEnabledMap();
 
     $this->get(route('admin.advance.image-editor'))->assertOk()->assertSee('Image Editor');
 
@@ -724,7 +724,7 @@ it('opens the Image Editor on a gallery image from the Media Library', function 
     $this->seed(FeatureSeeder::class);
     $this->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => (string) $this->admin->getKey()]);
     Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
-    Cache::forget('features:enabled-map');
+    \App\Models\Feature::flushEnabledMap();
 
     $media = MediaLibrary::create([
         'filename' => 'pic.png', 'original_filename' => 'pic.png', 'mime_type' => 'image/png',

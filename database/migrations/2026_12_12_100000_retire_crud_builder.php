@@ -31,7 +31,7 @@ return new class extends Migration
 
         DB::table('settings')->where('key', 'feature_crud')->delete();
 
-        Cache::forget('features:enabled-map');
+        \App\Models\Feature::flushEnabledMap();
         Cache::forget('setting:feature_crud');
     }
 

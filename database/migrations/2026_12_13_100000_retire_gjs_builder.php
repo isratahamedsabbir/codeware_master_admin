@@ -34,7 +34,7 @@ return new class extends Migration
         DB::table('settings')->where('key', 'feature_builder')->delete();
         DB::table('slugs')->where('sluggable_type', 'like', '%BuilderDesign')->delete();
 
-        Cache::forget('features:enabled-map');
+        \App\Models\Feature::flushEnabledMap();
         Cache::forget('setting:feature_builder');
     }
 

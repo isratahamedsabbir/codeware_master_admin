@@ -22,8 +22,8 @@ class Feature extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('features:enabled-map'));
-        static::deleted(fn () => Cache::forget('features:enabled-map'));
+        static::saved(fn () => self::flushEnabledMap());
+        static::deleted(fn () => self::flushEnabledMap());
     }
 
     /**
@@ -40,11 +40,23 @@ class Feature extends Model
      */
     public static function enabledMapCached(): Collection
     {
-        $rows = Cache::rememberForever(
+        // Memoised for the request: Features::enabled() is called for every
+        // sidebar item and parent feature, and with the database cache store
+        // each Cache::rememberForever() is its own SELECT (58 per admin page).
+        $key = spl_object_id(request());
+
+        return collect(self::$mapMemo[$key] ??= Cache::rememberForever(
             'features:enabled-map',
             fn () => static::query()->get(['key', 'is_enabled'])->toArray(),
-        );
+        ))->pluck('is_enabled', 'key');
+    }
 
-        return collect($rows)->pluck('is_enabled', 'key');
+    /** @var array<int, array<int, array<string, mixed>>> */
+    private static array $mapMemo = [];
+
+    public static function flushEnabledMap(): void
+    {
+        self::$mapMemo = [];
+        Cache::forget('features:enabled-map');
     }
 }
