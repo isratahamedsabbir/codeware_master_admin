@@ -1373,7 +1373,11 @@ class Index extends Component
     /** @return array<string, mixed> everything the screen's views read */
     protected function viewData(): array
     {
-        $themes = Themes::all();
+        // Labelled by the manifest's name when the theme sets one ("Personal Portfolio"),
+        // else by its folder name — two themes can share a folder-derived look-alike.
+        $themes = collect(Themes::all())
+            ->map(fn (string $label, string $slug) => trim((string) (Themes::manifest($slug)['name'] ?? '')) ?: $label)
+            ->all();
         $selectedSlug = $this->selectedSlug();
 
         $themeCards = collect($themes)

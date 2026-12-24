@@ -1,0 +1,18 @@
+{
+    "name": "Company Portfolio",
+    "description": "A one-page site for a company or agency: hero with headline and buttons, key numbers, client logos, about, services, case studies, process, team, testimonials, a call-to-action, contact form and latest news. Every section is edited under Theme Settings → Page Settings → Home and hides itself when empty.",
+    "version": "1.0.0",
+    "author": "Codeware",
+    "tags": [
+        "Company",
+        "Agency",
+        "Portfolio"
+    ],
+    "home_page": "home",
+    "pages": [
+        "home"
+    ],
+    "global": {
+        "accent_color": "#2563eb"
+    }
+}
