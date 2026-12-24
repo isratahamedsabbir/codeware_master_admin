@@ -706,3 +706,38 @@ it('puts edit pencils on posts, products and categories in every storefront them
 
     expect(array_filter($missing))->toBe([]);
 });
+
+it('lets the editor bar switch the jet and the rockets on and off separately for the whole site', function () {
+    $this->get('/')->assertOk()->assertSee('data-pf-plane', false)->assertSee('data-pf-jet="1"', false)->assertSee('data-pf-rockets="1"', false);
+
+    $this->get(siteEditorLink());
+    $this->get('/')->assertOk()
+        ->assertSee('data-cw-toggle="theme_portfolio_jet"', false)
+        ->assertSee('data-cw-toggle="theme_portfolio_rockets"', false);
+
+    // Only "1" and "0" are accepted, and only for a switch the theme declares.
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_jet', 'value' => 'maybe'])->assertStatus(422);
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_undeclared', 'value' => '0'])->assertStatus(422);
+
+    // Jet off, rockets still on: visitors get the cursor and rockets, no jet.
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_jet', 'value' => '0'])->assertOk();
+    auth()->logout();
+    $this->flushSession();
+    $this->get('/')->assertOk()->assertSee('data-pf-jet="0"', false)->assertSee('data-pf-rockets="1"', false);
+
+    // Rockets off too: nothing is rendered at all.
+    $this->get(siteEditorLink());
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_rockets', 'value' => '0'])->assertOk();
+    auth()->logout();
+    $this->flushSession();
+    $this->get('/')->assertOk()->assertDontSee('data-pf-plane', false);
+
+    // Jet back on, rockets off.
+    $this->get(siteEditorLink());
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_jet', 'value' => '1'])->assertOk();
+    $this->get('/')->assertOk()->assertSee('data-pf-jet="1"', false)->assertSee('data-pf-rockets="0"', false);
+});
+
+it('refuses to flip the switch outside an editing session', function () {
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_jet', 'value' => '0'])->assertForbidden();
+});

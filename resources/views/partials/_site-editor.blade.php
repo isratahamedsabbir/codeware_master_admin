@@ -34,7 +34,7 @@
                 </div>
             </div>
         @endif
-        @if (! empty($colors) || ! empty($font))
+        @if (! empty($colors) || ! empty($font) || ! empty($toggles))
             <i class="cw-se-div"></i>
         @endif
         @if (! empty($colors))
@@ -44,6 +44,22 @@
         @endif
         @if (! empty($font))
             <button type="button" id="cw-se-font" class="cw-se-tool cw-se-ico" title="Typeface" style="font:700 15px Georgia,serif">Aa</button>
+        @endif
+        @if (! empty($toggles))
+            <div id="cw-se-settings" class="cw-se-lang">
+                <button type="button" id="cw-se-settingsbtn" class="cw-se-tool cw-se-ico" title="Settings" aria-haspopup="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <div id="cw-se-settingsmenu" class="cw-se-menu cw-se-settings-menu" hidden>
+                    <div class="cw-se-menu-title">Settings</div>
+                    @foreach ($toggles as $toggle)
+                        <button type="button" class="cw-se-item cw-se-switch-row" data-cw-toggle="{{ $toggle['name'] }}" data-on="{{ $toggle['on'] ? '1' : '0' }}" role="switch" aria-checked="{{ $toggle['on'] ? 'true' : 'false' }}">
+                            <span class="cw-se-switch-text"><b>{{ $toggle['label'] }}</b>@if ($toggle['hint'])<span>{{ $toggle['hint'] }}</span>@endif</span>
+                            <i class="cw-se-switch{{ $toggle['on'] ? ' on' : '' }}"><i></i></i>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
         @endif
         <i class="cw-se-div"></i>
         <a href="{{ $adminUrl }}" class="cw-se-tool cw-se-ico" title="Back to the admin panel">
@@ -79,7 +95,10 @@
             '.cw-se-menu.up{bottom:calc(100% + 8px)}.cw-se-menu.down{top:calc(100% + 8px)}' +
             '.cw-se-item{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#d4d4d8}' +
             '.cw-se-item b{min-width:26px;color:#fff}.cw-se-item span{color:#a1a1aa;font-weight:500}' +
-            '.cw-se-item:hover{background:#27272a}.cw-se-item.on{background:#312e81}.cw-se-item.on span{color:#c7d2fe}';
+            '.cw-se-item:hover{background:#27272a}.cw-se-item.on{background:#312e81}.cw-se-item.on span{color:#c7d2fe}' +
+            '.cw-se-settings-menu{min-width:270px;max-width:300px}.cw-se-menu-title{padding:6px 10px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa}' +
+            '.cw-se-switch-row{justify-content:space-between;gap:14px}.cw-se-switch-text{display:flex;flex-direction:column;gap:3px;min-width:0}.cw-se-switch-text b{min-width:0;font-weight:600}.cw-se-switch-text span{font-size:11.5px;line-height:1.35;font-weight:400}' +
+            '.cw-se-switch{position:relative;flex:none;width:38px;height:22px;border-radius:9999px;background:#52525b;transition:background .18s}.cw-se-switch i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:9999px;background:#fff;transition:transform .18s}.cw-se-switch.on{background:#6366f1}.cw-se-switch.on i{transform:translateX(16px)}';
         document.head.appendChild(barCss);
 
         var root = document.getElementById('cw-site-editor');
@@ -857,6 +876,34 @@
             window.addEventListener('message', onMessage);
         }
 
+
+        // ── Settings menu: on/off switches the theme offers (e.g. an animation). A click saves and reloads. ──
+        (function () {
+            var btn = document.getElementById('cw-se-settingsbtn');
+            var menu = document.getElementById('cw-se-settingsmenu');
+            if (!btn || !menu) return;
+
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (menu.hidden) {
+                    var r = root.getBoundingClientRect();
+                    menu.className = 'cw-se-menu cw-se-settings-menu ' + (r.top > innerHeight / 2 ? 'up' : 'down');
+                    menu.hidden = false;
+                } else menu.hidden = true;
+            });
+            menu.addEventListener('click', function (e) { e.stopPropagation(); });
+            document.addEventListener('click', function () { menu.hidden = true; });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.hidden = true; });
+
+            menu.querySelectorAll('[data-cw-toggle]').forEach(function (row) {
+                row.addEventListener('click', function () {
+                    var turnOn = row.dataset.on !== '1';
+                    var sw = row.querySelector('.cw-se-switch');
+                    if (sw) sw.classList.toggle('on', turnOn);      // moves at once; the page reloads once it is saved
+                    saveValue({ key: row.dataset.cwToggle, value: turnOn ? '1' : '0' }, function () { window.location.reload(); });
+                });
+            });
+        })();
 
         // ── Typeface: pick from the theme's list, see it on the page, then save ──
         (function () {

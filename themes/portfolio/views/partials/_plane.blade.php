@@ -7,7 +7,7 @@
     Flown by bindPlane() in public/js/script.js. Only the jet's own body takes clicks,
     so it never blocks the page. With "reduce motion" on it stays parked in the corner.
 --}}
-<div class="pf-plane" data-pf-plane aria-hidden="true">
+<div class="pf-plane" data-pf-plane data-pf-jet="{{ \App\Support\SiteEditor::toggleOn('portfolio', 'jet') ? 1 : 0 }}" data-pf-rockets="{{ \App\Support\SiteEditor::toggleOn('portfolio', 'rockets') ? 1 : 0 }}" aria-hidden="true">
     <div class="pf-plane-bubble" data-pf-plane-bubble></div>
     <div class="pf-plane-turn" data-pf-plane-turn>
         <svg viewBox="0 0 170 60" width="128" height="45" role="img" focusable="false">

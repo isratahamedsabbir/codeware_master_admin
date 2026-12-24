@@ -132,10 +132,12 @@
 
     @include('theme-portfolio::partials._footer')
 
-    @include('theme-portfolio::partials._plane')
+    @if (\App\Support\SiteEditor::toggleOn('portfolio', 'jet') || \App\Support\SiteEditor::toggleOn('portfolio', 'rockets'))
+        @include('theme-portfolio::partials._plane')
+    @endif
 
     @include('frontend.partials._chat-widget')
-    <script src="{{ asset('themes/portfolio/js/script.js') }}?v=15" defer></script>
+    <script src="{{ asset('themes/portfolio/js/script.js') }}?v=16" defer></script>
 @include('partials._custom-code-body')
 </body>
 </html>

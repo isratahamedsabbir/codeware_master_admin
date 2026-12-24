@@ -49,6 +49,7 @@ class InjectSiteEditor
             'lists' => SiteEditor::lists(),
             'font' => SiteEditor::fontPicker(),
             'colors' => SiteEditor::colorPicker(),
+            'toggles' => SiteEditor::togglePicker(),
             'locale' => app()->getLocale(),
             'editLocale' => SiteEditor::locale(),
             'languages' => Locale::active()->map(fn ($l) => ['code' => $l->code, 'label' => strtoupper($l->code), 'name' => $l->native_name ?: $l->name])->values()->all(),

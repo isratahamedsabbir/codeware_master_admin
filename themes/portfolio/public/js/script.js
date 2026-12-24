@@ -305,6 +305,10 @@
         var turn = plane.querySelector('[data-pf-plane-turn]');
         var bubble = plane.querySelector('[data-pf-plane-bubble]');
         var W = plane.offsetWidth, H = plane.offsetHeight;
+        // Two separate switches (site editor → Settings): the jet itself, and the target
+        // cursor with its rockets. Without the jet it is simply "already gone".
+        var jetOn = plane.getAttribute('data-pf-jet') !== '0';
+        var rocketsOn = plane.getAttribute('data-pf-rockets') !== '0';
 
         var byId = {
             home: ['Afterburner on.', 'Welcome. Scanning the page.'],
@@ -322,7 +326,8 @@
         var SPEED = 115, TURN = 1.6;            // jet: px/s, max radians/s
         var px = -W, py = 140, heading = 0.1, angVel = 0, target = null;
         var last = null, lastSay = 0, hideTimer = null;
-        var destroyed = false;
+        var destroyed = !jetOn;
+        if (!jetOn) plane.style.display = 'none';
         var rockets = [], pieces = [], particles = [];
         var wreckAt = 0;
         var mission = null;                     // null, or { phase: 'approach' | 'land' | 'landed' }
@@ -733,6 +738,7 @@
                 return;
             }
 
+            if (!rocketsOn) return;
             if (e.target.closest && e.target.closest(INTERACTIVE)) return;
 
             // Shift + click on (or right beside) the jet = homing rocket.
@@ -756,7 +762,7 @@
             return;
         }
 
-        document.body.classList.add('pf-aim');
+        if (rocketsOn) document.body.classList.add('pf-aim');
 
         px = -W; py = 140 + Math.random() * 200;
         newTarget();

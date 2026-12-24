@@ -538,6 +538,11 @@ class SiteEditor
             return ThemeSettings::merge($slug, [$key => $value]) ? $key : null;
         }
 
+        if ($row === null && in_array($key, array_column(static::toggleFields($slug), 'name'), true)) {
+            // A switch is "1" or "0", nothing else.
+            return in_array($value, ['0', '1'], true) && ThemeSettings::merge($slug, [$key => $value]) ? $key : null;
+        }
+
         $forms = static::forms($slug);
 
         if ($row === null) {
@@ -604,6 +609,61 @@ class SiteEditor
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * On/off switches a theme offers in the editor bar, from the theme's `site-editor.json`
+     * (`toggles`: key, label, hint, default). Stored as "1" / "0" under theme_{slug}_{key}, so
+     * the theme's templates read them like any other setting. A switch not listed cannot be written.
+     *
+     * @return list<array{name: string, label: string, hint: string, default: bool}>
+     */
+    public static function toggleFields(?string $slug = null): array
+    {
+        $slug ??= Themes::active();
+        $file = Themes::path().'/'.$slug.'/site-editor.json';
+
+        if (! preg_match('/^[A-Za-z0-9_-]+$/', $slug) || ! is_file($file)) {
+            return [];
+        }
+
+        return collect(json_decode((string) file_get_contents($file), true)['toggles'] ?? [])
+            ->filter(fn ($t) => is_array($t) && preg_match('/^[a-z0-9_]+$/', (string) ($t['key'] ?? '')))
+            ->map(fn (array $t) => [
+                'name' => 'theme_'.$slug.'_'.$t['key'],
+                'label' => (string) ($t['label'] ?? $t['key']),
+                'hint' => (string) ($t['hint'] ?? ''),
+                'default' => (bool) ($t['default'] ?? true),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** Whether one of the theme's switches is on right now (its saved value, else its default). */
+    public static function toggleOn(string $slug, string $key): bool
+    {
+        foreach (static::toggleFields($slug) as $t) {
+            if ($t['name'] === 'theme_'.$slug.'_'.$key) {
+                $saved = ThemeSettings::text($slug, $t['name']);
+
+                return $saved === '' ? $t['default'] : $saved === '1';
+            }
+        }
+
+        return true;
+    }
+
+    /** The switches with their current state, for the editor bar; null when the theme has none. */
+    public static function togglePicker(): ?array
+    {
+        $slug = Themes::active();
+        $fields = static::toggleFields($slug);
+
+        if ($fields === []) {
+            return null;
+        }
+
+        return array_map(fn (array $t) => $t + ['on' => static::toggleOn($slug, substr($t['name'], strlen('theme_'.$slug.'_')))], $fields);
     }
 
     /** Colour fields with the value each has right now ('' = the theme's default), for the editor's palette. */

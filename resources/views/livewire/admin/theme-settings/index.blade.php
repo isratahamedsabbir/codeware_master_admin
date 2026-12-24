@@ -65,22 +65,6 @@
         description="Preview each installed theme, pick one and press Save on its card to make it live."
         collapsible :collapsed="false">
 
-        {{-- This card is where a theme is chosen and installed, so the question it
-             draws is "how do I add one" — answered by the guide's creation
-             checklist. The Theme Settings card below asks a different question and
-             points at the rest of the same section; scroll-mt-24 on the target keeps
-             the heading clear of the sticky header. --}}
-        <x-slot:titleActions>
-            @if (\App\Support\Features::enabled('developer-guide'))
-            <a href="{{ route('admin.developer-guide') }}#create-a-theme"
-                title="How to create a theme — open the Developer Guide"
-                aria-label="How to create a theme — open the Developer Guide"
-                class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
-                <flux:icon.information-circle class="size-4" />
-            </a>
-            @endif
-        </x-slot:titleActions>
-
         {{-- Download failures have nowhere of their own to go now that the actions live
              in the card menus: the menu closes on click-outside, so a message
              rendered inside it would be dismissed before it could be read. Sits

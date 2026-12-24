@@ -1,0 +1,16 @@
+{
+  "toggles": [
+    {
+      "key": "jet",
+      "label": "Fighter jet",
+      "hint": "The jet that flies around the home page",
+      "default": true
+    },
+    {
+      "key": "rockets",
+      "label": "Target cursor & rockets",
+      "hint": "The crosshair cursor and the rockets fired by clicking",
+      "default": true
+    }
+  ]
+}
