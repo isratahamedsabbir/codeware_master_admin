@@ -18,6 +18,7 @@
 @endphp
 
 <article class="group relative {{ $variant === 'row' ? 'flex gap-4' : 'flex flex-col' }}">
+    @include('partials._admin-record-edit-link', ['url' => route('admin.posts.edit', $post->id), 'label' => 'Edit post'])
     @if (filled($post->featured_image))
         <div class="overflow-hidden bg-zinc-100 {{ $variant === 'row' ? 'h-20 w-28 shrink-0 sm:h-24 sm:w-36' : $ratio }}">
             <img src="{{ $post->featured_image }}" alt="" loading="{{ $variant === 'lead' ? 'eager' : 'lazy' }}" decoding="async"

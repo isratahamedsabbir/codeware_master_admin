@@ -4,6 +4,7 @@
     $excerpt = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $body)))), 120);
 @endphp
 <article class="group relative overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md">
+    @include('partials._admin-record-edit-link', ['url' => route('admin.posts.edit', $post->id), 'label' => 'Edit post'])
     <div class="aspect-[16/10] overflow-hidden bg-zinc-100">
         @if (filled($post->featured_image))
             <img src="{{ $post->featured_image }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">

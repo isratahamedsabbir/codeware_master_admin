@@ -12,6 +12,7 @@
 @endphp
 
 <article class="group relative {{ $variant === 'row' ? 'flex gap-2' : 'flex flex-col' }}">
+    @include('partials._admin-record-edit-link', ['url' => route('admin.posts.edit', $post->id), 'label' => 'Edit video'])
     <div class="relative shrink-0 overflow-hidden rounded-xl bg-zinc-200 {{ $variant === 'row' ? 'aspect-video w-40 sm:w-44' : 'aspect-video w-full' }}">
         @if (filled($post->featured_image))
             <img src="{{ $post->featured_image }}" alt="" loading="lazy" decoding="async"

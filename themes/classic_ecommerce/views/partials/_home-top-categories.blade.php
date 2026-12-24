@@ -21,8 +21,10 @@
             }" x-init="$nextTick(() => { update(); new ResizeObserver(() => update()).observe($refs.track); })">
             <div x-ref="track" class="no-scrollbar grid grid-flow-col auto-cols-[calc(33.333333%_-_8px)] gap-3 overflow-x-auto overscroll-x-contain scroll-smooth py-1 sm:auto-cols-[calc(25%_-_9px)] md:auto-cols-[calc(16.666667%_-_13.333px)] md:gap-4 xl:auto-cols-[calc(12.5%_-_14px)]">
                 @foreach ($topCategories as $category)
+                    <div class="relative min-w-0">
+                    @include('partials._admin-record-edit-link', ['url' => route('admin.categories.edit', $category->id), 'label' => 'Edit category'])
                     <a href="{{ route('shop', ['category' => $category->slug]) }}"
-                        class="group flex min-w-0 flex-col items-center gap-3 rounded-xl border border-zinc-200/80 bg-white px-2 py-4 text-center transition hover:border-brand/40 hover:shadow-md">
+                        class="group flex h-full min-w-0 flex-col items-center gap-3 rounded-xl border border-zinc-200/80 bg-white px-2 py-4 text-center transition hover:border-brand/40 hover:shadow-md">
                         <span class="flex h-20 w-20 items-center justify-center overflow-hidden">
                             @if ($category->icon)
                                 <img src="{{ $category->icon }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-contain transition duration-300 group-hover:scale-105">
@@ -32,6 +34,7 @@
                         </span>
                         <span class="w-full truncate text-sm font-medium text-sf-text group-hover:text-brand">{{ $category->name }}</span>
                     </a>
+                    </div>
                 @endforeach
             </div>
             <button type="button" x-cloak x-show="overflow" @click="slide(-1)" aria-label="{{ __('Previous categories') }}"

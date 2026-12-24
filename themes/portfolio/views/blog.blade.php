@@ -100,6 +100,7 @@
                              being a span. --}}
                         <article data-pf-reveal
                             class="pf-card pf-card-hover group relative flex flex-col overflow-hidden">
+                            @include('partials._admin-record-edit-link', ['url' => route('admin.posts.edit', $post->id), 'label' => 'Edit post'])
                             <div class="pf-shot block">
                                 @if (filled($post->featured_image))
                                     <img src="{{ $post->featured_image }}" alt="" width="480" height="300"

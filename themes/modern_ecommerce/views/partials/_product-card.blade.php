@@ -8,6 +8,7 @@
 @endphp
 
 <div class="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition-all duration-300 hover:shadow-xl">
+    @include('partials._admin-record-edit-link', ['url' => route('admin.products.edit', $product->id), 'label' => 'Edit product'])
     @if ($hasVariations)
         {{-- Follows the combination picked in the card (variant-selected). --}}
         <div x-data="{ pct: @js($discountPercent) }" x-show="pct" @unless ($discountPercent) x-cloak @endunless

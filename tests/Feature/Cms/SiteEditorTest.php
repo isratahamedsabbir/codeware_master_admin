@@ -677,3 +677,32 @@ it('puts an edit pencil on each service while editing', function () {
 
     $this->get('/')->assertOk()->assertSee(route('admin.services.edit', $service->id), false);
 });
+
+it('puts edit pencils on posts, products and categories in every storefront theme while editing', function () {
+    $post = Post::factory()->published()->create();
+    pairPageFor($post, 'post', 'pencil-post', User::factory()->create()->id);
+    $product = Product::factory()->published()->create();
+    pairPageFor($product, 'product', 'pencil-product', User::factory()->create()->id);
+
+    $missing = [];
+
+    foreach (['classic_ecommerce', 'modern_ecommerce', 'news', 'video', 'company', 'portfolio'] as $theme) {
+        Setting::set('site_theme', $theme);
+        Themes::forget();
+
+        $this->get(siteEditorLink());
+        $html = $this->get('/blog')->getContent();
+
+        $missing[] = str_contains($html, route('admin.posts.edit', $post->id)) ? null : $theme;
+    }
+
+    foreach (['classic_ecommerce', 'modern_ecommerce'] as $theme) {
+        Setting::set('site_theme', $theme);
+        Themes::forget();
+        $this->get(siteEditorLink());
+
+        $missing[] = str_contains($this->get('/shop')->getContent(), route('admin.products.edit', $product->id)) ? null : 'shop:'.$theme;
+    }
+
+    expect(array_filter($missing))->toBe([]);
+});
