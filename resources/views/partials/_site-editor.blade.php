@@ -239,6 +239,8 @@
             'html.cw-editing [data-edit-image]:hover{outline-color:#6366f1}' +
             'html.cw-editing [data-edit-image]:hover::after{content:"📷 Click to change image";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;background:#4f46e5;color:#fff;font:600 13px system-ui;white-space:nowrap;pointer-events:none}' +
             'html:not(.cw-editing) [data-ad-empty]{display:none!important}' +
+            // The record pencils (partials/_admin-record-edit-link) belong to Edit mode only.
+            'html:not(.cw-editing) [data-cw-record-edit]{display:none!important}' +
             'html.cw-editing [data-edit-ad]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
             'html.cw-editing [data-edit-ad]:hover{outline-color:#6366f1}' +
             'html.cw-editing [data-edit-ad]:not([data-ad-empty]){position:relative}' +
