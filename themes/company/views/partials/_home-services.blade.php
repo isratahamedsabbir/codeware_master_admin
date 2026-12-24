@@ -5,7 +5,8 @@
 
             <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($services as $service)
-                    <article class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                    <article class="relative rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                        @include('partials._admin-record-edit-link', ['url' => route('admin.services.edit', $service->id), 'label' => 'Edit service'])
                         @if (filled($service->featured_image))
                             <img src="{{ $service->featured_image }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="h-12 w-12 rounded-xl object-cover">
                         @else

@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PortfolioItem;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\HeroSlides;
@@ -665,4 +666,14 @@ it('puts an edit pencil on each project and case study from the database, only w
     $this->get('/')->assertOk()
         ->assertSee(route('admin.portfolio.projects.edit', $project->id), false)
         ->assertSee(route('admin.portfolio.case-studies.edit', $study->id), false);
+});
+
+it('puts an edit pencil on each service while editing', function () {
+    $service = Service::factory()->create(['status' => 'active']);
+
+    $this->get('/')->assertOk()->assertDontSee(route('admin.services.edit', $service->id), false);
+
+    $this->get(siteEditorLink());
+
+    $this->get('/')->assertOk()->assertSee(route('admin.services.edit', $service->id), false);
 });

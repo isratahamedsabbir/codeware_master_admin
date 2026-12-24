@@ -44,6 +44,7 @@
                         @foreach ($services as $index => $service)
                             <div data-pf-reveal class="pf-card pf-service pf-card-hover relative flex flex-col rounded-2xl p-6"
                                 style="--pf-reveal-delay: {{ $index * 70 }}ms">
+                                @include('partials._admin-record-edit-link', ['url' => route('admin.services.edit', $service->id), 'label' => 'Edit service'])
                                 <span class="pf-mono pf-service-index" aria-hidden="true">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
 
                                 {{-- A featured image is optional on the Service record,
