@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\MediaLibrary;
 use App\Models\Setting;
 use App\Models\Type;
+use App\Support\MediaRules;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -56,6 +57,14 @@ class Index extends Component
     // Watermark (configured from the Media Library header button — used to live
     // on Settings → Other, moved here with the same four Setting keys)
     public bool $showWatermarkModal = false;
+
+    public bool $showUploadSettingsModal = false;
+
+    /** @var array<string, list<string>> type => the extensions switched on (Upload Settings) */
+    public array $uploadExtensions = [];
+
+    /** @var array<string, int|string> type => size limit in MB */
+    public array $uploadMaxMb = [];
 
     public bool $watermarkEnabled = false;
 
@@ -319,6 +328,55 @@ class Index extends Component
         $this->watermarkPosition = (string) Setting::get('watermark_position', 'bottom-right');
         $this->watermarkOpacity = (int) Setting::get('watermark_opacity', 50);
         $this->showWatermarkModal = true;
+    }
+
+    /**
+     * Upload Settings: which file types the whole site accepts and how big each kind
+     * may be. Read by every upload path through App\Support\MediaRules; the choices
+     * come from its catalogue only, so nothing script-capable can be switched on.
+     */
+    public function openUploadSettingsModal(): void
+    {
+        foreach (MediaRules::TYPES as $type) {
+            $this->uploadExtensions[$type] = MediaRules::extensions($type);
+            $this->uploadMaxMb[$type] = MediaRules::maxMb($type);
+        }
+
+        $this->resetErrorBag();
+        $this->showUploadSettingsModal = true;
+    }
+
+    public function closeUploadSettingsModal(): void
+    {
+        $this->showUploadSettingsModal = false;
+    }
+
+    public function saveUploadSettings(): void
+    {
+        $this->authorize('create', MediaLibrary::class);
+
+        $rules = [];
+
+        foreach (MediaRules::TYPES as $type) {
+            $rules["uploadExtensions.{$type}"] = ['array'];
+            $rules["uploadExtensions.{$type}.*"] = ['string', Rule::in(MediaRules::catalogue($type))];
+            $rules["uploadMaxMb.{$type}"] = ['required', 'integer', 'min:1', 'max:'.MediaRules::MAX_MB];
+        }
+
+        $this->validate($rules, [
+            'uploadMaxMb.*.required' => 'Enter a size limit in MB.',
+            'uploadMaxMb.*.integer' => 'The limit must be a whole number of MB.',
+            'uploadMaxMb.*.min' => 'The limit must be at least 1 MB.',
+            'uploadMaxMb.*.max' => 'The limit cannot be more than '.MediaRules::MAX_MB.' MB.',
+        ]);
+
+        foreach (MediaRules::TYPES as $type) {
+            Setting::set("media_{$type}_extensions", implode(',', array_values(array_unique($this->uploadExtensions[$type] ?? []))));
+            Setting::set("media_{$type}_max_mb", (string) (int) $this->uploadMaxMb[$type]);
+        }
+
+        $this->closeUploadSettingsModal();
+        $this->dispatch('notify', message: 'Upload settings saved successfully');
     }
 
     public function closeWatermarkModal(): void

@@ -62,9 +62,9 @@
                 <video src="{{ $video->video_url }}" controls preload="metadata" class="mb-3 aspect-video w-full rounded-lg bg-black"></video>
                 <p class="mb-1.5 text-xs text-zinc-500">{{ __('Choose a file only if you want to replace the current video.') }}</p>
             @endif
-            <input id="video" name="video" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg" @required(! $editing)
+            <input id="video" name="video" type="file" accept="{{ \App\Support\MediaRules::accept(['video']) }}" @required(! $editing)
                 class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200">
-            <p class="mt-1 text-xs text-zinc-500">{{ __('MP4, WebM or MOV, up to 500 MB.') }}</p>
+            <p class="mt-1 text-xs text-zinc-500">{{ \App\Support\MediaRules::describe('video') }}</p>
             @error('video') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>
 
@@ -73,7 +73,7 @@
             @if ($editing && filled($video->featured_image))
                 <img src="{{ $video->featured_image }}" alt="" class="mb-2 aspect-video w-48 rounded-lg object-cover">
             @endif
-            <input id="thumbnail" name="thumbnail" type="file" accept="image/*"
+            <input id="thumbnail" name="thumbnail" type="file" accept="{{ \App\Support\MediaRules::accept(['image']) }}"
                 class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200">
             @error('thumbnail') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
         </div>

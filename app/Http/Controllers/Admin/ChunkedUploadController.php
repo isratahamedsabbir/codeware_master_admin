@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MediaLibrary;
 use App\Support\MediaLibraryUploader;
+use App\Support\MediaRules;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,11 +37,6 @@ class ChunkedUploadController extends Controller
      * all). No executable extension appears below, and DANGEROUS_EXTENSIONS
      * asserts that stays true.
      */
-    private const ALLOWED_EXTENSIONS = [
-        'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif',
-        'pdf', 'mp4', 'mp3', 'doc', 'docx', 'xls', 'xlsx',
-    ];
-
     /**
      * Extensions that must never reach the public disk, whatever else changes.
      *
@@ -70,22 +66,6 @@ class ChunkedUploadController extends Controller
      * before the file is registered. Office formats list the container types
      * finfo commonly returns for them (OLE2 for the old formats, zip for the new).
      */
-    private const ALLOWED_MIME_TYPES = [
-        'jpg' => ['image/jpeg'],
-        'jpeg' => ['image/jpeg'],
-        'png' => ['image/png'],
-        'gif' => ['image/gif'],
-        'webp' => ['image/webp'],
-        'avif' => ['image/avif'],
-        'pdf' => ['application/pdf'],
-        'mp4' => ['video/mp4', 'video/quicktime'],
-        'mp3' => ['audio/mpeg', 'audio/mp3'],
-        'doc' => ['application/msword', 'application/x-ole-storage', 'application/CDFV2'],
-        'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'],
-        'xls' => ['application/vnd.ms-excel', 'application/x-ole-storage', 'application/CDFV2', 'application/msword'],
-        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
-    ];
-
     private const MAX_CHUNK_SIZE_BYTES = 10_485_760; // 10 MB
 
     private const MAX_TOTAL_SIZE_BYTES = 524_288_000; // 500 MB
@@ -105,7 +85,7 @@ class ChunkedUploadController extends Controller
 
         $ext = strtolower(pathinfo($validated['filename'], PATHINFO_EXTENSION));
 
-        if (in_array($ext, self::DANGEROUS_EXTENSIONS, true) || ! in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
+        if (in_array($ext, self::DANGEROUS_EXTENSIONS, true) || ! MediaRules::allows($ext)) {
             throw ValidationException::withMessages(['filename' => 'This file type is not allowed.']);
         }
 
@@ -141,7 +121,7 @@ class ChunkedUploadController extends Controller
         }
 
         return array_values(array_intersect(
-            self::ALLOWED_EXTENSIONS,
+            MediaRules::allExtensions(),
             collect(explode(',', $allowedExt))
                 ->map(fn ($ext) => strtolower(trim($ext)))
                 ->filter()
@@ -152,6 +132,10 @@ class ChunkedUploadController extends Controller
     private function assemble(string $chunkDir, int $totalChunks, string $ext, string $originalFilename): JsonResponse
     {
         Storage::disk('public')->makeDirectory('media');
+
+        // The limit for this kind of file (Media Library → Upload Settings), never above the hard cap.
+        $limitBytes = min(self::MAX_TOTAL_SIZE_BYTES, MediaRules::maxKbFor($ext) * 1024);
+        $limitLabel = 'File is too large (max '.round($limitBytes / 1048576).' MB).';
 
         $finalRelativePath = 'media/'.Str::random(40).'.'.$ext;
         $finalAbsolutePath = Storage::disk('public')->path($finalRelativePath);
@@ -177,12 +161,12 @@ class ChunkedUploadController extends Controller
             // Bailed out mid-write rather than after it: the file on the public
             // disk is deleted immediately, so an oversized upload never leaves
             // the bytes behind.
-            if ($written > self::MAX_TOTAL_SIZE_BYTES) {
+            if ($written > $limitBytes) {
                 fclose($out);
                 @unlink($finalAbsolutePath);
                 Storage::disk('local')->deleteDirectory($chunkDir);
 
-                throw ValidationException::withMessages(['filename' => 'File is too large (max 500 MB).']);
+                throw ValidationException::withMessages(['filename' => $limitLabel]);
             }
         }
 
@@ -191,15 +175,15 @@ class ChunkedUploadController extends Controller
 
         $fileSize = filesize($finalAbsolutePath);
 
-        if ($fileSize > self::MAX_TOTAL_SIZE_BYTES) {
+        if ($fileSize > $limitBytes) {
             @unlink($finalAbsolutePath);
 
-            throw ValidationException::withMessages(['filename' => 'File is too large (max 500 MB).']);
+            throw ValidationException::withMessages(['filename' => $limitLabel]);
         }
 
         $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->file($finalAbsolutePath) ?: 'application/octet-stream';
 
-        if (! in_array($mimeType, self::ALLOWED_MIME_TYPES[$ext] ?? [], true)) {
+        if (! in_array($mimeType, MediaRules::mimesFor($ext), true)) {
             @unlink($finalAbsolutePath);
 
             throw ValidationException::withMessages(['filename' => 'The file contents do not match its extension.']);

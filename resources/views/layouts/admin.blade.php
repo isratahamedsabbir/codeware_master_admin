@@ -643,6 +643,22 @@
             {{ $slot }}
         </div>
 
+        {{-- Header buttons are icon-only (CSS in app.css); keep their label as tooltip + aria-label. --}}
+        <script>
+            (function () {
+                function label() {
+                    document.querySelectorAll('.page-header-actions [data-flux-button]').forEach(function (b) {
+                        if (b.title || !b.querySelector(':scope > svg')) return;
+                        var t = (b.querySelector(':scope > span') || {}).textContent;
+                        t = t && t.trim();
+                        if (t) { b.title = t; b.setAttribute('aria-label', t); }
+                    });
+                }
+                label();
+                new MutationObserver(label).observe(document.body, { childList: true, subtree: true });
+            })();
+        </script>
+
         <footer class="shrink-0 border-t border-zinc-200/70 bg-white/60 backdrop-blur px-4 py-4 md:px-6">
             <div
                 class="max-w-[1600px] w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-medium text-zinc-400">

@@ -26,28 +26,19 @@ class MediaUrlImporter
 {
     private const MAX_REDIRECTS = 3;
 
-    /** Detected mime type => stored extension. Office files are upload-only. */
-    private const TYPES = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-        'image/avif' => 'avif',
-        'image/svg+xml' => 'svg',
-        'application/pdf' => 'pdf',
-        'video/mp4' => 'mp4',
-        'audio/mpeg' => 'mp3',
-    ];
-
     /**
      * @param  list<string>  $allowedExtensions  stored extensions that may be imported
+     * @param  ?int  $maxKb  one limit for every file, or null to use each type's own (Upload Settings)
      */
-    public static function import(string $url, array $allowedExtensions, int $maxKb, ?int $userId): MediaLibrary
+    public static function import(string $url, array $allowedExtensions, ?int $maxKb, ?int $userId): MediaLibrary
     {
         $tmp = tempnam(sys_get_temp_dir(), 'mediaurl');
 
         try {
-            $final = self::download(trim($url), $tmp, $maxKb * 1024);
+            // The largest limit that could apply is the cap while downloading; the exact
+            // per-type limit is checked once the real type is known.
+            $cap = ($maxKb ?? max(array_map(fn ($t) => MediaRules::maxKb($t), MediaRules::TYPES))) * 1024;
+            $final = self::download(trim($url), $tmp, $cap);
 
             $size = (int) filesize($tmp);
             if ($size === 0) {
@@ -55,10 +46,21 @@ class MediaUrlImporter
             }
 
             $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
-            $extension = self::TYPES[$mime] ?? null;
+            $extension = MediaRules::extensionForMime($mime, $allowedExtensions);
 
-            if ($extension === null || ! in_array($extension, $allowedExtensions, true)) {
+            // A zip is also what an Office file looks like: when archives are on, a zip is a zip.
+            if (in_array($mime, MediaRules::mimesFor('zip'), true) && in_array('zip', $allowedExtensions, true)) {
+                $extension = 'zip';
+            }
+
+            // Office files report as zip/octet-stream: too vague to trust from the web.
+            if ($extension === null || (MediaRules::typeOf($extension) !== 'archive' && in_array($mime, ['application/zip', 'application/octet-stream', 'application/x-ole-storage', 'application/CDFV2'], true))) {
                 throw new RuntimeException('That file type is not allowed here ('.($mime ?: 'unknown').').');
+            }
+
+            $limitKb = $maxKb ?? MediaRules::maxKbFor($extension);
+            if ($size > $limitKb * 1024) {
+                throw new RuntimeException('The file is larger than the '.round($limitKb / 1024, 1).' MB limit.');
             }
 
             $name = self::filename($final, $extension);

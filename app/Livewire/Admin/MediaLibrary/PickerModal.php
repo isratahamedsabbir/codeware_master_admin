@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\MediaLibrary;
 use App\Models\Type;
 use App\Support\MediaLibraryUploader;
+use App\Support\MediaRules;
 use App\Support\MediaUrlImporter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
@@ -279,10 +280,20 @@ class PickerModal extends Component
     {
         $this->authorize('create', MediaLibrary::class);
 
+        $allowed = $this->allowedExtensions();
+
         $this->validate([
-            'uploadFiles.*' => $this->onlyImages
-                ? 'file|max:'.$this->maxSizeKb.'|mimes:'.$this->restrictMimes
-                : 'file|max:10240|mimes:jpg,jpeg,png,gif,webp,avif,pdf,mp4,mp3,doc,docx,xls,xlsx',
+            'uploadFiles.*' => [
+                'file',
+                'mimes:'.($allowed === [] ? 'none' : implode(',', $allowed)),
+                function (string $attribute, mixed $file, \Closure $fail) {
+                    $maxKb = $this->maxKbFor(strtolower((string) $file->getClientOriginalExtension()));
+
+                    if ($file->getSize() > $maxKb * 1024) {
+                        $fail('The file is larger than '.round($maxKb / 1024, 1).' MB.');
+                    }
+                },
+            ],
         ]);
 
         $lastId = null;
@@ -318,13 +329,11 @@ class PickerModal extends Component
 
         $this->validate(['importUrl' => 'required|url|max:2000']);
 
-        $extensions = $this->onlyImages
-            ? array_map('strtolower', array_filter(explode(',', $this->restrictMimes)))
-            : ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'pdf', 'mp4', 'mp3'];
-        $extensions = array_values(array_unique(array_map(fn ($e) => $e === 'jpeg' ? 'jpg' : $e, $extensions)));
+        // svg/ico are never fetched from a URL, even where the spot lists them.
+        $extensions = array_values(array_diff($this->allowedExtensions(), ['svg', 'ico']));
 
         try {
-            $media = MediaUrlImporter::import($this->importUrl, $extensions, $this->onlyImages ? $this->maxSizeKb : 51200, auth()->id());
+            $media = MediaUrlImporter::import($this->importUrl, $extensions, $this->onlyImages ? MediaRules::maxKb('image') : null, auth()->id());
         } catch (RuntimeException $e) {
             $this->addError('importUrl', $e->getMessage());
 
@@ -346,6 +355,35 @@ class PickerModal extends Component
 
         $this->dispatch('notify', message: 'File imported successfully');
         $this->dispatch('media-library-updated');
+    }
+
+    /**
+     * The extensions this picker accepts: everything switched on in Media Library →
+     * Upload Settings, or — for an images-only spot — the spot's own list narrowed to
+     * the image extensions that are on. A spot may name svg/ico itself (logo and
+     * favicon fields); the settings screen never offers those, so they only ever
+     * come from the spot.
+     *
+     * @return list<string>
+     */
+    public function allowedExtensions(): array
+    {
+        if (! $this->onlyImages) {
+            return MediaRules::allExtensions();
+        }
+
+        $on = MediaRules::extensions('image');
+
+        return array_values(array_filter(
+            array_map('strtolower', array_filter(explode(',', $this->restrictMimes))),
+            fn ($ext) => in_array($ext, $on, true) || in_array($ext, ['svg', 'ico'], true),
+        ));
+    }
+
+    /** Size limit in KB for one file: the image limit on an images-only spot, else its own type's. */
+    private function maxKbFor(string $extension): int
+    {
+        return $this->onlyImages ? MediaRules::maxKb('image') : MediaRules::maxKbFor($extension);
     }
 
     private function processUploadedFile(mixed $file): int

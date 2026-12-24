@@ -13,6 +13,7 @@ use App\Models\Tag;
 use App\Models\Type;
 use App\Support\AdminActivity;
 use App\Support\Locale;
+use App\Support\MediaRules;
 use App\Support\PuckEditor;
 use App\Support\Slug;
 use App\Support\Taxonomy;
@@ -268,7 +269,7 @@ class Form extends Component
     {
         $creating = $this->postId === null;
 
-        $this->validate(['videoUpload' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/ogg|max:512000']);
+        $this->validate(['videoUpload' => ['nullable', ...MediaRules::fileRule(['video'])]]);
 
         $previousVideo = $this->postId ? Post::whereKey($this->postId)->value('video_path') : null;
 

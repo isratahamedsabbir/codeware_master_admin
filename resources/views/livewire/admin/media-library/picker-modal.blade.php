@@ -77,7 +77,8 @@
                                 $extToAccept = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif', 'ico' => 'image/x-icon', 'svg' => 'image/svg+xml'];
                                 $extToLabel = ['jpg' => 'JPG', 'jpeg' => 'JPG', 'png' => 'PNG', 'gif' => 'GIF', 'webp' => 'WEBP', 'avif' => 'AVIF', 'ico' => 'ICO', 'svg' => 'SVG'];
                                 $restrictExts = explode(',', $restrictMimes);
-                                $allowedExtForChunk = $onlyImages ? $restrictMimes : 'jpg,jpeg,png,gif,webp,avif,pdf,mp4,mp3,doc,docx,xls,xlsx';
+                                $allowedList = $this->allowedExtensions();
+                                $allowedExtForChunk = implode(',', $allowedList);
                             @endphp
                             <input type="file" wire:key="picker-upload-{{ $uploadIteration }}"
                                 @change="
@@ -87,7 +88,7 @@
                                     $event.target.value = '';
                                 "
                                 multiple
-                                accept="{{ $onlyImages ? implode(',', array_unique(array_map(fn ($e) => $extToAccept[$e] ?? '', $restrictExts))) : 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx' }}"
+                                accept="{{ implode(',', array_map(fn ($e) => '.'.$e, $allowedList)) }}"
                                 class="hidden" id="picker-file-input" />
                             <label for="picker-file-input" class="cursor-pointer">
                                 <svg class="mx-auto h-14 w-14 text-slate-300" fill="none" viewBox="0 0 24 24"
@@ -97,15 +98,12 @@
                                 </svg>
                                 <p class="mt-5 text-base font-bold text-slate-700">Drop files here or click to upload
                                 </p>
-                                @if ($onlyImages)
-                                    <p class="mt-2 text-sm text-slate-400">
-                                        Supports: {{ implode(', ', array_unique(array_map(fn ($e) => $extToLabel[$e] ?? strtoupper($e), $restrictExts))) }}
-                                        &mdash; Max {{ round($maxSizeKb / 1024, 1) }} MB per file
-                                    </p>
-                                @else
-                                    <p class="mt-2 text-sm text-slate-400">Supports: Images, Videos, Audio, PDFs
-                                        &mdash; files over 10 MB upload automatically in chunks</p>
-                                @endif
+                                <p class="mt-2 text-sm text-slate-400">
+                                    Supports: {{ $allowedList === [] ? 'nothing (all types are switched off)' : implode(', ', array_map('strtoupper', $allowedList)) }}
+                                    &mdash; Max {{ round(($onlyImages ? \App\Support\MediaRules::maxKb('image') : max(array_map(fn ($t) => \App\Support\MediaRules::maxKb($t), \App\Support\MediaRules::TYPES))) / 1024) }} MB per file
+                                    @unless ($onlyImages) &nbsp;(images {{ \App\Support\MediaRules::maxMb('image') }} MB, documents {{ \App\Support\MediaRules::maxMb('document') }} MB, video {{ \App\Support\MediaRules::maxMb('video') }} MB, audio {{ \App\Support\MediaRules::maxMb('audio') }} MB, archives {{ \App\Support\MediaRules::maxMb('archive') }} MB) @endunless
+                                    @unless ($onlyImages) &mdash; files over 10 MB upload automatically in chunks @endunless
+                                </p>
                             </label>
                         </div>
 
@@ -171,7 +169,7 @@
                             @error('importUrl')
                                 <p class="mt-2 text-sm font-bold text-red-600">{{ $message }}</p>
                             @enderror
-                            <p class="mt-2 text-xs text-slate-400">Images{{ $onlyImages ? '' : ', PDFs, MP4 video and MP3 audio' }} from a public web address &mdash; Max {{ $onlyImages ? round($maxSizeKb / 1024, 1) : 50 }} MB.</p>
+                            <p class="mt-2 text-xs text-slate-400">Public web addresses only. Office files (Word, Excel, PowerPoint) must be uploaded from your computer.</p>
                         </form>
 
                         @if ($uploadFiles)

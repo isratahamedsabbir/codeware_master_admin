@@ -661,6 +661,20 @@ button {
     color: #ffffff !important;
 }
 
+/* Icon-only: a header button that has an icon drops its label (the label
+   becomes the tooltip, see the script in layouts/admin.blade.php). Buttons
+   without an icon keep their text. */
+.page-header-actions [data-flux-button]:has(> svg) > span {
+    display: none !important;
+}
+
+.page-header-actions [data-flux-button]:has(> svg) {
+    width: 2rem !important;
+    min-width: 2rem !important;
+    padding: 0 !important;
+    justify-content: center !important;
+}
+
 .page-header-actions:empty,
 .page-header-actions:blank {
     display: none !important;

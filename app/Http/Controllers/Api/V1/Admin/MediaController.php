@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MediaLibrary;
 use App\Support\ImageWatermarker;
+use App\Support\MediaRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,7 @@ class MediaController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|max:20480|mimes:jpg,jpeg,png,webp,avif,gif,pdf,mp4',
+            'file' => ['required', ...MediaRules::fileRule()],
             'alt_text' => 'nullable|string|max:255',
         ]);
 

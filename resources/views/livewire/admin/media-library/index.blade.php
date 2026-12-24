@@ -19,6 +19,8 @@
          openWatermarkModal() in Index.php. --}}
     <flux:button variant="ghost" size="sm" icon="photo" onclick="window.dispatchEvent(new CustomEvent('open-watermark-modal'))">Watermark</flux:button>
 
+    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" onclick="window.dispatchEvent(new CustomEvent('open-upload-settings-modal'))">Upload Settings</flux:button>
+
     {{-- Opens the same shared picker/upload modal every other admin screen uses
          (<x-media-picker>'s openPicker()) so the upload experience — including
          chunked upload for files over 10MB and inline attribute editing — is
@@ -31,6 +33,7 @@
 
 <div class="space-y-5" x-data
     x-on:open-watermark-modal.window="$wire.openWatermarkModal()"
+    x-on:open-upload-settings-modal.window="$wire.openUploadSettingsModal()"
     x-on:link-storage.window="$wire.createStorageLink()">
 
     {{-- ─── Media Grid ──────────────────────────────────────────────────────── --}}
@@ -477,6 +480,66 @@
                 </div>
             </div>
         @endif
+    @endif
+
+    {{-- ─── Upload Settings Modal ──────────────────────────────────────────── --}}
+    {{-- Which extensions each kind of file may have and how big it can be. Saved as
+         settings and enforced by App\Support\MediaRules in every upload path. --}}
+    @if ($showUploadSettingsModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+            <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl"
+                @click.away="$wire.closeUploadSettingsModal()">
+
+                <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                    <div>
+                        <h3 class="text-sm font-medium text-slate-900">Upload Settings</h3>
+                        <p class="mt-0.5 text-xs text-slate-500">Applies everywhere files are uploaded: the Media Library, image pickers, posts, the API and visitor uploads.</p>
+                    </div>
+                    <button wire:click="closeUploadSettingsModal" class="rounded p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+
+                <div class="grid gap-6 p-6">
+                    @foreach ([['image', 'Images', 'photo'], ['document', 'Documents', 'document-text'], ['video', 'Videos', 'film'], ['audio', 'Audio', 'musical-note'], ['archive', 'Archives', 'archive-box']] as [$type, $label, $icon])
+                        <fieldset wire:key="upload-settings-{{ $type }}" class="rounded-lg border border-slate-200 p-4">
+                            <legend class="px-2 text-sm font-semibold text-slate-800">{{ $label }}</legend>
+
+                            <div class="flex flex-wrap gap-x-5 gap-y-2">
+                                @foreach (\App\Support\MediaRules::catalogue($type) as $ext)
+                                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                                        <input type="checkbox" value="{{ $ext }}" wire:model="uploadExtensions.{{ $type }}" class="rounded border-slate-300 text-primary" />
+                                        <span class="font-mono uppercase">{{ $ext }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-4 flex items-center gap-3">
+                                <label for="max-{{ $type }}" class="text-sm text-slate-600">Max file size</label>
+                                <input id="max-{{ $type }}" type="number" min="1" max="{{ \App\Support\MediaRules::MAX_MB }}" wire:model="uploadMaxMb.{{ $type }}"
+                                    class="w-24 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-800 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/10" />
+                                <span class="text-sm text-slate-500">MB</span>
+                            </div>
+                            @error("uploadMaxMb.{$type}")<p class="mt-2 text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                            @error("uploadExtensions.{$type}.*")<p class="mt-2 text-xs font-medium text-red-600">{{ $message }}</p>@enderror
+                        </fieldset>
+                    @endforeach
+
+                    <p class="text-xs text-slate-500">
+                        The highest limit allowed is {{ \App\Support\MediaRules::MAX_MB }} MB per file, and your server's PHP limits
+                        (<code>upload_max_filesize</code>, <code>post_max_size</code>) may be lower. Scripts and other executable file types
+                        can never be enabled. Files over 10 MB upload in chunks automatically.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
+                    <button type="button" wire:click="closeUploadSettingsModal"
+                        class="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-medium tracking-wide text-slate-600 transition-colors hover:bg-slate-50">Cancel</button>
+                    <button type="button" wire:click="saveUploadSettings"
+                        class="rounded-md bg-primary px-4 py-2 text-xs font-medium tracking-wide text-white transition-colors hover:bg-secondary">Save Settings</button>
+                </div>
+            </div>
+        </div>
     @endif
 
     {{-- ─── Watermark Settings Modal ───────────────────────────────────────── --}}

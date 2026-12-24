@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Support\Features;
+use App\Support\MediaRules;
 use App\Support\Taxonomy;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
@@ -24,8 +25,6 @@ use Illuminate\Support\Facades\Storage;
  */
 class StudioController extends ThemeController
 {
-    private const VIDEO_RULE = 'file|mimetypes:video/mp4,video/webm,video/quicktime,video/ogg|max:512000';
-
     public function index(Request $request)
     {
         $this->ensureTheme();
@@ -63,8 +62,8 @@ class StudioController extends ThemeController
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:5000'],
             'category_id' => Taxonomy::nullableRule(PostCategory::class),
-            'video' => ['required', ...explode('|', self::VIDEO_RULE)],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'video' => ['required', ...MediaRules::fileRule(['video'])],
+            'thumbnail' => ['nullable', ...MediaRules::fileRule(['image'])],
         ]);
 
         $instant = $this->instant();
@@ -109,8 +108,8 @@ class StudioController extends ThemeController
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:5000'],
             'category_id' => Taxonomy::nullableRule(PostCategory::class),
-            'video' => ['nullable', ...explode('|', self::VIDEO_RULE)],
-            'thumbnail' => ['nullable', 'image', 'max:4096'],
+            'video' => ['nullable', ...MediaRules::fileRule(['video'])],
+            'thumbnail' => ['nullable', ...MediaRules::fileRule(['image'])],
         ]);
 
         $old = ['video' => $model->video_path, 'thumb' => $model->featured_image];
