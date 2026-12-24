@@ -230,12 +230,15 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
     // (feature:taxonomy above).
     Route::middleware('feature:products')->group(function () {
         Route::get('/products', App\Livewire\Admin\Products\Index::class)->name('products');
-        Route::get('/inventory', App\Livewire\Admin\Inventory\Index::class)->name('inventory');
         Route::get('/products/export', [ProductExportController::class, 'export'])->name('products.export');
         Route::get('/products/create', App\Livewire\Admin\Products\Form::class)->name('products.create');
         Route::get('/products/{id}', App\Livewire\Admin\Products\Show::class)->name('products.show');
         Route::get('/products/{id}/edit', App\Livewire\Admin\Products\Form::class)->name('products.edit');
         Route::get('/products/{id}/label', [ProductLabelController::class, 'download'])->name('products.label');
+
+        Route::middleware('feature:inventory')->group(function () {
+            Route::get('/inventory', App\Livewire\Admin\Inventory\Index::class)->name('inventory');
+        });
 
         Route::middleware('feature:attributes')->group(function () {
             Route::get('/product-attributes', App\Livewire\Admin\ProductAttributes\Index::class)->name('product-attributes');

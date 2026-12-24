@@ -89,6 +89,7 @@ class MenuItem extends Model
         'admin.tags' => 'tags',
         'admin.types' => 'types',
         'admin.groups' => 'groups',
+        'admin.inventory' => 'inventory',
         'admin.products' => 'products',
         'admin.product-attributes' => 'attributes',
         'admin.product-brands' => 'brands',
