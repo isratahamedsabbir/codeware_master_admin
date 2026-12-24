@@ -280,6 +280,17 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
         Route::get('/product-brands/{id}/edit', App\Livewire\Admin\ProductBrands\Form::class)->name('product-brands.edit');
     });
 
+    // Portfolio — projects and case studies (shown by the company portfolio theme).
+    Route::middleware('feature:portfolio')->prefix('portfolio')->group(function () {
+        Route::get('/projects', App\Livewire\Admin\Portfolio\ProjectsIndex::class)->name('portfolio.projects');
+        Route::get('/projects/create', App\Livewire\Admin\Portfolio\ProjectForm::class)->name('portfolio.projects.create');
+        Route::get('/projects/{id}/edit', App\Livewire\Admin\Portfolio\ProjectForm::class)->whereNumber('id')->name('portfolio.projects.edit');
+
+        Route::get('/case-studies', App\Livewire\Admin\Portfolio\CaseStudiesIndex::class)->name('portfolio.case-studies');
+        Route::get('/case-studies/create', App\Livewire\Admin\Portfolio\CaseStudyForm::class)->name('portfolio.case-studies.create');
+        Route::get('/case-studies/{id}/edit', App\Livewire\Admin\Portfolio\CaseStudyForm::class)->whereNumber('id')->name('portfolio.case-studies.edit');
+    });
+
     // Services — its own feature toggle, separate from Products.
     Route::middleware('feature:services')->group(function () {
         Route::get('/services', App\Livewire\Admin\Services\Index::class)->name('services');

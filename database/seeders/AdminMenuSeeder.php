@@ -79,6 +79,13 @@ class AdminMenuSeeder extends Seeder
             ['Bookings', 'calendar-days', 'admin.bookings'],
         ]);
 
+        // Projects and case studies for the company portfolio theme, behind
+        // their own feature:portfolio toggle.
+        $this->group('Portfolio', 10, [
+            ['Projects', 'briefcase', 'admin.portfolio.projects'],
+            ['Case Studies', 'document-magnifying-glass', 'admin.portfolio.case-studies'],
+        ]);
+
         // Vouchers get their own group — the voucher product list with the
         // record of vouchers actually sold.
         $this->group('Vouchers', 12, [

@@ -1,11 +1,17 @@
 <?php
 
+use App\Livewire\Admin\Portfolio\CaseStudiesIndex;
+use App\Livewire\Admin\Portfolio\CaseStudyForm;
+use App\Livewire\Admin\Portfolio\ProjectForm;
+use App\Livewire\Admin\Portfolio\ProjectsIndex;
 use App\Livewire\Admin\ThemeSettings\Index;
+use App\Models\PortfolioItem;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 /*
@@ -42,7 +48,6 @@ it('draws every section that has content, and links to it from the nav', functio
         'theme_company_hero_title' => 'We build great software',
         'theme_company_hero_cta_label' => 'Get a quote',
         'theme_company_stats' => [['value' => '120+', 'label' => 'Projects delivered']],
-        'theme_company_projects' => [['title' => 'Hotel booking platform', 'category' => 'Web app']],
         'theme_company_team' => [['name' => 'Rafi Ahmed', 'role' => 'CEO']],
         'theme_company_testimonials' => [['quote' => 'Delivered on time.', 'author' => 'A. Client']],
         'theme_company_cta_title' => 'Ready to start?',
@@ -52,11 +57,9 @@ it('draws every section that has content, and links to it from the nav', functio
         ->assertSee('We build great software')
         ->assertSee('Get a quote')
         ->assertSee('120+')
-        ->assertSee('Hotel booking platform')
         ->assertSee('Rafi Ahmed')
         ->assertSee('Delivered on time.')
         ->assertSee('Ready to start?')
-        ->assertSee('href="#work"', false)
         ->assertSee('href="#team"', false);
 });
 
@@ -75,4 +78,69 @@ it('opens in Theme Settings and ships its settings forms', function () {
 
     expect(Themes::hasSettings('company'))->toBeTrue()
         ->and(is_file(Themes::path().'/company/page-settings.blade.php'))->toBeTrue();
+});
+
+it('shows active projects and case studies from Admin → Portfolio, with detail pages', function () {
+    $project = PortfolioItem::create([
+        'type' => 'project', 'title' => ['en' => 'Hotel booking platform'], 'summary' => ['en' => 'A booking engine.'],
+        'category' => 'Web app', 'client' => 'Grand Hotel', 'status' => 'active',
+    ]);
+    $study = PortfolioItem::create([
+        'type' => 'case_study', 'title' => ['en' => 'Doubling online sales'], 'challenge' => ['en' => 'Slow checkout.'],
+        'solution' => ['en' => 'A rebuilt cart.'], 'result' => ['en' => 'Sales up 2x.'], 'status' => 'active',
+    ]);
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Hidden draft project'], 'status' => 'inactive']);
+
+    $this->get('/')->assertOk()
+        ->assertSee('Hotel booking platform')
+        ->assertSee('Doubling online sales')
+        ->assertDontSee('Hidden draft project')
+        ->assertSee('href="#work"', false)
+        ->assertSee('href="#case-studies"', false);
+
+    $this->get('/projects')->assertOk()->assertSee('Hotel booking platform')->assertDontSee('Hidden draft project');
+    $this->get('/projects/'.$project->slug)->assertOk()->assertSee('Grand Hotel');
+    $this->get('/case-studies/'.$study->slug)->assertOk()->assertSee('Slow checkout.')->assertSee('Sales up 2x.');
+    $this->get('/projects/'.$study->slug)->assertNotFound();
+});
+
+it('keeps the portfolio pages out of other themes', function () {
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Some project'], 'status' => 'active']);
+    Setting::set('site_theme', 'news');
+    Themes::forget();
+
+    $this->get('/projects')->assertNotFound();
+});
+
+it('manages projects and case studies from the admin panel', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $this->actingAs(User::factory()->admin()->create());
+
+    Livewire::test(ProjectForm::class)
+        ->set('title.en', 'Admin made project')
+        ->set('client', 'Acme')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $project = PortfolioItem::where('type', 'project')->firstOrFail();
+    expect($project->status)->toBe('inactive')->and($project->slug)->toBe('admin-made-project');
+
+    Livewire::test(ProjectsIndex::class)->assertSee('Admin made project')->call('toggleStatus', $project->id);
+    expect($project->fresh()->status)->toBe('active');
+
+    Livewire::test(CaseStudyForm::class)
+        ->set('title.en', 'A case study')
+        ->set('challenge.en', 'Hard problem')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $study = PortfolioItem::where('type', 'case_study')->firstOrFail();
+    expect($study->challenge)->toBe('Hard problem');
+
+    // A project's screen never touches a case study.
+    Livewire::test(ProjectForm::class, ['id' => $study->id])->assertStatus(404);
+
+    Livewire::test(CaseStudiesIndex::class)->assertSee('A case study')->assertDontSee('Admin made project')
+        ->call('confirmDelete', $study->id)->call('delete');
+    expect(PortfolioItem::find($study->id))->toBeNull();
 });

@@ -27,6 +27,7 @@ class Features
         'attributes' => 'Attributes (product variations: Color, Size, ...)',
         'brands' => 'Brands',
         'services' => 'Services',
+        'portfolio' => 'Portfolio (Projects & Case Studies)',
         'bookings' => 'Bookings (service requests from the storefront)',
         'advertisements' => 'Advertisements',
         'orders' => 'Orders & Reports',

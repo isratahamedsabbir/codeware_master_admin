@@ -102,21 +102,6 @@
         </div>
     </x-admin-collapse-section>
 
-    {{-- ══ Work ══ --}}
-    <x-admin-collapse-section icon="folder" title="Selected work" description="Projects and case studies.">
-        <div class="p-5">
-            <x-admin-repeatable-fields :repeaters="$repeaters" :modal="true" setting-key="theme_company_projects"
-                empty-title="No projects yet" empty-hint="The section stays hidden until you add one." add-label="Add project" :max="12" :columns="2"
-                :fields="[
-                    ['name' => 'title', 'label' => 'Project name', 'wide' => true],
-                    ['name' => 'category', 'label' => 'Category', 'placeholder' => 'Web app', 'wide' => true],
-                    ['name' => 'image', 'label' => 'Image', 'type' => 'media', 'pickerLabel' => 'Project image', 'sizeHint' => '16:10, roughly 1280 × 800'],
-                    ['name' => 'description', 'label' => 'Short description', 'type' => 'textarea'],
-                    ['name' => 'link', 'label' => 'Link (optional)', 'placeholder' => 'https://example.com', 'wide' => true],
-                ]" />
-        </div>
-    </x-admin-collapse-section>
-
     {{-- ══ Process ══ --}}
     <x-admin-collapse-section icon="arrow-path" title="Our process" description="How a project goes from idea to launch.">
         <div class="p-5">

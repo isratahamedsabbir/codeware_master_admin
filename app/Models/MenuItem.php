@@ -94,6 +94,7 @@ class MenuItem extends Model
         'admin.product-attributes' => 'attributes',
         'admin.product-brands' => 'brands',
         'admin.product-dealers' => 'products',
+        'admin.portfolio' => 'portfolio',
         'admin.services' => 'services',
         // Bookings has its own toggle (a child of services, see Features::PARENTS). The
         // route sits behind feature:bookings, so the link has to be gated here too, or it

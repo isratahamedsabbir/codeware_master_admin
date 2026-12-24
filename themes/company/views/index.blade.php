@@ -16,7 +16,6 @@
     $clients = Profile::clients();
     $about = Profile::about();
     $highlights = Profile::highlights();
-    $projects = Profile::projects();
     $process = Profile::process();
     $team = Profile::team();
     $testimonials = Profile::testimonials();
@@ -26,6 +25,11 @@
     $services = \App\Support\Features::enabled('services')
         ? \App\Models\Service::active()->orderBy('sort_order')->orderBy('id')->get()
         : collect();
+
+    // Projects and case studies are managed in Admin → Portfolio.
+    $portfolioOn = \App\Support\Features::enabled('portfolio');
+    $projects = $portfolioOn ? \App\Models\PortfolioItem::active()->projects()->ordered()->limit(6)->get() : collect();
+    $caseStudies = $portfolioOn ? \App\Models\PortfolioItem::active()->caseStudies()->ordered()->limit(3)->get() : collect();
 
     $latestPosts = \App\Support\Features::enabled('blog')
         ? \App\Models\Post::published()->with('page')->whereHas('page')->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get()
@@ -52,6 +56,7 @@
         __('About') => ($about['title'] || $about['text'] || $highlights->isNotEmpty()) ? '#about' : null,
         __('Services') => $services->isNotEmpty() ? '#services' : null,
         __('Work') => $projects->isNotEmpty() ? '#work' : null,
+        __('Case studies') => $caseStudies->isNotEmpty() ? '#case-studies' : null,
         __('Team') => $team->isNotEmpty() ? '#team' : null,
     ])->filter()->all();
 @endphp
@@ -64,6 +69,7 @@
     @include('theme-company::partials._home-about')
     @include('theme-company::partials._home-services')
     @include('theme-company::partials._home-work')
+    @include('theme-company::partials._home-case-studies')
     @include('theme-company::partials._home-process')
     @include('theme-company::partials._home-team')
     @include('theme-company::partials._home-testimonials')

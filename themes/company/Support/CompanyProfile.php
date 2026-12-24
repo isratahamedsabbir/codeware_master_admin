@@ -76,11 +76,6 @@ class CompanyProfile
         return self::rows('theme_company_highlights', 'title');
     }
 
-    public static function projects(): Collection
-    {
-        return self::rows('theme_company_projects', 'title');
-    }
-
     public static function process(): Collection
     {
         return self::rows('theme_company_process', 'title');
