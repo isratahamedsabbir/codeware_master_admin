@@ -15,6 +15,7 @@ use App\Models\JobApplication;
 use App\Models\JobPost;
 use App\Models\MediaLibrary;
 use App\Models\MobileApp;
+use App\Models\PortfolioItem;
 use App\Models\Post;
 use App\Models\PostLike;
 use App\Models\Product;
@@ -62,6 +63,7 @@ class DemoExtrasSeeder extends Seeder
         $this->calendar();
         $this->groups();
         $this->documents();
+        $this->portfolio();
     }
 
     /** Only seed a table that is still empty. */
@@ -415,6 +417,58 @@ class DemoExtrasSeeder extends Seeder
                     DealerDocument::create(['dealer_id' => $dealer->id, 'name' => $name, 'file' => 'documents/demo-'.str($name)->slug().'.pdf']);
                 }
             });
+        }
+    }
+
+    /** Projects and case studies for the Portfolio screens and the portfolio themes. */
+    private function portfolio(): void
+    {
+        if (! $this->empty('portfolio_items')) {
+            return;
+        }
+
+        $projects = [
+            ['Order & Inventory Platform', 'Stock control for a three-branch retailer, replacing a shared spreadsheet.', 'Retail', 'Dhaka Mart', '2025-09-01', true],
+            ['Clinic Booking & Records', 'Appointment scheduling, patient history and printable prescriptions for a two-doctor practice.', 'Healthcare', 'CareFirst Clinic', '2025-06-15', true],
+            ['Hotel Booking System', 'Multi-property booking with real-time availability and online payment.', 'Hospitality', 'Sea View Group', '2025-03-20', false],
+            ['School Management Portal', 'Admissions, attendance, results and fee collection for a 1,200-student school.', 'Education', 'Bright Future School', '2024-11-10', false],
+            ['Fleet Tracking Dashboard', 'Live vehicle positions, trip history and maintenance reminders for a logistics company.', 'Logistics', 'FastMove Ltd', '2024-08-05', false],
+            ['Restaurant Ordering App', 'QR table ordering with a kitchen display and daily sales reports.', 'Food & Beverage', 'Spice Garden', '2024-04-18', false],
+        ];
+
+        $studies = [
+            ['Cutting stock-outs by 70% for a retail chain', 'How a transaction-safe inventory system replaced a weekly spreadsheet.', 'Retail', 'Dhaka Mart',
+                'Three branches tracked stock in a shared spreadsheet, so shelves ran empty while the warehouse was full.',
+                'A central inventory with per-branch stock, low-stock thresholds that drive reordering, and barcode scanning at the till.',
+                'Stock-outs fell by 70% in the first quarter and reordering time dropped from days to minutes.'],
+            ['Halving booking no-shows at a medical clinic', 'Reminders and a clear daily schedule changed how the clinic runs.', 'Healthcare', 'CareFirst Clinic',
+                'Double-bookings and forgotten appointments left doctors idle for hours each week.',
+                'A scheduling screen built around "who is free in this half-hour", with SMS reminders the day before.',
+                'No-shows fell by half and doctors regained about six working hours a week.'],
+            ['Taking a hotel group from phone bookings to 60% online', 'A booking engine that keeps availability correct across properties.', 'Hospitality', 'Sea View Group',
+                'Reservations were taken by phone and written on paper, which led to overbooking in peak season.',
+                'One availability calendar for every property with instant confirmation and card or bKash payment.',
+                'Sixty percent of bookings now arrive online and overbooking stopped completely.'],
+        ];
+
+        $order = 0;
+
+        foreach ($projects as [$title, $summary, $category, $client, $done, $featured]) {
+            PortfolioItem::create([
+                'type' => 'project', 'title' => ['en' => $title, 'bn' => ''], 'summary' => ['en' => $summary, 'bn' => ''],
+                'description' => ['en' => $summary.' Built with Laravel, Livewire and MySQL, with a focus on a fast, simple interface for daily users.', 'bn' => ''],
+                'category' => $category, 'client' => $client, 'completed_on' => $done,
+                'project_url' => 'https://example.com', 'status' => 'active', 'is_featured' => $featured, 'sort_order' => $order++,
+            ]);
+        }
+
+        foreach ($studies as [$title, $summary, $category, $client, $challenge, $solution, $result]) {
+            PortfolioItem::create([
+                'type' => 'case_study', 'title' => ['en' => $title, 'bn' => ''], 'summary' => ['en' => $summary, 'bn' => ''],
+                'challenge' => ['en' => $challenge, 'bn' => ''], 'solution' => ['en' => $solution, 'bn' => ''], 'result' => ['en' => $result, 'bn' => ''],
+                'category' => $category, 'client' => $client, 'completed_on' => '2025-01-15',
+                'status' => 'active', 'is_featured' => $order === 6, 'sort_order' => $order++,
+            ]);
         }
     }
 }

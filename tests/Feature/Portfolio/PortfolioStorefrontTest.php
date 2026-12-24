@@ -3,6 +3,7 @@
 use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Livewire\Admin\ThemeSettings\Index;
 use App\Models\Page;
+use App\Models\PortfolioItem;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\ThemeSettings;
@@ -40,78 +41,49 @@ function setRows(string $key, array $rows): void
     ThemeSettings::merge('portfolio', [$key => $rows]);
 }
 
-it('renders the projects the owner entered, with the stack split into chips', function () {
-    setRows('theme_portfolio_projects', [
-        [
-            'title' => 'Hotel Booking System',
-            'description' => 'Multi-property booking with real-time availability.',
-            'icon' => 'ðŸ¨',
-            'tech' => 'Laravel, MySQL, Stripe',
-            'stats' => 'In Production',
-            'link' => 'https://example.com/hotel',
-        ],
+function managedProject(array $attrs = []): PortfolioItem
+{
+    return PortfolioItem::create($attrs + ['type' => 'project', 'title' => ['en' => 'Hotel Booking System'], 'status' => 'active']);
+}
+
+it('renders the projects managed under Admin → Portfolio, with category and client as chips', function () {
+    managedProject([
+        'summary' => ['en' => 'Multi-property booking with real-time availability.'],
+        'category' => 'Hospitality',
+        'client' => 'Sea View Group',
+        'completed_on' => '2025-03-01',
+        'project_url' => 'https://example.com/hotel',
     ]);
 
     $this->get('/')
         ->assertOk()
         ->assertSee('Hotel Booking System')
         ->assertSee('Multi-property booking with real-time availability.')
-        ->assertSee('In Production')
-        // The comma-separated field arrives as three separate chips, not as one
-        // pill reading "Laravel, MySQL, Stripe".
-        ->assertSee('Laravel')
-        ->assertSee('MySQL')
-        ->assertSee('Stripe')
+        ->assertSee('Hospitality')
+        ->assertSee('Sea View Group')
+        ->assertSee('2025')
         ->assertSee('href="https://example.com/hotel"', false);
 });
 
-it('drops a blank segment from a tech stack, so a trailing comma is not an empty pill', function () {
-    setRows('theme_portfolio_projects', [
-        ['title' => 'Trailing comma', 'description' => '', 'icon' => '', 'tech' => 'Laravel, MySQL,', 'stats' => '', 'link' => ''],
-    ]);
+it('ignores the old theme-settings project list: projects come from the admin only', function () {
+    setRows('theme_portfolio_projects', [['title' => 'Legacy Settings Project']]);
 
-    expect(PortfolioProfile::projects()->first()['tech'])->toBe(['Laravel', 'MySQL']);
+    $this->get('/')->assertOk()->assertDontSee('Legacy Settings Project');
+
+    expect(PortfolioProfile::projects())->toBeEmpty();
 });
 
-it('shows a project screenshot and both links, because a reviewer asks two questions', function () {
-    setRows('theme_portfolio_projects', [
-        [
-            'title' => 'Order Platform',
-            'description' => 'Stock control for three branches.',
-            'icon' => '📦',
-            'tech' => 'Laravel',
-            'stats' => 'In production',
-            'link' => 'https://example.com/app',
-            'repo' => 'https://github.com/sabbir/order-platform',
-            'image' => '/storage/media/order-platform.png',
-        ],
-    ]);
+it('shows a project screenshot and its live link, and nothing for a project with neither', function () {
+    managedProject(['title' => ['en' => 'Order Platform'], 'featured_image' => '/storage/media/order-platform.png', 'project_url' => 'https://example.com/app']);
+    managedProject(['title' => ['en' => 'No assets']]);
 
     $html = $this->get('/')->assertOk()->getContent();
 
-    // The screenshot leads the card, the live site and the source are separate
-    // affordances — "does it run" and "can I read how it was built" are not the
-    // same question, and one link cannot answer both.
     expect($html)->toContain('src="/storage/media/order-platform.png"')
         ->and($html)->toContain('href="https://example.com/app"')
-        ->and($html)->toContain('href="https://github.com/sabbir/order-platform"')
-        ->and($html)->toContain('Live site')
-        ->and($html)->toContain('Code');
-});
-
-it('draws no empty screenshot frame and no dead link on a project with neither', function () {
-    setRows('theme_portfolio_projects', [
-        ['title' => 'No assets', 'description' => 'Nothing uploaded.', 'icon' => '', 'tech' => '', 'stats' => '', 'link' => '', 'repo' => '', 'image' => ''],
-    ]);
-
-    $html = $this->get('/')->assertOk()->getContent();
-
-    // A card showing an empty image well, or a "Live site" link with nowhere to
-    // go, reads as an unfinished page. The card closes up instead.
-    expect($html)->toContain('No assets')
-        ->and($html)->not->toContain('pf-shot')
-        ->and($html)->not->toContain('Live site')
-        ->and($html)->not->toContain('>Code<');
+        ->and($html)->toContain('No assets')
+        ->and(substr_count($html, 'pf-shot'))->toBe(1)
+        ->and(substr_count($html, 'Live site'))->toBe(1);
 });
 
 it('opens light, and only adds the dark class when asked', function () {
@@ -247,21 +219,18 @@ it('ships a complete demo portfolio, and re-seeding never doubles a section', fu
     $this->seed(PortfolioContentSeeder::class);
 
     $first = [
-        'projects' => PortfolioProfile::projects()->pluck('title')->all(),
         'experiences' => PortfolioProfile::experiences()->pluck('role')->all(),
         'skillGroups' => PortfolioProfile::skillGroups()->keys()->all(),
         'testimonials' => PortfolioProfile::testimonials()->pluck('quote')->all(),
     ];
 
-    expect($first['projects'])->not->toBeEmpty()
-        ->and($first['experiences'])->not->toBeEmpty()
+    expect($first['experiences'])->not->toBeEmpty()
         ->and($first['skillGroups'])->not->toBeEmpty()
         ->and($first['testimonials'])->not->toBeEmpty();
 
     $this->seed(PortfolioContentSeeder::class);
 
-    expect(PortfolioProfile::projects()->pluck('title')->all())->toBe($first['projects'])
-        ->and(PortfolioProfile::experiences()->pluck('role')->all())->toBe($first['experiences'])
+    expect(PortfolioProfile::experiences()->pluck('role')->all())->toBe($first['experiences'])
         ->and(PortfolioProfile::skillGroups()->keys()->all())->toBe($first['skillGroups'])
         ->and(PortfolioProfile::testimonials()->pluck('quote')->all())->toBe($first['testimonials']);
 });
@@ -277,36 +246,11 @@ it('seeds no placeholder company names, because "Your Company" tells a visitor n
     expect($this->get('/')->getContent())->not->toContain('Your Company');
 });
 
-it('round-trips a project through the admin screen and out to the page', function () {
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => []]);
+it('does not edit projects in the theme settings form, it points to Admin → Portfolio', function () {
+    $form = file_get_contents(base_path('themes/portfolio/pages/home.blade.php'));
 
-    $this->seed(RolePermissionSeeder::class);
-    $this->actingAs(User::factory()->admin()->create());
-
-    Livewire::test(Index::class)
-        ->call('addRepeaterRow', 'theme_portfolio_projects', ['title', 'description', 'icon', 'tech', 'stats', 'link'])
-        ->set('repeaters.theme_portfolio_projects.0.title', 'Storefront & Admin Split')
-        ->set('repeaters.theme_portfolio_projects.0.description', 'A React storefront on a Laravel API.')
-        ->set('repeaters.theme_portfolio_projects.0.tech', 'React, Laravel, MySQL')
-        ->set('repeaters.theme_portfolio_projects.0.link', 'https://example.com/split')
-        ->call('save')
-        ->assertHasNoErrors();
-
-    $stored = ThemeSettings::rows('portfolio', 'theme_portfolio_projects');
-
-    expect($stored)->toBe([[
-        'title' => 'Storefront & Admin Split',
-        'description' => 'A React storefront on a Laravel API.',
-        'icon' => '',
-        'tech' => 'React, Laravel, MySQL',
-        'stats' => '',
-        'link' => 'https://example.com/split',
-    ]]);
-
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('Storefront & Admin Split')
-        ->assertSee('A React storefront on a Laravel API.');
+    expect($form)->not->toContain('theme_portfolio_projects')
+        ->and($form)->toContain('admin.portfolio.projects');
 });
 
 it('never lets a repeater grow past the cap its theme declared', function () {
@@ -425,7 +369,6 @@ it('shows every declared portfolio list on one admin screen, and no separate CRU
     $component = Livewire::test(Editor::class, ['slug' => 'portfolio']);
 
     foreach ([
-        'theme_portfolio_projects' => 'title',
         'theme_portfolio_experiences' => 'role',
         'theme_portfolio_skills' => 'name',
         'theme_portfolio_testimonials' => 'quote',

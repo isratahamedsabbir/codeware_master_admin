@@ -34,7 +34,6 @@ class ContentSeeder extends Seeder
     {
         $this->seedProfile();
         $this->seedServices();
-        $this->seedProjects();
         $this->seedExperiences();
         $this->seedSkills();
         $this->seedTestimonials();
@@ -234,62 +233,6 @@ class ContentSeeder extends Seeder
                 'sort_order' => $index,
             ]);
         }
-    }
-
-    private function seedProjects(): void
-    {
-        // `tech` is one comma-separated field rather than a nested list: a
-        // repeater row is flat (the admin hydrates every value to a scalar), and
-        // Themes\Portfolio\Support\PortfolioProfile::splitList() splits it back into chips.
-        //
-        // `image`, `link` and `repo` are deliberately blank. A screenshot has to
-        // be a real screen of the real app and a link has to resolve, so seeding
-        // placeholders here would put a broken image or a dead URL on a page
-        // meant to be read by a hiring manager. Blank is honest: the card renders
-        // without the image and the card's links disappear entirely. Upload the
-        // shots and paste the URLs from Admin → Theme Settings.
-        $this->seedSetting('theme_portfolio_projects', [
-            [
-                'title' => 'Order & Inventory Platform',
-                'description' => 'Stock control for a three-branch retailer, replacing a shared spreadsheet that was the single point of failure. Every sale decrements stock inside a transaction, and a low-stock threshold is what drives reordering — not a weekly report someone had to remember to run.',
-                'icon' => '📦',
-                'tech' => 'Laravel 11, Livewire 3, MySQL, Redis',
-                'stats' => 'In production',
-                'link' => '',
-                'repo' => '',
-                'image' => '',
-            ],
-            [
-                'title' => 'Clinic Booking & Records',
-                'description' => 'Appointment scheduling, patient history and printable prescription PDFs for a two-doctor practice. The scheduling screen is built around the one question that actually matters — who is free in this half-hour — so double-booking is impossible rather than merely discouraged.',
-                'icon' => '🩺',
-                'tech' => 'Laravel, MySQL, dompdf, Alpine.js',
-                'stats' => 'In production',
-                'link' => '',
-                'repo' => '',
-                'image' => '',
-            ],
-            [
-                'title' => 'Headless Storefront on a Laravel API',
-                'description' => 'A Next.js catalog and cart in front of a Laravel REST API, with token auth and the order pipeline kept server-side. Moving the storefront off the theme was what let the same catalogue data serve the site, a POS and a marketplace feed without three copies of the truth.',
-                'icon' => '⚛️',
-                'tech' => 'Next.js 15, Laravel, Sanctum, Tailwind',
-                'stats' => 'In production',
-                'link' => '',
-                'repo' => '',
-                'image' => '',
-            ],
-            [
-                'title' => 'WooCommerce Store Rescue',
-                'description' => 'A slow, plugin-heavy store brought back to a usable load time by object caching, query cleanup and a rebuilt checkout — with the order history migrated across intact. The brief was a performance problem; the thing that actually unlocked the fix was tracing where the slow requests were coming from rather than guessing at plugins.',
-                'icon' => '🛒',
-                'tech' => 'WordPress, WooCommerce, Redis, Cloudflare',
-                'stats' => 'In production',
-                'link' => '',
-                'repo' => '',
-                'image' => '',
-            ],
-        ]);
     }
 
     private function seedExperiences(): void

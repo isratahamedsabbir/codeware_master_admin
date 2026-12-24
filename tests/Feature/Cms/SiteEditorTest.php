@@ -113,17 +113,17 @@ it('marks text as editable only while editing, and saves an in-place edit', func
 });
 
 it('writes a list field back to the row it was rendered from', function () {
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [
-        ['title' => '', 'description' => 'blank-titled, hidden'],
-        ['title' => 'Shop', 'description' => 'Old'],
+    ThemeSettings::merge('portfolio', ['theme_portfolio_experiences' => [
+        ['role' => '', 'description' => 'blank-titled, hidden'],
+        ['role' => 'Shop', 'description' => 'Old'],
     ]]);
 
     $this->get(siteEditorLink());
-    $this->get('/')->assertSee('data-edit="theme_portfolio_projects|1|description"', false);
+    $this->get('/')->assertSee('data-edit="theme_portfolio_experiences|1|description"', false);
 
-    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 1, 'field' => 'description', 'value' => 'New'])->assertOk();
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_experiences', 'row' => 1, 'field' => 'description', 'value' => 'New'])->assertOk();
 
-    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[1]['description'])->toBe('New');
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_experiences')[1]['description'])->toBe('New');
 });
 
 it('refuses an in-place save outside an editing session', function () {
@@ -131,19 +131,19 @@ it('refuses an in-place save outside an editing session', function () {
 });
 
 it('adds, edits and deletes a list row from the page, within the form-declared limit', function () {
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'One', 'description' => 'a']]]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_experiences' => [['role' => 'One', 'description' => 'a']]]);
 
     $this->get(siteEditorLink());
-    $this->get('/')->assertSee('data-edit-list="theme_portfolio_projects"', false)->assertSee('data-edit-row="0"', false);
+    $this->get('/')->assertSee('data-edit-list="theme_portfolio_experiences"', false)->assertSee('data-edit-row="0"', false);
 
-    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'values' => ['title' => 'Two', 'tech' => 'Laravel']])->assertOk();
-    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'row' => 0, 'values' => ['title' => 'One!']])->assertOk();
+    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_experiences', 'values' => ['role' => 'Two', 'company' => 'Acme']])->assertOk();
+    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_experiences', 'row' => 0, 'values' => ['role' => 'One!']])->assertOk();
 
-    $rows = ThemeSettings::rows('portfolio', 'theme_portfolio_projects');
-    expect($rows)->toHaveCount(2)->and($rows[0]['title'])->toBe('One!')->and($rows[0]['description'])->toBe('a')->and($rows[1]['tech'])->toBe('Laravel');
+    $rows = ThemeSettings::rows('portfolio', 'theme_portfolio_experiences');
+    expect($rows)->toHaveCount(2)->and($rows[0]['role'])->toBe('One!')->and($rows[0]['description'])->toBe('a')->and($rows[1]['company'])->toBe('Acme');
 
-    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_projects', 'row' => 0, 'delete' => true])->assertOk();
-    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects'))->toHaveCount(1);
+    $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_experiences', 'row' => 0, 'delete' => true])->assertOk();
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_experiences'))->toHaveCount(1);
 
     $this->postJson('/_site-editor/row', ['key' => 'theme_portfolio_undeclared', 'values' => ['title' => 'x']])->assertStatus(422);
 });
@@ -178,18 +178,6 @@ it('serves the Media Library picker page to an admin, frameable by the site', fu
 
     expect($res->headers->has('X-Frame-Options'))->toBeFalse()
         ->and((string) $res->headers->get('Content-Security-Policy').(string) $res->headers->get('Content-Security-Policy-Report-Only'))->toContain('frame-ancestors');
-});
-
-it('makes each tech chip and a "+ tag" target editable while editing', function () {
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Shop', 'tech' => 'Laravel, MySQL']]]);
-
-    $this->get('/')->assertDontSee('data-edit-tags', false);
-
-    $this->get(siteEditorLink());
-    $this->get('/')->assertSee('data-edit-tags="theme_portfolio_projects|0|tech"', false)->assertSee('data-edit-tag', false);
-
-    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'tech', 'value' => 'Laravel, Redis, New tag'])->assertOk();
-    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects')[0]['tech'])->toBe('Laravel, Redis, New tag');
 });
 
 it('makes each section heading editable and renders a saved one', function () {
@@ -637,7 +625,7 @@ it('reads a card in the visitor language and writes the other copy beside it', f
     expect($section->fresh()->cards[0])->not->toHaveKey('image_bn')->not->toHaveKey('button_url_bn')->toHaveKey('title_bn');
 });
 
-it('shows each language its own copy of a modern slide and a portfolio project', function () {
+it('shows each language its own copy of a modern slide and a portfolio role', function () {
     Language::query()->updateOrCreate(['code' => 'bn'], ['name' => 'Bengali', 'native_name' => 'বাংলা', 'is_active' => true]);
     Language::query()->updateOrCreate(['code' => 'en'], ['name' => 'English', 'native_name' => 'English', 'is_active' => true, 'is_default' => true]);
 
@@ -656,9 +644,9 @@ it('shows each language its own copy of a modern slide and a portfolio project',
     // Portfolio: a project.
     Setting::set('site_theme', 'portfolio');
     Themes::forget();
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => [['title' => 'Hotel Booking', 'description' => 'Rooms online']]]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_experiences' => [['role' => 'Hotel Booking', 'description' => 'Rooms online']]]);
     $this->get('/?lang=bn');
-    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_projects', 'row' => 0, 'field' => 'title', 'value' => 'হোটেল বুকিং'])->assertOk();
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_experiences', 'row' => 0, 'field' => 'role', 'value' => 'হোটেল বুকিং'])->assertOk();
     $this->get('/?lang=bn')->assertSee('হোটেল বুকিং');
     $this->get('/?lang=en')->assertSee('Hotel Booking')->assertDontSee('হোটেল বুকিং');
 });

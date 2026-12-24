@@ -13,9 +13,9 @@
                         <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_projects_subtitle') !!}>{{ $copy['projects']['subtitle'] }}</p>
                     </div>
 
-                    <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>
+                    <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! ($projects->first()['managed'] ?? false) ? '' : $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>
                     @foreach ($projects as $index => $project)
-                        <div data-pf-reveal{!! $editRow($project['_i']) !!} class="pf-card pf-card-hover pf-card-rail group flex flex-col overflow-hidden rounded-2xl"
+                        <div data-pf-reveal{!! $project['_i'] === null ? '' : $editRow($project['_i']) !!} class="pf-card pf-card-hover pf-card-rail group flex flex-col overflow-hidden rounded-2xl"
                             style="--pf-reveal-delay: {{ ($index % 2) * 90 }}ms">
                             {{-- A screenshot is the single strongest thing a project
                                  card can carry, so it goes first and full-bleed. A
@@ -40,19 +40,19 @@
                                         <span class="pf-skill-mark text-2xl" aria-hidden="true">{{ $project['icon'] }}</span>
                                     @endif
                                     @if ($project['stats'])
-                                        <span class="pf-chip pf-mono px-3 py-1 text-[10px]"{!! $edit('theme_portfolio_projects', $project['_i'], 'stats') !!}>{{ $project['stats'] }}</span>
+                                        <span class="pf-chip pf-mono px-3 py-1 text-[10px]"{!! $project['_i'] === null ? '' : $edit('theme_portfolio_projects', $project['_i'], 'stats') !!}>{{ $project['stats'] }}</span>
                                     @endif
                                 </div>
 
-                                <h3 class="pf-heading mt-5 text-lg font-semibold"{!! $edit('theme_portfolio_projects', $project['_i'], 'title') !!}>{{ $project['title'] }}</h3>
+                                <h3 class="pf-heading mt-5 text-lg font-semibold"{!! $project['_i'] === null ? '' : $edit('theme_portfolio_projects', $project['_i'], 'title') !!}>{{ $project['title'] }}</h3>
                                 @if ($project['description'])
-                                    <p class="mt-2.5 flex-1 text-sm leading-relaxed text-(--pf-text-muted)"{!! $edit('theme_portfolio_projects', $project['_i'], 'description') !!}>{{ $project['description'] }}</p>
+                                    <p class="mt-2.5 flex-1 text-sm leading-relaxed text-(--pf-text-muted)"{!! $project['_i'] === null ? '' : $edit('theme_portfolio_projects', $project['_i'], 'description') !!}>{{ $project['description'] }}</p>
                                 @endif
 
-                                @if (filled($project['tech']) || \App\Support\SiteEditor::active(request()))
-                                    <div class="mt-5 flex flex-wrap gap-1.5"{!! \App\Support\SiteEditor::tags('theme_portfolio_projects', $project['_i'], 'tech') !!}>
+                                @if (filled($project['tech']) || ($project['_i'] !== null && \App\Support\SiteEditor::active(request())))
+                                    <div class="mt-5 flex flex-wrap gap-1.5"{!! $project['_i'] === null ? '' : \App\Support\SiteEditor::tags('theme_portfolio_projects', $project['_i'], 'tech') !!}>
                                         @foreach ($project['tech'] as $tech)
-                                            <span class="pf-chip pf-mono px-2.5 py-1 text-[10px]"{!! \App\Support\SiteEditor::tag() !!}>{{ $tech }}</span>
+                                            <span class="pf-chip pf-mono px-2.5 py-1 text-[10px]"{!! $project['_i'] === null ? '' : \App\Support\SiteEditor::tag() !!}>{{ $tech }}</span>
                                         @endforeach
                                     </div>
                                 @endif

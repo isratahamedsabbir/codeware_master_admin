@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
 use Database\Seeders\RolePermissionSeeder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Livewire;
 
 /*
@@ -143,4 +142,37 @@ it('manages projects and case studies from the admin panel', function () {
     Livewire::test(CaseStudiesIndex::class)->assertSee('A case study')->assertDontSee('Admin made project')
         ->call('confirmDelete', $study->id)->call('delete');
     expect(PortfolioItem::find($study->id))->toBeNull();
+});
+
+it('shows the admin-managed projects on the personal portfolio home page', function () {
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Managed Clinic App'], 'summary' => ['en' => 'Booking for clinics'], 'category' => 'Healthcare', 'project_url' => 'https://example.com/clinic', 'status' => 'active']);
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Hidden Draft Project'], 'status' => 'inactive']);
+    PortfolioItem::create(['type' => 'case_study', 'title' => ['en' => 'A Case Study Only'], 'status' => 'active']);
+
+    $this->get('/')->assertOk()
+        ->assertSee('Managed Clinic App')
+        ->assertSee('Healthcare')
+        ->assertSee('https://example.com/clinic', false)
+        ->assertDontSee('Hidden Draft Project')
+        ->assertSee('A Case Study Only'); // shown in its own Case studies section
+});
+
+it('shows active case studies, with challenge, solution and result, on the personal portfolio', function () {
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+
+    $this->get('/')->assertOk()->assertDontSee('id="case-studies"', false);
+
+    PortfolioItem::create(['type' => 'case_study', 'title' => ['en' => 'Halving no-shows'], 'challenge' => ['en' => 'Forgotten visits'], 'solution' => ['en' => 'SMS reminders'], 'result' => ['en' => 'Half as many gaps'], 'status' => 'active']);
+    PortfolioItem::create(['type' => 'case_study', 'title' => ['en' => 'Draft study'], 'status' => 'inactive']);
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Plain project'], 'status' => 'active']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('id="case-studies"')
+        ->and($html)->toContain('Halving no-shows')->toContain('SMS reminders')->toContain('Half as many gaps')
+        ->and($html)->not->toContain('Draft study');
 });

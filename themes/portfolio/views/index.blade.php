@@ -115,6 +115,8 @@
 
         @include('theme-portfolio::partials._home-projects')
 
+        @include('theme-portfolio::partials._home-case-studies')
+
         @include('theme-portfolio::partials._home-experience')
 
         @include('theme-portfolio::partials._home-technology')

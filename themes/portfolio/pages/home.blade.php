@@ -134,30 +134,20 @@
 
 
     {{-- ══ Projects ════════════════════════════════════════════════════════ --}}
-    {{-- Projects and Experience both used to be table-backed with their own
-         CRUD screens; they are lists here so the whole portfolio is edited in
-         one place. --}}
+    {{-- Projects are real records (Admin → Portfolio → Projects), shared with the
+         Company theme; this screen only points there. The section's heading
+         text is under Section headings below. --}}
     <x-admin-collapse-section icon="folder" title="Projects" description="The work you show.">
-        <div class="space-y-8 p-5">
-            <x-admin-repeatable-fields
-                :repeaters="$repeaters"
-                :modal="true"
-                setting-key="theme_portfolio_projects"
-                empty-title="No projects yet"
-                empty-hint="The whole section stays hidden until you add one."
-                add-label="Add project"
-                :max="12"
-                :columns="2"
-                :fields="[
-                    ['name' => 'title', 'label' => 'Project name', 'placeholder' => 'Hotel Booking System', 'wide' => true],
-                    ['name' => 'image', 'label' => 'Screenshot', 'type' => 'media', 'pickerLabel' => 'Project screenshot', 'sizeHint' => 'A 16:10 screenshot, roughly 1280×800'],
-                    ['name' => 'icon', 'label' => 'Icon', 'placeholder' => '🏨', 'wide' => true],
-                    ['name' => 'description', 'label' => 'What it does', 'type' => 'textarea', 'placeholder' => 'The problem it solved, and your part in it.'],
-                    ['name' => 'tech', 'label' => 'Tech stack', 'placeholder' => 'Laravel, MySQL, Stripe', 'wide' => true],
-                    ['name' => 'stats', 'label' => 'Badge', 'placeholder' => '12 clients', 'wide' => true],
-                    ['name' => 'link', 'label' => 'Live site', 'placeholder' => 'https://example.com', 'wide' => true],
-                    ['name' => 'repo', 'label' => 'Source code', 'placeholder' => 'https://github.com/you/project', 'wide' => true],
-                ]" />
+        <div class="space-y-3 p-5">
+            <p class="text-sm text-slate-600">
+                Projects are managed in the admin panel, not here: add, edit, reorder, feature or switch them off under
+                <strong>Portfolio → Projects</strong>. Only <strong>Active</strong> projects appear on the home page, and the section stays hidden until there is one.
+            </p>
+            @if (\Illuminate\Support\Facades\Route::has('admin.portfolio.projects'))
+                <a href="{{ route('admin.portfolio.projects') }}" wire:navigate class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+                    <flux:icon.briefcase class="size-4" /> Manage projects
+                </a>
+            @endif
         </div>
     </x-admin-collapse-section>
 

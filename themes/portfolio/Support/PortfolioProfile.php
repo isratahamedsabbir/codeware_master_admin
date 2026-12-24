@@ -3,7 +3,9 @@
 namespace Themes\Portfolio\Support;
 
 use App\Models\MenuItem;
+use App\Models\PortfolioItem;
 use App\Models\Setting;
+use App\Support\Features;
 use App\Support\Frontend;
 use App\Support\SiteEditor;
 use App\Support\ThemeSettings;
@@ -109,6 +111,7 @@ class PortfolioProfile
     private const SECTION_COPY = [
         'services' => ['01 — Services', 'Services I can help with', 'The kinds of problems I take on, and what you get back.'],
         'projects' => ['02 — Selected work', 'Featured projects', 'Selected projects showcasing scalable architecture, clean code, and thoughtful user experience.'],
+        'case_studies' => ['02 — Case studies', 'Case studies', 'How a problem was understood, solved and measured.'],
         'experience' => ['03 — Background', 'Experience & credentials', 'Where I have worked, what I studied, and what I am certified in.'],
         'technology' => ['04 — Toolkit', 'Technology', 'A comprehensive toolset for building robust, scalable, and user-centric digital solutions.'],
         'testimonials' => ['05 — References', 'What clients say', 'The part of this page that is not my own description of me.'],
@@ -232,17 +235,47 @@ class PortfolioProfile
      */
     public static function projects(): Collection
     {
-        return static::rows('theme_portfolio_projects', 'title')
-            ->map(fn (array $row) => [
-                'title' => $row['title'],
-                '_i' => $row['_i'],
-                'description' => $row['description'] ?? '',
-                'icon' => $row['icon'] ?? '',
-                'tech' => static::splitList($row['tech'] ?? ''),
-                'stats' => $row['stats'] ?? '',
-                'link' => $row['link'] ?? '',
-                'repo' => $row['repo'] ?? '',
-                'image' => $row['image'] ?? '',
+        return static::managedProjects();
+    }
+
+    /**
+     * Active case studies from Admin → Portfolio → Case Studies.
+     *
+     * @return Collection<int, PortfolioItem>
+     */
+    public static function caseStudies(): Collection
+    {
+        if (! Features::enabled('portfolio')) {
+            return collect();
+        }
+
+        return PortfolioItem::query()->active()->caseStudies()->ordered()->limit(6)->get();
+    }
+
+    /**
+     * Active projects from Admin → Portfolio, shaped like a settings row. `_i` is null
+     * because they are edited in the admin CRUD, not by the on-page editor.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public static function managedProjects(): Collection
+    {
+        if (! Features::enabled('portfolio')) {
+            return collect();
+        }
+
+        return PortfolioItem::query()->active()->projects()->ordered()->limit(12)->get()
+            ->map(fn (PortfolioItem $item) => [
+                'title' => (string) $item->title,
+                '_i' => null,
+                'description' => (string) $item->summary,
+                'icon' => '',
+                'tech' => array_values(array_filter([(string) $item->category, (string) $item->client])),
+                'stats' => $item->completed_on ? (string) $item->completed_on->format('Y') : '',
+                'link' => (string) $item->project_url,
+                'repo' => '',
+                'image' => (string) $item->featured_image,
+                'managed' => true,
             ])
             ->values();
     }
