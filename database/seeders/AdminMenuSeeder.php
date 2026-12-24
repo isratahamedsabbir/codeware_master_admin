@@ -62,7 +62,7 @@ class AdminMenuSeeder extends Seeder
         // Attributes first, then the products themselves, then their orders:
         // the catalogue is defined before the things being sold, and the things
         // being sold before what came out of them.
-        $this->group('Products', 8, [
+        $this->group('Shop', 8, [
             ['Attributes', 'list-bullet', 'admin.product-attributes'],
             ['Products', 'cube', 'admin.products'],
             ['Inventory', 'archive-box', 'admin.inventory'],

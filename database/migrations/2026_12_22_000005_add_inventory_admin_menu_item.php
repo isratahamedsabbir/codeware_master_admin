@@ -11,7 +11,7 @@ return new class extends Migration
         $parentId = DB::table('menu_items')
             ->where('group', 'admin-sidebar')
             ->where('is_group', true)
-            ->where('label', 'Products')
+            ->whereIn('label', ['Products', 'Shop'])
             ->value('id');
 
         if (! $parentId || DB::table('menu_items')->where('route_name', 'admin.inventory')->exists()) {
