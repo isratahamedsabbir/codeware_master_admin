@@ -16,7 +16,7 @@
     <link rel="preload" href="{{ asset('fonts/instrument-sans/instrument-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/polish.css') }}?v=10">
+    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/polish.css') }}?v=11">
     <style>[x-cloak]{display:none!important}</style>
     @include('partials._custom-code-head')
 </head>
@@ -133,7 +133,7 @@
     @include('theme-portfolio::partials._footer')
 
     @include('frontend.partials._chat-widget')
-    <script src="{{ asset('themes/portfolio/js/script.js') }}" defer></script>
+    <script src="{{ asset('themes/portfolio/js/script.js') }}?v=2" defer></script>
 @include('partials._custom-code-body')
 </body>
 </html>

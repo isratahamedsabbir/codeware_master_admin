@@ -169,6 +169,81 @@
         });
     }
 
+
+    // Numbers in the stat strip count up from zero the first time they scroll into
+    // view. Only a leading/trailing-text number is animated ("120+", "98%", "$4k");
+    // anything else is left exactly as written. The final text is always the
+    // authored one, so a script failure or reduced motion changes nothing.
+    function bindCountUp() {
+        var els = Array.prototype.slice.call(document.querySelectorAll('.pf-stat .pf-heading'));
+        if (!els.length || !('IntersectionObserver' in window) || prefersReducedMotion()) return;
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var el = entry.target;
+                observer.unobserve(el);
+
+                var m = el.textContent.trim().match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+                if (!m) return;
+
+                var target = parseFloat(m[2].replace(/,/g, ''));
+                var decimals = (m[2].split('.')[1] || '').length;
+                var start = null;
+                var final = el.textContent;
+
+                function frame(now) {
+                    if (start === null) start = now;
+                    var t = Math.min(1, (now - start) / 1400);
+                    var eased = 1 - Math.pow(1 - t, 3);
+                    var value = (target * eased).toFixed(decimals);
+                    if (m[2].indexOf(',') !== -1) value = Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+                    el.textContent = t < 1 ? m[1] + value + m[3] : final;
+                    if (t < 1) window.requestAnimationFrame(frame);
+                }
+
+                window.requestAnimationFrame(frame);
+            });
+        }, { threshold: 0.6 });
+
+        els.forEach(function (el) { observer.observe(el); });
+    }
+
+    // A soft light follows the pointer across a card. Only sets two CSS variables;
+    // the glow itself is drawn in polish.css, so there is no layout or transform work.
+    function bindCardSpotlight() {
+        if (prefersReducedMotion() || !window.matchMedia('(hover: hover)').matches) return;
+
+        document.addEventListener('pointermove', function (e) {
+            var card = e.target.closest ? e.target.closest('.pf-card-hover') : null;
+            if (!card) return;
+            var r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        }, { passive: true });
+    }
+
+    // A round "back to top" button that appears after the first screen.
+    function bindBackToTop() {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pf-to-top';
+        btn.setAttribute('aria-label', 'Back to top');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+        document.body.appendChild(btn);
+
+        btn.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        });
+
+        function update() {
+            btn.classList.toggle('is-shown', window.scrollY > window.innerHeight * 0.8);
+        }
+
+        onScroll(update);
+        update();
+    }
+
     function prefersReducedMotion() {
         return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
@@ -181,5 +256,8 @@
         bindSectionSpy();
         bindScrollProgress();
         bindHeaderShrink();
+        bindCountUp();
+        bindCardSpotlight();
+        bindBackToTop();
     });
 })();
