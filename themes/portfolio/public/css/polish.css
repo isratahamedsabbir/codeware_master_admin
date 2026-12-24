@@ -788,10 +788,10 @@
 
 /* ── Fighter jet (home page): streaks around, trails a contrail, talks ── */
 .pf-plane {
-    position: fixed; left: 0; top: 0; z-index: 15; width: 104px; height: 42px;
+    position: fixed; left: 0; top: 0; z-index: 15; width: 128px; height: 45px;
     pointer-events: none; will-change: transform;
 }
-.pf-plane-turn { width: 100%; height: 100%; pointer-events: auto; cursor: pointer; transform-origin: 50% 50%; }
+.pf-plane-turn { width: 100%; height: 100%; pointer-events: auto; transform-origin: 50% 50%; }
 .pf-plane svg { display: block; overflow: visible; filter: drop-shadow(0 10px 12px rgba(15, 23, 42, .3)); }
 .pf-plane.is-rolling .pf-plane-turn svg { animation: pf-plane-roll .9s ease-in-out 1; }
 .pf-plane-bubble {
@@ -802,16 +802,39 @@
     opacity: 0; transform: translate(-50%, 6px) scale(.96); transition: opacity .25s ease, transform .25s ease; pointer-events: none;
 }
 .pf-plane-bubble.is-shown { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.pf-contrail {
-    position: fixed; left: 0; top: 0; z-index: 14; width: 10px; height: 10px; margin: -5px 0 0 -5px;
-    border-radius: 9999px; pointer-events: none; opacity: .55;
-    background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(180, 200, 230, .35) 60%, transparent 72%);
-    animation: pf-contrail 1.8s ease-out forwards;
-}
-.pf-dark .pf-contrail { background: radial-gradient(circle, rgba(226, 232, 240, .8), rgba(129, 140, 248, .3) 60%, transparent 72%); }
-@keyframes pf-contrail { to { opacity: 0; transform: scale(3.2); } }
 .pf-jet-flame { transform-box: fill-box; transform-origin: right center; animation: pf-jet-flame .12s ease-in-out infinite alternate; }
 @keyframes pf-jet-flame { from { transform: scaleX(.75); opacity: .85; } to { transform: scaleX(1.15); opacity: 1; } }
 @keyframes pf-plane-roll { 50% { transform: rotate(18deg) scaleY(.55); } }
-@media (max-width: 640px) { .pf-plane { width: 76px; height: 31px; } .pf-plane svg { width: 76px; height: 31px; } }
+@media (max-width: 640px) { .pf-plane { width: 92px; height: 32px; } .pf-plane svg { width: 92px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .pf-jet-flame { animation: none; } .pf-plane-bubble { transition: none; } .pf-plane.is-rolling .pf-plane-turn svg { animation: none; } }
+
+
+/* ── Target cursor + rockets (home page, see bindPlane) ── */
+.pf-aim,
+.pf-aim .pf-plane-turn {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><g fill='none' stroke-linecap='round'><circle cx='17' cy='17' r='9' stroke='white' stroke-width='4.5'/><path d='M17 2v9M17 23v9M2 17h9M23 17h9' stroke='white' stroke-width='4.5'/><circle cx='17' cy='17' r='9' stroke='%23ef4444' stroke-width='2'/><path d='M17 2v9M17 23v9M2 17h9M23 17h9' stroke='%23ef4444' stroke-width='2'/></g><circle cx='17' cy='17' r='2.2' fill='%23ef4444'/></svg>") 17 17, crosshair;
+}
+/* Anything usable keeps the normal hand / text cursor. */
+.pf-aim a, .pf-aim button, .pf-aim label, .pf-aim summary, .pf-aim select,
+.pf-aim [role="button"], .pf-aim [onclick], .pf-aim .pf-to-top { cursor: pointer; }
+.pf-aim input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), .pf-aim textarea { cursor: text; }
+
+.pf-rocket { position: fixed; left: 0; top: 0; z-index: 60; width: 40px; height: 14px; margin: -7px 0 0 -20px; pointer-events: none; will-change: transform; }
+.pf-rocket svg { display: block; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+.pf-rocket-flame { animation: pf-jet-flame .1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: right center; }
+.pf-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 58; pointer-events: none; }
+.pf-piece { position: fixed; left: 0; top: 0; z-index: 16; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 3px rgba(15, 23, 42, .35)); }
+.pf-piece svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .pf-rocket, .pf-fx, .pf-piece { display: none; } }
+
+/* The jet is a link to the contact section: it keeps the hand, the rest of the page the target. */
+.pf-aim .pf-plane-turn { cursor: pointer; }
+.pf-plane.is-landed .pf-jet-flame { opacity: 0; animation: none; }
+
+/* Realistic jet details: landing gear folds away in flight, nav lights blink, the flame flickers. */
+.pf-gear { opacity: 0; transition: opacity .6s ease; }
+.pf-plane.is-gear .pf-gear { opacity: 1; }
+.pf-nav-light { animation: pf-nav-blink 1.2s steps(1, end) infinite; }
+.pf-nav-green { animation-delay: .6s; }
+@keyframes pf-nav-blink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .pf-nav-light { animation: none; } .pf-gear { transition: none; } }
