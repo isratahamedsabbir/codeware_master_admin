@@ -29,6 +29,35 @@
             ];
         })
         ->values();
+
+    // Case studies come from Admin → Portfolio, not the menu table: when there are
+    // some and the menu has no item for them yet, the pill gets one right after Works.
+    $latestProjects = \Themes\Portfolio\Support\PortfolioProfile::projects()->take(3);
+    $latestStudies = \Themes\Portfolio\Support\PortfolioProfile::caseStudies()->take(3);
+
+    if ($latestStudies->isNotEmpty() && ! $portfolioMenu->contains('section', 'case-studies')) {
+        $at = $portfolioMenu->search(fn ($i) => $i['section'] === 'projects');
+        $portfolioMenu->splice($at === false ? $portfolioMenu->count() : $at + 1, 0, [[
+            'label' => __('Case Studies'),
+            'href' => url('/').'#case-studies',
+            'section' => 'case-studies',
+            'is_active' => false,
+        ]]);
+    }
+
+    // One small stroke icon per section; anything else gets a dot.
+    $pillIcons = [
+        'home' => 'M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5M10 20v-6h4v6',
+        'services' => 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z',
+        'projects' => 'M3 8h18v11H3zM8 8V5h8v3M3 13h18',
+        'case-studies' => 'M4 5h7a1 1 0 0 1 1 1v13a2 2 0 0 0-2-2H4zM20 5h-7a1 1 0 0 0-1 1v13a2 2 0 0 1 2-2h6z',
+        'experience' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0',
+        'technology' => 'm12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5M3 17.5l9 5 9-5',
+        'testimonials' => 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+        'contact' => 'M3 6h18v12H3zM3 7l9 6 9-6',
+        'writing' => 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+    ];
+    $pillIcon = fn (?string $section) => $pillIcons[$section ?? 'home'] ?? 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z';
 @endphp
 
 <header x-data="{ open: false }" x-on:keydown.escape.window="open = false"
@@ -37,7 +66,7 @@
          transform on a 2px bar, so it never triggers layout. --}}
     <div data-pf-scroll-progress class="pf-scroll-progress" aria-hidden="true"></div>
 
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3.5">
+    <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3.5">
         <a href="{{ url('/') }}" class="pf-heading flex items-center gap-2.5">
             @if ($siteIcon)
                 <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-7 w-auto">
@@ -50,17 +79,54 @@
                  utility: this theme's unlayered stylesheet outranks Tailwind's
                  layered utilities, which is how the hamburger used to leak onto
                  desktop. --}}
-            <nav class="pf-nav-desktop" aria-label="Primary">
+            <nav class="pf-nav-desktop pf-pill" aria-label="Primary">
                 @foreach ($portfolioMenu as $item)
-                    <a href="{{ $item['href'] }}" @if ($item['section']) data-pf-nav-link="{{ $item['section'] }}" @endif
-                        class="pf-nav-link {{ $item['is_active'] ? 'is-active' : '' }}">
-                        {{ $item['label'] }}
-                    </a>
+                    @php
+                        $drop = match ($item['section']) {
+                            'projects' => $latestProjects->map(fn ($p) => ['title' => $p['title']])->all(),
+                            'case-studies' => $latestStudies->map(fn ($c) => ['title' => (string) $c->title])->all(),
+                            default => [],
+                        };
+                        $viewAll = $item['section'] === 'projects' ? __('View all work') : __('View all case studies');
+                    @endphp
+                    @if ($drop)
+                        <div class="pf-pill-item" x-data="{ o: false }" x-on:mouseenter="o = true" x-on:mouseleave="o = false" x-on:keydown.escape="o = false" x-on:click.outside="o = false">
+                            <a href="{{ $item['href'] }}" @if ($item['section']) data-pf-nav-link="{{ $item['section'] }}" @endif
+                                x-on:focus="o = true" aria-haspopup="true" x-bind:aria-expanded="o ? 'true' : 'false'"
+                                title="{{ $item['label'] }}" class="pf-nav-link pf-pill-link {{ $item['is_active'] ? 'is-active' : '' }}">
+                                <svg class="pf-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $pillIcon($item['section']) }}" /></svg>
+                                <span>{{ $item['label'] }}</span>
+                                <svg class="pf-pill-caret" x-bind:class="o ? 'is-open' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </a>
+                            <div class="pf-pill-menu" x-cloak x-show="o" x-transition.opacity.duration.150ms>
+                                @foreach ($drop as $entry)
+                                    <a href="{{ $item['href'] }}" class="pf-pill-menu-link" x-on:click="o = false">
+                                        <svg class="pf-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $pillIcon($item['section']) }}" /></svg>
+                                        <span>{{ $entry['title'] }}</span>
+                                    </a>
+                                @endforeach
+                                <a href="{{ $item['href'] }}" class="pf-pill-menu-all" x-on:click="o = false">
+                                    <span>{{ $viewAll }}</span>
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                                </a>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ $item['href'] }}" @if ($item['section']) data-pf-nav-link="{{ $item['section'] }}" @endif
+                            title="{{ $item['label'] }}" class="pf-nav-link pf-pill-link {{ $item['is_active'] ? 'is-active' : '' }}">
+                            <svg class="pf-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $pillIcon($item['section']) }}" /></svg>
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    @endif
                 @endforeach
             </nav>
         @endif
 
         <div class="flex shrink-0 items-center gap-2">
+            <a href="{{ url('/') }}#contact" class="pf-cta-desktop pf-btn-solid px-4 py-2 text-[13px]">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 4-2 4s2.8-.5 4-2M9 15l-3-3c1-3 4-6.5 9-8 2.5-.7 5-.5 5-.5s.2 2.5-.5 5c-1.5 5-5 8-8 9ZM15 9h.01" /></svg>
+                {{ __('Start a project') }}
+            </a>
             <div class="pf-lang-pill pf-mono text-[11px] font-semibold uppercase">
                 <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="{{ app()->getLocale() === 'en' ? 'is-active' : '' }}">EN</a>
                 <a href="{{ request()->fullUrlWithQuery(['lang' => 'bn']) }}" class="{{ app()->getLocale() === 'bn' ? 'is-active' : '' }}">BN</a>

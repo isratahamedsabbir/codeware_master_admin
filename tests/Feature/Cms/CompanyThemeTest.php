@@ -12,6 +12,7 @@ use App\Support\Themes;
 use App\Support\ThemeSettings;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
+use Themes\Portfolio\Database\Seeders\MenuSeeder;
 
 /*
  * The "company" theme: a one-page company site. Sections come from the theme's own
@@ -175,4 +176,29 @@ it('shows active case studies, with challenge, solution and result, on the perso
     expect($html)->toContain('id="case-studies"')
         ->and($html)->toContain('Halving no-shows')->toContain('SMS reminders')->toContain('Half as many gaps')
         ->and($html)->not->toContain('Draft study');
+});
+
+it('draws the personal portfolio nav as an icon pill with Works and Case Studies dropdowns', function () {
+    $this->seed(MenuSeeder::class);
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+
+    PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Dropdown Project'], 'status' => 'active']);
+    PortfolioItem::create(['type' => 'case_study', 'title' => ['en' => 'Dropdown Study'], 'status' => 'active']);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('pf-pill')
+        ->and($html)->toContain('pf-pill-menu')
+        ->and(substr_count($html, 'Dropdown Project'))->toBeGreaterThanOrEqual(2)
+        ->and($html)->toContain('data-pf-nav-link="case-studies"')
+        ->and($html)->toContain('Start a project');
+});
+
+it('puts the cruising plane on the personal portfolio home page only', function () {
+    Setting::set('site_theme', 'portfolio');
+    Themes::forget();
+
+    $this->get('/')->assertOk()->assertSee('data-pf-plane', false);
+    $this->get('/blog')->assertOk()->assertDontSee('data-pf-plane', false);
 });

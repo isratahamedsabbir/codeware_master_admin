@@ -721,3 +721,97 @@
     .theme-portfolio .pf-stat:hover,
     .pf-to-top { transform: none; transition: none; }
 }
+
+
+/* ── Floating pill nav: icon + label links, dropdowns for Works and Case Studies ── */
+.theme-portfolio .pf-pill {
+    gap: .15rem; padding: .3rem;
+    border: 1px solid var(--pf-border);
+    background: color-mix(in srgb, var(--pf-bg-elevated) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 10px 30px -14px rgba(15, 23, 42, .35);
+}
+.theme-portfolio .pf-pill-item { position: relative; }
+.theme-portfolio .pf-pill-link { gap: .45rem; padding: .5rem .85rem; }
+.theme-portfolio .pf-pill-icon { width: 1rem; height: 1rem; flex-shrink: 0; opacity: .85; }
+.theme-portfolio .pf-pill-caret { width: .8rem; height: .8rem; opacity: .6; transition: transform 200ms ease; }
+.theme-portfolio .pf-pill-caret.is-open { transform: rotate(180deg); }
+.theme-portfolio .pf-pill-menu {
+    position: absolute; top: calc(100% + .35rem); left: 50%; transform: translateX(-50%);
+    min-width: 17rem; max-width: 22rem; padding: .4rem; z-index: 30;
+    border: 1px solid var(--pf-border); border-radius: 1rem;
+    background: var(--pf-bg-elevated); box-shadow: var(--pf-shadow-lift);
+}
+.theme-portfolio .pf-pill-menu::before { content: ""; position: absolute; inset: -.5rem 0 100% 0; } /* hover bridge */
+.theme-portfolio .pf-pill-menu-link {
+    display: flex; align-items: flex-start; gap: .65rem; padding: .6rem .7rem; border-radius: .7rem;
+    font-size: .85rem; line-height: 1.3; color: var(--pf-heading);
+    transition: background-color 150ms ease;
+}
+.theme-portfolio .pf-pill-menu-link .pf-pill-icon { margin-top: .1rem; color: var(--pf-text-muted); }
+.theme-portfolio .pf-pill-menu-link:hover { background: var(--pf-primary-soft); }
+.theme-portfolio .pf-pill-menu-all {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    margin-top: .3rem; padding: .65rem .7rem; border-top: 1px solid var(--pf-border);
+    font-size: .8rem; color: var(--pf-text-muted); transition: color 150ms ease;
+}
+.theme-portfolio .pf-pill-menu-all:hover { color: var(--pf-primary); }
+.theme-portfolio .pf-cta-desktop { display: none; }
+@media (min-width: 1100px) { .theme-portfolio .pf-cta-desktop { display: inline-flex; } }
+@media (min-width: 1024px) and (max-width: 1199px) { .theme-portfolio .pf-pill-link span { font-size: .78rem; } }
+@media (prefers-reduced-motion: reduce) { .theme-portfolio .pf-pill-caret { transition: none; } }
+
+
+/* ── Pill is a row of icons until the pointer (or keyboard focus) is on it, then every label unrolls ── */
+.theme-portfolio .pf-pill-link span {
+    display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: max-width 320ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease;
+}
+.theme-portfolio .pf-pill-link { gap: 0; transition: gap 320ms cubic-bezier(.22, 1, .36, 1), color .2s, background-color .2s, box-shadow .2s; }
+.theme-portfolio .pf-pill-caret { width: 0; opacity: 0; transition: width 320ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease, transform 200ms ease; }
+.theme-portfolio .pf-pill:hover .pf-pill-link,
+.theme-portfolio .pf-pill:focus-within .pf-pill-link { gap: .45rem; }
+.theme-portfolio .pf-pill:hover .pf-pill-link span,
+.theme-portfolio .pf-pill:focus-within .pf-pill-link span { max-width: 9rem; opacity: 1; }
+.theme-portfolio .pf-pill:hover .pf-pill-caret,
+.theme-portfolio .pf-pill:focus-within .pf-pill-caret { width: .8rem; opacity: .6; }
+.theme-portfolio .pf-pill-menu-link span, .theme-portfolio .pf-pill-menu-all span { max-width: none; opacity: 1; }
+
+@media (min-width: 1024px) {
+    /* Centred on the bar and out of the flex flow, so unrolling never shifts the logo or the buttons. */
+    .theme-portfolio .pf-pill { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 25; }
+    .theme-portfolio .pf-pill-link { padding: .55rem .7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-portfolio .pf-pill-link, .theme-portfolio .pf-pill-link span, .theme-portfolio .pf-pill-caret { transition: none; }
+}
+
+/* ── Fighter jet (home page): streaks around, trails a contrail, talks ── */
+.pf-plane {
+    position: fixed; left: 0; top: 0; z-index: 15; width: 104px; height: 42px;
+    pointer-events: none; will-change: transform;
+}
+.pf-plane-turn { width: 100%; height: 100%; pointer-events: auto; cursor: pointer; transform-origin: 50% 50%; }
+.pf-plane svg { display: block; overflow: visible; filter: drop-shadow(0 10px 12px rgba(15, 23, 42, .3)); }
+.pf-plane.is-rolling .pf-plane-turn svg { animation: pf-plane-roll .9s ease-in-out 1; }
+.pf-plane-bubble {
+    position: absolute; bottom: calc(100% + 12px); left: 50%; width: max-content; max-width: 220px;
+    padding: .5rem .8rem; border-radius: .9rem; font-size: 12.5px; line-height: 1.35; text-align: center;
+    color: var(--pf-heading, #0b1120); background: var(--pf-bg-elevated, #fff);
+    border: 1px solid var(--pf-border, rgba(15, 23, 42, .12)); box-shadow: 0 12px 30px -12px rgba(15, 23, 42, .4);
+    opacity: 0; transform: translate(-50%, 6px) scale(.96); transition: opacity .25s ease, transform .25s ease; pointer-events: none;
+}
+.pf-plane-bubble.is-shown { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.pf-contrail {
+    position: fixed; left: 0; top: 0; z-index: 14; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    border-radius: 9999px; pointer-events: none; opacity: .55;
+    background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(180, 200, 230, .35) 60%, transparent 72%);
+    animation: pf-contrail 1.8s ease-out forwards;
+}
+.pf-dark .pf-contrail { background: radial-gradient(circle, rgba(226, 232, 240, .8), rgba(129, 140, 248, .3) 60%, transparent 72%); }
+@keyframes pf-contrail { to { opacity: 0; transform: scale(3.2); } }
+.pf-jet-flame { transform-box: fill-box; transform-origin: right center; animation: pf-jet-flame .12s ease-in-out infinite alternate; }
+@keyframes pf-jet-flame { from { transform: scaleX(.75); opacity: .85; } to { transform: scaleX(1.15); opacity: 1; } }
+@keyframes pf-plane-roll { 50% { transform: rotate(18deg) scaleY(.55); } }
+@media (max-width: 640px) { .pf-plane { width: 76px; height: 31px; } .pf-plane svg { width: 76px; height: 31px; } }
+@media (prefers-reduced-motion: reduce) { .pf-jet-flame { animation: none; } .pf-plane-bubble { transition: none; } .pf-plane.is-rolling .pf-plane-turn svg { animation: none; } }

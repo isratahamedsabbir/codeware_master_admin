@@ -192,7 +192,37 @@
                 var start = null;
                 var final = el.textContent;
 
-                function frame(now) {
+                // The contact form (or its section) and the point beside it the jet aims at.
+        // Worked out every frame because the page is still scrolling while it flies.
+        function formBox() {
+            var el = document.querySelector('#contact form') || document.getElementById('contact');
+            return el ? el.getBoundingClientRect() : null;
+        }
+
+        function steerToForm(now) {
+            var r = formBox();
+            if (!r) { mission = null; newTarget(); return; }
+
+            var cx = r.left + r.width / 2;
+            var cy = Math.min(Math.max(r.top + Math.min(r.height / 2, 140), 110), window.innerHeight - H - 40);
+
+            if (mission.phase === 'fly') {
+                target = { x: Math.min(Math.max(cx, 20), window.innerWidth - W - 20), y: cy - 30 };
+                if (Math.hypot(target.x - px, target.y - py) < 80 && r.top < window.innerHeight * 0.85) {
+                    mission.phase = 'orbit';
+                    mission.until = now + 6500;
+                    mission.angle = Math.atan2(py - cy, px - cx);
+                    say('Message delivered? Write to me here.', 3600);
+                }
+            } else {
+                mission.angle += 0.022 * (190 / SPEED);
+                var rx = Math.min(r.width / 2 - 10, 220), ry = 70;
+                target = { x: cx + Math.cos(mission.angle) * rx, y: cy - 20 + Math.sin(mission.angle) * ry };
+                if (now > mission.until) { mission = null; newTarget(); }
+            }
+        }
+
+        function frame(now) {
                     if (start === null) start = now;
                     var t = Math.min(1, (now - start) / 1400);
                     var eased = 1 - Math.pow(1 - t, 3);
@@ -244,6 +274,144 @@
         update();
     }
 
+
+    // The fighter jet: steers towards a random point on screen at a steady speed, banking
+    // into each turn (so it flies curves rather than straight lines), and leaves a
+    // fading contrail. Over a section it sometimes says a line about it; clicking it
+    // sends it to the contact form, where it circles for a few seconds and then
+    // goes back to patrolling. Only on pages that include _plane.blade.php; under "reduce
+    // motion" it stays parked and silent.
+    function bindPlane() {
+        var plane = document.querySelector('[data-pf-plane]');
+        if (!plane) return;
+
+        var turn = plane.querySelector('[data-pf-plane-turn]');
+        var bubble = plane.querySelector('[data-pf-plane-bubble]');
+        var W = plane.offsetWidth, H = plane.offsetHeight;
+
+        var byId = {
+            home: ['Afterburner on.', 'Welcome. Scanning the page.'],
+            services: ['Need something built? Target locked.', 'Services in sight.'],
+            projects: ['Fresh projects, straight from the admin panel.', 'Projects ahead. Moving in.'],
+            'case-studies': ['Challenge, solution, result.', 'Mission reports are right here.'],
+            experience: ['Plenty of flight hours logged.'],
+            technology: ['The full arsenal, in plain sight.'],
+            testimonials: ['Clear skies and kind words.'],
+            contact: ['Ready for take-off? Say hello.', 'Got an idea? Tell me about it.'],
+            writing: ['Notes from the work.']
+        };
+        var generic = ['Mach speed!', 'Scanning this corner.', 'Beautiful day for a sortie.', 'Next waypoint: somewhere on this page.'];
+
+        var px = -W, py = 140, heading = 0, target = null;
+        var last = null, lastPuff = 0, lastSay = 0, hideTimer = null, rolling = false;
+        var mission = null;                   // null, or { phase: 'fly' | 'orbit', until: ms, angle: rad }
+        var SPEED = 190, TURN = 2.1;           // px per second, radians per second
+
+        function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+        function newTarget() {
+            var maxX = window.innerWidth - W - 90, maxY = window.innerHeight - H - 20;
+            target = { x: 20 + Math.random() * Math.max(40, maxX - 20), y: 96 + Math.random() * Math.max(40, maxY - 96) };
+        }
+
+        function draw() {
+            plane.style.transform = 'translate3d(' + Math.round(px) + 'px,' + Math.round(py) + 'px,0)';
+            var deg = heading * 180 / Math.PI;
+            var upsideDown = Math.abs(deg) > 90;
+            turn.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)' + (upsideDown ? ' scaleY(-1)' : '');
+        }
+
+        function say(text, ms) {
+            bubble.textContent = text;
+            bubble.style.bottom = py < 120 ? 'auto' : '';
+            bubble.style.top = py < 120 ? 'calc(100% + 12px)' : '';
+            bubble.classList.add('is-shown');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () { bubble.classList.remove('is-shown'); }, ms || 3000);
+        }
+
+        function sectionUnder() {
+            var cy = py + H / 2, found = null;
+            document.querySelectorAll('main section[id]').forEach(function (sec) {
+                var r = sec.getBoundingClientRect();
+                if (r.top <= cy && r.bottom >= cy) found = sec.id;
+            });
+            return found;
+        }
+
+        function puff(now) {
+            if (now - lastPuff < 45) return;
+            lastPuff = now;
+            var tail = heading + Math.PI;
+            var el = document.createElement('i');
+            el.className = 'pf-contrail';
+            el.style.transform = 'translate3d(' + Math.round(px + W / 2 + Math.cos(tail) * W * 0.42) + 'px,' + Math.round(py + H / 2 + Math.sin(tail) * W * 0.42) + 'px,0)';
+            el.addEventListener('animationend', function () { el.remove(); });
+            document.body.appendChild(el);
+        }
+
+        function frame(now) {
+            window.requestAnimationFrame(frame);
+            if (document.hidden) { last = null; return; }
+            var dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+            last = now;
+
+            if (mission) steerToForm(now);
+
+            var dx = target.x - px, dy = target.y - py;
+            if (!mission && Math.hypot(dx, dy) < 90) newTarget();
+
+            var want = Math.atan2(dy, dx);
+            var diff = Math.atan2(Math.sin(want - heading), Math.cos(want - heading));
+            heading += Math.max(-TURN * dt, Math.min(TURN * dt, diff));
+
+            px += Math.cos(heading) * SPEED * dt;
+            py += Math.sin(heading) * SPEED * dt;
+            // Never wander off for good: keep it on screen, nudge it back if it strays.
+            px = Math.max(-W, Math.min(window.innerWidth + W, px));
+            py = Math.max(60, Math.min(window.innerHeight - H, py));
+
+            draw();
+            puff(now);
+
+            if (now - lastSay > 9000 && Math.random() < 0.012) {
+                lastSay = now;
+                var id = sectionUnder();
+                say(pick(byId[id] && Math.random() < 0.7 ? byId[id] : generic));
+            }
+        }
+
+        turn.addEventListener('click', function () {
+            var box = formBox();
+            if (!box) {
+                // No contact section on this page: just show off.
+                if (!rolling) {
+                    rolling = true;
+                    plane.classList.add('is-rolling');
+                    say(pick(['Barrel roll!', 'Scramble!']), 2400);
+                    setTimeout(function () { plane.classList.remove('is-rolling'); rolling = false; }, 950);
+                }
+                return;
+            }
+
+            mission = { phase: 'fly', until: 0, angle: 0 };
+            say('On my way to the contact form!', 2400);
+            var el = document.querySelector('#contact form') || document.getElementById('contact');
+            el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        });
+
+        if (prefersReducedMotion()) {
+            px = 24; py = window.innerHeight - H - 24; heading = 0;
+            draw();
+            return;
+        }
+
+        px = -W; py = 140 + Math.random() * 200; heading = 0.1;
+        newTarget();
+        setTimeout(function () { lastSay = performance.now(); say('Fighter on patrol.', 3000); }, 2200);
+        window.requestAnimationFrame(frame);
+    }
+
     function prefersReducedMotion() {
         return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
@@ -259,5 +427,6 @@
         bindCountUp();
         bindCardSpotlight();
         bindBackToTop();
+        bindPlane();
     });
 })();
