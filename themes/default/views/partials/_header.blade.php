@@ -18,10 +18,10 @@
 <header class="sticky top-0 z-20 border-b border-zinc-100 bg-white/90 backdrop-blur">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="{{ url('/') }}" class="flex items-center gap-2">
-            @if ($siteIcon)
+            @if ($siteIcon && \App\Support\SiteEditor::toggleOn('default', 'logo'))
                 <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-8 w-auto">
             @endif
-            <span class="text-lg font-bold text-zinc-900">{{ $siteName }}</span>
+            <span class="text-lg font-bold text-zinc-900 {{ \App\Support\SiteEditor::toggleOn('default', 'brand_text') ? '' : 'sr-only' }}">{{ $siteName }}</span>
         </a>
 
         <nav class="hidden items-center gap-6 md:flex">

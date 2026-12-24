@@ -22,7 +22,7 @@
 @endphp
 
 <div class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_10px_24px_-8px_rgba(16,24,40,0.18)]">
-    @include('partials._admin-record-edit-link', ['url' => route('admin.products.edit', $product->id), 'label' => 'Edit product'])
+    @include('partials._admin-record-edit-link', ['url' => route('admin.products.edit', $product->id), 'label' => 'Edit product', 'top' => '56px'])
     <a href="{{ \App\Support\UrlStructure::url('product', $product->slug) }}" class="relative block overflow-hidden bg-zinc-50" aria-label="{{ $product->name }}">
         @if ($product->featured_image)
             <img src="{{ $product->featured_image }}" alt="{{ $product->name }}"

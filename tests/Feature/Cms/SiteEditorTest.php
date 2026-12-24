@@ -701,7 +701,11 @@ it('puts edit pencils on posts, products and categories in every storefront them
         Themes::forget();
         $this->get(siteEditorLink());
 
-        $missing[] = str_contains($this->get('/shop')->getContent(), route('admin.products.edit', $product->id)) ? null : 'shop:'.$theme;
+        $shop = $this->get('/shop')->getContent();
+        $missing[] = str_contains($shop, route('admin.products.edit', $product->id)) ? null : 'shop:'.$theme;
+
+        // These cards have the wishlist heart in the top-right corner: the pencil sits below it.
+        $missing[] = str_contains($shop, 'top:56px;right:12px') ? null : 'below-heart:'.$theme;
     }
 
     expect(array_filter($missing))->toBe([]);
@@ -741,3 +745,38 @@ it('lets the editor bar switch the jet and the rockets on and off separately for
 it('refuses to flip the switch outside an editing session', function () {
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_jet', 'value' => '0'])->assertForbidden();
 });
+
+it('lets the editor bar hide the header logo and the site name separately', function () {
+    $this->get(siteEditorLink());
+    $this->get('/')->assertOk()
+        ->assertSee('data-cw-toggle="theme_portfolio_logo"', false)
+        ->assertSee('data-cw-toggle="theme_portfolio_brand_text"', false);
+
+    $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_brand_text', 'value' => '0'])->assertOk();
+    auth()->logout();
+    $this->flushSession();
+    $this->get('/')->assertOk()->assertSee('text-base font-bold tracking-tight sr-only', false);
+});
+
+it('offers the logo and site name switches in every theme', function (string $theme) {
+    Setting::set('site_theme', $theme);
+    Setting::set('site_icon', '/img/test-logo.png');
+    Themes::forget();
+
+    $this->get(siteEditorLink());
+    $this->get('/')->assertOk()
+        ->assertSee('data-cw-toggle="theme_'.$theme.'_logo"', false)
+        ->assertSee('data-cw-toggle="theme_'.$theme.'_brand_text"', false)
+        ->assertSee('/img/test-logo.png', false);
+
+    // The default theme's home is a login screen with no header of its own, so only the switches are checked there.
+    if ($theme === 'default') {
+        return;
+    }
+
+    // The footer may repeat the logo, so the header's own copy is what must go.
+    $before = substr_count($this->get('/')->getContent(), 'src="/img/test-logo.png"');
+    $this->postJson('/_site-editor/save', ['key' => 'theme_'.$theme.'_logo', 'value' => '0'])->assertOk();
+    $after = substr_count($this->get('/')->getContent(), 'src="/img/test-logo.png"');
+    expect($after)->toBe($before - 1);
+})->with(['classic_ecommerce', 'modern_ecommerce', 'company', 'default', 'news', 'video', 'portfolio']);

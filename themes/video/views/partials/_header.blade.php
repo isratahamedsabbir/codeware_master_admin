@@ -8,14 +8,16 @@
 <header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex h-14 max-w-[1800px] items-center gap-4 px-4 sm:px-6">
         <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2" aria-label="{{ $siteName }}">
-            @if ($siteIcon)
+            @if ($siteIcon && \App\Support\SiteEditor::toggleOn('video', 'logo'))
                 <img decoding="async" src="{{ $siteIcon }}" alt="" class="h-7 w-auto">
-            @else
+            @elseif (! $siteIcon)
                 <span class="flex h-6 w-8 items-center justify-center rounded-md text-white" style="background: var(--vd-accent)">
                     <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-current" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                 </span>
             @endif
-            <span class="hidden text-lg font-bold tracking-tight text-zinc-900 sm:block">{{ $siteName }}</span>
+            @if (\App\Support\SiteEditor::toggleOn('video', 'brand_text'))
+                <span class="hidden text-lg font-bold tracking-tight text-zinc-900 sm:block">{{ $siteName }}</span>
+            @endif
         </a>
 
         @if ($blogOn)

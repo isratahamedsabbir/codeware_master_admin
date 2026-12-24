@@ -18,10 +18,12 @@
 <header class="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur" x-data="{ open: false }">
     <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
         <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2.5" aria-label="{{ $siteName }}">
-            @if ($siteIcon)
+            @if ($siteIcon && \App\Support\SiteEditor::toggleOn('company', 'logo'))
                 <img decoding="async" src="{{ $siteIcon }}" alt="" class="h-8 w-auto">
             @endif
-            <span class="text-lg font-bold tracking-tight text-zinc-900">{{ $siteName }}</span>
+            @if (\App\Support\SiteEditor::toggleOn('company', 'brand_text'))
+                <span class="text-lg font-bold tracking-tight text-zinc-900">{{ $siteName }}</span>
+            @endif
         </a>
 
         <nav aria-label="{{ __('Main') }}" class="ml-auto hidden items-center gap-7 md:flex">

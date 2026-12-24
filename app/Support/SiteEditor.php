@@ -611,6 +611,12 @@ class SiteEditor
             ->all();
     }
 
+    /** Switches every theme gets in the editor bar's Settings menu (a theme may list more in its site-editor.json). */
+    public const GLOBAL_TOGGLES = [
+        ['key' => 'logo', 'label' => 'Logo icon', 'hint' => 'The logo image in the header', 'default' => true],
+        ['key' => 'brand_text', 'label' => 'Site name', 'hint' => 'The site name text in the header', 'default' => true],
+    ];
+
     /**
      * On/off switches a theme offers in the editor bar, from the theme's `site-editor.json`
      * (`toggles`: key, label, hint, default). Stored as "1" / "0" under theme_{slug}_{key}, so
@@ -623,11 +629,16 @@ class SiteEditor
         $slug ??= Themes::active();
         $file = Themes::path().'/'.$slug.'/site-editor.json';
 
-        if (! preg_match('/^[A-Za-z0-9_-]+$/', $slug) || ! is_file($file)) {
+        if (! preg_match('/^[A-Za-z0-9_-]+$/', $slug)) {
             return [];
         }
 
-        return collect(json_decode((string) file_get_contents($file), true)['toggles'] ?? [])
+        if (! is_file($file)) {
+            $file = null;
+        }
+
+        return collect(static::GLOBAL_TOGGLES)
+            ->merge($file ? (json_decode((string) file_get_contents($file), true)['toggles'] ?? []) : [])
             ->filter(fn ($t) => is_array($t) && preg_match('/^[a-z0-9_]+$/', (string) ($t['key'] ?? '')))
             ->map(fn (array $t) => [
                 'name' => 'theme_'.$slug.'_'.$t['key'],
