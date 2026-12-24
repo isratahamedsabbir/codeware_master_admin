@@ -267,6 +267,7 @@ class PortfolioProfile
         return PortfolioItem::query()->active()->projects()->ordered()->limit(12)->get()
             ->map(fn (PortfolioItem $item) => [
                 'title' => (string) $item->title,
+                'id' => $item->id,
                 '_i' => null,
                 'description' => (string) $item->summary,
                 'icon' => '',

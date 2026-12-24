@@ -18,7 +18,8 @@
 
             <div class="mt-10 grid gap-5 lg:grid-cols-3">
                 @foreach ($caseStudies as $index => $study)
-                    <article data-pf-reveal class="pf-card pf-card-hover pf-card-rail flex flex-col overflow-hidden rounded-2xl" style="--pf-reveal-delay: {{ ($index % 3) * 90 }}ms">
+                    <article data-pf-reveal class="pf-card pf-card-hover pf-card-rail relative flex flex-col overflow-hidden rounded-2xl" style="--pf-reveal-delay: {{ ($index % 3) * 90 }}ms">
+                        @include('partials._admin-record-edit-link', ['url' => route('admin.portfolio.case-studies.edit', $study->id), 'label' => 'Edit case study'])
                         @if (filled($study->featured_image))
                             <div class="pf-shot border-b border-(--pf-border)">
                                 <img src="{{ $study->featured_image }}" alt="{{ $study->title }}" width="600" height="400" class="h-full w-full object-cover" loading="lazy" decoding="async">

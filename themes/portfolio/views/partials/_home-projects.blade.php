@@ -15,8 +15,11 @@
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! ($projects->first()['managed'] ?? false) ? '' : $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>
                     @foreach ($projects as $index => $project)
-                        <div data-pf-reveal{!! $project['_i'] === null ? '' : $editRow($project['_i']) !!} class="pf-card pf-card-hover pf-card-rail group flex flex-col overflow-hidden rounded-2xl"
+                        <div data-pf-reveal{!! $project['_i'] === null ? '' : $editRow($project['_i']) !!} class="pf-card pf-card-hover pf-card-rail group relative flex flex-col overflow-hidden rounded-2xl"
                             style="--pf-reveal-delay: {{ ($index % 2) * 90 }}ms">
+                            @if (isset($project['id']))
+                                @include('partials._admin-record-edit-link', ['url' => route('admin.portfolio.projects.edit', $project['id']), 'label' => 'Edit project'])
+                            @endif
                             {{-- A screenshot is the single strongest thing a project
                                  card can carry, so it goes first and full-bleed. A
                                  project without one is not given an empty frame �

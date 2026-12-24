@@ -3,6 +3,7 @@
     $url = $item->isCaseStudy() ? route('portfolio.case-study', $item->slug) : route('portfolio.project', $item->slug);
 @endphp
 <article class="group relative overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-lg">
+    @include('partials._admin-record-edit-link', ['url' => $item->isCaseStudy() ? route('admin.portfolio.case-studies.edit', $item->id) : route('admin.portfolio.projects.edit', $item->id), 'label' => $item->isCaseStudy() ? 'Edit case study' : 'Edit project'])
     <div class="aspect-[16/10] overflow-hidden bg-zinc-100">
         @if (filled($item->featured_image))
             <img src="{{ $item->featured_image }}" alt="" loading="lazy" decoding="async" width="640" height="400" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">

@@ -4,6 +4,7 @@ use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Models\CmsSection;
 use App\Models\Language;
 use App\Models\Page;
+use App\Models\PortfolioItem;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
@@ -649,4 +650,19 @@ it('shows each language its own copy of a modern slide and a portfolio role', fu
     $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_experiences', 'row' => 0, 'field' => 'role', 'value' => 'হোটেল বুকিং'])->assertOk();
     $this->get('/?lang=bn')->assertSee('হোটেল বুকিং');
     $this->get('/?lang=en')->assertSee('Hotel Booking')->assertDontSee('হোটেল বুকিং');
+});
+
+it('puts an edit pencil on each project and case study from the database, only while editing', function () {
+    $project = PortfolioItem::create(['type' => 'project', 'title' => ['en' => 'Pencil Project'], 'status' => 'active']);
+    $study = PortfolioItem::create(['type' => 'case_study', 'title' => ['en' => 'Pencil Study'], 'status' => 'active']);
+
+    $this->get('/')->assertOk()
+        ->assertSee('Pencil Project')
+        ->assertDontSee('/portfolio/projects/'.$project->id.'/edit', false);
+
+    $this->get(siteEditorLink());
+
+    $this->get('/')->assertOk()
+        ->assertSee(route('admin.portfolio.projects.edit', $project->id), false)
+        ->assertSee(route('admin.portfolio.case-studies.edit', $study->id), false);
 });
