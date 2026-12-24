@@ -1,0 +1,17 @@
+/* ── The "video" theme stylesheet ──
+   Its own Vite entry (see Themes::storefrontEntry()). @source is relative to this
+   file: '../../views' is the theme's templates. */
+
+@import '../../../../resources/css/base.css';
+@import '../../../../resources/css/storefront-shared.css';
+
+@source '../../views';
+
+.vd-prose { font-size: .9375rem; line-height: 1.7; color: #27272a; }
+.vd-prose > * + * { margin-top: 1em; }
+.vd-prose a { color: #2563eb; text-decoration: underline; }
+.vd-prose img { max-width: 100%; height: auto; border-radius: .5rem; }
+.vd-prose ul { list-style: disc; padding-left: 1.4rem; }
+.vd-prose ol { list-style: decimal; padding-left: 1.4rem; }
+.vd-chips { scrollbar-width: none; }
+.vd-chips::-webkit-scrollbar { display: none; }

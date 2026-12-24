@@ -118,9 +118,16 @@ class FortifyServiceProvider extends ServiceProvider
     {
         // Any theme that ships an account area gets it; no theme is named here,
         // so deleting one can never break the redirect.
-        return Themes::has('account.dashboard') && Route::has('account.dashboard')
-            ? route('account.dashboard')
-            : config('fortify.home');
+        if (Themes::has('account.dashboard') && Route::has('account.dashboard')) {
+            return route('account.dashboard');
+        }
+
+        // A creator theme (Video) lands people on their own channel page instead.
+        if (Themes::has('studio') && Route::has('studio')) {
+            return route('studio');
+        }
+
+        return config('fortify.home');
     }
 
     /**

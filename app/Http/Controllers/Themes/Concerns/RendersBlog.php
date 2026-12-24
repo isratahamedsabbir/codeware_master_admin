@@ -38,6 +38,12 @@ trait RendersBlog
             $posts->whereHas('category.page', fn ($q) => $q->where('slug', $slug));
         }
 
+        // ?search narrows the feed by title (themes with a search box, e.g. Video).
+        if (($term = trim((string) $request->query('search', ''))) !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $posts->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('short_description', 'like', $like));
+        }
+
         $categories = PostCategory::where('status', 'active')
             ->with('page')
             ->withCount(['posts' => fn ($q) => $q->where('status', 'active')])

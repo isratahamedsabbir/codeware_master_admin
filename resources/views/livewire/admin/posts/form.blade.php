@@ -215,6 +215,36 @@
                     :picker-id="$featuredImagePickerId" mimes="jpg,jpeg,png,webp,avif" only-images dropzone />
             </x-admin-section-card>
 
+            {{-- Video (played by themes that support it, e.g. "Video") --}}
+            <x-admin-section-card variant="postbox" persist-key="post-video" title="Video" :collapsed="false"
+                description="Optional. MP4, WebM or MOV up to 500 MB. Shown as the player on themes built for video.">
+                <div wire:key="post-video-field" x-data="{ progress: 0, busy: false }"
+                    x-on:livewire-upload-start="busy = true; progress = 0"
+                    x-on:livewire-upload-finish="busy = false"
+                    x-on:livewire-upload-error="busy = false"
+                    x-on:livewire-upload-progress="progress = $event.detail.progress"
+                    class="space-y-3">
+                    @if ($videoUpload)
+                        <p class="text-sm text-zinc-600">{{ $videoUpload->getClientOriginalName() }} — will be uploaded on save.</p>
+                    @elseif ($video_path)
+                        <video src="/storage/{{ ltrim($video_path, '/') }}" controls preload="metadata" class="aspect-video w-full rounded-lg bg-black"></video>
+                    @endif
+
+                    <input type="file" wire:model="videoUpload" accept="video/mp4,video/webm,video/quicktime,video/ogg"
+                        class="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200">
+
+                    <div x-show="busy" x-cloak class="h-1.5 w-full overflow-hidden rounded bg-zinc-200">
+                        <div class="h-full bg-blue-600 transition-all" :style="`width: ${progress}%`"></div>
+                    </div>
+
+                    @error('videoUpload') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
+
+                    @if ($videoUpload || $video_path)
+                        <button type="button" wire:click="removeVideo" class="text-sm font-medium text-rose-600 hover:underline">Remove video</button>
+                    @endif
+                </div>
+            </x-admin-section-card>
+
             <livewire:admin.media-library.picker-modal key="posts-form-picker-modal" />
 
         </div>

@@ -1,0 +1,19 @@
+{
+    "name": "Video",
+    "description": "A YouTube-style video site: a grid of video thumbnails, category chips, search and a watch page with the player, description, comments and up-next list. Every video is a post \u00e2\u20ac\u201d upload the file in Posts \u00e2\u2020\u2019 Video.",
+    "version": "1.0.0",
+    "author": "Codeware",
+    "tags": [
+        "Video",
+        "Blog",
+        "Media"
+    ],
+    "home_page": "home",
+    "pages": [
+        "home"
+    ],
+    "global": {
+        "accent_color": "#dc2626",
+        "publish_mode": "review"
+    }
+}

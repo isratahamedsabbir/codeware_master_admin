@@ -16,16 +16,19 @@ use App\Support\Locale;
 use App\Support\PuckEditor;
 use App\Support\Slug;
 use App\Support\Taxonomy;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Form extends Component
 {
     use HasSeoFields, HasTranslatableFields;
     use StaysOnForm;
+    use WithFileUploads;
 
     public ?int $postId = null;
 
@@ -64,6 +67,18 @@ class Form extends Component
 
     public string $featuredImagePickerId = '';
 
+    /** Stored path (public disk) of the post's video; null = none. */
+    public ?string $video_path = null;
+
+    /** A video picked in the form, stored when the post is saved. */
+    public $videoUpload = null;
+
+    public function removeVideo(): void
+    {
+        $this->videoUpload = null;
+        $this->video_path = null;
+    }
+
     public function mount(?int $id = null): void
     {
         $this->featuredImagePickerId = 'featured-image-picker-'.Str::uuid()->toString();
@@ -75,6 +90,7 @@ class Form extends Component
             $this->slug = $post->slug ?? '';
             $this->category_id = $post->category_id;
             $this->featured_image = $post->featured_image ?? '';
+            $this->video_path = $post->video_path;
             $this->tag_ids = $post->tags->pluck('id')->all();
 
             $this->pageId = $post->page?->id;
@@ -252,7 +268,17 @@ class Form extends Component
     {
         $creating = $this->postId === null;
 
+        $this->validate(['videoUpload' => 'nullable|file|mimetypes:video/mp4,video/webm,video/quicktime,video/ogg|max:512000']);
+
+        $previousVideo = $this->postId ? Post::whereKey($this->postId)->value('video_path') : null;
+
+        if ($this->videoUpload) {
+            $this->video_path = $this->videoUpload->store('posts/videos', 'public');
+            $this->videoUpload = null;
+        }
+
         $data = [
+            'video_path' => $this->video_path ?: null,
             'user_id' => auth()->id(),
             'title' => $this->translatablePayload('title'),
             'short_description' => $this->translatablePayload('short_description') ?: null,
@@ -270,6 +296,10 @@ class Form extends Component
             $data['status'] = 'inactive';
             $post = Post::create($data);
             $this->postId = $post->id;
+        }
+
+        if ($previousVideo && $previousVideo !== $post->video_path) {
+            Storage::disk('public')->delete($previousVideo);
         }
 
         $post->tags()->sync($this->tag_ids);

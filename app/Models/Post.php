@@ -25,7 +25,7 @@ class Post extends Model
 
     protected $fillable = [
         'user_id', 'category_id', 'title', 'short_description', 'description',
-        'content', 'featured_image', 'status', 'published_at',
+        'content', 'featured_image', 'video_path', 'status', 'published_at',
         'reading_time', 'views',
     ];
 
@@ -40,6 +40,12 @@ class Post extends Model
      * it (e.g. Admin API's `'category' => $post->category`).
      */
     protected $appends = ['slug'];
+
+    /** Public URL of the uploaded video, or null when the post has none. */
+    protected function videoUrl(): Attribute
+    {
+        return Attribute::make(get: fn () => filled($this->video_path) ? '/storage/'.ltrim($this->video_path, '/') : null);
+    }
 
     protected function slug(): Attribute
     {

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->json('description')->nullable();
             $table->json('content')->nullable();
             $table->string('featured_image')->nullable();
+            // Path on the public disk of an uploaded video (themes that play it, e.g. "video").
+            $table->string('video_path')->nullable();
             $table->string('status', 20)->default('inactive');
             $table->timestamp('published_at')->nullable();
             $table->unsignedSmallInteger('reading_time')->nullable();
