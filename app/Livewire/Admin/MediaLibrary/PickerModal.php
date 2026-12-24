@@ -6,10 +6,12 @@ use App\Models\Group;
 use App\Models\MediaLibrary;
 use App\Models\Type;
 use App\Support\MediaLibraryUploader;
+use App\Support\MediaUrlImporter;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use RuntimeException;
 
 class PickerModal extends Component
 {
@@ -50,6 +52,9 @@ class PickerModal extends Component
     public array $uploadFiles = [];
 
     public int $uploadIteration = 0;
+
+    /** A web address to fetch the file from, instead of picking one from the computer. */
+    public string $importUrl = '';
 
     public int $page = 1;
 
@@ -303,6 +308,43 @@ class PickerModal extends Component
         $this->loadEditFieldsForSelected();
 
         $this->dispatch('notify', message: 'Files uploaded successfully');
+        $this->dispatch('media-library-updated');
+    }
+
+    /** Upload by URL: the server downloads the file (see MediaUrlImporter for the safety rules). */
+    public function importFromUrl(): void
+    {
+        $this->authorize('create', MediaLibrary::class);
+
+        $this->validate(['importUrl' => 'required|url|max:2000']);
+
+        $extensions = $this->onlyImages
+            ? array_map('strtolower', array_filter(explode(',', $this->restrictMimes)))
+            : ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'pdf', 'mp4', 'mp3'];
+        $extensions = array_values(array_unique(array_map(fn ($e) => $e === 'jpeg' ? 'jpg' : $e, $extensions)));
+
+        try {
+            $media = MediaUrlImporter::import($this->importUrl, $extensions, $this->onlyImages ? $this->maxSizeKb : 51200, auth()->id());
+        } catch (RuntimeException $e) {
+            $this->addError('importUrl', $e->getMessage());
+
+            return;
+        }
+
+        $this->importUrl = '';
+        $this->activeTab = 'library';
+        $this->page = 1;
+        $this->filterType = 'all';
+        $this->search = '';
+        $this->selectedMediaId = $media->id;
+
+        if ($this->multiple) {
+            $this->selectedMediaIds = [$media->id];
+        }
+
+        $this->loadEditFieldsForSelected();
+
+        $this->dispatch('notify', message: 'File imported successfully');
         $this->dispatch('media-library-updated');
     }
 

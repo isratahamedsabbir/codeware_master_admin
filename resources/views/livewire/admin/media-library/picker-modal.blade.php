@@ -156,6 +156,24 @@
                             <p class="mt-4 text-sm font-bold text-red-600">{{ $message }}</p>
                         @enderror
 
+                        {{-- Upload by URL: the server fetches the file from a web address. --}}
+                        <form wire:submit="importFromUrl" class="mt-6 w-full max-w-2xl">
+                            <p class="mb-2 text-center text-xs font-bold uppercase tracking-wider text-slate-400">or import from a URL</p>
+                            <div class="flex gap-2">
+                                <input type="url" wire:model="importUrl" placeholder="https://example.com/photo.jpg" autocomplete="off"
+                                    class="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                                <button type="submit" wire:loading.attr="disabled" wire:target="importFromUrl"
+                                    class="inline-flex shrink-0 items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-60">
+                                    <span wire:loading.remove wire:target="importFromUrl">Import</span>
+                                    <span wire:loading wire:target="importFromUrl">Fetching&hellip;</span>
+                                </button>
+                            </div>
+                            @error('importUrl')
+                                <p class="mt-2 text-sm font-bold text-red-600">{{ $message }}</p>
+                            @enderror
+                            <p class="mt-2 text-xs text-slate-400">Images{{ $onlyImages ? '' : ', PDFs, MP4 video and MP3 audio' }} from a public web address &mdash; Max {{ $onlyImages ? round($maxSizeKb / 1024, 1) : 50 }} MB.</p>
+                        </form>
+
                         @if ($uploadFiles)
                             <div class="mt-6 flex items-center gap-3 my-3">
                                 <button type="button" wire:click="switchTab('library')"
