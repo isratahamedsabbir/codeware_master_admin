@@ -69,7 +69,7 @@ class Product extends Model
     protected $fillable = [
         'name', 'description', 'excerpt', 'specifications',
         'brand_id', 'dealer_id', 'created_by', 'code', 'sku', 'barcode', 'label', 'variations',
-        'featured_image', 'status', 'product_type', 'product_condition', 'price', 'discount_price', 'quantity', 'charge_shipping', 'is_featured',
+        'featured_image', 'status', 'product_type', 'product_condition', 'is_listing', 'district_id', 'address', 'price', 'discount_price', 'quantity', 'charge_shipping', 'is_featured',
         'is_upcoming', 'sort_order', 'warranty_months', 'landing_page',
     ];
 
@@ -80,6 +80,7 @@ class Product extends Model
         'quantity' => 'integer',
         'charge_shipping' => 'boolean',
         'is_featured' => 'boolean',
+        'is_listing' => 'boolean',
         'is_upcoming' => 'boolean',
         'sort_order' => 'integer',
         'warranty_months' => 'integer',
@@ -127,6 +128,17 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(ProductBrand::class, 'brand_id');
+    }
+
+    public function district(): BelongsTo
+    {
+        return $this->belongsTo(District::class);
+    }
+
+    /** Submitted by a customer from the storefront (no stock, awaiting/after admin approval). */
+    public function scopeListings(Builder $query): Builder
+    {
+        return $query->where('is_listing', true);
     }
 
     public function dealer(): BelongsTo

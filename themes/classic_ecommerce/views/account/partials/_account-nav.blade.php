@@ -11,6 +11,11 @@
             'active' => request()->routeIs('account.orders', 'account.orders.show'),
         ],
         [
+            'label' => __('My Products'),
+            'href' => route('account.listings'),
+            'active' => request()->routeIs('account.listings*'),
+        ],
+        [
             'label' => __('Profile'),
             'href' => route('account.profile'),
             'active' => request()->routeIs('account.profile'),
