@@ -61,9 +61,6 @@ class Themes
         'account.orders.show' => 'account/order',
         'account.profile' => 'account/profile',
         'account.password' => 'account/password',
-        'account.listings' => 'account/listings',
-        'account.listings.create' => 'account/listing-form',
-        'account.listings.edit' => 'account/listing-form',
         'account.delete' => 'account/delete',
     ];
 

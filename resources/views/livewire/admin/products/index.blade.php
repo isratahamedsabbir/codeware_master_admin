@@ -41,7 +41,6 @@
             <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
-            <option value="pending">Pending approval (user products)</option>
         </select>
         {{-- Bulk actions sit at the right of the toolbar, before the export/import and search controls. --}}
         <div class="ml-auto flex items-center gap-2">
@@ -229,7 +228,7 @@
                                         aria-label="Activate"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200 cursor-pointer hover:bg-red-100">
                                         <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                        {{ $product->status === 'pending' ? 'Pending — click to approve' : 'Inactive' }}
+                                        Inactive
                                     </button>
                                 @endif
                             </td>

@@ -31,11 +31,6 @@ return new class extends Migration
             $table->string('product_type', 20)->default('physical');
             // new | used
             $table->string('product_condition', 10)->default('new');
-            // User-submitted listings (storefront "My products"): no stock, location instead.
-            // status 'pending' = waiting for admin approval. No FK: districts is created later.
-            $table->boolean('is_listing')->default(false)->index();
-            $table->unsignedBigInteger('district_id')->nullable()->index();
-            $table->string('address')->nullable();
             $table->decimal('price', 10, 2)->default(0);
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->unsignedInteger('quantity')->nullable();

@@ -82,22 +82,6 @@ trait RendersAccount
         ]);
     }
 
-    /** Products the customer has submitted for sale (see Livewire Account\Listings). */
-    public function listings()
-    {
-        return $this->view('account.listings', ['currentSlug' => 'account']);
-    }
-
-    public function listingCreate()
-    {
-        return $this->view('account.listing-form', ['currentSlug' => 'account', 'productId' => null]);
-    }
-
-    public function listingEdit(int $productId)
-    {
-        return $this->view('account.listing-form', ['currentSlug' => 'account', 'productId' => $productId]);
-    }
-
     public function deleteAccount()
     {
         return $this->view('account.delete', [

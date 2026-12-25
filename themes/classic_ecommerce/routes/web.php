@@ -123,7 +123,4 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/account/orders/{orderNumber}', [AccountController::class, 'orderShow'])->name('account.orders.show');
     Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::get('/account/password', [AccountController::class, 'password'])->name('account.password');
-    Route::get('/account/products', [AccountController::class, 'listings'])->name('account.listings');
-    Route::get('/account/products/create', [AccountController::class, 'listingCreate'])->name('account.listings.create');
-    Route::get('/account/products/{productId}/edit', [AccountController::class, 'listingEdit'])->whereNumber('productId')->name('account.listings.edit');
 });
