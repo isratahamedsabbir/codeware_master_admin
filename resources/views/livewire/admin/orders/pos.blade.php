@@ -3,9 +3,12 @@
     x-on:keydown.window.f4.prevent="$wire.placeOrder()"
     x-on:keydown.window.f6.prevent="$wire.holdSale()"
     x-on:keydown.window.f8.prevent="document.fullscreenElement ? document.exitFullscreen() : $el.requestFullscreen()"
-    x-on:keydown.window.escape="$wire.set('showHeld', false); $wire.set('showShift', false); $wire.set('showReturn', false)">
+    x-on:keydown.window.escape="$wire.set('showHeld', false); $wire.set('showShift', false); $wire.set('showReturn', false); $wire.set('manualTarget', null)">
     <style>
-        .pos-root:fullscreen { background: #f4f4f5; padding: 1rem; overflow: auto; }
+        /* Full screen: the register takes the whole display — breadcrumb off, panels fill the height. */
+        .pos-root:fullscreen { background: #f4f4f5; padding: 1rem; display: flex; flex-direction: column; height: 100dvh; overflow: auto; }
+        .pos-root:fullscreen .pos-crumb { display: none; }
+        .pos-root:fullscreen .pos-panels { flex: 1 1 auto; height: auto; min-height: 0; }
     </style>
 
     @push('page-header-actions')
@@ -14,7 +17,7 @@
         </flux:button>
     @endpush
 
-    <div class="mb-3">
+    <div class="pos-crumb mb-3">
         @include('partials._admin-breadcrumbs', ['routeName' => 'admin.orders.pos', 'title' => 'POS'])
     </div>
 
@@ -23,11 +26,11 @@
     @endphp
 
     {{-- App-like screen: the two panels share the viewport height and scroll on their own. --}}
-    <div class="flex flex-col gap-4 lg:h-[calc(100vh-170px)] lg:min-h-[560px] lg:flex-row">
+    <div class="pos-panels flex flex-col gap-4 lg:h-[calc(100dvh-170px)] lg:min-h-[520px] lg:flex-row">
 
         {{-- ───────── Products ───────── --}}
-        <section class="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-            <div class="space-y-3 border-b border-zinc-100 p-4">
+        <section class="flex min-h-[420px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm ring-1 ring-zinc-900/[0.03]">
+            <div class="space-y-3 border-b border-zinc-100 bg-gradient-to-b from-zinc-50 to-white p-4">
                 <div class="flex items-center gap-3">
                     <div class="flex-1" data-pos-search>
                         <flux:input wire:model.live.debounce.250ms="search" wire:keydown.enter="addFirst" icon="magnifying-glass"
@@ -37,20 +40,20 @@
                     {{-- Register status, held sales, returns, full screen --}}
                     <div class="flex shrink-0 items-center gap-1.5">
                         <button type="button" wire:click="$set('showShift', true)" title="Cash register"
-                            class="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium {{ $shift ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-700' }}">
-                            <flux:icon.banknotes class="size-4" /> {{ $shift ? 'Register open' : 'Open register' }}
+                            class="flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium shadow-sm {{ $shift ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-700' }}">
+                            <span class="relative flex size-2"><span class="absolute inline-flex size-full rounded-full {{ $shift ? 'bg-emerald-400 animate-ping' : 'bg-amber-400' }} opacity-60"></span><span class="relative inline-flex size-2 rounded-full {{ $shift ? 'bg-emerald-500' : 'bg-amber-500' }}"></span></span> {{ $shift ? 'Register open' : 'Open register' }}
                         </button>
                         <button type="button" wire:click="$set('showHeld', true)" title="Held sales"
-                            class="flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:border-indigo-300">
+                            class="flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
                             <flux:icon.pause-circle class="size-4" /> Held
                             @if ($heldSales->isNotEmpty())<span class="rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold text-white">{{ $heldSales->count() }}</span>@endif
                         </button>
                         <button type="button" wire:click="$set('showReturn', true)" title="Return / refund"
-                            class="flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:border-indigo-300">
+                            class="flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
                             <flux:icon.arrow-uturn-left class="size-4" /> Return
                         </button>
                         <button type="button" title="Full screen (F8)" x-on:click="document.fullscreenElement ? document.exitFullscreen() : $root.requestFullscreen()"
-                            class="flex size-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:border-indigo-300">
+                            class="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:border-indigo-300 hover:text-indigo-700">
                             <flux:icon.arrows-pointing-out class="size-4" />
                         </button>
                     </div>
@@ -111,7 +114,7 @@
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto bg-zinc-50/50 p-4">
+            <div class="flex-1 overflow-y-auto bg-zinc-100/60 p-4">
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                     @forelse ($products as $product)
                         @php
@@ -123,7 +126,7 @@
                         @endphp
                         <button type="button" wire:key="p-{{ $product->id }}" wire:click="addProduct({{ $product->id }})"
                             @disabled(! $stocked)
-                            class="group relative flex flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition duration-150 active:scale-[0.98] hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm {{ $inCart ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-zinc-200 hover:border-indigo-300' }}">
+                            class="group relative flex flex-col overflow-hidden rounded-xl border bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-150 active:scale-[0.98] hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm {{ $inCart ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-zinc-200 hover:border-indigo-300' }}">
                             <div class="relative aspect-[5/3] w-full overflow-hidden">
                                 @if ($product->featured_image)
                                     <img src="{{ $product->featured_image }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-300 group-hover:scale-105">
@@ -148,14 +151,15 @@
                                 @endunless
                             </div>
                             <div class="flex flex-1 flex-col gap-1.5 p-3">
-                                <span class="line-clamp-2 min-h-[2.4rem] text-[13px] font-medium leading-snug text-zinc-900">{{ $name }}</span>
+                                <span class="line-clamp-2 min-h-[2.4rem] text-[13px] font-semibold leading-snug text-zinc-800">{{ $name }}</span>
+                                @if ($product->sku)<span class="-mt-1 truncate text-[10px] font-medium uppercase tracking-wide text-zinc-400">{{ $product->sku }}</span>@endif
                                 <div class="mt-auto flex items-center justify-between gap-2">
                                     <span class="flex items-baseline gap-1.5">
                                         @if ($sale !== null)
-                                            <span class="text-[15px] font-bold tabular-nums text-rose-600">{{ number_format($sale, 2) }}</span>
+                                            <span class="text-base font-bold tabular-nums text-rose-600">{{ number_format($sale, 2) }}</span>
                                             <span class="text-[11px] tabular-nums text-zinc-400 line-through">{{ number_format((float) $product->price, 2) }}</span>
                                         @else
-                                            <span class="text-[15px] font-bold tabular-nums text-zinc-900">{{ number_format((float) $product->price, 2) }}</span>
+                                            <span class="text-base font-bold tabular-nums text-zinc-900">{{ number_format((float) $product->price, 2) }}</span>
                                         @endif
                                     </span>
                                     @if ($stocked && $product->hasVisibleVariations())
@@ -180,7 +184,7 @@
         </section>
 
         {{-- ───────── Cart ───────── --}}
-        <aside class="flex w-full shrink-0 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm lg:w-[400px]">
+        <aside class="flex w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm ring-1 ring-zinc-900/[0.03] lg:w-[360px] xl:w-[400px] 2xl:w-[440px]">
 
             @if ($lastOrder)
                 @php
@@ -256,15 +260,15 @@
                 </div>
             @else
                 {{-- Header --}}
-                <div class="flex shrink-0 items-center justify-between border-b border-zinc-100 px-5 py-3">
-                    <h3 class="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-                        <flux:icon.shopping-cart class="size-4 text-indigo-600" /> Current sale
-                        <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">{{ $lines->sum('quantity') }}</span>
+                <div class="flex shrink-0 items-center justify-between bg-zinc-900 px-5 py-3.5 text-white">
+                    <h3 class="flex items-center gap-2 text-sm font-semibold">
+                        <flux:icon.shopping-cart class="size-4 text-indigo-300" /> Current sale
+                        <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold tabular-nums">{{ $lines->sum('quantity') }}</span>
                     </h3>
                     @if ($lines->isNotEmpty())
-                        <div class="flex items-center gap-3">
-                            <button type="button" wire:click="holdSale" title="Park this sale (F6)" class="text-xs font-medium text-indigo-600 hover:underline">Hold</button>
-                            <button type="button" wire:click="clearCart" wire:confirm="Clear the cart?" class="text-xs font-medium text-rose-600 hover:underline">Clear all</button>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" wire:click="holdSale" title="Park this sale (F6)" class="rounded-md px-2.5 py-1 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white">Hold</button>
+                            <button type="button" wire:click="clearCart" wire:confirm="Clear the cart?" class="rounded-md px-2.5 py-1 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200">Clear all</button>
                         </div>
                     @endif
                 </div>
@@ -272,9 +276,9 @@
                 {{-- Lines (the only part that grows) --}}
                 <div class="min-h-[110px] flex-1 divide-y divide-zinc-100 overflow-y-auto">
                     @forelse ($lines as $line)
-                        <div wire:key="l-{{ $line['key'] }}" class="flex items-center gap-3 px-5 py-2.5">
+                        <div wire:key="l-{{ $line['key'] }}" class="flex items-center gap-3 px-5 py-3 transition hover:bg-zinc-50/70">
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-[13px] font-medium text-zinc-900">{{ $line['name'] }}</p>
+                                <p class="truncate text-[13px] font-semibold text-zinc-900">{{ $line['name'] }}</p>
                                 @if ($line['attributes'])
                                     <p class="truncate text-[11px] text-indigo-600">{{ collect($line['attributes'])->map(fn ($v, $k) => "$k: $v")->implode(' · ') }}</p>
                                 @endif
@@ -287,9 +291,9 @@
                                 </p>
                             </div>
                             <div class="flex items-center overflow-hidden rounded-lg border border-zinc-200">
-                                <button type="button" wire:click="decrement('{{ $line['key'] }}')" class="flex size-8 items-center justify-center text-lg text-zinc-600 hover:bg-zinc-100 active:bg-zinc-200">−</button>
+                                <button type="button" wire:click="decrement('{{ $line['key'] }}')" class="flex size-9 items-center justify-center text-lg text-zinc-600 hover:bg-zinc-100 active:bg-zinc-200">−</button>
                                 <span class="w-8 text-center text-sm font-semibold tabular-nums">{{ $line['quantity'] }}</span>
-                                <button type="button" wire:click="increment('{{ $line['key'] }}')" class="flex size-8 items-center justify-center text-lg text-zinc-600 hover:bg-zinc-100 active:bg-zinc-200">+</button>
+                                <button type="button" wire:click="increment('{{ $line['key'] }}')" class="flex size-9 items-center justify-center text-lg text-zinc-600 hover:bg-zinc-100 active:bg-zinc-200">+</button>
                             </div>
                             <div class="w-[76px] text-right text-sm font-bold tabular-nums text-zinc-900">
                                 {{ number_format($line['total'] - $line['line_discount'], 2) }}
@@ -299,15 +303,17 @@
                         </div>
                     @empty
                         <div class="flex h-full flex-col items-center justify-center gap-2 px-5 py-10 text-center text-zinc-400">
-                            <flux:icon.shopping-bag class="size-10" />
-                            <p class="text-sm">Cart is empty — tap a product or scan a barcode.</p>
+                            <span class="flex size-16 items-center justify-center rounded-full bg-zinc-100"><flux:icon.shopping-bag class="size-8" /></span>
+                            <p class="text-sm font-medium text-zinc-500">Cart is empty</p>
+                            <p class="text-xs">Tap a product or scan a barcode to start a sale.</p>
                         </div>
                     @endforelse
                 </div>
                 @error('cart')<p class="shrink-0 bg-rose-50 px-5 py-2 text-xs text-rose-700">{{ $message }}</p>@enderror
 
                 {{-- Footer: never scrolls away --}}
-                <div class="shrink-0 border-t border-zinc-200 bg-zinc-50/70" x-data="{ cust: false, adj: {{ ($discount !== '' || $extraCharge !== '' || $coupon !== '') ? 'true' : 'false' }} }">
+                <div class="flex min-h-0 shrink-0 flex-col border-t border-zinc-200 bg-zinc-50/70 lg:max-h-[72%]" x-data="{ cust: false, adj: {{ ($discount !== '' || $extraCharge !== '' || $coupon !== '') ? 'true' : 'false' }} }">
+                    <div class="min-h-0 flex-1 overflow-y-auto">
 
                     <div class="flex divide-x divide-zinc-200 border-b border-zinc-200 text-xs font-medium text-zinc-600">
                         <button type="button" x-on:click="cust = ! cust; adj = false" class="flex flex-1 items-center justify-center gap-1.5 py-2 hover:bg-white" x-bind:class="cust && 'bg-white text-indigo-600'">
@@ -384,9 +390,9 @@
                         @if ($totals['charge'] > 0)
                             <div class="flex justify-between text-zinc-500"><span>Extra charge</span><span class="tabular-nums">{{ number_format($totals['charge'], 2) }}</span></div>
                         @endif
-                        <div class="flex items-baseline justify-between pt-1">
-                            <span class="text-sm font-semibold text-zinc-700">Total</span>
-                            <span class="text-3xl font-bold tabular-nums text-zinc-900">{{ number_format($totals['total'], 2) }}</span>
+                        <div class="mt-2 flex items-baseline justify-between rounded-xl bg-zinc-900 px-4 py-3 text-white shadow-inner">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Total</span>
+                            <span class="text-3xl font-bold tabular-nums">{{ number_format($totals['total'], 2) }}</span>
                         </div>
                     </div>
 
@@ -395,7 +401,7 @@
                         <div class="flex flex-wrap items-center gap-2 px-5 pt-3">
                             @foreach ($paymentMethods as $key => $label)
                                 <button type="button" wire:key="pm-{{ $key }}" wire:click="$set('paymentMethod', '{{ $key }}')"
-                                    class="flex h-8 items-center rounded-lg border px-3 text-sm font-medium transition {{ $paymentMethod === $key ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-zinc-200 bg-white text-zinc-700 hover:border-indigo-300' }}">{{ $key === 'cod' ? 'Cash' : $label }}</button>
+                                    class="flex h-10 items-center rounded-lg border px-3.5 text-sm font-medium transition {{ $paymentMethod === $key ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/25' : 'border-zinc-200 bg-white text-zinc-700 shadow-sm hover:border-indigo-300' }}">{{ $key === 'cod' ? 'Cash' : $label }}</button>
                             @endforeach
                             @if (count($paymentMethods) > 1 && $lines->isNotEmpty())
                                 <button type="button" wire:click="toggleSplit" class="ml-auto text-xs font-medium text-indigo-600 hover:underline">Split payment</button>
@@ -415,6 +421,14 @@
                                     <button type="button" wire:click="fillSplit({{ $i }})" class="text-[11px] font-medium text-indigo-600 hover:underline" title="Put the remaining amount here">Rest</button>
                                     <button type="button" wire:click="removeSplit({{ $i }})" class="text-zinc-300 hover:text-rose-600" aria-label="Remove"><flux:icon.x-mark class="size-4" /></button>
                                 </div>
+                                @if (\App\Support\PaymentMethods::isManual($split['method'] ?? null))
+                                    @php $done = trim((string) ($split['trx_id'] ?? '')) !== '' && trim((string) ($split['payer_number'] ?? '')) !== ''; @endphp
+                                    <button type="button" wire:key="split-manual-{{ $i }}" wire:click="openManual('{{ $i }}')"
+                                        class="flex w-full items-center justify-between rounded-lg border px-3 py-1.5 text-left text-xs {{ $done ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800' }}">
+                                        <span class="truncate">{{ $done ? 'Sender '.$split['payer_number'].' · TrxID '.strtoupper($split['trx_id']) : 'Sender number & TrxID needed' }}</span>
+                                        <span class="ml-2 shrink-0 font-semibold">{{ $done ? 'Edit' : 'Add' }}</span>
+                                    </button>
+                                @endif
                             @endforeach
                             @php $splitPaid = round(collect($splits)->sum(fn ($s) => (float) ($s['amount'] ?: 0)), 2); $splitLeft = round($totals['total'] - $splitPaid, 2); @endphp
                             <div class="flex items-center justify-between text-xs">
@@ -425,6 +439,18 @@
                         </div>
                     @endif
                     <flux:error name="paymentMethod" class="px-5" />
+
+                    {{-- Send Money: who sent it and the TrxID are required (asked for in a modal) --}}
+                    @if ($splits === [] && \App\Support\PaymentMethods::isManual($paymentMethod))
+                        @php $done = trim($payerNumber) !== '' && trim($trxId) !== ''; @endphp
+                        <div class="px-5 pt-3" wire:key="manual-single">
+                            <button type="button" wire:click="openManual('single')"
+                                class="flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm {{ $done ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800' }}">
+                                <span class="truncate">{{ $done ? 'Sender '.$payerNumber.' · TrxID '.strtoupper($trxId) : 'Sender number & TrxID needed' }}</span>
+                                <span class="ml-2 shrink-0 font-semibold">{{ $done ? 'Edit' : 'Add' }}</span>
+                            </button>
+                        </div>
+                    @endif
 
                     {{-- Cash tendered + quick amounts --}}
                     @if ($splits === [] ? $paymentMethod === 'cod' : collect($splits)->contains('method', 'cod'))
@@ -437,7 +463,7 @@
                                     $quick = collect([$t, ceil($t / 100) * 100, ceil($t / 500) * 500, ceil($t / 1000) * 1000])->map(fn ($v) => round($v, 2))->unique()->filter(fn ($v) => $v > 0)->take(4);
                                 @endphp
                                 @foreach ($quick as $q)
-                                    <button type="button" wire:click="setReceived('{{ $q }}')" class="flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium tabular-nums text-zinc-700 hover:border-indigo-300 hover:text-indigo-600">{{ $q == $t ? 'Exact' : number_format($q, 0) }}</button>
+                                    <button type="button" wire:click="setReceived('{{ $q }}')" class="flex h-10 items-center rounded-lg border border-zinc-200 bg-white px-3 text-sm font-medium tabular-nums text-zinc-700 hover:border-indigo-300 hover:text-indigo-600">{{ $q == $t ? 'Exact' : number_format($q, 0) }}</button>
                                 @endforeach
                             @endif
                         </div>
@@ -449,9 +475,12 @@
                     </div>
                     @endif
 
-                    <div class="space-y-2.5 p-5 pt-3">
+                    </div>
+
+                    {{-- Pay block: always visible, only the panels above it scroll --}}
+                    <div class="shrink-0 space-y-2.5 border-t border-zinc-200 bg-white p-4 pt-3">
                         <flux:checkbox wire:model="markPaid" label="Paid in full — complete & deliver now" />
-                        <flux:button variant="primary" class="w-full !h-8 text-base" icon="check" wire:click="placeOrder" wire:loading.attr="disabled" wire:target="placeOrder" :disabled="$lines->isEmpty()">
+                        <flux:button variant="primary" class="w-full !h-12 text-base font-semibold shadow-lg shadow-indigo-600/25" icon="check" wire:click="placeOrder" wire:loading.attr="disabled" wire:target="placeOrder" :disabled="$lines->isEmpty()">
                             Place sale · {{ number_format($totals['total'], 2) }} <span class="ml-1 text-[10px] opacity-70">F4</span>
                         </flux:button>
                     </div>
@@ -495,6 +524,44 @@
                     @endforeach
                 </div>
             </div>
+        </div>
+    @endif
+
+    {{-- ───────── Send Money details ───────── --}}
+    @if ($manualTarget !== null)
+        @php
+            $mSingle = $manualTarget === 'single';
+            $mMethod = $mSingle ? $paymentMethod : ($splits[(int) $manualTarget]['method'] ?? '');
+            $mAccount = \App\Support\PaymentMethods::manualAccount((string) $mMethod);
+            $mPayer = $mSingle ? 'payerNumber' : 'splits.'.$manualTarget.'.payer_number';
+            $mTrx = $mSingle ? 'trxId' : 'splits.'.$manualTarget.'.trx_id';
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" wire:click.self="closeManual" wire:key="manual-modal">
+            <form wire:submit="saveManual" class="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+                <div class="mb-3 flex items-start justify-between gap-3">
+                    <h3 class="text-sm font-semibold text-zinc-900">{{ $paymentMethods[$mMethod] ?? 'Send Money' }} — payment details</h3>
+                    <button type="button" wire:click="closeManual" class="text-zinc-400 hover:text-zinc-700" aria-label="Close"><flux:icon.x-mark class="size-5" /></button>
+                </div>
+                @if ($mAccount['number'] !== '')
+                    <p class="mb-3 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-600">Customer sends to <span class="font-semibold tabular-nums text-zinc-900">{{ $mAccount['number'] }}</span>@if ($mAccount['type'] !== '') ({{ $mAccount['type'] }})@endif</p>
+                @endif
+                <div class="space-y-3">
+                    <flux:field>
+                        <flux:label>Sender number</flux:label>
+                        <flux:input wire:model="{{ $mPayer }}" placeholder="01XXXXXXXXX" autofocus />
+                        <flux:error name="{{ $mPayer }}" />
+                    </flux:field>
+                    <flux:field>
+                        <flux:label>Transaction ID (TrxID)</flux:label>
+                        <flux:input wire:model="{{ $mTrx }}" placeholder="8N7A6D5EE7" class="uppercase" />
+                        <flux:error name="{{ $mTrx }}" />
+                    </flux:field>
+                </div>
+                <div class="mt-4 flex justify-end gap-2">
+                    <flux:button type="button" variant="ghost" wire:click="closeManual">Cancel</flux:button>
+                    <flux:button type="submit" variant="primary">Save details</flux:button>
+                </div>
+            </form>
         </div>
     @endif
 

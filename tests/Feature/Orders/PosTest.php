@@ -429,3 +429,117 @@ it('adjusts stock from the inventory page and logs the movement', function () {
 
     $this->get(route('admin.inventory'))->assertOk();
 });
+
+describe('Send Money (manual) payments', function () {
+    beforeEach(function () {
+        PaymentGateway::factory()->create(['code' => 'manual_bkash', 'name' => 'bKash (Send Money)', 'is_enabled' => true]);
+        $this->item = Product::factory()->published()->create(['price' => 100, 'discount_price' => null, 'quantity' => 5]);
+    });
+
+    it('asks for the sender number and TrxID', function () {
+        Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->set('paymentMethod', 'manual_bkash')
+            ->call('placeOrder')
+            ->assertHasErrors(['payerNumber' => 'required', 'trxId' => 'required']);
+
+        expect(Order::count())->toBe(0);
+    });
+
+    it('rejects a TrxID with symbols', function () {
+        Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->set('paymentMethod', 'manual_bkash')
+            ->set('payerNumber', '01711111111')
+            ->set('trxId', 'AB-12!')
+            ->call('placeOrder')
+            ->assertHasErrors(['trxId']);
+    });
+
+    it('records them on the payment and refuses the same TrxID twice', function () {
+        $sale = fn () => Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->set('paymentMethod', 'manual_bkash')
+            ->set('payerNumber', '01711111111')
+            ->set('trxId', '8n7a6d5ee7')
+            ->call('placeOrder');
+
+        $sale()->assertHasNoErrors();
+
+        $order = Order::firstOrFail();
+        $transaction = $order->transactions()->first();
+        expect($transaction->meta)->toBe(['trx_id' => '8N7A6D5EE7', 'payer_number' => '01711111111'])
+            ->and($transaction->status)->toBe('success');
+
+        $sale()->assertHasErrors(['trxId']);
+        expect(Order::count())->toBe(1);
+    });
+
+    it('needs the details on the Send Money row of a split payment only', function () {
+        Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->set('splits', [
+                ['method' => 'cod', 'amount' => '40'],
+                ['method' => 'manual_bkash', 'amount' => '60'],
+            ])
+            ->call('placeOrder')
+            ->assertHasErrors(['splits.1.payer_number', 'splits.1.trx_id'])
+            ->assertHasNoErrors(['splits.0.payer_number'])
+            ->set('splits.1.payer_number', '01711111111')
+            ->set('splits.1.trx_id', 'TRX123456')
+            ->call('placeOrder')
+            ->assertHasNoErrors();
+
+        $order = Order::firstOrFail();
+        expect($order->transactions()->where('payment_method', 'manual_bkash')->first()->meta['trx_id'])->toBe('TRX123456')
+            ->and($order->transactions()->where('payment_method', 'cod')->first()->meta)->toBeNull();
+    });
+});
+
+describe('Send Money modal', function () {
+    beforeEach(function () {
+        PaymentGateway::factory()->create(['code' => 'manual_bkash', 'name' => 'bKash (Send Money)', 'is_enabled' => true]);
+        $this->item = Product::factory()->published()->create(['price' => 100, 'discount_price' => null, 'quantity' => 5]);
+    });
+
+    it('opens when a Send Money method is picked, and not for cash', function () {
+        Livewire::test(Pos::class)
+            ->set('paymentMethod', 'manual_bkash')
+            ->assertSet('manualTarget', 'single')
+            ->assertSee('payment details')
+            ->call('closeManual')
+            ->assertSet('manualTarget', null)
+            ->set('paymentMethod', 'cod')
+            ->assertSet('manualTarget', null);
+    });
+
+    it('keeps the modal open until valid details are saved', function () {
+        Livewire::test(Pos::class)
+            ->set('paymentMethod', 'manual_bkash')
+            ->call('saveManual')
+            ->assertHasErrors(['payerNumber', 'trxId'])
+            ->assertSet('manualTarget', 'single')
+            ->set('payerNumber', '01711111111')
+            ->set('trxId', 'ABC12345')
+            ->call('saveManual')
+            ->assertHasNoErrors()
+            ->assertSet('manualTarget', null)
+            ->assertSee('TrxID ABC12345');
+    });
+
+    it('reopens on placing the sale without details, and opens per split row', function () {
+        Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->set('paymentMethod', 'manual_bkash')
+            ->call('closeManual')
+            ->call('placeOrder')
+            ->assertHasErrors(['trxId'])
+            ->assertSet('manualTarget', 'single');
+
+        Livewire::test(Pos::class)
+            ->call('addProduct', $this->item->id)
+            ->call('toggleSplit')
+            ->set('splits.1.method', 'manual_bkash')
+            ->assertSet('manualTarget', '1');
+    });
+});

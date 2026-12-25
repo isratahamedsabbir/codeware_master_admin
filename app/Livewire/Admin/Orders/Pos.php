@@ -63,6 +63,14 @@ class Pos extends Component
 
     public bool $markPaid = true;
 
+    /** Send Money (a manual wallet method): the number the money came from and its TrxID. */
+    public string $payerNumber = '';
+
+    public string $trxId = '';
+
+    /** Which payment the Send Money modal is asking about: 'single', or a split row number. Null = closed. */
+    public ?string $manualTarget = null;
+
     public string $coupon = '';
 
     public string $discount = '';
@@ -119,6 +127,55 @@ class Pos extends Component
     {
         $this->paymentMethod = array_key_first(PaymentMethods::available()) ?? PaymentMethods::COD;
         $this->refundMethod = $this->paymentMethod;
+    }
+
+    /** Picking a Send Money method asks for the sender number + TrxID in a modal. */
+    public function updatedPaymentMethod(string $value): void
+    {
+        if ($this->splits === [] && PaymentMethods::isManual($value)) {
+            $this->manualTarget = 'single';
+        }
+    }
+
+    public function updatedSplits(mixed $value, ?string $key = null): void
+    {
+        if ($key !== null && str_ends_with($key, '.method') && PaymentMethods::isManual((string) $value)) {
+            $this->manualTarget = (string) strtok($key, '.');
+        }
+    }
+
+    public function openManual(string $target): void
+    {
+        $this->manualTarget = $target;
+    }
+
+    public function closeManual(): void
+    {
+        $this->manualTarget = null;
+    }
+
+    public function saveManual(): void
+    {
+        if ($this->manualTarget === null) {
+            return;
+        }
+
+        [$payer, $trx] = $this->manualFields($this->manualTarget);
+
+        $this->validate([
+            $payer => 'required|string|max:30',
+            $trx => ['required', 'string', 'min:6', 'max:40', 'regex:/^[A-Za-z0-9]+$/'],
+        ], ['*.regex' => 'The TrxID may only contain letters and numbers.'], [
+            $payer => 'sender number', $trx => 'TrxID',
+        ]);
+
+        $this->manualTarget = null;
+    }
+
+    /** @return array{0: string, 1: string} property paths of the sender number and TrxID */
+    private function manualFields(string $target): array
+    {
+        return $target === 'single' ? ['payerNumber', 'trxId'] : ["splits.{$target}.payer_number", "splits.{$target}.trx_id"];
     }
 
     public function updatedSearch(): void
@@ -331,7 +388,7 @@ class Pos extends Component
     public function clearCart(): void
     {
         $this->cart = [];
-        $this->reset('coupon', 'discount', 'extraCharge', 'received', 'splits');
+        $this->reset('coupon', 'discount', 'extraCharge', 'received', 'splits', 'payerNumber', 'trxId', 'manualTarget');
         $this->discountType = 'amount';
     }
 
@@ -724,13 +781,26 @@ class Pos extends Component
 
         if ($this->splits !== [] && $this->markPaid) {
             $parts = collect($this->splits)
-                ->map(fn ($s) => ['method' => $s['method'], 'amount' => round((float) ($s['amount'] ?: 0), 2)])
+                ->map(fn ($s, $row) => ['method' => $s['method'], 'amount' => round((float) ($s['amount'] ?: 0), 2), 'row' => $row])
                 ->filter(fn ($s) => $s['amount'] > 0)->values()->all();
 
             if (abs(array_sum(array_column($parts, 'amount')) - $totals['total']) > 0.01) {
                 $this->addError('cart', 'The split payments add up to '.number_format(array_sum(array_column($parts, 'amount')), 2).', but the total is '.number_format($totals['total'], 2).'.');
 
                 return;
+            }
+        }
+
+        // Send Money: the cashier must record who sent it and the TrxID, once per sale.
+        $paymentMeta = $this->manualPaymentDetails($parts);
+
+        if ($paymentMeta === false) {
+            return;
+        }
+
+        if ($parts !== []) {
+            foreach ($parts as $i => $part) {
+                $parts[$i]['meta'] = $paymentMeta['parts'][$part['row']] ?? null;
             }
         }
 
@@ -748,6 +818,7 @@ class Pos extends Component
                     'shipping_address' => 'In-store sale (POS)',
                     'payment_method' => $parts[0]['method'] ?? $this->paymentMethod,
                     'notes' => $this->notes ?: null,
+                    'payment_meta' => $parts !== [] ? ($parts[0]['meta'] ?? null) : ($paymentMeta['single'] ?? null),
                 ],
                 $this->coupon ?: null,
                 null,
@@ -786,14 +857,14 @@ class Pos extends Component
                 'delivered_at' => now(),
                 'payment_status' => $this->markPaid ? 'paid' : 'pending',
                 'cashier_id' => auth()->id(),
-                'payment_breakdown' => $parts !== [] ? $parts : null,
+                'payment_breakdown' => $parts !== [] ? array_map(fn (array $p) => ['method' => $p['method'], 'amount' => $p['amount']], $parts) : null,
             ]);
 
             $transaction = $order->transactions()->latest()->first();
 
             if ($parts !== []) {
                 foreach ($parts as $i => $part) {
-                    $data = ['order_id' => $order->id, 'payment_method' => $part['method'], 'amount' => $part['amount'], 'currency' => $order->currency, 'status' => 'success', 'paid_at' => now()];
+                    $data = ['order_id' => $order->id, 'payment_method' => $part['method'], 'amount' => $part['amount'], 'currency' => $order->currency, 'status' => 'success', 'paid_at' => now(), 'meta' => $part['meta'] ?? null];
 
                     $i === 0 && $transaction ? $transaction->update($data) : Transaction::create($data);
                 }
@@ -821,9 +892,82 @@ class Pos extends Component
         $this->lastTendered = $this->received !== '' ? round((float) $this->received, 2) : null;
         $this->lastChange = $this->lastTendered !== null ? round($this->lastTendered - $totals['cash_due'], 2) : null;
         $this->cart = [];
-        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits');
+        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits', 'payerNumber', 'trxId');
         $this->discountType = 'amount';
         $this->dispatch('notify', message: "Order {$order->order_number} placed");
+    }
+
+    /**
+     * Validates the sender number + TrxID of every Send Money (manual) payment in
+     * the sale and returns them as transaction meta: ['single' => meta|null,
+     * 'parts' => [splitRow => meta]]. False when something is missing or reused
+     * (the errors are already on the form).
+     *
+     * @param  list<array{method: string, amount: float, row: int}>  $parts
+     * @return array{single: ?array<string, string>, parts: array<int, array<string, string>>}|false
+     */
+    private function manualPaymentDetails(array $parts): array|false
+    {
+        $targets = []; // field prefix => [payer property path, trx property path]
+
+        if ($parts !== []) {
+            foreach ($parts as $part) {
+                if (PaymentMethods::isManual($part['method'])) {
+                    $targets[$part['row']] = ["splits.{$part['row']}.payer_number", "splits.{$part['row']}.trx_id"];
+                }
+            }
+        } elseif (PaymentMethods::isManual($this->paymentMethod)) {
+            $targets['single'] = ['payerNumber', 'trxId'];
+        }
+
+        if ($targets === []) {
+            return ['single' => null, 'parts' => []];
+        }
+
+        $rules = [];
+
+        foreach ($targets as [$payer, $trx]) {
+            $rules[$payer] = 'required|string|max:30';
+            $rules[$trx] = ['required', 'string', 'min:6', 'max:40', 'regex:/^[A-Za-z0-9]+$/'];
+        }
+
+        try {
+            $this->validate($rules, [
+                '*.regex' => 'The TrxID may only contain letters and numbers.',
+            ], [
+                'payerNumber' => 'sender number', 'trxId' => 'TrxID',
+                'splits.*.payer_number' => 'sender number', 'splits.*.trx_id' => 'TrxID',
+            ]);
+        } catch (ValidationException $e) {
+            // Open the modal on the first payment that is missing its details.
+            foreach ($targets as $key => [$payer, $trx]) {
+                if ($e->validator->errors()->has($payer) || $e->validator->errors()->has($trx)) {
+                    $this->manualTarget = (string) $key;
+                    break;
+                }
+            }
+
+            throw $e;
+        }
+
+        $meta = [];
+        $seen = [];
+
+        foreach ($targets as $key => [$payer, $trx]) {
+            $trxId = strtoupper(trim((string) data_get($this, $trx)));
+
+            if (isset($seen[$trxId]) || Transaction::where('meta->trx_id', $trxId)->exists()) {
+                $this->manualTarget = (string) $key;
+                $this->addError($trx, isset($seen[$trxId]) ? 'This TrxID is entered twice in this sale.' : 'This TrxID has already been used on another order.');
+
+                return false;
+            }
+
+            $seen[$trxId] = true;
+            $meta[$key] = ['trx_id' => $trxId, 'payer_number' => trim((string) data_get($this, $payer))];
+        }
+
+        return ['single' => $meta['single'] ?? null, 'parts' => array_diff_key($meta, ['single' => 1])];
     }
 
     public function newSale(): void
