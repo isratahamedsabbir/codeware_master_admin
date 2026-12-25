@@ -29,6 +29,8 @@ return new class extends Migration
             $table->string('datasheet_url')->nullable();
             $table->string('status', 20)->default('active');
             $table->string('product_type', 20)->default('physical');
+            // new | used
+            $table->string('product_condition', 10)->default('new');
             $table->decimal('price', 10, 2)->default(0);
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->unsignedInteger('quantity')->nullable();

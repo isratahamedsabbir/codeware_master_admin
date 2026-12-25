@@ -125,6 +125,7 @@ class ProductController extends Controller
             'featured_image' => $product->featured_image,
             'sku' => $product->sku,
             'product_type' => $product->product_type,
+            'product_condition' => $product->product_condition,
             'is_featured' => $product->is_featured,
             'is_upcoming' => $product->is_upcoming,
             // 'sort_order'      => $product->sort_order,

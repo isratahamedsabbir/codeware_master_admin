@@ -420,6 +420,17 @@
                     </flux:field>
                 </div>
 
+                <div class="mt-4" wire:key="product-condition-panel">
+                    <flux:field>
+                        <flux:label>Condition</flux:label>
+                        <flux:select wire:model="product_condition">
+                            <flux:select.option value="new">New</flux:select.option>
+                            <flux:select.option value="used">Used</flux:select.option>
+                        </flux:select>
+                        <flux:error name="product_condition" />
+                    </flux:field>
+                </div>
+
                 @if ($product_type === 'digital')
                     <div class="mt-4 rounded-lg border border-zinc-200 p-4" wire:key="digital-file-panel">
                         <flux:field>

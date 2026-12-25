@@ -99,6 +99,9 @@ class Form extends Component
     #[Validate('required|in:physical,digital')]
     public string $product_type = 'physical';
 
+    #[Validate('required|in:new,used')]
+    public string $product_condition = 'new';
+
     /** Digital products: newly picked files (PDF, Word, video) — stored privately. */
     public array $digital_uploads = [];
 
@@ -228,6 +231,7 @@ class Form extends Component
             $this->barcode = $product->barcode ?? '';
             $this->label = $product->label ?? '';
             $this->product_type = $product->product_type;
+            $this->product_condition = $product->product_condition ?? 'new';
             $this->digital_files = $product->files->map(fn ($f) => [
                 'id' => $f->id, 'name' => $f->name, 'kind' => $f->kind(), 'size' => $f->sizeLabel(),
             ])->all();
@@ -970,6 +974,7 @@ class Form extends Component
             'barcode' => trim($this->barcode) !== '' ? trim($this->barcode) : null,
             'label' => trim($this->label) !== '' ? trim($this->label) : null,
             'product_type' => $this->product_type,
+            'product_condition' => $this->product_condition,
             'price' => $this->price,
             'discount_price' => $this->discount_price !== '' && $this->discount_id !== '' ? $this->discount_price : null,
             'quantity' => $this->quantity !== '' ? $this->quantity : 0,
