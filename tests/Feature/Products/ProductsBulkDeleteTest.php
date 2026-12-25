@@ -42,13 +42,13 @@ it('shows the bulk action toolbar only once something is selected', function () 
 
     Livewire::test(ProductsIndex::class)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (')
+        ->assertDontSee('Export selected (')
         ->call('toggleSelect', $product->id)
         ->assertSee('Delete (1)')
-        ->assertSee('Export (1)')
+        ->assertSee('Export selected (1)')
         ->call('toggleSelect', $product->id)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (');
+        ->assertDontSee('Export selected (');
 });
 
 it('toggles a product id in and out of the selection', function () {

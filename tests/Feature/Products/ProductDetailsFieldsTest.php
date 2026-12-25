@@ -16,7 +16,7 @@ beforeEach(function () {
 it('renders the Additional Data section above the variations', function () {
     Livewire::test(ProductForm::class)
         ->assertSee('Additional Data')
-        ->assertSee('Rich-text description, short description and specification for this product.');
+        ->assertSee('Short description, rich-text description and specification for this product.');
 });
 
 it('hides the Additional Data section when the setting is off', function () {

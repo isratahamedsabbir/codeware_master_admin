@@ -38,15 +38,15 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows from the row itself, with no per-row checkbox', function () {
     $dealers = ProductDealer::factory()->count(2)->create();
 
     $component = Livewire::test(ProductDealersIndex::class);
 
-    $component->assertDontSeeHtml('type="checkbox"');
+    $component->assertSet('selectedIds', []);
 
     $component->call('toggleSelect', $dealers[0]->id)
-        ->assertSeeHtml('type="checkbox"');
+        ->assertNotSet('selectedIds', [])->assertDontSeeHtml('type="checkbox"');
 });
 
 it('toggles a dealer id in and out of the selection', function () {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Import;
 
+use App\Models\Page;
 use App\Support\CsvFile;
 use App\Support\Slug;
 use Illuminate\Support\Carbon;

@@ -131,7 +131,7 @@ it('renders the flash deals page with the deal price', function () {
     $this->get(route('flash-deals'))
         ->assertOk()
         ->assertSee('Eid Sale')
-        ->assertSee(format_money(800));
+        ->assertSeeText(format_money(800));
 });
 
 it('shows an empty state on the flash deals page when nothing is live', function () {
