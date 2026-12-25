@@ -406,8 +406,8 @@
                     :picker-id="$featuredImagePickerId" mimes="jpg,jpeg,png,webp,avif" only-images dropzone />
             </x-admin-section-card>
 
-            <x-admin-section-card variant="postbox" persist-key="product-type" title="Product Type"
-                description="Digital products are downloaded from the buyer's profile after payment." :collapsed="false">
+            <x-admin-section-card variant="postbox" persist-key="product-type" title="Type & Condition"
+                description="Physical or digital, and whether the item is new or used. Digital products are downloaded from the buyer's profile after payment." :collapsed="false">
                 {{-- Product Type (not translatable — shown regardless of locale tab) --}}
                 <div wire:key="product-type-panel">
                     <flux:field>
@@ -422,7 +422,7 @@
 
                 <div class="mt-4" wire:key="product-condition-panel">
                     <flux:field>
-                        <flux:label>Condition</flux:label>
+                        <flux:label>Product Condition</flux:label>
                         <flux:select wire:model="product_condition">
                             <flux:select.option value="new">New</flux:select.option>
                             <flux:select.option value="used">Used</flux:select.option>
