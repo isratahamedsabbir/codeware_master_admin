@@ -80,6 +80,7 @@ class PageController extends Controller
             $data['constant'] = $page->constantMap();
             // Ready to print: the global code first, then this page's snippet.
             $data['header_code'] = CustomCode::render('head', $page);
+            $data['body_code'] = CustomCode::render('body_open', $page);
             $data['footer_code'] = CustomCode::render('body', $page);
             $data['cms'] = CmsSection::cachedForPage($page->id)->map(fn (CmsSection $cms) => [
                 'id' => $cms->id,

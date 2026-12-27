@@ -11,6 +11,7 @@
     @include('partials._custom-code-head')
 </head>
 <body class="theme-portfolio antialiased">
+@include('partials._custom-code-body-open')
 
     @php
         // The header and footer partials are shared with the one-pager and both

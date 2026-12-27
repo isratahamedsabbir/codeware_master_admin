@@ -8,10 +8,12 @@ use Illuminate\Support\Str;
 
 /**
  * Settings → Custom Code. The two original textareas (custom_head_code /
- * custom_body_code) are the "Global" code, output on every storefront page.
+ * custom_body_code) plus custom_body_open_code are the "Global" code, output on
+ * every storefront page: header (in <head>), body (right after <body>) and
+ * footer (before </body>). The footer keeps its original `body` key.
  *
  * On top of that, `custom_code_rules` holds any number of named snippets
- * (name + head + body). A snippet does nothing by itself: a page opts in by
+ * (name + head + body_open + body). A snippet does nothing by itself: a page opts in by
  * picking it in the "Custom Code" card on its edit screen, which stores the
  * snippet's id on the Page.
  */
@@ -19,7 +21,7 @@ class CustomCode
 {
     public const SETTING = 'custom_code_rules';
 
-    /** @return array<int, array{id: string, name: string, head: string, body: string}> */
+    /** @return array<int, array{id: string, name: string, head: string, body_open: string, body: string}> */
     public static function rules(): array
     {
         $rules = json_decode((string) Setting::get(self::SETTING, '[]'), true);
@@ -30,6 +32,7 @@ class CustomCode
                 'id' => (string) ($rule['id'] ?? '') ?: self::newId(),
                 'name' => (string) ($rule['name'] ?? ''),
                 'head' => (string) ($rule['head'] ?? ''),
+                'body_open' => (string) ($rule['body_open'] ?? ''),
                 'body' => (string) ($rule['body'] ?? ''),
             ])
             ->values()
@@ -59,10 +62,13 @@ class CustomCode
         return collect(self::rules())->firstWhere('id', $page->custom_code_id);
     }
 
-    /** Global code first, then the snippet the current page picked, if any. */
+    /**
+     * Global code first, then the snippet the current page picked, if any.
+     * $position is 'head', 'body_open' or 'body' (the footer).
+     */
     public static function render(string $position, ?Page $page = null): string
     {
-        $key = $position === 'head' ? 'head' : 'body';
+        $key = in_array($position, ['head', 'body_open'], true) ? $position : 'body';
 
         $parts = [(string) Setting::get("custom_{$key}_code"), self::forPage($page)[$key] ?? ''];
 

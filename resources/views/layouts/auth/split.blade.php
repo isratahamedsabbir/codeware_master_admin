@@ -277,7 +277,8 @@
 @endif
 </head> 
 
-<body class="min-h-screen auth-bg antialiased flex items-center justify-center p-4 sm:p-6 overflow-y-auto!"> 
+<body class="min-h-screen auth-bg antialiased flex items-center justify-center p-4 sm:p-6 overflow-y-auto!">
+@include('partials._custom-code-body-open') 
 
     {{-- Background layer --}}
     <div class="auth-grid"></div> 

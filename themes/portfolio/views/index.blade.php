@@ -21,6 +21,7 @@
     @include('partials._custom-code-head')
 </head>
 <body class="theme-portfolio antialiased">
+@include('partials._custom-code-body-open')
 
     @php
         $siteName = (\App\Models\Setting::get('site_name') ?: config('app.name'));

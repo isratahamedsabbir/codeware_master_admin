@@ -14,6 +14,7 @@
     @include('theme-video::partials._theme-tokens')
 </head>
 <body class="bg-white text-zinc-900 antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-video::partials._header')
 

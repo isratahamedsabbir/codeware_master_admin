@@ -4,8 +4,10 @@ namespace App\Livewire\Admin\Users;
 
 use App\Concerns\HasPerPage;
 use App\Concerns\WithSearch;
+use App\Models\Order;
 use App\Models\User;
 use App\Support\AdminActivity;
+use App\Support\Features;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -21,6 +23,8 @@ class Index extends Component
 
     public ?int $viewingId = null;
 
+    public ?int $ordersUserId = null;
+
     public function viewDetails(int $id): void
     {
         $this->viewingId = $id;
@@ -29,6 +33,14 @@ class Index extends Component
     public function closeDetails(): void
     {
         $this->viewingId = null;
+    }
+
+    public function viewOrders(int $id): void
+    {
+        abort_unless(Features::enabled('orders'), 404);
+
+        $this->ordersUserId = $id;
+        $this->dispatch('open-modal', name: 'user-orders');
     }
 
     public function updatedRoleFilter(): void
@@ -99,7 +111,15 @@ class Index extends Component
 
     public function render()
     {
+        $ordersEnabled = Features::enabled('orders');
+        $ordersUser = $ordersEnabled && $this->ordersUserId ? User::find($this->ordersUserId) : null;
+
         return view('livewire.admin.users.index', [
+            'ordersEnabled' => $ordersEnabled,
+            'ordersUser' => $ordersUser,
+            'userOrders' => $ordersUser
+                ? Order::forCustomer($ordersUser)->with('items')->latest()->latest('id')->get()
+                : collect(),
             'users' => User::query()
                 ->with('roles')
                 ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")

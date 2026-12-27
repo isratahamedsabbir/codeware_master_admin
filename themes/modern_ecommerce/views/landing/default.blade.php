@@ -24,6 +24,7 @@
     </style>
 </head>
 <body class="bg-white text-gray-900 antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-modern_ecommerce::partials._header')
 

@@ -7,6 +7,7 @@
     @include('theme-company::partials._theme-tokens')
 </head>
 <body class="bg-white text-zinc-800 antialiased">
+@include('partials._custom-code-body-open')
 
 @php
     use Themes\Company\Support\CompanyProfile as Profile;

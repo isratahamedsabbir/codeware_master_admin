@@ -256,6 +256,7 @@ class SettingsSeeder extends Seeder
             // frontend (e.g. Google Analytics, Facebook Pixel) — public since the
             // frontend needs the raw markup, not just a flag.
             ['key' => 'custom_head_code',         'value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
+            ['key' => 'custom_body_open_code',    'value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
             ['key' => 'custom_body_code',         'value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
             // Page-specific head/body snippets (JSON list of {scope, head, body}) —
             // edited as repeater rows in Settings → Custom Code, see App\Support\CustomCode.

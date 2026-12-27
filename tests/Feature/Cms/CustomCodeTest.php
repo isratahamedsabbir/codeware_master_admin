@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\Env\Index;
+use App\Livewire\Admin\Pages\Form;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
@@ -142,7 +143,7 @@ it('offers the snippets on the page form and stores the picked one', function ()
     ]));
     $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
 
-    Livewire\Livewire::test(App\Livewire\Admin\Pages\Form::class, ['id' => $page->id])
+    Livewire\Livewire::test(Form::class, ['id' => $page->id])
         ->assertSee('About pixel')
         ->set('custom_code_id', 'abc123')
         ->call('save')
@@ -150,7 +151,7 @@ it('offers the snippets on the page form and stores the picked one', function ()
 
     expect($page->fresh()->custom_code_id)->toBe('abc123');
 
-    Livewire\Livewire::test(App\Livewire\Admin\Pages\Form::class, ['id' => $page->id])
+    Livewire\Livewire::test(Form::class, ['id' => $page->id])
         ->assertSet('custom_code_id', 'abc123')
         ->set('custom_code_id', '')
         ->call('save');
@@ -231,3 +232,12 @@ it('exposes the picked snippet in the public page API meta_data', function () {
     $this->getJson('/api/v1/pages/contact')->assertOk()
         ->assertJsonPath('data.meta_data.custom_code', null);
 });
+
+it('puts the body code right after <body> opens', function (string $theme) {
+    Setting::set('site_theme', $theme);
+    Setting::set('custom_body_open_code', '<i id="body-open-probe"></i>');
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toMatch('/<body[^\n]*>\s*(<noscript>.*?<\/noscript>\s*)?<i id="body-open-probe">/s');
+})->with(['classic_ecommerce', 'portfolio', 'default']);

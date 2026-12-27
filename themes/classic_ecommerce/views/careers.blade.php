@@ -6,6 +6,7 @@
     @include('partials._custom-code-head')
 </head>
 <body class="bg-zinc-50 font-storefront text-sf-text antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-classic_ecommerce::partials._header')
 

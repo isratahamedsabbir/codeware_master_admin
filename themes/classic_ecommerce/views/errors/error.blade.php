@@ -10,6 +10,7 @@
     @include('partials._custom-code-head')
 </head>
 <body class="bg-page-bg font-storefront text-sf-text antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-classic_ecommerce::partials._header', [
     'menuItems' => \App\Support\Frontend::menuItems(),

@@ -14,6 +14,7 @@
     </style>
 </head>
 <body class="bg-white font-storefront text-sf-text antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-classic_ecommerce::partials._header')
 

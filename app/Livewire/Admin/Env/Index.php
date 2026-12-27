@@ -26,7 +26,7 @@ class Index extends Component
 
     public bool $debugMode = false;
 
-    /** Global head/body code (custom_head_code / custom_body_code) — moved here from Settings. */
+    /** Global head/body code (custom_head_code / custom_body_open_code / custom_body_code) — moved here from Settings. */
     public array $settings = [];
 
     /** @var array<int, array{key: string, type: string, value: string}> */
@@ -504,7 +504,7 @@ class Index extends Component
     protected function loadSiteSettings(): void
     {
         $rows = Setting::whereIn('group', self::SITE_GROUPS)
-            ->orWhereIn('key', ['admin_font', 'custom_head_code', 'custom_body_code'])
+            ->orWhereIn('key', ['admin_font', 'custom_head_code', 'custom_body_open_code', 'custom_body_code'])
             ->get();
 
         foreach ($rows as $setting) {
@@ -516,6 +516,7 @@ class Index extends Component
         }
 
         $this->settings['custom_head_code'] = (string) ($this->settings['custom_head_code'] ?? '');
+        $this->settings['custom_body_open_code'] = (string) ($this->settings['custom_body_open_code'] ?? '');
         $this->settings['custom_body_code'] = (string) ($this->settings['custom_body_code'] ?? '');
         $this->settings['admin_font'] = AdminFont::normalize($this->settings['admin_font'] ?? AdminFont::SYSTEM);
     }
@@ -651,7 +652,7 @@ class Index extends Component
 
     public function addCodeRule(): void
     {
-        $rule = ['id' => CustomCode::newId(), 'name' => '', 'head' => '', 'body' => ''];
+        $rule = ['id' => CustomCode::newId(), 'name' => '', 'head' => '', 'body_open' => '', 'body' => ''];
         $this->codeRules[] = $rule;
         $this->openCodeRules[] = $rule['id'];
     }
@@ -687,6 +688,7 @@ class Index extends Component
     {
         $this->validate([
             'settings.custom_head_code' => 'nullable|string',
+            'settings.custom_body_open_code' => 'nullable|string',
             'settings.custom_body_code' => 'nullable|string',
             'constants' => ['array', function (string $attribute, mixed $value, \Closure $fail) {
                 $keys = collect($value)->pluck('key')->filter()->map(fn ($key) => strtolower(trim($key)));
@@ -700,8 +702,16 @@ class Index extends Component
             'constants.*.value' => 'nullable|string|max:1000',
             'codeRules.*.name' => 'nullable|string|max:100',
             'codeRules.*.head' => 'nullable|string',
+            'codeRules.*.body_open' => 'nullable|string',
             'codeRules.*.body' => 'nullable|string',
         ]);
+
+        // Installs seeded before this box existed have no row; make it with the
+        // right group, or it would show up among the generic settings.
+        Setting::firstOrCreate(
+            ['key' => 'custom_body_open_code'],
+            ['value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
+        );
 
         foreach ($this->settings as $key => $value) {
             // The panel typeface is validated against the fonts that exist now.
@@ -711,14 +721,15 @@ class Index extends Component
         $constants = collect($this->constants)->filter(fn (array $pair) => filled($pair['key'] ?? null))->values()->all();
         Setting::set('constants', json_encode($constants));
 
-        // Rows with no code in either box are dropped rather than stored empty. The id is what pages
+        // Rows with no code in any box are dropped rather than stored empty. The id is what pages
         // point at, so it is kept as-is across saves.
         $rules = collect($this->codeRules)
-            ->filter(fn (array $rule) => filled($rule['head'] ?? null) || filled($rule['body'] ?? null))
+            ->filter(fn (array $rule) => filled($rule['head'] ?? null) || filled($rule['body_open'] ?? null) || filled($rule['body'] ?? null))
             ->map(fn (array $rule) => [
                 'id' => $rule['id'],
                 'name' => trim((string) ($rule['name'] ?? '')),
                 'head' => (string) ($rule['head'] ?? ''),
+                'body_open' => (string) ($rule['body_open'] ?? ''),
                 'body' => (string) ($rule['body'] ?? ''),
             ])
             ->values()

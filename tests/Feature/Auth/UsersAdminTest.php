@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\Users\Form as UsersForm;
 use App\Livewire\Admin\Users\Index as UsersIndex;
+use App\Models\Order;
 use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
@@ -336,4 +337,16 @@ it('does not reset the signed-in admin\'s own two-factor data from the edit page
     Livewire::test(UsersForm::class, ['id' => $this->admin->id])->call('resetMfa');
 
     expect($this->admin->refresh()->email_otp_enabled_at)->not->toBeNull();
+});
+
+it('shows only the picked user\'s orders in the orders modal', function () {
+    $customer = User::factory()->create();
+    $mine = Order::factory()->create(['user_id' => $customer->id]);
+    $other = Order::factory()->create(['user_id' => User::factory()->create()->id]);
+
+    Livewire::test(UsersIndex::class)
+        ->call('viewOrders', $customer->id)
+        ->assertDispatched('open-modal', name: 'user-orders')
+        ->assertSee($mine->order_number)
+        ->assertDontSee($other->order_number);
 });

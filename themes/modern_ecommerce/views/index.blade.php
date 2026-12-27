@@ -7,6 +7,7 @@
     @include('theme-modern_ecommerce::partials._theme-tokens')
 </head>
 <body class="bg-white text-gray-900 antialiased">
+@include('partials._custom-code-body-open')
 
 @php
     // Hero slides: the rows from Page Settings → Home (this theme's theme.json), or

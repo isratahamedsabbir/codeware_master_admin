@@ -8,6 +8,7 @@
     @include('theme-news::partials._theme-tokens')
 </head>
 <body class="bg-white text-zinc-800 antialiased">
+@include('partials._custom-code-body-open')
 
 @include('theme-news::partials._header')
 

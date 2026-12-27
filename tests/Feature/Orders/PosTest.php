@@ -606,3 +606,13 @@ it('applies a quick percent discount, toggles it off, and clears all adjustments
         ->assertSet('coupon', '')
         ->assertSet('discountType', 'amount');
 });
+
+it('does not list or find digital products in the POS', function () {
+    Product::factory()->published()->create(['name' => ['en' => 'Pos Ebook', 'bn' => ''], 'sku' => 'DIG-POS-1', 'product_type' => 'digital']);
+
+    Livewire::test(Pos::class)
+        ->assertDontSee('Pos Ebook')
+        ->set('search', 'DIG-POS-1')
+        ->call('addFirst')
+        ->assertSet('cart', []);
+});

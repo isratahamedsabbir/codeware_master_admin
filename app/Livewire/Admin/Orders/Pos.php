@@ -16,6 +16,7 @@ use App\Services\OrderPlacement;
 use App\Support\AdminActivity;
 use App\Support\PaymentMethods;
 use App\Support\Stock;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -203,6 +204,12 @@ class Pos extends Component
         $this->limit = 48;
     }
 
+    /** What the till can ring up — digital downloads are sold online only. */
+    private function sellable(): Builder
+    {
+        return Product::active()->physical()->where('is_upcoming', false);
+    }
+
     /**
      * Enter in the search box: adds the product when the search narrows to one.
      * A barcode scanner types the code and presses Enter, so an exact barcode
@@ -217,7 +224,7 @@ class Pos extends Component
             return;
         }
 
-        $base = Product::active()->where('is_upcoming', false);
+        $base = $this->sellable();
 
         $exact = (clone $base)->where(fn ($w) => $w->where('barcode', $term)->orWhere('sku', $term))
             ->orderByRaw('barcode = ? desc', [$term])->first();
@@ -280,7 +287,7 @@ class Pos extends Component
         // starts the next sale — no need to press "New sale" first.
         $this->newSale();
 
-        $product = Product::active()->where('is_upcoming', false)->findOrFail($productId);
+        $product = $this->sellable()->findOrFail($productId);
 
         if ($product->hasVisibleVariations()) {
             $this->pickingProductId = $product->id;
@@ -299,7 +306,7 @@ class Pos extends Component
 
     public function chooseVariation(int $index): void
     {
-        $product = Product::active()->where('is_upcoming', false)->findOrFail((int) $this->pickingProductId);
+        $product = $this->sellable()->findOrFail((int) $this->pickingProductId);
         $row = $product->visibleVariations()[$index] ?? null;
 
         if (! $row) {
@@ -1063,7 +1070,7 @@ class Pos extends Component
     {
         $term = trim($this->search);
 
-        $products = Product::active()->where('is_upcoming', false)
+        $products = $this->sellable()
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('name->en', 'like', "%{$term}%")
                 ->orWhere('name->bn', 'like', "%{$term}%")
@@ -1106,10 +1113,10 @@ class Pos extends Component
             'products' => $products->take($this->limit),
             'hasMore' => $hasMore,
             'categories' => ProductCategory::where('status', 'active')
-                ->withCount(['products as products_count' => fn ($q) => $q->active()->where('is_upcoming', false)])
+                ->withCount(['products as products_count' => fn ($q) => $q->active()->physical()->where('is_upcoming', false)])
                 ->orderBy('name->en')->get()->filter(fn ($c) => $c->products_count > 0)->values(),
             'brands' => ProductBrand::where('status', 'active')
-                ->withCount(['products as products_count' => fn ($q) => $q->active()->where('is_upcoming', false)])
+                ->withCount(['products as products_count' => fn ($q) => $q->active()->physical()->where('is_upcoming', false)])
                 ->orderBy('name->en')->get()->filter(fn ($b) => $b->products_count > 0)->values(),
             'lines' => $lines,
             'totals' => $this->totals($lines),

@@ -139,6 +139,13 @@
                             <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
                                 <x-admin-row-actions :actions="[
                                     [
+                                        'wireClick' => 'viewOrders(' . $user->id . ')',
+                                        'icon' => 'eye',
+                                        'label' => 'View orders',
+                                        'color' => 'emerald-500',
+                                        'visible' => $ordersEnabled,
+                                    ],
+                                    [
                                         'href' => $user->id === 1 ? route('admin.profile') : route('admin.users.edit', $user->id),
                                         'icon' => 'pencil',
                                         'label' => $user->id === 1 ? 'Edit from profile' : 'Edit',
@@ -184,6 +191,61 @@
     <div class="px-6 py-3">
         {{ $users->links() }}
     </div>
+
+    {{-- Orders Modal --}}
+    <flux:modal name="user-orders" class="w-full md:max-w-3xl"
+        x-on:open-modal.window="if ($event.detail.name === 'user-orders') $flux.modal('user-orders').show()">
+        @if ($ordersUser)
+            <div class="space-y-4" wire:key="user-orders-{{ $ordersUser->id }}">
+                <div>
+                    <flux:heading>Orders of {{ $ordersUser->name }}</flux:heading>
+                    <flux:text class="text-sm text-zinc-500">
+                        {{ $ordersUser->email }} · {{ $userOrders->count() }} {{ Str::plural('order', $userOrders->count()) }}
+                    </flux:text>
+                </div>
+
+                <div class="space-y-3 max-h-[65vh] overflow-y-auto">
+                    @forelse ($userOrders as $order)
+                        <div wire:key="user-order-{{ $order->id }}" class="border border-zinc-200 rounded-lg overflow-hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-50 px-3 py-2">
+                                <div>
+                                    <a href="{{ route('admin.orders.show', $order->id) }}" wire:navigate
+                                        class="font-mono text-xs font-semibold text-indigo-600 hover:underline">{{ $order->order_number }}</a>
+                                    <div class="text-[11px] text-zinc-500">{{ $order->created_at->format('d M Y, h:i A') }}</div>
+                                </div>
+                                <div class="flex items-center gap-2 text-[11px] font-medium">
+                                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">{{ ucfirst($order->status) }}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 border border-zinc-200">Payment: {{ ucfirst($order->payment_status) }}</span>
+                                </div>
+                            </div>
+
+                            <div class="divide-y divide-zinc-100">
+                                @foreach ($order->items as $item)
+                                    <div class="flex items-start justify-between gap-3 px-3 py-2 text-xs">
+                                        <div class="min-w-0">
+                                            <div class="text-zinc-900">{{ $item->item_name }}</div>
+                                            @if ($item->sku)
+                                                <div class="text-[11px] text-zinc-400">{{ $item->sku }}</div>
+                                            @endif
+                                        </div>
+                                        <div class="whitespace-nowrap text-zinc-600 tabular-nums">
+                                            {{ $item->quantity }} × {{ number_format((float) $item->unit_price, 2) }} = {{ number_format((float) $item->line_total, 2) }}
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="flex justify-end border-t border-zinc-100 px-3 py-2 text-sm font-semibold text-zinc-900 tabular-nums">
+                                Total: {{ number_format((float) $order->total, 2) }} {{ $order->currency }}
+                            </div>
+                        </div>
+                    @empty
+                        <p class="py-10 text-center text-sm text-zinc-500">This user has not placed any order yet.</p>
+                    @endforelse
+                </div>
+            </div>
+        @endif
+    </flux:modal>
 
     {{-- Delete Modal --}}
     <flux:modal name="user-delete" class="md:w-80"

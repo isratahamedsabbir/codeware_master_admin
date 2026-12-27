@@ -66,7 +66,7 @@ class Index extends Component
             // The page-specific custom code rules are edited as $codeRules, and
             // saved from there — left in $settings, the stale JSON string would
             // be written back over them by persistGeneralSettings().
-            if ($setting->key === CustomCode::SETTING || in_array($setting->key, ['custom_head_code', 'custom_body_code'], true)) {
+            if ($setting->key === CustomCode::SETTING || in_array($setting->key, ['custom_head_code', 'custom_body_open_code', 'custom_body_code'], true)) {
                 continue;
             }
 
