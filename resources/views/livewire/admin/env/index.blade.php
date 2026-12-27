@@ -72,7 +72,6 @@
                     <x-slot:titleActions>
                         @if (\App\Support\Features::enabled('developer-guide'))
                         <a href="{{ route('admin.developer-guide') }}#integration-maintenance"
-                            title="What maintenance mode does — open the Developer Guide"
                             aria-label="What maintenance mode does — open the Developer Guide"
                             class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                             <flux:icon.information-circle class="size-4" />
@@ -98,7 +97,6 @@
                     <x-slot:titleActions>
                         @if (\App\Support\Features::enabled('developer-guide'))
                         <a href="{{ route('admin.developer-guide') }}#integration-debug"
-                            title="What debug mode does — open the Developer Guide"
                             aria-label="What debug mode does — open the Developer Guide"
                             class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                             <flux:icon.information-circle class="size-4" />
@@ -122,7 +120,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-app"
-                        title="About this section — open the Developer Guide"
                         aria-label="About this section — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -146,7 +143,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-google-login"
-                        title="Where to get these — open the Developer Guide"
                         aria-label="Where to get these — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -165,7 +161,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-facebook-login"
-                        title="Where to get these — open the Developer Guide"
                         aria-label="Where to get these — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -215,7 +210,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-recaptcha"
-                        title="Where to get these — open the Developer Guide"
                         aria-label="Where to get these — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -238,7 +232,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-turnstile"
-                        title="Where to get these — open the Developer Guide"
                         aria-label="Where to get these — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -264,7 +257,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-google-tag-manager"
-                        title="Where to get this — open the Developer Guide"
                         aria-label="Where to get this — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -284,7 +276,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-google-maps"
-                        title="Where to get this — open the Developer Guide"
                         aria-label="Where to get this — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -346,7 +337,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-aws-s3"
-                        title="Where to get these — open the Developer Guide"
                         aria-label="Where to get these — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -366,7 +356,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-firebase"
-                        title="Where to get this — open the Developer Guide"
                         aria-label="Where to get this — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />
@@ -401,7 +390,6 @@
                 <x-slot:titleActions>
                     @if (\App\Support\Features::enabled('developer-guide'))
                     <a href="{{ route('admin.developer-guide') }}#integration-cms-editor"
-                        title="What this controls — open the Developer Guide"
                         aria-label="What this controls — open the Developer Guide"
                         class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                         <flux:icon.information-circle class="size-4" />

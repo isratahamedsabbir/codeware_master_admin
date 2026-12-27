@@ -358,7 +358,7 @@
                             'Vouchers' => 'gift',
                             'Sales' => 'shopping-bag',
                             'Blog' => 'pencil-square',
-                            'Library & System' => 'server-stack',
+                            'Library & Settings' => 'server-stack',
                             'Inquiries' => 'inbox',
                             'Client Queries' => 'inbox',
                             'Content' => 'document-text',

@@ -181,7 +181,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
     // Settings & Email Templates — Admin/Super Admin only, not Staff
     Route::middleware('can:access-admin-system')->group(function () {
         Route::get('/settings', App\Livewire\Admin\Settings\Index::class)->name('settings');
-        // Theme Settings — its own screen (under Library & System) for the active
+        // Theme Settings — its own screen (under Library & Settings) for the active
         // theme's settings (site_theme plus homepage copy/imagery), separate from
         // the general Settings page.
         Route::middleware('feature:theme-settings')->group(function () {

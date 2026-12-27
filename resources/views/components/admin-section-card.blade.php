@@ -28,6 +28,10 @@
     $bodyClass ??= $postbox ? 'p-3 space-y-3' : 'px-6 py-5 space-y-3';
     // A non-collapsible postbox is always open.
     $openDefault = ($collapsible && $collapsed) ? 'false' : 'true';
+    // A header carries one info icon, never two. With a titleActions icon (a
+    // Developer Guide link, a preview button) the description becomes that
+    // icon's tooltip; an empty slot (feature off) keeps the plain hint.
+    $hasTitleActions = isset($titleActions) && trim((string) $titleActions) !== '';
     $openExpr = ($collapsible && $persistKey) ? "\$persist({$openDefault}).as('postbox:{$persistKey}')" : $openDefault;
 @endphp
 
@@ -42,12 +46,18 @@
             <div class="min-w-0">
                 <div class="flex min-w-0 items-center gap-2">
                     <h2 class="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ $title }}</h2>
-                    @if ($description)
+                    @if ($description && ! $hasTitleActions)
                         <span class="flex items-center" @click.stop><x-field-hint :text="e($description)" /></span>
                     @endif
-                    @isset($titleActions)
-                        <span class="flex items-center" @click.stop>{{ $titleActions }}</span>
-                    @endisset
+                    @if ($hasTitleActions)
+                        <span class="flex items-center" @click.stop>
+                            @if ($description)
+                                <flux:tooltip :content="$description">{{ $titleActions }}</flux:tooltip>
+                            @else
+                                {{ $titleActions }}
+                            @endif
+                        </span>
+                    @endif
                 </div>
             </div>
             <div class="flex shrink-0 items-center gap-1">
@@ -79,12 +89,18 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
                     <flux:heading size="sm">{{ $title }}</flux:heading>
-                    @if ($description)
+                    @if ($description && ! $hasTitleActions)
                         <span class="flex items-center" @click.stop><x-field-hint :text="e($description)" /></span>
                     @endif
-                    @isset($titleActions)
-                        <span class="flex items-center">{{ $titleActions }}</span>
-                    @endisset
+                    @if ($hasTitleActions)
+                        <span class="flex items-center">
+                            @if ($description)
+                                <flux:tooltip :content="$description">{{ $titleActions }}</flux:tooltip>
+                            @else
+                                {{ $titleActions }}
+                            @endif
+                        </span>
+                    @endif
                 </div>
             </div>
         </div>

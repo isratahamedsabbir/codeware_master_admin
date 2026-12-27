@@ -30,7 +30,6 @@
         <x-slot:titleActions>
             @if (\App\Support\Features::enabled('developer-guide'))
             <a href="{{ route('admin.developer-guide') }}#plugins" wire:navigate.hover
-                title="How to build and use plugins — open the Developer Guide"
                 aria-label="How to build and use plugins — open the Developer Guide"
                 class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                 <flux:icon.information-circle class="size-4" />

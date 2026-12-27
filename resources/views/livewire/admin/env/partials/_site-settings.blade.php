@@ -4,7 +4,7 @@
                         <x-admin-section-card header-border="border-zinc-100" icon="banknotes" title="Currency"
                             description="Set the currency used across the site for product pricing and payments.">
                             <x-slot:titleActions>
-                                <button type="button" @click="$dispatch('open-modal', { name: 'settings-currency-preview' })" title="Live preview"
+                                <button type="button" @click="$dispatch('open-modal', { name: 'settings-currency-preview' })"
                                     class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary cursor-pointer">
                                     <flux:icon.information-circle class="size-4" />
                                 </button>

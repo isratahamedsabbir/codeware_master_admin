@@ -43,7 +43,7 @@ it('lists Developer Guide directly after Developer Tools, and About last', funct
     $this->seed(AdminMenuSeeder::class);
 
     $system = MenuItem::where('group', 'admin-sidebar')
-        ->where('label', 'Library & System')
+        ->where('label', 'Library & Settings')
         ->where('is_group', true)
         ->firstOrFail();
 

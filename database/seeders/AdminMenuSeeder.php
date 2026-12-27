@@ -97,7 +97,7 @@ class AdminMenuSeeder extends Seeder
         // top level: it is the panel explaining its own innards, so it belongs with
         // the env/Developer Tools row that the people who open it are already on,
         // instead of floating far away at the bottom of the sidebar.
-        $this->group('Library & System', 15, [
+        $this->group('Library & Settings', 15, [
             ['Settings', 'cog-6-tooth', 'admin.settings'],
             ['Theme Settings', 'swatch', 'admin.theme-settings'],
             ['Plugin Settings', 'squares-plus', 'admin.plugin-settings'],
@@ -142,7 +142,7 @@ class AdminMenuSeeder extends Seeder
 
         // No Portfolio group: projects, experience, skills and testimonials are
         // edited on the Theme Settings screen, which is already in the sidebar
-        // under Library & System. A second group of links to the same data in a
+        // under Library & Settings. A second group of links to the same data in a
         // different place is how an owner ends up editing yesterday's version.
 
         $this->group('Localization', 22, [

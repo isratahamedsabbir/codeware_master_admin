@@ -29,7 +29,6 @@
                  cards cannot be reordered at all. --}}
             @if (\App\Support\Features::enabled('developer-guide'))
             <a href="{{ route('admin.developer-guide') }}#section-cards"
-                title="How section cards work — open the Developer Guide"
                 aria-label="How section cards work — open the Developer Guide"
                 class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                 <flux:icon.information-circle class="size-4" />
@@ -101,7 +100,6 @@
                  never said a renamed section silently returns null. --}}
             @if (\App\Support\Features::enabled('developer-guide'))
             <a href="{{ route('admin.developer-guide') }}#section-constants"
-                title="How section constants work — open the Developer Guide"
                 aria-label="How section constants work — open the Developer Guide"
                 class="flex size-5 items-center justify-center text-zinc-400 transition-colors hover:text-primary">
                 <flux:icon.information-circle class="size-4" />

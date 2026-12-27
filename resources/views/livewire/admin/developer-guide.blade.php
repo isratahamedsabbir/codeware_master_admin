@@ -1642,7 +1642,7 @@ $this->standalone('Reports', 'chart-bar', 'admin.reports', 2);
 // A row inside a group. Children are ordered by their position in the
 // array, not by a sort_order you pass, so "after Developer Tools" is
 // simply the next line:
-$this->group('Library & System', 15, [
+$this->group('Library & Settings', 15, [
     ['Theme Settings', 'swatch', 'admin.theme-settings'],
     ['Plugin Settings', 'squares-plus', 'admin.plugin-settings'],
     ['Developer Tools', 'command-line', 'admin.env'],

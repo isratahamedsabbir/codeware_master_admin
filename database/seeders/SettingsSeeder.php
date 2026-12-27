@@ -206,7 +206,7 @@ class SettingsSeeder extends Seeder
 
             // ── Theme homepage ── the homepage copy & imagery the theme templates
             // render (site_tagline, home_hero_image, home_promo_banner_1/2). Managed
-            // from the dedicated Theme Settings screen under Library & System.
+            // from the dedicated Theme Settings screen under Library & Settings.
             // Ships with demo imagery so the homepage looks populated out of the box.
             ['key' => 'site_tagline',             'value' => 'Premium products for modern living.', 'type' => 'textarea', 'group' => 'frontend', 'is_public' => true],
             ['key' => 'home_hero_image',          'value' => '/default/hero-bg.svg', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],

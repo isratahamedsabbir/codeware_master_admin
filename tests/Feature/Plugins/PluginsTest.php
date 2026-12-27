@@ -172,7 +172,7 @@ it('puts Plugin Settings right after Theme Settings, not in the Plugins dropdown
     $this->actingAs($this->admin);
 
     $menu = MenuItem::menuForCurrentUser();
-    $library = $menu->first(fn ($i) => $i->is_group && $i->label === 'Library & System');
+    $library = $menu->first(fn ($i) => $i->is_group && $i->label === 'Library & Settings');
     $labels = $library->children->pluck('label')->all();
 
     expect($labels[array_search('Theme Settings', $labels) + 1])->toBe('Plugin Settings')

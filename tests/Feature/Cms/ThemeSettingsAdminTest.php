@@ -829,7 +829,7 @@ it('saves the site-wide settings through Setting::set', function () {
         ->and(Setting::where('key', 'popup_button_url')->value('value'))->toBe('/shop');
 });
 
-it('registers a Theme Settings item under Library & System in the admin menu', function () {
+it('registers a Theme Settings item under Library & Settings in the admin menu', function () {
     $this->seed(AdminMenuSeeder::class);
 
     $item = MenuItem::where('group', MenuItem::GROUP_ADMIN_SIDEBAR)
