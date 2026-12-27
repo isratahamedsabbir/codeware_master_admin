@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CmsSection;
 use App\Models\Page;
 use App\Support\ContentCache;
+use App\Support\CustomCode;
 use App\Support\Locale;
 use App\Support\Seo\Schema;
 use Illuminate\Http\JsonResponse;
@@ -77,6 +78,9 @@ class PageController extends Controller
             $data['schema'] = Schema::forPage($page, $locale);
             $data['content'] = $page->getTranslation('content', $locale, useFallbackLocale: true);
             $data['constant'] = $page->constantMap();
+            // Ready to print: the global code first, then this page's snippet.
+            $data['header_code'] = CustomCode::render('head', $page);
+            $data['footer_code'] = CustomCode::render('body', $page);
             $data['cms'] = CmsSection::cachedForPage($page->id)->map(fn (CmsSection $cms) => [
                 'id' => $cms->id,
                 'page_id' => $cms->page_id,

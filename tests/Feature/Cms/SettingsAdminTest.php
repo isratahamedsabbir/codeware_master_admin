@@ -209,9 +209,9 @@ it('does not show custom code settings in the general tab', function () {
 
 it('renders the custom code tab', function () {
     Livewire::test(EnvIndex::class)
-        ->assertSee('Custom Code')
-        ->assertSee('Head Code')
-        ->assertSee('Body Code');
+        ->assertSee('Header & Footer')
+        ->assertSee('Header Code')
+        ->assertSee('Footer Code');
 });
 
 it('saves custom head and body code through the form', function () {

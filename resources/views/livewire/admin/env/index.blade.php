@@ -27,7 +27,7 @@
                     'authentication' => ['Authentication', 'lock-closed', 'Google & Facebook login, reCAPTCHA, Turnstile'],
                     'integrations' => ['Integrations', 'puzzle-piece', 'GTM, Maps, S3, Firebase'],
                     'site' => ['Site Settings', 'adjustments-horizontal', 'Currency, VAT, locale, backend, Telegram'],
-                    'custom-code' => ['Custom Code', 'code-bracket', 'Head & body scripts'],
+                    'custom-code' => ['Header & Footer', 'code-bracket', 'Header & footer scripts'],
                     'constant' => ['Constant', 'variable', 'Site-wide key / value pairs'],
                 ];
             @endphp

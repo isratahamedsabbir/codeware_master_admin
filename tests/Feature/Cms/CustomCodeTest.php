@@ -134,6 +134,48 @@ it('saves named custom code snippets from Developer Tools', function () {
         ->and($rules[0]['id'])->not->toBe('');
 });
 
+it('offers the snippets on the page form and stores the picked one', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $this->actingAs(User::factory()->admin()->create());
+    Setting::set('custom_code_rules', json_encode([
+        ['id' => 'abc123', 'name' => 'About pixel', 'head' => 'x', 'body' => ''],
+    ]));
+    $page = Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about']);
+
+    Livewire\Livewire::test(App\Livewire\Admin\Pages\Form::class, ['id' => $page->id])
+        ->assertSee('About pixel')
+        ->set('custom_code_id', 'abc123')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($page->fresh()->custom_code_id)->toBe('abc123');
+
+    Livewire\Livewire::test(App\Livewire\Admin\Pages\Form::class, ['id' => $page->id])
+        ->assertSet('custom_code_id', 'abc123')
+        ->set('custom_code_id', '')
+        ->call('save');
+
+    expect($page->fresh()->custom_code_id)->toBeNull();
+});
+
+it('returns header and footer code from the page API, global first and then the snippet', function () {
+    Setting::set('custom_head_code', 'global-head');
+    Setting::set('custom_body_code', 'global-foot');
+    Setting::set('custom_code_rules', json_encode([
+        ['id' => 'aaa', 'name' => 'A', 'head' => 'snippet-head', 'body' => 'snippet-foot'],
+    ]));
+    Page::factory()->published()->create(['title' => ['en' => 'About', 'bn' => ''], 'slug' => 'about', 'custom_code_id' => 'aaa']);
+    Page::factory()->published()->create(['title' => ['en' => 'Contact', 'bn' => ''], 'slug' => 'contact']);
+
+    $this->getJson('/api/v1/pages/about')->assertOk()
+        ->assertJsonPath('data.header_code', "global-head\nsnippet-head")
+        ->assertJsonPath('data.footer_code', "global-foot\nsnippet-foot");
+
+    $this->getJson('/api/v1/pages/contact')->assertOk()
+        ->assertJsonPath('data.header_code', 'global-head')
+        ->assertJsonPath('data.footer_code', 'global-foot');
+});
+
 describe('page-type coverage', function () {
     beforeEach(function () {
         Setting::set('site_theme', 'classic_ecommerce');

@@ -105,6 +105,8 @@
         {{-- ── SIDEBAR ── --}}
         <div class="w-[320px] shrink-0 space-y-5">
 
+            @include('partials._admin-custom-code-picker')
+
             <livewire:admin.media-library.picker-modal key="pages-form-picker-modal" />
         </div>
     </div>

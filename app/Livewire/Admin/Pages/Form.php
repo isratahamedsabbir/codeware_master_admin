@@ -8,6 +8,7 @@ use App\Concerns\StaysOnForm;
 use App\Models\Page;
 use App\Models\PageRevision;
 use App\Support\AdminActivity;
+use App\Support\CustomCode;
 use App\Support\PuckEditor;
 use App\Support\Slug;
 use Livewire\Attributes\Validate;
@@ -54,6 +55,9 @@ class Form extends Component
     #[Validate('nullable|string|max:100')]
     public string $template = 'puck';
 
+    /** Id of the Developer Tools → Custom Code snippet this page loads; '' for none. */
+    public string $custom_code_id = '';
+
     /** @var array<int, array{key: string, type: string, value: string}> */
     public array $constant = [];
 
@@ -81,6 +85,7 @@ class Form extends Component
             $this->slug = $page->slug;
             $this->template = $page->template ?? 'puck';
             $this->hydrateSeoFieldsFromPage($page);
+            $this->custom_code_id = (string) $page->custom_code_id;
 
             // Older rows were saved with the since-removed single-line "text" type
             // (or no type at all) — fold both into textarea so they still render/edit correctly.
@@ -271,6 +276,8 @@ class Form extends Component
             'slug' => $this->slug,
             'template' => $this->template ?: 'puck',
             ...$this->seoPagePayload(),
+            // A snippet deleted since it was picked is stored as none.
+            'custom_code_id' => array_key_exists($this->custom_code_id, CustomCode::options()) ? $this->custom_code_id : null,
             'constant' => collect($this->constant)->filter(fn ($pair) => filled($pair['key'] ?? null))->values()->all(),
         ];
 

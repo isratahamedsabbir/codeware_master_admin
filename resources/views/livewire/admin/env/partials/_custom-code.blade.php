@@ -1,13 +1,13 @@
 {{-- Custom Code tab of Developer Tools (moved from Settings). --}}
             <div class="max-w-[1600px] space-y-5">
-                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Head Code (Global)"
+                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Header Code (Global)"
                     description="Injected into <head>, before it closes, on every page — meta tags, verification tags, analytics.">
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_head_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
                     </flux:field>
                 </x-admin-section-card>
 
-                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Body Code (Global)"
+                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Footer Code (Global)"
                     description="Injected just before </body> closes, on every page — chat widgets, tracking pixels, deferred scripts.">
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_body_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
@@ -16,8 +16,8 @@
 
                 {{-- Page-specific code: each row picks the kind of page it applies to
                      and is output after the global code on those pages only. --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="document-duplicate" title="Custom Code Snippets"
-                    description="Named head/body snippets. Pick one from the “Custom code” dropdown in a page, product, post or category's SEO section to load it on that page only.">
+                <x-admin-section-card header-border="border-zinc-100" icon="document-duplicate" title="Header & Footer Snippets"
+                    description="Named header/footer snippets. Save, then pick one in the “Header & Footer Code” card on a page’s edit screen to load it on that page only.">
                     <x-slot:actions>
                         <flux:button size="sm" variant="outline" icon="plus" wire:click="addCodeRule" square tooltip="Add code" aria-label="Add code" />
                     </x-slot:actions>
@@ -55,11 +55,11 @@
                                         <flux:input wire:model.live="codeRules.{{ $i }}.name" placeholder="e.g. Global, Product, Category" />
                                     </div>
                                     <div>
-                                        <flux:label>Head code</flux:label>
+                                        <flux:label>Header code</flux:label>
                                         <flux:textarea wire:model="codeRules.{{ $i }}.head" class="h-[6.5rem] resize-none font-mono text-xs" placeholder="<script>...</script>" />
                                     </div>
                                     <div>
-                                        <flux:label>Body code</flux:label>
+                                        <flux:label>Footer code</flux:label>
                                         <flux:textarea wire:model="codeRules.{{ $i }}.body" class="h-[6.5rem] resize-none font-mono text-xs" placeholder="<script>...</script>" />
                                     </div>
                                 </div>

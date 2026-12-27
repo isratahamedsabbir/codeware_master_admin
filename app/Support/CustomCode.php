@@ -11,9 +11,9 @@ use Illuminate\Support\Str;
  * custom_body_code) are the "Global" code, output on every storefront page.
  *
  * On top of that, `custom_code_rules` holds any number of named snippets
- * (name + head + body). A snippet does nothing by itself: a page, product,
- * post or category opts in by picking it from the "Custom code" dropdown in its
- * SEO section, which stores the snippet's id on its paired Page.
+ * (name + head + body). A snippet does nothing by itself: a page opts in by
+ * picking it in the "Custom Code" card on its edit screen, which stores the
+ * snippet's id on the Page.
  */
 class CustomCode
 {
