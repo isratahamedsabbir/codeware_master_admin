@@ -543,3 +543,66 @@ describe('Send Money modal', function () {
             ->assertSet('manualTarget', '1');
     });
 });
+
+describe('Customer ID lookup', function () {
+    it('fills the customer details from a customer ID, phone from their last order', function () {
+        $customer = User::factory()->create(['name' => 'Rina Akter', 'email' => 'rina@example.com']);
+        Order::factory()->create(['user_id' => $customer->id, 'customer_phone' => '01712345678']);
+
+        Livewire::test(Pos::class)
+            ->set('customerLookup', strtolower($customer->code))
+            ->call('findCustomer')
+            ->assertHasNoErrors()
+            ->assertSet('customerName', 'Rina Akter')
+            ->assertSet('customerEmail', 'rina@example.com')
+            ->assertSet('customerPhone', '01712345678')
+            ->assertSet('customerCode', $customer->code)
+            ->assertSet('customerLookup', '');
+    });
+
+    it('lists accounts matching the ID typed and fills on a click', function () {
+        $customer = User::factory()->create(['name' => 'Karim Uddin']);
+
+        Livewire::test(Pos::class)
+            ->set('customerLookup', substr($customer->code, 0, 8))
+            ->assertSee('Karim Uddin')
+            ->call('pickUser', $customer->id)
+            ->assertSet('customerName', 'Karim Uddin')
+            ->assertSet('customerCode', $customer->code);
+    });
+
+    it('says so when nothing matches, and forgets the ID once the email is edited', function () {
+        Livewire::test(Pos::class)
+            ->set('customerLookup', 'USR-NOSUCH99')
+            ->call('findCustomer')
+            ->assertHasErrors(['customerLookup']);
+
+        $customer = User::factory()->create();
+
+        Livewire::test(Pos::class)
+            ->call('pickUser', $customer->id)
+            ->assertSet('customerCode', $customer->code)
+            ->set('customerEmail', 'someone.else@example.com')
+            ->assertSet('customerCode', '');
+    });
+});
+
+it('applies a quick percent discount, toggles it off, and clears all adjustments', function () {
+    $product = Product::factory()->published()->create(['price' => 200, 'discount_price' => null, 'quantity' => 5]);
+
+    Livewire::test(Pos::class)
+        ->call('addProduct', $product->id)
+        ->call('applyPercent', 10)
+        ->assertSet('discountType', 'percent')
+        ->assertSet('discount', '10')
+        ->call('applyPercent', 10)
+        ->assertSet('discount', '')
+        ->call('applyPercent', 20)
+        ->set('extraCharge', '5')
+        ->set('coupon', 'X')
+        ->call('clearAdjustments')
+        ->assertSet('discount', '')
+        ->assertSet('extraCharge', '')
+        ->assertSet('coupon', '')
+        ->assertSet('discountType', 'amount');
+});

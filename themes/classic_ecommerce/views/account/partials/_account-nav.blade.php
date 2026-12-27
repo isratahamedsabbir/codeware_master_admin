@@ -35,6 +35,9 @@
             @auth
                 <p class="mt-2 truncate text-sm font-semibold text-sf-heading">{{ auth()->user()->name }}</p>
                 <p class="truncate text-xs text-zinc-500">{{ auth()->user()->email }}</p>
+                @if (auth()->user()->code)
+                    <p class="mt-2 inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-2 py-1 text-[11px] text-zinc-600" title="{{ __('Tell this ID at the shop counter to be found quickly') }}">{{ __('Customer ID') }} <span class="font-mono font-semibold text-zinc-800">{{ auth()->user()->code }}</span></p>
+                @endif
             @endauth
         </div>
         @foreach ($items as $item)

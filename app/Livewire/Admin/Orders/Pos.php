@@ -11,6 +11,7 @@ use App\Models\ProductBrand;
 use App\Models\ProductCategory;
 use App\Models\Setting;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Services\OrderPlacement;
 use App\Support\AdminActivity;
 use App\Support\PaymentMethods;
@@ -55,6 +56,9 @@ class Pos extends Component
 
     /** Typed into the customer panel to find someone who has bought before. */
     public string $customerLookup = '';
+
+    /** The customer ID (USR-…) of the account the fields were filled from; informational. */
+    public string $customerCode = '';
 
     public string $paymentMethod = '';
 
@@ -385,6 +389,25 @@ class Pos extends Component
         $this->cart = array_values(array_filter($this->cart, fn ($l) => $l['key'] !== $key));
     }
 
+    /** A quick percent discount; tapping the active preset again removes it. */
+    public function applyPercent(int $percent): void
+    {
+        if ($this->discountType === 'percent' && (float) $this->discount === (float) $percent) {
+            $this->discount = '';
+
+            return;
+        }
+
+        $this->discountType = 'percent';
+        $this->discount = (string) $percent;
+    }
+
+    public function clearAdjustments(): void
+    {
+        $this->reset('coupon', 'discount', 'extraCharge');
+        $this->discountType = 'amount';
+    }
+
     public function clearCart(): void
     {
         $this->cart = [];
@@ -407,6 +430,66 @@ class Pos extends Component
         $this->customerPhone = $order->customer_phone === 'N/A' ? '' : (string) $order->customer_phone;
         $this->customerEmail = str_ends_with((string) $order->customer_email, '.invalid') ? '' : (string) $order->customer_email;
         $this->customerLookup = '';
+    }
+
+    /** Changing the email means it is no longer the picked account's details. */
+    public function updatedCustomerEmail(): void
+    {
+        $this->customerCode = '';
+    }
+
+    /**
+     * Fills the customer fields from a registered account (found by customer ID,
+     * name or email): name and email from the account, phone from their latest
+     * order — accounts keep no phone of their own.
+     */
+    public function pickUser(int $userId): void
+    {
+        $user = User::find($userId);
+
+        if (! $user) {
+            return;
+        }
+
+        $this->customerName = (string) $user->name;
+        $this->customerEmail = (string) $user->email;
+        $this->customerPhone = (string) (Order::where('user_id', $user->id)->where('customer_phone', '!=', 'N/A')->latest('id')->value('customer_phone') ?? '');
+        $this->customerCode = (string) $user->code;
+        $this->customerLookup = '';
+    }
+
+    /** Enter in the lookup box: an exact customer ID (or a single match) fills the form. */
+    public function findCustomer(): void
+    {
+        $term = trim($this->customerLookup);
+
+        if ($term === '') {
+            return;
+        }
+
+        $user = User::where('code', strtoupper($term))->first();
+
+        if (! $user) {
+            $matches = $this->userMatches($term);
+            $user = $matches->count() === 1 ? $matches->first() : null;
+        }
+
+        if ($user) {
+            $this->pickUser($user->id);
+        } else {
+            $this->addError('customerLookup', 'No customer found for "'.$term.'".');
+        }
+    }
+
+    /** @return Collection<int, User> accounts whose ID, name or email contains the term */
+    private function userMatches(string $term): Collection
+    {
+        $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $term).'%';
+
+        return User::where(fn ($q) => $q->where('code', 'like', $like)->orWhere('name', 'like', $like)->orWhere('email', 'like', $like))
+            ->orderByRaw('code = ? desc', [strtoupper($term)])
+            ->limit(5)
+            ->get();
     }
 
     // ───────────────────────── Split payment ─────────────────────────
@@ -470,7 +553,7 @@ class Pos extends Component
         ]);
 
         $this->cart = [];
-        $this->reset('customerName', 'customerPhone', 'customerEmail', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'holdLabel', 'splits');
+        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerCode', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'holdLabel', 'splits');
         $this->discountType = 'amount';
         $this->dispatch('notify', message: 'Sale put on hold');
     }
@@ -892,7 +975,7 @@ class Pos extends Component
         $this->lastTendered = $this->received !== '' ? round((float) $this->received, 2) : null;
         $this->lastChange = $this->lastTendered !== null ? round($this->lastTendered - $totals['cash_due'], 2) : null;
         $this->cart = [];
-        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits', 'payerNumber', 'trxId');
+        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerCode', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits', 'payerNumber', 'trxId');
         $this->discountType = 'amount';
         $this->dispatch('notify', message: "Order {$order->order_number} placed");
     }
@@ -1003,6 +1086,10 @@ class Pos extends Component
                 ->latest('id')->limit(40)->get()->unique('customer_phone')->take(5)->values()
             : collect();
 
+        $userMatches = $lookup !== '' && mb_strlen($lookup) >= 2 ? $this->userMatches($lookup) : collect();
+        $userPhones = $userMatches->isEmpty() ? collect() : Order::whereIn('user_id', $userMatches->pluck('id'))->where('customer_phone', '!=', 'N/A')
+            ->latest('id')->get(['user_id', 'customer_phone'])->unique('user_id')->pluck('customer_phone', 'user_id');
+
         $returnOrder = $this->showReturn && $this->returnOrderId ? Order::with('items', 'refunds')->find($this->returnOrderId) : null;
         $returned = $returnOrder ? $this->returnedQty($returnOrder) : [];
         $refundDue = 0.0;
@@ -1034,6 +1121,8 @@ class Pos extends Component
             'recentShifts' => $this->showShift ? PosShift::with('user')->whereNotNull('closed_at')->latest('id')->limit(5)->get() : collect(),
             'heldSales' => PosHeldSale::with('user')->latest('id')->get(),
             'customerMatches' => $customerMatches,
+            'userMatches' => $userMatches,
+            'userPhones' => $userPhones,
             'returnOrder' => $returnOrder,
             'returnedQty' => $returned,
             'refundDue' => $refundDue,
