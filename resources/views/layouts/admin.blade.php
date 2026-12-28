@@ -28,10 +28,8 @@
         $frontendLinkEnabled = (bool) \App\Models\Setting::get('frontend_link_enabled', true);
         $notificationsEnabled = (bool) \App\Models\Setting::get('notifications_enabled', true);
         $appNameLabelEnabled = (bool) \App\Models\Setting::get('app_name_label_enabled', true);
-        // Header action buttons: 'icon', 'text' or 'both' (styled in app.css).
-        $headerButtonText = (bool) \App\Models\Setting::get('header_button_text', false);
-        $headerButtons = ! $headerButtonText ? 'icon'
-            : ((bool) \App\Models\Setting::get('header_button_icon', true) ? 'both' : 'text');
+        // Header action buttons: icon only, or icon and text (styled in app.css).
+        $headerButtons = \App\Models\Setting::get('header_button_text', false) ? 'both' : 'icon';
         // The header widgets that only make sense alongside a feature are gone
         // with it (Settings → Features), not just un-configurable: a Shop On/Off
         // button on a panel with no products, a language dropdown on a panel with

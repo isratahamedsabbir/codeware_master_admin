@@ -298,8 +298,7 @@ class SettingsSeeder extends Seeder
             // the middle of the header (see layouts.admin.blade.php).
             ['key' => 'app_name_label_enabled', 'value' => '1', 'type' => 'boolean', 'group' => 'other', 'is_public' => false],
 
-            // ── Header buttons (admin panel) ── icon, text or both.
-            ['key' => 'header_button_icon', 'value' => '1', 'type' => 'boolean', 'group' => 'other', 'is_public' => false],
+            // ── Header buttons (admin panel) ── text beside the icon.
             ['key' => 'header_button_text', 'value' => '0', 'type' => 'boolean', 'group' => 'other', 'is_public' => false],
 
             // ── Shop status ── whether customers can currently place orders

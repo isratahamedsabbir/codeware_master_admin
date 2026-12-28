@@ -661,39 +661,34 @@ button {
     color: #ffffff !important;
 }
 
-/* Icon / text / both — Settings → Widgets → Header Buttons, printed on <body>
-   as data-header-buttons. Icon-only is the default (and what the dealer and
+/* Icon, or icon and text — Settings → Widgets → Header Buttons, printed on
+   <body> as data-header-buttons. Icon-only is the default (and what the dealer and
    delivery portals get): a button that has an icon drops its label, which
    becomes the tooltip (see the script in layouts/admin.blade.php). Buttons
    without an icon keep their text. */
-body:not([data-header-buttons="text"], [data-header-buttons="both"]) .page-header-actions [data-flux-button]:has(> svg) > span {
+body:not([data-header-buttons="both"]) .page-header-actions [data-flux-button]:has(> svg) > span {
     display: none !important;
 }
 
-body:not([data-header-buttons="text"], [data-header-buttons="both"]) .page-header-actions [data-flux-button]:has(> svg) {
+body:not([data-header-buttons="both"]) .page-header-actions [data-flux-button]:has(> svg) {
     width: 2rem !important;
     min-width: 2rem !important;
     padding: 0 !important;
     justify-content: center !important;
 }
 
-body:is([data-header-buttons="text"], [data-header-buttons="both"]) .page-header-actions [data-flux-button] {
+body[data-header-buttons="both"] .page-header-actions [data-flux-button] {
     width: auto !important;
     padding-inline: 0.75rem !important;
 }
 
 /* Square buttons have no label of their own — print their aria-label / title. */
-body:is([data-header-buttons="text"], [data-header-buttons="both"]) .page-header-actions [data-flux-button][aria-label]:not(:has(> span))::after {
+body[data-header-buttons="both"] .page-header-actions [data-flux-button][aria-label]:not(:has(> span))::after {
     content: attr(aria-label);
 }
 
-body:is([data-header-buttons="text"], [data-header-buttons="both"]) .page-header-actions [data-flux-button][title]:not([aria-label], :has(> span))::after {
+body[data-header-buttons="both"] .page-header-actions [data-flux-button][title]:not([aria-label], :has(> span))::after {
     content: attr(title);
-}
-
-/* Text-only: the icon goes only where there is a label to take its place. */
-body[data-header-buttons="text"] .page-header-actions [data-flux-button]:is([aria-label], [title], :has(> span)) > svg {
-    display: none !important;
 }
 
 .page-header-actions:empty,
