@@ -28,7 +28,7 @@
     @include('partials._head')
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/style.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/polish.css') }}?v=21">
-    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=22">
+    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=23">
     {{-- A 404 must never be indexed, and must never claim a canonical URL for a
          page that does not exist � so partials._seo-meta is deliberately absent
          here (it derives both from $page). --}}

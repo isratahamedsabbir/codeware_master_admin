@@ -247,12 +247,6 @@ body.theme-portfolio #testimonials .pf-testimonial { padding: 1.75rem; }
 body.theme-portfolio #testimonials .pf-testimonial::before { display: none; }
 body.theme-portfolio #testimonials blockquote { margin-top: 1rem; font-size: 1.0625rem; color: var(--pf-heading); }
 
-/* ── Contact ── */
-body.theme-portfolio #contact .pf-contact-form { border-color: var(--pf-line); }
-@media (min-width: 1024px) {
-    body.theme-portfolio #contact .lg\:grid-cols-2 { grid-template-columns: 1.4fr 1fr; align-items: start; }
-}
-
 /* A section kept only as a nav anchor takes no room */
 body.theme-portfolio main > section:not([id="home"]):not([id="contact"]):not(:has(h2, .pf-card, [data-cw-tile])) { padding-block: 0; background: none; border: 0; }
 body.theme-portfolio footer { padding-top: var(--pf-section-y); }
@@ -309,22 +303,29 @@ body.theme-portfolio footer { padding-top: var(--pf-section-y); }
     body.theme-portfolio #home .pf-stack-label { margin-bottom: .5rem; }
 }
 
-/* ── Contact form: soft filled fields, name and email side by side ── */
-body.theme-portfolio #contact .pf-contact-form { overflow: hidden; box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--pf-primary) 55%, transparent); }
-body.theme-portfolio #contact .pf-contact-form::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--pf-primary), var(--pf-accent)); }
-body.theme-portfolio #contact .pf-contact-form form { display: grid; gap: 1.125rem; }
+/* ── Contact: details beside an open, ruled form ── */
+body.theme-portfolio .pf-contact-split { align-items: start; }
+@media (min-width: 1024px) { body.theme-portfolio .pf-contact-split { grid-template-columns: .8fr 1.2fr; gap: 5rem; } }
+body.theme-portfolio .pf-contact-info { min-width: 0; }
+body.theme-portfolio .pf-contact-label { margin: 1.75rem 0 .4rem; font-size: .8125rem; color: var(--pf-text-muted); }
+body.theme-portfolio .pf-contact-label:first-child { margin-top: 0; }
+body.theme-portfolio .pf-contact-email { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(1.375rem, 2.4vw, 1.875rem); font-weight: 700; letter-spacing: -.025em; color: var(--pf-heading); border-bottom: 2px solid var(--pf-line); transition: border-color .2s ease; }
+body.theme-portfolio .pf-contact-email:hover { border-color: var(--pf-primary); }
+body.theme-portfolio .pf-contact-value { font-size: 1.125rem; font-weight: 600; color: var(--pf-heading); }
+body.theme-portfolio .pf-contact-status { display: flex; align-items: center; gap: .6rem; margin-top: 1.75rem; font-size: .9375rem; color: var(--pf-text); }
+body.theme-portfolio #contact .pf-contact-form form { display: grid; gap: 1.75rem; }
 body.theme-portfolio #contact .pf-contact-form form > * { margin: 0; min-width: 0; }
 @media (min-width: 640px) {
     body.theme-portfolio #contact .pf-contact-form form { grid-template-columns: 1fr 1fr; }
     body.theme-portfolio #contact .pf-contact-form form > :nth-child(n+3) { grid-column: 1 / -1; }
 }
-body.theme-portfolio #contact .contact-form-label { margin-bottom: .5rem; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--pf-text-muted); }
-body.theme-portfolio #contact .contact-form-field { padding: .85rem 1rem; border-color: transparent; border-radius: .875rem; background: color-mix(in srgb, var(--pf-primary) 6%, var(--pf-bg-elevated)); font-size: .9375rem; }
-body.theme-portfolio #contact .contact-form-field:hover { border-color: color-mix(in srgb, var(--pf-primary) 30%, transparent); }
-body.theme-portfolio #contact .contact-form-field:focus { border-color: var(--pf-primary); background: var(--pf-bg-elevated); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-primary) 16%, transparent); }
-body.theme-portfolio #contact textarea.contact-form-field { height: 9rem; resize: vertical; }
-body.theme-portfolio #contact .contact-form-submit { padding-block: .95rem; border-radius: .875rem; background: linear-gradient(100deg, var(--pf-primary), var(--pf-accent)); box-shadow: 0 16px 30px -16px var(--pf-primary); }
-body.theme-portfolio #contact .contact-form-submit:hover { opacity: 1; transform: translateY(-2px); }
+body.theme-portfolio #contact .contact-form-label { margin-bottom: .25rem; font-size: .8125rem; font-weight: 500; color: var(--pf-text-muted); }
+body.theme-portfolio #contact .contact-form-field { padding: .6rem 0; border: 0; border-bottom: 1px solid var(--pf-border-strong); border-radius: 0; background: transparent; box-shadow: none; font-size: 1rem; }
+body.theme-portfolio #contact .contact-form-field:hover { border-bottom-color: var(--pf-text-muted); }
+body.theme-portfolio #contact .contact-form-field:focus { outline: 0; border-bottom-color: var(--pf-primary); box-shadow: 0 1px 0 var(--pf-primary); }
+body.theme-portfolio #contact textarea.contact-form-field { height: 7rem; resize: vertical; }
+body.theme-portfolio #contact .contact-form-submit { width: auto; justify-self: start; padding: .9rem 2rem; border-radius: .75rem; background: var(--pf-primary); box-shadow: none; }
+body.theme-portfolio #contact .contact-form-submit:hover { opacity: 1; background: var(--pf-primary-dark); }
 
 /* Core stack in edit mode: room for a small pencil inside each chip */
 html.cw-editing body.theme-portfolio #home .pf-stack li[data-edit-row] { padding-right: 2.1rem; }
