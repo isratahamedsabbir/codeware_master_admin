@@ -300,6 +300,16 @@ class PortfolioProfile
     }
 
     /**
+     * The hero's "Core stack" chips, as {name, icon}. Empty until the owner has a
+     * list of their own; the hero then shows the first few skills instead.
+     */
+    public static function coreStack(): Collection
+    {
+        return static::rows('theme_portfolio_core_stack', 'name')
+            ->map(fn (array $row) => ['name' => $row['name'], 'icon' => $row['icon'] ?? '', '_i' => $row['_i']]);
+    }
+
+    /**
      * The technology section, already grouped for the template: a map of group
      * name to that group's skills, in stored order.
      *

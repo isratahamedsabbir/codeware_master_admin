@@ -173,6 +173,26 @@
         </div>
     </x-admin-collapse-section>
 
+    {{-- ══ Core stack ══════════════════════════════════════════════════════ --}}
+    <x-admin-collapse-section icon="bolt" title="Core stack" description="The short row of tools under the hero buttons.">
+
+        <div class="p-5">
+            <x-admin-repeatable-fields
+                :repeaters="$repeaters"
+                :modal="true"
+                setting-key="theme_portfolio_core_stack"
+                empty-title="No items yet"
+                empty-hint="Until you add one, the first six skills are shown."
+                add-label="Add stack item"
+                :max="10"
+                :columns="2"
+                :fields="[
+                    ['name' => 'name', 'label' => 'Name', 'placeholder' => 'Laravel'],
+                    ['name' => 'icon', 'label' => 'Icon', 'placeholder' => '🔴'],
+                ]" />
+        </div>
+    </x-admin-collapse-section>
+
     {{-- ══ Skills ══════════════════════════════════════════════════════════ --}}
     <x-admin-collapse-section icon="sparkles" title="Skills" description="What you are good at.">
 

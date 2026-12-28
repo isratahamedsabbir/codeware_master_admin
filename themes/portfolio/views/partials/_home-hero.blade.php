@@ -5,7 +5,9 @@
 --}}
         {{-- Hero --}}
         {{-- The first few skills, for the at-a-glance stack under the buttons and beside the portrait. --}}
-        @php($stack = $skillGroups->flatten(1)->filter(fn ($skill) => filled($skill['name'] ?? null))->take(6)->values())
+        {{-- Their own list (editable on the page); until there is one, the first few skills. --}}
+        @php($coreStack = \Themes\Portfolio\Support\PortfolioProfile::coreStack())
+        @php($stack = $coreStack->isNotEmpty() ? $coreStack : $skillGroups->flatten(1)->filter(fn ($skill) => filled($skill['name'] ?? null))->take(6)->values())
         <section id="home" class="pf-grid-bg relative overflow-hidden px-6 pt-28 pb-14 sm:pt-32 sm:pb-20">
             {{-- Two coloured blooms behind the copy and the portrait. Decorative
                  only, so they are hidden from assistive tech. --}}
@@ -74,9 +76,9 @@
                     @if ($stack->isNotEmpty())
                         <div class="pf-stack pf-animate" style="animation-delay:440ms">
                             <span class="pf-stack-label pf-mono">Core stack</span>
-                            <ul>
+                            <ul{!! $editList('theme_portfolio_core_stack', 'stack item', [$fT('name', 'Name'), $fT('icon', 'Icon')], 10, ['name' => 'New item', 'icon' => '⭐']) !!}>
                                 @foreach ($stack as $skill)
-                                    <li>@if (filled($skill['icon'] ?? null))<span aria-hidden="true">{{ $skill['icon'] }}</span>@endif{{ $skill['name'] }}</li>
+                                    <li{!! $coreStack->isNotEmpty() ? $editRow($skill['_i']) : '' !!}>@if (filled($skill['icon'] ?? null))<span aria-hidden="true">{{ $skill['icon'] }}</span>@endif{{ $skill['name'] }}</li>
                                 @endforeach
                             </ul>
                         </div>
@@ -151,10 +153,22 @@
             @if ($stats->isNotEmpty())
                 <div class="relative mx-auto mt-14 max-w-6xl">
                     <div class="pf-card grid grid-cols-2 gap-y-8 rounded-2xl px-6 py-8 sm:grid-cols-4 sm:px-8"{!! $editList('theme_portfolio_stats', 'stat', [$fT('value', 'Value'), $fT('label', 'Label')], 4, ['value' => '0+', 'label' => 'New stat']) !!}>
+                        {{-- One icon per position (at most four stats): experience, work, people, quality. --}}
+                        @php($statIcons = [
+                            '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
+                            '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+                            '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+                            '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+                        ])
                         @foreach ($stats as $stat)
-                            <div class="pf-stat px-2 text-center"{!! $editRow($stat['_i']) !!}>
-                                <div class="pf-heading text-2xl font-bold sm:text-3xl"{!! $edit('theme_portfolio_stats', $stat['_i'], 'value') !!}>{{ $stat['value'] }}</div>
-                                <div class="pf-mono mt-2 text-[10px] tracking-wider text-(--pf-text-muted) uppercase"{!! $edit('theme_portfolio_stats', $stat['_i'], 'label') !!}>{{ $stat['label'] }}</div>
+                            <div class="pf-stat"{!! $editRow($stat['_i']) !!}>
+                                <span class="pf-stat-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $statIcons[$loop->index % 4] !!}</svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="pf-heading text-2xl font-bold sm:text-3xl"{!! $edit('theme_portfolio_stats', $stat['_i'], 'value') !!}>{{ $stat['value'] }}</div>
+                                    <div class="pf-mono mt-2 text-[10px] tracking-wider text-(--pf-text-muted) uppercase"{!! $edit('theme_portfolio_stats', $stat['_i'], 'label') !!}>{{ $stat['label'] }}</div>
+                                </div>
                             </div>
                         @endforeach
                     </div>
