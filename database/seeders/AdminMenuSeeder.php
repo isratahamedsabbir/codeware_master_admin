@@ -116,6 +116,14 @@ class AdminMenuSeeder extends Seeder
             ['Menu', 'bars-3', 'admin.menu'],
         ]);
 
+        // Hidden from the sidebar by default. Only the link is off: the feature
+        // stays on, /developer-tools still opens, and Admin -> Menu can show it.
+        MenuItem::query()
+            ->where('group', MenuItem::GROUP_ADMIN_SIDEBAR)
+            ->where('route_name', 'admin.env')
+            ->firstOrFail()
+            ->update(['is_active' => false]);
+
         // The four inbound inboxes - contact form submissions, comments on
         // content, product reviews and newsletter signups - grouped as "Client
         // Queries" rather than sitting as four loose top-level links. All four

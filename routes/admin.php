@@ -42,6 +42,10 @@ use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\DeveloperGuide;
 use App\Livewire\Admin\Orders\Pos;
 use App\Livewire\Admin\Orders\Show;
+use App\Livewire\Admin\Portfolio\CaseStudiesIndex;
+use App\Livewire\Admin\Portfolio\CaseStudyForm;
+use App\Livewire\Admin\Portfolio\ProjectForm;
+use App\Livewire\Admin\Portfolio\ProjectsIndex;
 use App\Livewire\Admin\Posts\Form;
 use App\Livewire\Admin\Posts\Index;
 use App\Livewire\Admin\Profile;
@@ -282,13 +286,13 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
 
     // Portfolio — projects and case studies (shown by the company portfolio theme).
     Route::middleware('feature:portfolio')->prefix('portfolio')->group(function () {
-        Route::get('/projects', App\Livewire\Admin\Portfolio\ProjectsIndex::class)->name('portfolio.projects');
-        Route::get('/projects/create', App\Livewire\Admin\Portfolio\ProjectForm::class)->name('portfolio.projects.create');
-        Route::get('/projects/{id}/edit', App\Livewire\Admin\Portfolio\ProjectForm::class)->whereNumber('id')->name('portfolio.projects.edit');
+        Route::get('/projects', ProjectsIndex::class)->name('portfolio.projects');
+        Route::get('/projects/create', ProjectForm::class)->name('portfolio.projects.create');
+        Route::get('/projects/{id}/edit', ProjectForm::class)->whereNumber('id')->name('portfolio.projects.edit');
 
-        Route::get('/case-studies', App\Livewire\Admin\Portfolio\CaseStudiesIndex::class)->name('portfolio.case-studies');
-        Route::get('/case-studies/create', App\Livewire\Admin\Portfolio\CaseStudyForm::class)->name('portfolio.case-studies.create');
-        Route::get('/case-studies/{id}/edit', App\Livewire\Admin\Portfolio\CaseStudyForm::class)->whereNumber('id')->name('portfolio.case-studies.edit');
+        Route::get('/case-studies', CaseStudiesIndex::class)->name('portfolio.case-studies');
+        Route::get('/case-studies/create', CaseStudyForm::class)->name('portfolio.case-studies.create');
+        Route::get('/case-studies/{id}/edit', CaseStudyForm::class)->whereNumber('id')->name('portfolio.case-studies.edit');
     });
 
     // Services — its own feature toggle, separate from Products.
@@ -360,6 +364,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
             Route::get('/users', App\Livewire\Admin\Users\Index::class)->name('users');
             Route::get('/users/create', App\Livewire\Admin\Users\Form::class)->name('users.create');
             Route::get('/users/{id}/edit', App\Livewire\Admin\Users\Form::class)->name('users.edit');
+            Route::get('/users/{user}', App\Livewire\Admin\Users\Show::class)->name('users.show');
             Route::get('/users/{user}/card', [UserCardController::class, 'show'])->name('users.card');
             Route::get('/users/{user}/card/download', [UserCardController::class, 'download'])->name('users.card.download');
         });

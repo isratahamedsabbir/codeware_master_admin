@@ -17,7 +17,6 @@ use Database\Seeders\AdminMenuSeeder;
 use Database\Seeders\FeatureSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -343,8 +342,18 @@ it('blocks the env route when its feature is off, leaving settings reachable', f
     $this->get(route('admin.settings'))->assertOk();
 });
 
+it('keeps Developer Tools out of the sidebar by default while the page stays reachable', function () {
+    $this->seed(AdminMenuSeeder::class);
+
+    $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('Developer Tools');
+
+    $this->get(route('admin.env'))->assertOk();
+});
+
 it('hides the Env link from the live sidebar once its feature is off', function () {
     $this->seed(AdminMenuSeeder::class);
+
+    MenuItem::where('route_name', 'admin.env')->firstOrFail()->update(['is_active' => true]);
 
     $this->get(route('admin.dashboard'))->assertOk()->assertSee('Developer Tools');
 
@@ -690,7 +699,7 @@ it('404s an Advance tool until it is switched on, without touching the rest of A
     $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
 
     Feature::whereIn('key', ['advance', 'calendar'])->update(['is_enabled' => true]);
-    \App\Models\Feature::flushEnabledMap();
+    Feature::flushEnabledMap();
 
     $this->get(route('admin.advance.calendar'))->assertOk();
     $this->get(route('admin.advance.text-cleaner'))->assertNotFound();
@@ -703,7 +712,7 @@ it('serves the Image Editor once its feature is on, and saves an edited image to
     $this->get(route('admin.advance.image-editor'))->assertNotFound();
 
     Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
-    \App\Models\Feature::flushEnabledMap();
+    Feature::flushEnabledMap();
 
     $this->get(route('admin.advance.image-editor'))->assertOk()->assertSee('Image Editor');
 
@@ -724,7 +733,7 @@ it('opens the Image Editor on a gallery image from the Media Library', function 
     $this->seed(FeatureSeeder::class);
     $this->withSession(['mfa.enrolment_skipped.'.Mfa::AUDIENCE_ADMIN => (string) $this->admin->getKey()]);
     Feature::whereIn('key', ['advance', 'image-editor'])->update(['is_enabled' => true]);
-    \App\Models\Feature::flushEnabledMap();
+    Feature::flushEnabledMap();
 
     $media = MediaLibrary::create([
         'filename' => 'pic.png', 'original_filename' => 'pic.png', 'mime_type' => 'image/png',

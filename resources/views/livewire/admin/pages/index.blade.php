@@ -22,19 +22,13 @@
                  look these buttons had when they lived in @push('page-header-actions')
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
+                {{-- One gear for every settings modal, like the Posts screen. --}}
                 @can('access-admin-system')
-                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'frontend-url-settings' })" square title="Frontend URL" aria-label="Frontend URL"></flux:button>
-
-                    {{-- Both of this page's settings modals write .env keys, so
-                         both are admin-only (the same bar as the Frontend URL
-                         button above) rather than open to staff. --}}
-                    <flux:modal.trigger name="editor-settings">
-                        <flux:button variant="ghost" size="sm" icon="cog-6-tooth" square title="Settings" aria-label="Settings"></flux:button>
-                    </flux:modal.trigger>
+                    <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'module-settings-menu' })" square title="Settings" aria-label="Settings"></flux:button>
                 @endcan
 
                 <flux:dropdown position="bottom" align="end">
-                    <flux:button variant="ghost" size="sm" icon="window" icon-trailing="chevron-down" square title="Layout" aria-label="Layout"></flux:button>
+                    <flux:button variant="ghost" size="sm" icon="window" square title="Layout" aria-label="Layout"></flux:button>
                     <flux:menu>
                         <flux:menu.item wire:click="openLayoutEditor('header')" icon="window">
                             Edit Header
@@ -169,8 +163,8 @@
                                     <span class="min-w-0"><x-truncate :text="$page->getTranslation('title', 'en', false)" /></span>
                                     @if ($page->revisions_count > 0)
                                         <span title="{{ $page->revisions_count }} {{ \Illuminate\Support\Str::plural('revision', $page->revisions_count) }}"
-                                            class="inline-flex shrink-0 items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-600">
-                                            <flux:icon.clock class="size-3" />{{ $page->revisions_count }}
+                                            class="inline-flex shrink-0 items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-600">
+                                            {{ $page->revisions_count }}
                                         </span>
                                     @endif
                                 </div>
@@ -283,6 +277,11 @@
     <div class="px-6 py-3">
         {{ $pages->links() }}
     </div>
+
+    @include('partials._admin-settings-menu', ['title' => 'Page settings', 'items' => [
+        ['frontend-url-settings', 'link', 'Frontend URL', 'Address of your storefront'],
+        ['editor-settings', 'pencil-square', 'Editor settings', 'Page builder link and expiry'],
+    ]])
 
     {{-- Editor Settings Modal --}}
     {{-- Editor Settings Modal — .env-backed (PUCK_SESSION + CMS_EDITOR_BASE_URL),

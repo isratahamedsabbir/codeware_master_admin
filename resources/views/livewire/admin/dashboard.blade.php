@@ -28,13 +28,34 @@
         }
     }
 
-    // The four extra stat cards, rendered by one loop below.
-    $extraStatCards = array_filter([
-        'services' => ['route' => 'admin.services', 'total' => $totalServices, 'month' => $servicesThisMonth, 'icon' => 'wrench-screwdriver', 'tile' => 'bg-violet-100', 'iconColor' => 'text-violet-600', 'chip' => 'bg-violet-50 text-violet-600'],
-        'users' => ['route' => 'admin.users', 'total' => $totalUsers, 'month' => $usersThisMonth, 'icon' => 'users', 'tile' => 'bg-rose-100', 'iconColor' => 'text-rose-600', 'chip' => 'bg-rose-50 text-rose-600'],
-        'orders' => ['route' => 'admin.orders', 'total' => $totalOrders, 'month' => $ordersThisMonth, 'icon' => 'shopping-bag', 'tile' => 'bg-amber-100', 'iconColor' => 'text-amber-600', 'chip' => 'bg-amber-50 text-amber-600'],
-        'contacts' => ['route' => 'admin.contacts', 'total' => $totalContacts, 'month' => $contactsThisMonth, 'icon' => 'envelope', 'tile' => 'bg-teal-100', 'iconColor' => 'text-teal-600', 'chip' => 'bg-teal-50 text-teal-600'],
-    ], fn ($card, $id) => isset($dashboardCards[$id]), ARRAY_FILTER_USE_BOTH);
+    // Every stat card, rendered by one loop below. The footer line never repeats
+    // the big number: when everything is new this month it says so in words.
+    $monthNote = fn (int $total, int $month): array => match (true) {
+        $total === 0 => ['text' => 'Nothing added yet', 'up' => false],
+        $month === 0 => ['text' => 'No new this month', 'up' => false],
+        $month >= $total => ['text' => 'All added this month', 'up' => true],
+        default => ['text' => '+'.number_format($month).' this month', 'up' => true],
+    };
+
+    $postNote = match (true) {
+        $totalPosts === 0 => ['text' => 'Nothing added yet', 'up' => false],
+        $draftPosts > 0 => ['text' => number_format($draftPosts).' '.\Illuminate\Support\Str::plural('draft', $draftPosts).' pending', 'up' => false],
+        default => ['text' => 'All published', 'up' => true],
+    };
+
+    $statCards = array_filter([
+        'products' => ['route' => 'admin.products', 'total' => $totalProducts, 'note' => $monthNote($totalProducts, $productsThisMonth)],
+        'posts' => ['route' => 'admin.posts', 'total' => $totalPosts, 'note' => $postNote],
+        'pages' => ['route' => 'admin.pages', 'total' => $totalPages, 'note' => $monthNote($totalPages, $pagesThisMonth)],
+        'media' => ['route' => 'admin.media-library', 'total' => $totalMedia, 'note' => ['text' => $totalMediaSize.' used', 'up' => false]],
+        'services' => ['route' => 'admin.services', 'total' => $totalServices, 'note' => $monthNote($totalServices, $servicesThisMonth)],
+        'users' => ['route' => 'admin.users', 'total' => $totalUsers, 'note' => $monthNote($totalUsers, $usersThisMonth)],
+        'orders' => ['route' => 'admin.orders', 'total' => $totalOrders, 'note' => $monthNote($totalOrders, $ordersThisMonth)],
+        'contacts' => ['route' => 'admin.contacts', 'total' => $totalContacts, 'note' => $monthNote($totalContacts, $contactsThisMonth)],
+    ], fn ($id) => isset($dashboardCards[$id]), ARRAY_FILTER_USE_KEY);
+
+    // Three per row when that fills the last row better than four would.
+    $statColumns = in_array(count($statCards), [3, 5, 6], true) ? 'lg:grid-cols-3' : 'lg:grid-cols-4';
 
     $dashboardCardGroups = [
         'stats' => 'Stat cards',
@@ -68,16 +89,6 @@
                     <flux:icon.calendar class="size-4 text-primary" />
                     {{ now()->toDisplay('l, d F Y') }}
                 </span>
-                <span class="text-zinc-300 select-none hidden sm:inline">&bull;</span>
-                <span class="inline-flex items-center gap-1.5">
-                    <flux:icon.chart-bar class="size-4 text-secondary" />
-                    {{ number_format($totalProducts + $totalPosts + $totalPages + $totalMedia) }} items in your workspace
-                </span>
-                <span class="text-zinc-300 select-none hidden sm:inline">&bull;</span>
-                <span class="inline-flex items-center gap-1.5">
-                    <flux:icon.server-stack class="size-4 text-indigo-500" />
-                    {{ $totalMediaSize }} of media
-                </span>
             </div>
         </div>
 
@@ -98,120 +109,34 @@
     </div>
 
     {{-- Stats --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
-         x-show="{{ \Illuminate\Support\Js::from(array_values(array_filter(array_keys($dashboardCards), fn ($id) => $dashboardCards[$id]['group'] === 'stats'))) }}.some(id => ! isCardHidden(id))">
-
-        <a href="{{ route('admin.products') }}" wire:navigate.hover
-           x-show="! isCardHidden('products')"
-           class="admin-card admin-stat-card admin-showcase-stat relative border-0! shadow-sm! block group no-underline">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-zinc-500">Products</p>
-                    <p class="admin-stat-value mt-1 font-extrabold text-zinc-900 leading-6 tabular-nums">{{ $totalProducts }}</p>
-                    <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-blue-600 font-semibold">
-                            <flux:icon.arrow-trending-up class="size-3" />
-                            +{{ $productsThisMonth }}
-                        </span>
-                        this month
-                    </p>
-                </div>
-                <div class="admin-stat-icon bg-blue-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-                    <flux:icon.cube class="size-6 text-blue-600" />
-                </div>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.posts') }}" wire:navigate.hover
-           x-show="! isCardHidden('posts')"
-           class="admin-card admin-stat-card admin-showcase-stat relative border-0! shadow-sm! block group no-underline">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-zinc-500">Posts</p>
-                    <p class="admin-stat-value mt-1 font-extrabold text-zinc-900 leading-6 tabular-nums">{{ $totalPosts }}</p>
-                    <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
-                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-emerald-600 font-semibold">
-                            <flux:icon.circle-stack class="size-3" />
-                            {{ $publishedPosts }} published
-                        </span>
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-blue-600 font-semibold">
-                            <flux:icon.arrow-trending-up class="size-3" />
-                            +{{ $postsThisMonth }}
-                        </span>
-                    </p>
-                </div>
-                <div class="admin-stat-icon bg-emerald-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-                    <flux:icon.document-text class="size-6 text-emerald-600" />
-                </div>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.pages') }}" wire:navigate.hover
-           x-show="! isCardHidden('pages')"
-           class="admin-card admin-stat-card admin-showcase-stat relative border-0! shadow-sm! block group no-underline">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-zinc-500">Pages</p>
-                    <p class="admin-stat-value mt-1 font-extrabold text-zinc-900 leading-6 tabular-nums">{{ $totalPages }}</p>
-                    <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-indigo-600 font-semibold">
-                            <flux:icon.arrow-trending-up class="size-3" />
-                            +{{ $pagesThisMonth }}
-                        </span>
-                        this month
-                    </p>
-                </div>
-                <div class="admin-stat-icon bg-indigo-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-                    <flux:icon.document class="size-6 text-indigo-600" />
-                </div>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.media-library') }}" wire:navigate.hover
-           x-show="! isCardHidden('media')"
-           class="admin-card admin-stat-card admin-showcase-stat relative border-0! shadow-sm! block group no-underline">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-zinc-500">Media Files</p>
-                    <p class="admin-stat-value mt-1 font-extrabold text-zinc-900 leading-6 tabular-nums">{{ $totalMedia }}</p>
-                    <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-sky-50 px-1.5 py-0.5 text-sky-600 font-semibold">
-                            <flux:icon.arrow-trending-up class="size-3" />
-                            +{{ $mediaThisMonth }}
-                        </span>
-                        this month &bull; <span class="font-semibold tabular-nums text-zinc-500">{{ $totalMediaSize }}</span>
-                    </p>
-                </div>
-                <div class="admin-stat-icon bg-sky-100 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-                    <flux:icon.photo class="size-6 text-sky-600" />
-                </div>
-            </div>
-        </a>
-
-
-        @foreach ($extraStatCards as $cardId => $card)
+    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $statColumns }} gap-4 mb-6"
+         x-show="{{ \Illuminate\Support\Js::from(array_keys($statCards)) }}.some(id => ! isCardHidden(id))">
+        @foreach ($statCards as $cardId => $card)
             <a href="{{ route($card['route']) }}" wire:navigate.hover
                x-show="! isCardHidden('{{ $cardId }}')"
-               class="admin-card admin-stat-card admin-showcase-stat relative border-0! shadow-sm! block group no-underline">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-zinc-500">{{ $dashboardCards[$cardId]['label'] }}</p>
-                        <p class="admin-stat-value mt-1 font-extrabold text-zinc-900 leading-6 tabular-nums">{{ $card['total'] }}</p>
-                        <p class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
-                            <span class="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold {{ $card['chip'] }}">
-                                <flux:icon.arrow-trending-up class="size-3" />
-                                +{{ $card['month'] }}
-                            </span>
-                            this month
-                        </p>
+               class="admin-card group block p-4 no-underline shadow-sm! border-0! transition duration-200 hover:-translate-y-0.5 hover:shadow-md!">
+                <div class="flex items-center gap-3">
+                    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl {{ $dashboardCards[$cardId]['accent'] }}">
+                        <x-dynamic-component :component="'flux::icon.'.$dashboardCards[$cardId]['icon']" class="size-5" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-xs font-semibold text-zinc-500">{{ $dashboardCards[$cardId]['label'] }}</p>
+                        <p class="mt-0.5 text-2xl font-extrabold leading-7 tracking-tight text-zinc-900 tabular-nums">{{ number_format($card['total']) }}</p>
                     </div>
-                    <div class="admin-stat-icon {{ $card['tile'] }} group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
-                        <x-dynamic-component :component="'flux::icon.'.$card['icon']" class="size-6 {{ $card['iconColor'] }}" />
-                    </div>
+                    <flux:icon.chevron-right class="size-4 shrink-0 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-primary" />
                 </div>
+                <p @class([
+                    'mt-3 flex items-center gap-1.5 border-t border-zinc-100 pt-2.5 text-xs font-medium',
+                    'text-emerald-600' => $card['note']['up'],
+                    'text-zinc-400' => ! $card['note']['up'],
+                ])>
+                    @if ($card['note']['up'])
+                        <flux:icon.arrow-trending-up class="size-3.5" />
+                    @endif
+                    {{ $card['note']['text'] }}
+                </p>
             </a>
         @endforeach
-
     </div>
 
     {{-- Charts --}}

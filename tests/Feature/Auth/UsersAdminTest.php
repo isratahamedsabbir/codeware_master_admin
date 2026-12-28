@@ -2,10 +2,13 @@
 
 use App\Livewire\Admin\Users\Form as UsersForm;
 use App\Livewire\Admin\Users\Index as UsersIndex;
+use App\Livewire\Admin\Users\Show as UsersShow;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
+use App\Models\Wishlist;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -339,14 +342,26 @@ it('does not reset the signed-in admin\'s own two-factor data from the edit page
     expect($this->admin->refresh()->email_otp_enabled_at)->not->toBeNull();
 });
 
-it('shows only the picked user\'s orders in the orders modal', function () {
+it('shows only the picked user\'s orders on the history page', function () {
     $customer = User::factory()->create();
     $mine = Order::factory()->create(['user_id' => $customer->id]);
     $other = Order::factory()->create(['user_id' => User::factory()->create()->id]);
 
-    Livewire::test(UsersIndex::class)
-        ->call('viewOrders', $customer->id)
-        ->assertDispatched('open-modal', name: 'user-orders')
+    Livewire::test(UsersShow::class, ['user' => $customer])
         ->assertSee($mine->order_number)
         ->assertDontSee($other->order_number);
+});
+
+it('links each user to their history page', function () {
+    $user = User::factory()->create(['name' => 'Jane Doe']);
+    Wishlist::create(['user_id' => $user->id, 'product_id' => Product::factory()->create()->id]);
+
+    Livewire::test(UsersIndex::class)->assertSee(route('admin.users.show', $user->id));
+
+    $this->get(route('admin.users.show', $user->id))->assertOk()->assertSee('Jane Doe')->assertSee('Wishlist');
+
+    Livewire::test(UsersShow::class, ['user' => $user])
+        ->assertDontSee('Reviews')
+        ->call('selectTab', 'wishlist')
+        ->assertDontSee('This user has not placed any order yet.');
 });
