@@ -35,3 +35,12 @@
     </x-admin-locale-panel>
 </div>
 </x-admin-collapse-section>
+
+<x-admin-collapse-section wire:key="default-home-background" icon="photo" title="Background" description="The picture behind the login card.">
+    <div class="p-5">
+        <x-admin-theme-upload upload-key="theme_default_bg_image" type="image" label="Background image"
+            hint="Covers the whole page. Without one the built-in blue design is shown."
+            size-hint="About 1920 x 1080 px"
+            :value="$settings['theme_default_bg_image'] ?? ''" :pending="$uploads['theme_default_bg_image'] ?? null" />
+    </div>
+</x-admin-collapse-section>

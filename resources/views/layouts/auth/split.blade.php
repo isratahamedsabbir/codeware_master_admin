@@ -245,6 +245,14 @@
             z-index: 1;
         }
 
+        /* An owner's own background picture replaces the gradient and decorations. */
+        body.auth-custom-bg { background-size: cover; background-position: center; background-attachment: fixed; }
+        body.auth-custom-bg::before, body.auth-custom-bg::after,
+        .auth-custom-bg .auth-ring, .auth-custom-bg .auth-shape { display: none; }
+        .auth-custom-bg .auth-grid { background-image: none; }
+        /* Edit mode: the empty space around the card is clickable to change the picture. */
+        html.cw-editing .auth-grid[data-edit-image] { pointer-events: auto; }
+
         /* ── Entry animation ── */
         .auth-animate {
             animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -277,11 +285,20 @@
 @endif
 </head> 
 
-<body class="min-h-screen auth-bg antialiased flex items-center justify-center p-4 sm:p-6 overflow-y-auto!">
+@php
+    // The "default" theme's background picture (Page Settings -> Home). Its home is this card.
+    $isDefaultTheme = \App\Support\Themes::active() === 'default';
+    $background = $isDefaultTheme
+        ? str_replace(["'", '"', '(', ')', '\\'], ['%27', '%22', '%28', '%29', '%5C'],
+            (string) \App\Support\ThemeSettings::text('default', 'theme_default_bg_image'))
+        : '';
+@endphp
+<body class="min-h-screen auth-bg antialiased flex items-center justify-center p-4 sm:p-6 overflow-y-auto! {{ $background !== '' ? 'auth-custom-bg' : '' }}"
+    @if ($background !== '') style="background-image: url('{{ $background }}')" @endif>
 @include('partials._custom-code-body-open') 
 
     {{-- Background layer --}}
-    <div class="auth-grid"></div> 
+    <div class="auth-grid" {!! $isDefaultTheme ? \App\Support\SiteEditor::image('theme_default_bg_image') : '' !!}></div> 
 
     {{-- Decorative rings --}}
     <div class="auth-ring auth-ring-1"></div>
