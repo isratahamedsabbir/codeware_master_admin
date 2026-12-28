@@ -6,90 +6,92 @@
     <flux:button variant="ghost" size="sm" icon="plus" onclick="Livewire.dispatch('open-permission-create-modal')">New permission</flux:button>
 @endpush
 
-<div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
+<div class="space-y-4">
 
-    {{-- Toolbar --}}
-    <div class="flex items-center gap-3 p-4 flex-wrap">
-        <x-per-page-select :options="$this->perPageOptions()" />
-        <div class="relative max-w-xs ml-auto">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input wire:model.live.debounce.300ms="search" type="text" placeholder="Search permissions…"
-                class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" />
+    {{-- Summary --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        @foreach ([
+            ['Permissions', $stats['total'], 'key', 'bg-indigo-50 text-indigo-600'],
+            ['Modules', $stats['modules'], 'squares-2x2', 'bg-sky-50 text-sky-600'],
+            ['Given to a role', $stats['used'], 'check-badge', 'bg-emerald-50 text-emerald-600'],
+            ['Not used yet', $stats['unused'], 'minus-circle', 'bg-amber-50 text-amber-600'],
+        ] as [$label, $value, $icon, $tone])
+            <div class="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800/40">
+                <span class="size-10 shrink-0 rounded-lg flex items-center justify-center {{ $tone }}">
+                    <flux:icon :icon="$icon" class="size-5" />
+                </span>
+                <span>
+                    <span class="block text-xl font-bold leading-6 tabular-nums text-zinc-900 dark:text-zinc-100">{{ $value }}</span>
+                    <span class="block text-xs text-zinc-500">{{ $label }}</span>
+                </span>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Search --}}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-800/40">
+        <flux:input wire:model.live.debounce.300ms="search" type="search" icon="magnifying-glass" size="sm"
+            placeholder="Search permissions…" aria-label="Search permissions" class="w-full sm:max-w-sm" />
+        <p class="text-xs text-zinc-500">
+            {{ $modules->sum->count() }} of {{ $stats['total'] }} shown. To give or remove them, edit a
+            <a href="{{ route('admin.roles') }}" wire:navigate class="text-primary hover:underline">role</a>.
+        </p>
+    </div>
+
+    {{-- One card per module --}}
+    @if ($modules->isEmpty())
+        <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-800/40">
+            <flux:icon.lock-closed class="mx-auto mb-3 size-10 text-zinc-300" />
+            <p class="text-sm text-zinc-600">No permissions found.</p>
         </div>
-    </div>
+    @else
+        <div class="columns-1 md:columns-2 xl:columns-3 gap-4">
+            @foreach ($modules as $module => $permissions)
+                <section wire:key="module-{{ \Illuminate\Support\Str::slug($module) }}"
+                    class="mb-4 break-inside-avoid overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800/40">
+                    <header class="flex items-center justify-between gap-2 border-b border-zinc-100 bg-zinc-50 px-4 py-2.5 dark:border-zinc-700 dark:bg-zinc-800/60">
+                        <h2 class="truncate text-sm font-semibold capitalize text-zinc-800 dark:text-zinc-100">{{ $module }}</h2>
+                        <div class="flex shrink-0 items-center gap-1.5">
+                            @unless (in_array($module, $enforced, true))
+                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600"
+                                    title="These screens are open to the admin role only, so giving this to a role changes nothing yet.">Admin only</span>
+                            @endunless
+                            <span class="rounded-full border border-zinc-200 bg-white px-2 text-[11px] font-semibold tabular-nums text-zinc-500 dark:border-zinc-600 dark:bg-zinc-900">{{ $permissions->count() }}</span>
+                        </div>
+                    </header>
 
-    {{-- Table --}}
-    <div class="overflow-x-auto">
-        <div class="border border-zinc-100 rounded-lg">
-            <table class="w-full divide-y divide-gray-200" style="table-layout:fixed">
-                <colgroup>
-                    <col style="width:5%">
-                    <col style="width:40%">
-                    <col style="width:15%">
-                    <col style="width:20%">
-                    <col style="width:20%">
-                </colgroup>
-                <thead>
-                    <tr class="bg-zinc-50">
-                        <th class="px-2 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-8 admin-id-column">#</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Permission</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Guard</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Used by roles</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">Created by</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse ($permissions as $permission)
-                        <tr class="hover:bg-indigo-50/30 transition-colors">
-                            <td class="px-2 py-2 text-center text-xs text-zinc-500">
-                                {{ $permission->id }}
-                            </td>
-                            <td class="px-4 py-2">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                        </svg>
-                                    </div>
-                                    <span class="font-mono text-xs text-zinc-700"><x-truncate :text="$permission->name" /></span>
-                                </div>
-                            </td>
-                            <td class="px-4 py-2">
-                                <span class="text-xs text-zinc-600">{{ $permission->guard_name }}</span>
-                            </td>
-                            <td class="px-4 py-2">
-                                <span class="text-xs text-zinc-600">{{ $permission->roles_count }}</span>
-                            </td>
-                            <td class="px-4 py-2">
-                                <span class="text-xs text-zinc-600">{{ $permission->creator?->name ?? '—' }}</span>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-16 text-center">
-                                <svg class="w-10 h-10 text-zinc-200 mx-auto mb-3" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="1.5">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                </svg>
-                                <p class="text-sm text-zinc-600">No permissions found.</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    <ul class="divide-y divide-zinc-100 dark:divide-zinc-700">
+                        @foreach ($permissions as $permission)
+                            @php $verb = \Illuminate\Support\Str::before($permission->name, ' '); @endphp
+                            <li wire:key="permission-{{ $permission->id }}" class="flex items-center gap-3 px-4 py-2 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/60">
+                                <span @class([
+                                    'w-16 shrink-0 rounded-md px-1.5 py-0.5 text-center text-[11px] font-semibold capitalize truncate',
+                                    match ($verb) {
+                                        'view' => 'bg-sky-50 text-sky-700',
+                                        'create' => 'bg-emerald-50 text-emerald-700',
+                                        'update' => 'bg-amber-50 text-amber-700',
+                                        'delete' => 'bg-red-50 text-red-700',
+                                        default => 'bg-indigo-50 text-indigo-700',
+                                    },
+                                ])>{{ $verb }}</span>
+                                <span class="min-w-0 flex-1 truncate font-mono text-xs text-zinc-700 dark:text-zinc-300"
+                                    title="{{ $permission->name }} · Created by {{ $permission->creator?->name ?? '—' }}">{{ $permission->name }}</span>
+                                @if ($permission->roles->isEmpty())
+                                    <span class="shrink-0 text-[11px] text-zinc-400">No role</span>
+                                @else
+                                    <span class="inline-flex shrink-0 cursor-help items-center gap-1 text-[11px] font-medium text-zinc-500"
+                                        title="{{ $permission->roles->pluck('name')->join(', ') }}">
+                                        <flux:icon.users class="size-3.5" />
+                                        {{ $permission->roles->count() }} {{ \Illuminate\Support\Str::plural('role', $permission->roles->count()) }}
+                                    </span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
         </div>
-    </div>
-
-    {{-- Pagination --}}
-    <div class="px-6 py-3">
-        {{ $permissions->links() }}
-    </div>
+    @endif
 
     {{-- Create Modal --}}
     <flux:modal name="permission-create" class="md:w-96"
