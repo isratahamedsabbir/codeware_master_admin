@@ -10,6 +10,7 @@ use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class Index extends Component
 {
@@ -17,6 +18,12 @@ class Index extends Component
     use WithPagination, WithSearch;
 
     public bool $showCreateModal = false;
+
+    /** Name of the role to look at, or '' for every role. */
+    public string $role = '';
+
+    /** all | used | unused */
+    public string $filter = 'all';
 
     #[Validate('required|string|max:255')]
     public string $newName = '';
@@ -46,33 +53,43 @@ class Index extends Component
         $this->dispatch('close-modal', name: 'permission-create');
     }
 
-    /** Grouped by module — the whole list is short enough to show without pages. */
+    /** One row per module — the whole list is short enough to show without pages. */
     public function render()
     {
         $all = Permission::query()->with(['creator', 'roles:id,name'])->orderBy('name')->get();
+        // "view product categories" belongs to "product categories".
+        $module = fn (Permission $permission) => Str::contains($permission->name, ' ') ? Str::after($permission->name, ' ') : 'general';
+        $term = trim($this->search);
 
-        $modules = $all
-            ->when(trim((string) $this->search) !== '', fn ($list) => $list->filter(
-                fn (Permission $permission) => Str::contains($permission->name, trim($this->search), ignoreCase: true),
-            ))
-            // "view product categories" belongs to "product categories".
-            ->groupBy(fn (Permission $permission) => Str::contains($permission->name, ' ') ? Str::after($permission->name, ' ') : 'general')
+        $rows = $all
+            ->when($term !== '', fn ($list) => $list->filter(fn (Permission $p) => Str::contains($p->name, $term, ignoreCase: true)))
+            ->when($this->filter === 'used', fn ($list) => $list->filter(fn (Permission $p) => $p->roles->isNotEmpty()))
+            ->when($this->filter === 'unused', fn ($list) => $list->filter(fn (Permission $p) => $p->roles->isEmpty()))
+            ->groupBy($module)
             ->sortKeys()
-            ->map(fn ($permissions) => $permissions->sortBy(function (Permission $permission) {
-                $at = array_search(Str::before($permission->name, ' '), AdminAccess::VERBS, true);
+            ->map(function ($permissions) {
+                $byVerb = $permissions->keyBy(fn (Permission $p) => Str::before($p->name, ' '));
 
-                return [$at === false ? count(AdminAccess::VERBS) : $at, $permission->name];
-            })->values());
+                return [
+                    'verbs' => $byVerb->only(AdminAccess::VERBS),
+                    'other' => $byVerb->except(AdminAccess::VERBS),
+                ];
+            });
+
+        $used = $all->filter(fn (Permission $p) => $p->roles->isNotEmpty())->count();
 
         return view('livewire.admin.permissions.index', [
-            'modules' => $modules,
+            'rows' => $rows,
+            'shown' => $rows->sum(fn (array $row) => $row['verbs']->count() + $row['other']->count()),
+            'verbs' => AdminAccess::VERBS,
+            'roles' => Role::orderBy('name')->pluck('name'),
             // Modules whose permissions are actually enforced; the rest are admin-only screens.
             'enforced' => [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager', 'admin panel', 'dealer portal', 'delivery portal'],
             'stats' => [
                 'total' => $all->count(),
-                'modules' => $all->groupBy(fn ($p) => Str::contains($p->name, ' ') ? Str::after($p->name, ' ') : 'general')->count(),
-                'used' => $all->filter(fn ($p) => $p->roles->isNotEmpty())->count(),
-                'unused' => $all->filter(fn ($p) => $p->roles->isEmpty())->count(),
+                'modules' => $all->groupBy($module)->count(),
+                'used' => $used,
+                'unused' => $all->count() - $used,
             ],
         ])->layout('layouts.admin', ['title' => 'Permissions']);
     }
