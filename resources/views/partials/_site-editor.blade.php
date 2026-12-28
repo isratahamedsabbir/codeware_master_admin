@@ -237,7 +237,9 @@
             'html.cw-editing [data-edit-tag][contenteditable]{outline:2px solid #6366f1;background:rgba(99,102,241,.14)}' +
             'html.cw-editing [data-edit-image]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
             'html.cw-editing [data-edit-image]:hover{outline-color:#6366f1}' +
-            'html.cw-editing [data-edit-image]:hover::after{content:"📷 Click to change image";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;background:#4f46e5;color:#fff;font:600 13px system-ui;white-space:nowrap;pointer-events:none}' +
+            // `all:unset` first: a theme's own ::after on the same box (the portfolio photo frame
+            // hides its one with display:none) must not be able to hide or restyle the button.
+            'html.cw-editing [data-edit-image]:hover::after{all:unset!important;content:"📷 Click to change image"!important;display:block!important;position:absolute!important;left:50%!important;bottom:14px!important;transform:translateX(-50%)!important;z-index:6!important;padding:8px 14px!important;border-radius:999px!important;background:#4f46e5!important;color:#fff!important;font:600 13px system-ui!important;white-space:nowrap!important;pointer-events:none!important}' +
             'html:not(.cw-editing) [data-ad-empty]{display:none!important}' +
             // The record pencils (partials/_admin-record-edit-link) belong to Edit mode only.
             'html:not(.cw-editing) [data-cw-record-edit]{display:none!important}' +
@@ -847,7 +849,12 @@
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
                 body: JSON.stringify({ key: key, value: url }),
                 credentials: 'same-origin'
-            }).then(function (r) { if (!r.ok) throw new Error(); return refresh(); }).then(function () { say('Image changed ✓'); })
+            }).then(function (r) {
+                if (!r.ok) throw new Error();
+                // A picture painted outside its marked box (a page background) only shows after a reload.
+                if (document.querySelector('[data-edit-image="' + key + '"][data-edit-reload]')) return window.location.reload();
+                return refresh();
+            }).then(function () { say('Image changed ✓'); })
               .catch(function () { say('Could not change the image', true); });
         }
 

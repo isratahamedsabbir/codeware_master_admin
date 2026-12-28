@@ -298,7 +298,7 @@
 @include('partials._custom-code-body-open') 
 
     {{-- Background layer --}}
-    <div class="auth-grid" {!! $isDefaultTheme ? \App\Support\SiteEditor::image('theme_default_bg_image') : '' !!}></div> 
+    <div class="auth-grid" data-edit-reload {!! $isDefaultTheme ? \App\Support\SiteEditor::image('theme_default_bg_image') : '' !!}></div> 
 
     {{-- Decorative rings --}}
     <div class="auth-ring auth-ring-1"></div>

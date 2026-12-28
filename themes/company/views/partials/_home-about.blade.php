@@ -1,8 +1,16 @@
+@php($showImage = filled($about['image']) || \App\Support\SiteEditor::active(request()))
 @if ($about['title'] || $about['text'] || $highlights->isNotEmpty())
     <section id="about" class="px-4 py-16 sm:px-6 sm:py-24">
-        <div class="mx-auto grid max-w-6xl items-center gap-12 {{ filled($about['image']) ? 'lg:grid-cols-2' : '' }}">
-            @if (filled($about['image']))
-                <img src="{{ $about['image'] }}" alt="" loading="lazy" decoding="async" width="640" height="520" class="aspect-[5/4] w-full rounded-3xl object-cover shadow-lg">
+        <div class="mx-auto grid max-w-6xl items-center gap-12 {{ $showImage ? 'lg:grid-cols-2' : '' }}">
+            @if ($showImage)
+                <div class="relative" {!! \App\Support\SiteEditor::image('theme_company_about_image') !!}>
+                    @if (filled($about['image']))
+                        <img src="{{ $about['image'] }}" alt="" loading="lazy" decoding="async" width="640" height="520" class="aspect-[5/4] w-full rounded-3xl object-cover shadow-lg">
+                    @else
+                        {{-- Edit mode only: somewhere to click before there is a picture. --}}
+                        <div class="flex aspect-[5/4] w-full items-center justify-center rounded-3xl border-2 border-dashed border-zinc-300 text-sm text-zinc-400">{{ __('No image yet') }}</div>
+                    @endif
+                </div>
             @endif
 
             <div>

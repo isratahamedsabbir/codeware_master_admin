@@ -1,6 +1,7 @@
+@php($showImage = filled($hero['image']) || \App\Support\SiteEditor::active(request()))
 <section class="relative overflow-hidden bg-gradient-to-b from-zinc-50 to-white">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 {{ filled($hero['image']) ? 'lg:grid-cols-2' : '' }}">
-        <div class="{{ filled($hero['image']) ? '' : 'mx-auto max-w-3xl text-center' }}">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 {{ $showImage ? 'lg:grid-cols-2' : '' }}">
+        <div class="{{ $showImage ? '' : 'mx-auto max-w-3xl text-center' }}">
             @if ($hero['eyebrow'])
                 <p class="inline-block rounded-full px-3 py-1 text-xs font-semibold" style="color: var(--co-accent); background: color-mix(in srgb, var(--co-accent) 10%, white)">{{ $hero['eyebrow'] }}</p>
             @endif
@@ -9,7 +10,7 @@
                 <p class="mt-5 text-lg leading-relaxed text-zinc-600">{{ $hero['subtitle'] }}</p>
             @endif
             @if ($hero['cta_label'] || $hero['cta2_label'])
-                <div class="mt-8 flex flex-wrap gap-3 {{ filled($hero['image']) ? '' : 'justify-center' }}">
+                <div class="mt-8 flex flex-wrap gap-3 {{ $showImage ? '' : 'justify-center' }}">
                     @if ($hero['cta_label'])
                         <a href="{{ $hero['cta_url'] }}" class="rounded-full px-7 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-90" style="background: var(--co-accent)">{{ $hero['cta_label'] }}</a>
                     @endif
@@ -20,8 +21,15 @@
             @endif
         </div>
 
-        @if (filled($hero['image']))
-            <img src="{{ $hero['image'] }}" alt="" fetchpriority="high" width="640" height="480" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl">
+        @if ($showImage)
+            <div class="relative" {!! \App\Support\SiteEditor::image('theme_company_hero_image') !!}>
+                @if (filled($hero['image']))
+                    <img src="{{ $hero['image'] }}" alt="" fetchpriority="high" width="640" height="480" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl">
+                @else
+                    {{-- Edit mode only: somewhere to click before there is a picture. --}}
+                    <div class="flex aspect-[4/3] w-full items-center justify-center rounded-3xl border-2 border-dashed border-zinc-300 text-sm text-zinc-400">{{ __('No image yet') }}</div>
+                @endif
+            </div>
         @endif
     </div>
 
