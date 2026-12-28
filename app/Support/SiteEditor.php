@@ -621,6 +621,7 @@ class SiteEditor
      * On/off switches a theme offers in the editor bar, from the theme's `site-editor.json`
      * (`toggles`: key, label, hint, default). Stored as "1" / "0" under theme_{slug}_{key}, so
      * the theme's templates read them like any other setting. A switch not listed cannot be written.
+     * A theme with no use for a global switch lists its key with `"hidden": true`.
      *
      * @return list<array{name: string, label: string, hint: string, default: bool}>
      */
@@ -637,8 +638,12 @@ class SiteEditor
             $file = null;
         }
 
+        $own = collect($file ? (json_decode((string) file_get_contents($file), true)['toggles'] ?? []) : []);
+        $hidden = $own->filter(fn ($t) => is_array($t) && ! empty($t['hidden']))->pluck('key')->all();
+
         return collect(static::GLOBAL_TOGGLES)
-            ->merge($file ? (json_decode((string) file_get_contents($file), true)['toggles'] ?? []) : [])
+            ->merge($own)
+            ->reject(fn ($t) => is_array($t) && in_array($t['key'] ?? null, $hidden, true))
             ->filter(fn ($t) => is_array($t) && preg_match('/^[a-z0-9_]+$/', (string) ($t['key'] ?? '')))
             ->map(fn (array $t) => [
                 'name' => 'theme_'.$slug.'_'.$t['key'],

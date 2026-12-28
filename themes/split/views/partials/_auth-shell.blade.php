@@ -10,6 +10,9 @@
     $showLogo = $siteIcon && \App\Support\SiteEditor::toggleOn('split', 'logo');
     $showName = \App\Support\SiteEditor::toggleOn('split', 'brand_text');
     $formRight = \App\Support\SiteEditor::toggleOn('split', 'form_right');
+    // The owner's picture for the side panel; it covers the panel in place of the artwork.
+    $art = str_replace(["'", '"', '(', ')', '\\'], ['%27', '%22', '%28', '%29', '%5C'],
+        (string) \App\Support\ThemeSettings::text('split', 'theme_split_art_image'));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
@@ -71,8 +74,12 @@
             </p>
         </main>
 
-        <aside class="hidden items-center justify-center bg-[#0f172a] p-12 lg:flex" aria-hidden="true">
-            <img src="/themes/split/img/illustration.svg" alt="" class="w-full max-w-md">
+        <aside class="relative hidden items-center justify-center bg-[#0f172a] bg-cover bg-center p-12 lg:flex"
+            @if ($art !== '') style="background-image: url('{{ $art }}')" @endif
+            {!! \App\Support\SiteEditor::image('theme_split_art_image') !!}>
+            @if ($art === '')
+                <img src="/themes/split/img/illustration.svg" alt="" class="w-full max-w-md">
+            @endif
         </aside>
     </div>
 

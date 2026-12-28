@@ -35,3 +35,12 @@
     </x-admin-locale-panel>
 </div>
 </x-admin-collapse-section>
+
+<x-admin-collapse-section wire:key="split-home-art" icon="photo" title="Side panel" description="The picture beside the sign-in form.">
+    <div class="p-5">
+        <x-admin-theme-upload upload-key="theme_split_art_image" type="image" label="Background image"
+            hint="Covers the whole panel. Without one the built-in artwork is shown."
+            size-hint="About 1000 x 1100 px"
+            :value="$settings['theme_split_art_image'] ?? ''" :pending="$uploads['theme_split_art_image'] ?? null" />
+    </div>
+</x-admin-collapse-section>

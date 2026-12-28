@@ -310,7 +310,9 @@
                 {{-- Centred over a login form. A wide two-pane card (the MFA
                      enrolment screen) draws its own logo at the top of its left
                      pane, so the right pane can start at the top of the card. --}}
-                @unless ($wide ?? false)
+                {{-- The "default" theme's home is this card, so its "Logo icon" editor
+                     switch applies here; other themes' switches are about their headers. --}}
+                @unless (($wide ?? false) || (\App\Support\Themes::active() === 'default' && ! \App\Support\SiteEditor::toggleOn('default', 'logo')))
                     <div class="auth-logo-wrap mb-6 flex justify-center">
                         <img src="{{ $siteIcon ?: '/default/logo.png' }}" alt="{{ config('app.name') }}"
                             class="max-w-[100px] block">

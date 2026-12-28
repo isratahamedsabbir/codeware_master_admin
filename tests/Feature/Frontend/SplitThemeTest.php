@@ -36,3 +36,15 @@ it('can put the form on the right', function () {
 
     $this->get('/')->assertSee('lg:order-last', false);
 });
+
+it('covers the side panel with the uploaded background image', function () {
+    Setting::set('site_theme', 'split');
+
+    $this->get('/')->assertSee('illustration.svg');
+
+    ThemeSettings::merge('split', ['theme_split_art_image' => '/storage/theme-uploads/side.jpg']);
+
+    $this->get('/')
+        ->assertSee("url('/storage/theme-uploads/side.jpg')", false)
+        ->assertDontSee('illustration.svg');
+});

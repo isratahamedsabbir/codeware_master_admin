@@ -766,13 +766,18 @@ it('offers the logo and site name switches in every theme', function (string $th
     $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-cw-toggle="theme_'.$theme.'_logo"', false)
-        ->assertSee('data-cw-toggle="theme_'.$theme.'_brand_text"', false)
         ->assertSee('/img/test-logo.png', false);
 
-    // The default theme's home is a login screen with no header of its own, so only the switches are checked there.
+    // The default theme's home is a login card: a logo and no site name, so only the logo switch applies.
     if ($theme === 'default') {
+        $this->get('/')->assertDontSee('data-cw-toggle="theme_default_brand_text"', false);
+        $this->postJson('/_site-editor/save', ['key' => 'theme_default_logo', 'value' => '0'])->assertOk();
+        $this->get('/')->assertDontSee('src="/img/test-logo.png"', false);
+
         return;
     }
+
+    $this->get('/')->assertSee('data-cw-toggle="theme_'.$theme.'_brand_text"', false);
 
     // The footer may repeat the logo, so the header's own copy is what must go.
     $before = substr_count($this->get('/')->getContent(), 'src="/img/test-logo.png"');

@@ -1,0 +1,5 @@
+{
+    "toggles": [
+        { "key": "brand_text", "hidden": true }
+    ]
+}
