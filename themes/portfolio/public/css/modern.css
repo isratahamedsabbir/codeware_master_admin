@@ -63,10 +63,7 @@ body.theme-portfolio #home {
     isolation: isolate;
     padding-top: clamp(7rem, 9vw, 8rem);
     padding-bottom: var(--pf-section-y);
-    background:
-        radial-gradient(42% 55% at 80% 30%, color-mix(in srgb, var(--pf-primary) 17%, transparent), transparent 70%),
-        radial-gradient(30% 40% at 96% 75%, color-mix(in srgb, var(--pf-accent) 13%, transparent), transparent 70%),
-        radial-gradient(35% 45% at 4% 8%, color-mix(in srgb, var(--pf-primary) 10%, transparent), transparent 70%);
+    background: none;
 }
 body.theme-portfolio #home.pf-grid-bg::before {
     opacity: 1;
@@ -76,13 +73,11 @@ body.theme-portfolio #home.pf-grid-bg::before {
 }
 body.theme-portfolio #home > div.relative { width: 100%; }
 body.theme-portfolio #home .pf-badge {
-    border: 1px solid color-mix(in srgb, #22c55e 40%, transparent);
-    background: color-mix(in srgb, #22c55e 10%, var(--pf-bg-elevated));
+    border: 1px solid var(--pf-line);
+    background: var(--pf-bg-elevated);
     color: var(--pf-heading);
     margin-bottom: 1.5rem;
 }
-body.theme-portfolio #home .pf-badge .pf-pulse-dot,
-body.theme-portfolio #home .pf-badge .pf-pulse-dot::after { background: #22c55e; }
 body.theme-portfolio #home h1 > span:first-child { font-size: 1.125rem; margin-bottom: .25rem; }
 body.theme-portfolio #home h1 .pf-typewriter {
     font-size: clamp(2.75rem, 6.6vw, 5.25rem);
@@ -97,11 +92,7 @@ body.theme-portfolio #home h1 + p {
     font-size: clamp(1.5rem, 3vw, 2.125rem);
     font-weight: 700;
     letter-spacing: -.025em;
-    background: linear-gradient(90deg, var(--pf-primary), var(--pf-accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--pf-primary);
+    color: var(--pf-primary-bright);
 }
 @media (max-width: 1023px) { body.theme-portfolio #home h1 + p { margin-inline: auto; } }
 body.theme-portfolio #home h1 + p + p { margin-top: 1rem; font-size: 1.125rem; }
@@ -132,7 +123,7 @@ body.theme-portfolio #home .pf-photo-frame:has(.pf-code)::after { display: none;
     body.theme-portfolio #home .pf-photo-frame { transform: perspective(1400px) rotateY(-7deg) rotateX(2deg); }
     body.theme-portfolio #home .pf-photo-frame:hover { transform: none; }
 }
-body.theme-portfolio .pf-code { position: relative; background: linear-gradient(160deg, #111833, #090d1c); border-color: #ffffff1f; border-radius: 1.15rem; }
+body.theme-portfolio .pf-code { position: relative; background: #101216; border-color: #ffffff1f; border-radius: 1.15rem; }
 body.theme-portfolio .pf-code-bar { border-color: #ffffff17; padding-block: .9rem; }
 body.theme-portfolio .pf-code-bar span { color: #94a3b8; }
 body.theme-portfolio .pf-code pre { padding: 1.35rem 1.35rem 3.25rem; font-size: clamp(10px, 1.05vw, 13px); }
@@ -146,7 +137,7 @@ body.theme-portfolio .pf-code pre { padding: 1.35rem 1.35rem 3.25rem; font-size:
     pointer-events: none; animation: pf-float 6s ease-in-out infinite;
 }
 .theme-portfolio .pf-float-top { top: -1rem; right: .25rem; }
-.theme-portfolio .pf-float-top b { padding: .1rem .45rem; border-radius: .4rem; background: #22c55e22; color: #16a34a; }
+.theme-portfolio .pf-float-top b { padding: .1rem .45rem; border-radius: .4rem; background: var(--pf-primary-soft); color: var(--pf-primary-bright); }
 .theme-portfolio .pf-float-bottom { left: -1.25rem; bottom: .25rem; animation-delay: -3s; }
 .theme-portfolio .pf-float-icons { display: flex; }
 .theme-portfolio .pf-float-icons i {
@@ -368,24 +359,34 @@ body.theme-portfolio #contact .contact-form-submit:hover { opacity: 1; transform
 html.cw-editing body.theme-portfolio #home .pf-stack li[data-edit-row] { padding-right: 2.1rem; }
 html.cw-editing body.theme-portfolio #home .pf-stack li > [data-cw-pencil] { top: 50% !important; right: .35rem !important; transform: translateY(-50%) !important; width: 20px !important; height: 20px !important; line-height: 20px !important; font-size: 11px !important; }
 
-/* ── Stats: a dark band with an icon beside each figure ── */
+/* ── Stats: a quiet ruled row with an icon beside each figure ── */
 body.theme-portfolio #home > div.relative:last-child > .pf-card {
-    gap: .5rem; padding: .75rem; overflow: hidden; border: 0; border-radius: 1.25rem;
-    background:
-        radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, #6366f1 45%, transparent), transparent 70%),
-        radial-gradient(50% 130% at 100% 100%, color-mix(in srgb, #22d3ee 28%, transparent), transparent 70%),
-        #0f1426;
-    box-shadow: 0 30px 60px -34px rgba(15, 20, 38, .75);
+    gap: .5rem; padding: .75rem; overflow: hidden; border: 1px solid var(--pf-line); border-radius: 1.25rem;
+    background: var(--pf-bg-elevated);
 }
 body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: .875rem; padding: 1.125rem .75rem; border-radius: .875rem; text-align: left; transition: background-color .25s ease; }
-body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat:hover { background: rgba(255, 255, 255, .06); transform: none; }
-body.theme-portfolio #home > div.relative:last-child > .pf-card .pf-stat-icon { display: flex; flex: none; width: 3rem; height: 3rem; align-items: center; justify-content: center; border-radius: .875rem; background: rgba(255, 255, 255, .09); color: #a5b4fc; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat:hover { background: var(--pf-bg-inset); transform: none; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card .pf-stat-icon { display: flex; flex: none; width: 3rem; height: 3rem; align-items: center; justify-content: center; border-radius: .875rem; background: var(--pf-bg-inset); color: var(--pf-text-muted); }
 body.theme-portfolio #home > div.relative:last-child > .pf-card .pf-stat-icon svg { width: 1.375rem; height: 1.375rem; }
-body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat .pf-heading { color: #fff; -webkit-text-fill-color: #fff; font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1; }
-body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat .pf-mono { margin-top: .375rem; font-family: inherit; font-size: .8125rem; letter-spacing: 0; text-transform: none; color: #aab4cf; }
-body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat:hover .pf-mono { color: #fff; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat .pf-heading { color: var(--pf-heading); -webkit-text-fill-color: var(--pf-heading); font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat .pf-mono { margin-top: .375rem; font-family: inherit; font-size: .8125rem; letter-spacing: 0; text-transform: none; color: var(--pf-text-muted); }
 html.cw-editing body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { padding-right: 2rem; }
 html.cw-editing body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat > [data-cw-pencil] { top: .35rem !important; right: .35rem !important; width: 24px !important; height: 24px !important; line-height: 24px !important; font-size: 12px !important; }
 @media (max-width: 639px) {
     body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { flex-direction: column; gap: .5rem; text-align: center; }
 }
+
+/* ── Calm palette: one accent, everything else neutral ── */
+/* Emoji icons keep their shape and lose their colour. */
+body.theme-portfolio .pf-stack li > span[aria-hidden],
+body.theme-portfolio .pf-float-icons i,
+body.theme-portfolio .pf-skill-mark { filter: grayscale(1); }
+/* Portrait: no colour bloom behind it */
+body.theme-portfolio #home div:has(> .pf-photo-frame)::after { display: none; }
+/* Code window: grey with the accent on keywords only */
+body.theme-portfolio .pf-code .pf-code-bar i:nth-child(n) { background: #3f4550; }
+body.theme-portfolio .pf-code .k { color: #91a7ff; }
+body.theme-portfolio .pf-code .f,
+body.theme-portfolio .pf-code .t,
+body.theme-portfolio .pf-code .v { color: #e2e8f0; }
+body.theme-portfolio .pf-code .s { color: #94a3b8; }
