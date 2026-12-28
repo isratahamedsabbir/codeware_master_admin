@@ -26,3 +26,13 @@ it('hides the logo and site name when the editor switches are off', function () 
 
     $this->get('/')->assertOk()->assertDontSee('src="/logo-probe.png" alt', false)->assertSee('text-white sr-only', false);
 });
+
+it('can put the form on the right', function () {
+    Setting::set('site_theme', 'split');
+
+    $this->get('/')->assertDontSee('lg:order-last', false);
+
+    ThemeSettings::merge('split', ['theme_split_form_right' => '1']);
+
+    $this->get('/')->assertSee('lg:order-last', false);
+});

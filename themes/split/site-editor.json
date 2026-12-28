@@ -1,0 +1,5 @@
+{
+    "toggles": [
+        { "key": "form_right", "label": "Form on the right", "hint": "Swap the form and the artwork (wide screens)", "default": false }
+    ]
+}

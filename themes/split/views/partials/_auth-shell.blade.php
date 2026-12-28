@@ -9,6 +9,7 @@
     // The site editor's "Logo icon" and "Site name" switches.
     $showLogo = $siteIcon && \App\Support\SiteEditor::toggleOn('split', 'logo');
     $showName = \App\Support\SiteEditor::toggleOn('split', 'brand_text');
+    $formRight = \App\Support\SiteEditor::toggleOn('split', 'form_right');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
@@ -48,7 +49,7 @@
     @include('partials._custom-code-body-open')
 
     <div class="grid min-h-screen lg:grid-cols-2">
-        <main class="flex flex-col items-center justify-center px-6 py-10">
+        <main class="flex flex-col items-center justify-center px-6 py-10 {{ $formRight ? 'lg:order-last' : '' }}">
             <div class="split-form w-full max-w-sm">
                 <a href="{{ url('/') }}" class="mb-12 flex items-center gap-3">
                     @if ($showLogo)
