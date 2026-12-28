@@ -61,7 +61,7 @@
 @endphp
 
 <header x-data="{ open: false }" x-on:keydown.escape.window="open = false"
-    class="pf-header fixed inset-x-0 top-0 z-20 border-b border-(--pf-border) bg-(--pf-bg)/70 backdrop-blur-xl">
+    class="pf-header fixed inset-x-0 top-0 z-20 bg-(--pf-bg)/70 backdrop-blur-xl">
     {{-- Reading progress. Driven by script.js off the page's scroll depth; a
          transform on a 2px bar, so it never triggers layout. --}}
     <div data-pf-scroll-progress class="pf-scroll-progress" aria-hidden="true"></div>
@@ -124,10 +124,6 @@
         @endif
 
         <div class="flex shrink-0 items-center gap-2">
-            <a href="{{ url('/') }}#contact" class="pf-cta-desktop pf-btn-solid px-4 py-2 text-[13px]">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 4-2 4s2.8-.5 4-2M9 15l-3-3c1-3 4-6.5 9-8 2.5-.7 5-.5 5-.5s.2 2.5-.5 5c-1.5 5-5 8-8 9ZM15 9h.01" /></svg>
-                {{ __('Start a project') }}
-            </a>
             <div class="pf-lang-pill pf-mono text-[11px] font-semibold uppercase">
                 <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="{{ app()->getLocale() === 'en' ? 'is-active' : '' }}">EN</a>
                 <a href="{{ request()->fullUrlWithQuery(['lang' => 'bn']) }}" class="{{ app()->getLocale() === 'bn' ? 'is-active' : '' }}">BN</a>
@@ -175,3 +171,10 @@
         </nav>
     @endif
 </header>
+
+{{-- Floats in the bottom corner, above the chat button. --}}
+<a href="{{ url('/') }}#contact" class="pf-cta-desktop pf-btn-solid px-4 py-2 text-[13px] shadow-lg"
+    style="position: fixed; right: 1.25rem; bottom: 6rem; z-index: 30">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 4-2 4s2.8-.5 4-2M9 15l-3-3c1-3 4-6.5 9-8 2.5-.7 5-.5 5-.5s.2 2.5-.5 5c-1.5 5-5 8-8 9ZM15 9h.01" /></svg>
+    {{ __('Start a project') }}
+</a>

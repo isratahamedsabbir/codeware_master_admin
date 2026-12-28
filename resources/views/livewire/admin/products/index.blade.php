@@ -185,33 +185,32 @@
                             {{-- Stock --}}
                             <td class="px-4 py-2">
                                 @php $hasVariantStock = collect($product->variations ?? [])->contains(fn ($row) => ($row['quantity'] ?? null) !== null && $row['quantity'] !== ''); @endphp
-                                @if ($product->quantity > 0)
-                                    @if ($hasVariantStock)
-                                        <button type="button" wire:click="viewStock({{ $product->id }})"
-                                            aria-label="View variant stock"
-                                            class="cursor-pointer group/stock inline-flex items-center gap-1 text-sm text-zinc-700 hover:text-indigo-600 font-medium transition-colors">
-                                            {{ number_format((float) $product->quantity, 0) }}
-                                            <span class="text-[10px] font-medium text-zinc-400 group-hover/stock:text-indigo-500">({{\Illuminate\Support\Str::plural('variant', count($product->variations ?? []))}})</span>
-                                        </button>
-                                    @else
-                                        <span class="text-sm text-zinc-700">{{ number_format((float) $product->quantity, 0) }}</span>
-                                    @endif
-                                @else
-                                    <button type="button" wire:click="{{ $hasVariantStock ? 'viewStock('.$product->id.')' : '' }}"
-                                        aria-label="{{ $hasVariantStock ? 'View variant stock' : '' }}"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-600 border border-rose-200 whitespace-nowrap {{ $hasVariantStock ? 'cursor-pointer hover:bg-rose-100' : 'cursor-default' }}">
+                                @php
+                                    // One pill per row, coloured by how much is left.
+                                    $quantity = (int) $product->quantity;
+                                    [$stockTone, $stockHover] = match (true) {
+                                        $quantity <= 0 => ['bg-rose-50 text-rose-600 border-rose-200', 'hover:bg-rose-100'],
+                                        (bool) $lowStock => ['bg-amber-50 text-amber-700 border-amber-200', 'hover:bg-amber-100'],
+                                        default => ['bg-emerald-50 text-emerald-700 border-emerald-200', 'hover:bg-emerald-100'],
+                                    };
+                                @endphp
+                                <button type="button" wire:click="{{ $hasVariantStock ? 'viewStock('.$product->id.')' : '' }}"
+                                    aria-label="{{ $hasVariantStock ? 'View variant stock' : '' }}"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap {{ $stockTone }} {{ $hasVariantStock ? 'cursor-pointer '.$stockHover : 'cursor-default' }}">
+                                    @if ($quantity <= 0)
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                                         Out of stock
-                                    </button>
-                                @endif
-                                @if ($lowStock && (int) $product->quantity > 0)
-                                    <button type="button" wire:click="{{ $hasVariantStock ? 'viewStock('.$product->id.')' : '' }}"
-                                        aria-label="{{ $hasVariantStock ? 'View variant stock' : '' }}"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap {{ $hasVariantStock ? 'cursor-pointer hover:bg-amber-100' : 'cursor-default' }}">
+                                    @elseif ($lowStock)
                                         <flux:icon.exclamation-triangle class="w-3 h-3" />
-                                        Low stock
-                                    </button>
-                                @endif
+                                        {{ number_format($quantity) }} · Low stock
+                                    @else
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        {{ number_format($quantity) }} in stock
+                                    @endif
+                                    @if ($hasVariantStock && $quantity > 0)
+                                        <span class="opacity-70">({{ \Illuminate\Support\Str::plural('variant', count($product->variations ?? [])) }})</span>
+                                    @endif
+                                </button>
                             </td>
 
                             {{-- Status --}}
