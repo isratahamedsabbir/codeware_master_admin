@@ -17,10 +17,10 @@ it('hides the row checkboxes until a bulk selection is active', function () {
 
     $component = Livewire::test(ServicesIndex::class);
 
-    $component->assertDontSeeHtml('type="checkbox"');
+    $component->assertDontSeeHtml('wire:click="toggleSelect(');
 
     $component->call('toggleSelect', $services[0]->id)
-        ->assertSeeHtml('type="checkbox"');
+        ->assertSeeHtml('wire:click="toggleSelect(');
 });
 
 it('shows the bulk action toolbar only once something is selected', function () {

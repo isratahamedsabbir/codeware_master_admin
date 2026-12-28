@@ -428,10 +428,18 @@
                     t.innerHTML = '<span style="font-size:34px;line-height:1">+</span><span style="font-size:12px;margin-top:6px">Add ' + list.label + '</span>';
                     // Sized like the rows around it: full width of its cell, the height and corner
                     // radius of the last card, so it reads as the next item rather than a stray button.
+                    // In a wrapping row (skill chips) there is no cell, so it takes the last card's width.
                     var last = rows.length ? rows[rows.length - 1] : null;
                     var lastCard = last ? (last.querySelector('.pf-card') || last) : null;
                     var radius = lastCard ? getComputedStyle(lastCard).borderRadius : '16px';
-                    t.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:' + (lastCard ? Math.max(lastCard.offsetHeight, 90) : 110) + 'px;border:2px dashed #6366f1;border-radius:' + (radius && radius !== '0px' ? radius : '16px') + ';color:#818cf8;background:rgba(99,102,241,.06);font:600 14px system-ui;text-align:center;padding:16px';
+                    var boxStyle = getComputedStyle(box);
+                    var wraps = boxStyle.display.indexOf('flex') !== -1 && boxStyle.flexWrap === 'wrap' && boxStyle.flexDirection.indexOf('row') === 0;
+                    var width = wraps && lastCard ? lastCard.offsetWidth + 'px' : '100%';
+                    var height = lastCard ? lastCard.offsetHeight : 110;
+                    // A short card has no room to stack the "+" over the label.
+                    var short = height < 90;
+                    if (short) { t.firstChild.style.fontSize = '22px'; t.lastChild.style.marginTop = '0'; }
+                    t.style.cssText = 'all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:' + (short ? 'row;gap:6px' : 'column') + ';align-items:center;justify-content:center;width:' + width + ';min-height:' + height + 'px;border:2px dashed #6366f1;border-radius:' + (radius && radius !== '0px' ? radius : '16px') + ';color:#818cf8;background:rgba(99,102,241,.06);font:600 14px system-ui;text-align:center;padding:' + (short ? '4px 8px' : '16px');
                     t.addEventListener('click', function (e) {
                         e.preventDefault(); e.stopPropagation();
                         // A new card starts from placeholder content, which is then edited

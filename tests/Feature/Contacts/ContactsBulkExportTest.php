@@ -29,10 +29,10 @@ it('hides the row checkboxes until a bulk selection is active', function () {
 
     $component = Livewire::test(ContactsIndex::class);
 
-    $component->assertDontSeeHtml('type="checkbox"');
+    $component->assertDontSeeHtml('wire:click="toggleSelect(');
 
     $component->call('toggleSelect', $contacts[0]->id)
-        ->assertSeeHtml('type="checkbox"');
+        ->assertSeeHtml('wire:click="toggleSelect(');
 });
 
 it('shows only the export button in the bulk toolbar, never a delete button', function () {
@@ -115,7 +115,7 @@ it('marks a contact as read but never lets it be flipped back to unread', functi
 
     expect($contact->fresh()->status)->toBe('read');
 
-    $component->assertDontSeeHtml('type="checkbox"')
+    $component->assertDontSeeHtml('wire:click="toggleSelect(')
         ->call('updateStatus', $contact->id, 'unread');
 
     expect($contact->fresh()->status)->toBe('read');

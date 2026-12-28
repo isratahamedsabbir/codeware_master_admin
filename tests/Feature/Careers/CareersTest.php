@@ -85,7 +85,7 @@ it('renders the admin job posts and applications screens and manages them', func
 
     Livewire::test(Index::class)
         ->set('title', 'New Role')->set('status', 'open')->call('save')->assertHasNoErrors();
-    expect(JobPost::where('title', 'New Role')->value('slug'))->toBe('new-role');
+    expect(JobPost::where('title', 'New Role')->first()->slug)->toBe('new-role');
 
     Livewire::test(Applications::class)
         ->call('setStatus', $application->id, 'shortlisted');

@@ -27,10 +27,10 @@ it('hides the row checkboxes until a bulk selection is active', function () {
 
     $component = Livewire::test(PagesIndex::class);
 
-    $component->assertDontSeeHtml('type="checkbox"');
+    $component->assertDontSeeHtml('wire:click="toggleSelect(');
 
     $component->call('toggleSelect', $pages[0]->id)
-        ->assertSeeHtml('type="checkbox"');
+        ->assertSeeHtml('wire:click="toggleSelect(');
 });
 
 it('shows the delete and export buttons only once a selection exists', function () {
