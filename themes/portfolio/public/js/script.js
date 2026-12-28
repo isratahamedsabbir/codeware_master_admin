@@ -175,7 +175,7 @@
     // anything else is left exactly as written. The final text is always the
     // authored one, so a script failure or reduced motion changes nothing.
     function bindCountUp() {
-        var els = Array.prototype.slice.call(document.querySelectorAll('.pf-stat .pf-heading'));
+        var els = Array.prototype.slice.call(document.querySelectorAll('.pf-about-value'));
         if (!els.length || !('IntersectionObserver' in window) || prefersReducedMotion()) return;
 
         var observer = new IntersectionObserver(function (entries) {

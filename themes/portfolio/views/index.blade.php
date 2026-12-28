@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/style.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/polish.css') }}?v=21">
-    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=22">
     <style>[x-cloak]{display:none!important}</style>
     @include('partials._custom-code-head')
 </head>
@@ -139,7 +139,7 @@
     @endif
 
     @include('frontend.partials._chat-widget')
-    <script src="{{ asset('themes/portfolio/js/script.js') }}?v=16" defer></script>
+    <script src="{{ asset('themes/portfolio/js/script.js') }}?v=17" defer></script>
 @include('partials._custom-code-body')
 </body>
 </html>

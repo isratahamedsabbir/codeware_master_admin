@@ -17,13 +17,6 @@
             <div class="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
                 {{-- Copy --}}
                 <div class="text-center lg:text-left">
-                    @if ($profile['availability'])
-                        <span class="pf-badge pf-mono pf-animate mb-7 px-4 py-2 text-[11px] font-medium tracking-wide" style="animation-delay:60ms">
-                            <span class="pf-pulse-dot h-1.5 w-1.5 rounded-full"></span>
-                            <span{!! $edit('theme_portfolio_availability') !!}>{{ $profile['availability'] }}</span>
-                        </span>
-                    @endif
-
                     <h1 class="pf-heading pf-animate text-4xl leading-[1.08] font-bold sm:text-5xl lg:text-6xl" style="animation-delay:140ms">
                         <span class="pf-mono block text-base font-normal text-(--pf-text-muted) sm:text-lg">Hi, I'm</span>
                         <span class="pf-typewriter pf-gradient-text mt-2 block whitespace-nowrap"{!! $edit('theme_portfolio_name') !!}>{{ $profile['name'] }}</span>
@@ -148,30 +141,18 @@
                 </div>
             </div>
 
-            {{-- Trust strip. A number with no unit is noise, so the label is part
-                 of the row and a row missing either half is dropped upstream. --}}
+            {{-- Trust strip as a timeline scale: figure, a marker on one ruled line, label.
+                 A row missing either half is dropped upstream. --}}
             @if ($stats->isNotEmpty())
-                <div class="relative mx-auto mt-14 max-w-6xl">
-                    <div class="pf-card grid grid-cols-2 gap-y-8 rounded-2xl px-6 py-8 sm:grid-cols-4 sm:px-8"{!! $editList('theme_portfolio_stats', 'stat', [$fT('value', 'Value'), $fT('label', 'Label')], 4, ['value' => '0+', 'label' => 'New stat']) !!}>
-                        {{-- One icon per position (at most four stats): experience, work, people, quality. --}}
-                        @php($statIcons = [
-                            '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
-                            '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
-                            '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
-                            '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
-                        ])
+                <div class="pf-about-wrap relative mx-auto max-w-6xl">
+                    <dl class="pf-about"{!! $editList('theme_portfolio_stats', 'stat', [$fT('value', 'Value'), $fT('label', 'Label')], 4, ['value' => '0+', 'label' => 'New stat']) !!}>
                         @foreach ($stats as $stat)
-                            <div class="pf-stat"{!! $editRow($stat['_i']) !!}>
-                                <span class="pf-stat-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $statIcons[$loop->index % 4] !!}</svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <div class="pf-heading text-2xl font-bold sm:text-3xl"{!! $edit('theme_portfolio_stats', $stat['_i'], 'value') !!}>{{ $stat['value'] }}</div>
-                                    <div class="pf-mono mt-2 text-[10px] tracking-wider text-(--pf-text-muted) uppercase"{!! $edit('theme_portfolio_stats', $stat['_i'], 'label') !!}>{{ $stat['label'] }}</div>
-                                </div>
+                            <div class="pf-about-row"{!! $editRow($stat['_i']) !!}>
+                                <dt{!! $edit('theme_portfolio_stats', $stat['_i'], 'label') !!}>{{ $stat['label'] }}</dt>
+                                <dd class="pf-about-value"{!! $edit('theme_portfolio_stats', $stat['_i'], 'value') !!}>{{ $stat['value'] }}</dd>
                             </div>
                         @endforeach
-                    </div>
+                    </dl>
                 </div>
             @endif
         </section>

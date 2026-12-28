@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/style.css') }}?v=2">
     <link rel="stylesheet" href="{{ asset('themes/portfolio/css/polish.css') }}?v=21">
-    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=17">
+    <link rel="stylesheet" href="{{ asset('themes/portfolio/css/modern.css') }}?v=22">
     <style>[x-cloak]{display:none!important}</style>
     @include('partials._custom-code-head')
 </head>
