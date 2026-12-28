@@ -12,7 +12,7 @@
     <div x-data="{
         tab: new URLSearchParams(location.search).get('tab') || localStorage.getItem('admin-settings-tab') || 'general',
         init() {
-            const validTabs = ['general', 'widgets'];
+            const validTabs = ['general', 'widgets', 'options'];
             // Custom Code and Constant moved to Developer Tools — keep old links working.
             if (this.tab === 'custom-code' || this.tab === 'constant') {
                 location.replace('{{ route('admin.env') }}?tab=' + this.tab);
@@ -37,7 +37,8 @@
         @php
             $settingsTabs = [
                 'general' => ['General', 'cog-6-tooth', 'Currency, VAT, site identity, images'],
-                'widgets' => ['Widgets', 'squares-2x2', 'Header widgets, toggles, admin tools'],
+                'widgets' => ['Widgets', 'squares-2x2', 'Header widgets, floating button'],
+                'options' => ['Options', 'adjustments-horizontal', 'CMS, table actions, header buttons'],
             ];
         @endphp
         <div role="tablist" aria-label="Settings sections"
@@ -112,7 +113,9 @@ $imageMeta = match ($setting->key) {
             </div>
         </div>
 
-        {{-- Widgets tab — each widget is its own card, straight in the grid.
+        {{-- Widgets and Options tabs share one grid (and its save overlay); each card
+             names the tab it belongs to with x-show. Widgets are the things added to
+             the admin screen; Options change how the panel itself behaves or looks.
 
              A toggle whose feature is off (Settings → Features) drops out here
              rather than configuring something the panel no longer has. The
@@ -122,7 +125,7 @@ $imageMeta = match ($setting->key) {
             $shopToggleAvailable = \App\Support\Features::settingAvailable('shop_toggle_enabled');
             $languageSwitcherAvailable = \App\Support\Features::settingAvailable('language_switcher_enabled');
         @endphp
-        <div x-show="tab === 'widgets'">
+        <div x-show="tab === 'widgets' || tab === 'options'">
             {{-- Every widget change but Table Actions saves and then reloads the page.
                  Until it does, the changed tile shows a spinner and a transparent layer
                  covers the screen, so nothing else can be clicked mid-save. One overlay,
@@ -152,7 +155,7 @@ $imageMeta = match ($setting->key) {
 
                 </div>
                 {{-- Floating action button --}}
-                <x-admin-section-card header-border="border-zinc-100" x-data icon="cursor-arrow-rays" title="Floating Button"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" x-data icon="cursor-arrow-rays" title="Floating Button"
                     description="Shows a floating button in the corner of every admin page.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -178,7 +181,7 @@ $imageMeta = match ($setting->key) {
 
                 {{-- CMS module (moved here from Settings → Features). It rides on Pages:
                      with Pages off the switch still saves, but CMS stays hidden. --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="document-duplicate" title="CMS"
+                <x-admin-section-card x-show="tab === 'options'" header-border="border-zinc-100" icon="document-duplicate" title="CMS"
                     description="Turns the CMS module on or off in the admin panel.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -196,7 +199,7 @@ $imageMeta = match ($setting->key) {
                 </x-admin-section-card>
 
                 {{-- Table actions display --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="ellipsis-horizontal" title="Table Actions"
+                <x-admin-section-card x-show="tab === 'options'" header-border="border-zinc-100" icon="ellipsis-horizontal" title="Table Actions"
                     description="How action buttons (Edit, Delete, ...) appear on admin list tables.">
                     <flux:field>
                         <flux:label>Display style</flux:label>
@@ -212,7 +215,7 @@ $imageMeta = match ($setting->key) {
                      button in the header opens a modal for configuring it. --}}
 
                 {{-- Frontend link widget --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="globe-alt" title="Frontend Link"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="globe-alt" title="Frontend Link"
                     description="Adds a globe icon to the admin header that opens the public site.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -237,7 +240,7 @@ $imageMeta = match ($setting->key) {
                 </x-admin-section-card>
 
                 {{-- Calculator widget --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="calculator" title="Calculator"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="calculator" title="Calculator"
                     description="Adds a calculator icon to the admin header for quick math.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -255,7 +258,7 @@ $imageMeta = match ($setting->key) {
                 </x-admin-section-card>
 
                 {{-- Sticky note widget --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="document-text" title="Sticky Note"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="document-text" title="Sticky Note"
                     description="Adds a note icon to the admin header for quick reminders.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -274,7 +277,7 @@ $imageMeta = match ($setting->key) {
 
                 {{-- Header action buttons (Settings, New …): the icon always shows,
                      the text is optional. --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="squares-plus" title="Header Buttons"
+                <x-admin-section-card x-show="tab === 'options'" header-border="border-zinc-100" icon="squares-plus" title="Header Buttons"
                     description="Shows a text beside the icon on the buttons at the top of admin pages.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -289,7 +292,7 @@ $imageMeta = match ($setting->key) {
                 </x-admin-section-card>
 
                 {{-- App name label --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="tag" title="App Name"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="tag" title="App Name"
                     description="Shows the app name, with a soft shine, in the middle of the admin header.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -304,7 +307,7 @@ $imageMeta = match ($setting->key) {
                 </x-admin-section-card>
 
                 {{-- Notification bell --}}
-                <x-admin-section-card header-border="border-zinc-100" icon="bell" title="Notifications"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="bell" title="Notifications"
                     description="Shows the notification bell in the admin header.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -320,7 +323,7 @@ $imageMeta = match ($setting->key) {
 
                 {{-- Shop toggle --}}
                 @if ($shopToggleAvailable)
-                <x-admin-section-card header-border="border-zinc-100" icon="building-storefront" title="Shop Toggle"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="building-storefront" title="Shop Toggle"
                     description="Adds a Shop On/Off button to the admin header for quickly closing the storefront to new orders.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">
@@ -337,7 +340,7 @@ $imageMeta = match ($setting->key) {
 
                 {{-- Language switcher --}}
                 @if ($languageSwitcherAvailable)
-                <x-admin-section-card header-border="border-zinc-100" icon="language" title="Language Switcher"
+                <x-admin-section-card x-show="tab === 'widgets'" header-border="border-zinc-100" icon="language" title="Language Switcher"
                     description="Shows the language dropdown in the admin header.">
                     <x-slot:actions>
                         <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer">

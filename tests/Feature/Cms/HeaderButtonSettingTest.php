@@ -19,3 +19,11 @@ it('shows icon only by default and adds the text when switched on', function () 
 
     $this->get(route('admin.settings'))->assertSee('data-header-buttons="both"', false);
 });
+
+it('keeps panel options on their own tab, apart from the widgets', function () {
+    $html = $this->get(route('admin.settings'))->assertOk()->getContent();
+
+    expect($html)->toMatch('/x-show="tab === \'options\'"/')
+        ->toMatch('/x-show="tab === \'widgets\'"/')
+        ->toContain('CMS, table actions, header buttons');
+});
