@@ -235,11 +235,11 @@
             'html.cw-editing [data-edit-tag]{cursor:text}' +
             'html.cw-editing [data-edit-tag]:hover{outline:1px dashed #6366f1;outline-offset:2px}' +
             'html.cw-editing [data-edit-tag][contenteditable]{outline:2px solid #6366f1;background:rgba(99,102,241,.14)}' +
-            'html.cw-editing [data-edit-image]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
+            'html.cw-editing [data-edit-image]{outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}' +
             'html.cw-editing [data-edit-image]:hover{outline-color:#6366f1}' +
-            // `all:unset` first: a theme's own ::after on the same box (the portfolio photo frame
-            // hides its one with display:none) must not be able to hide or restyle the button.
-            'html.cw-editing [data-edit-image]:hover::after{all:unset!important;content:"📷 Click to change image"!important;display:block!important;position:absolute!important;left:50%!important;bottom:14px!important;transform:translateX(-50%)!important;z-index:6!important;padding:8px 14px!important;border-radius:999px!important;background:#4f46e5!important;color:#fff!important;font:600 13px system-ui!important;white-space:nowrap!important;pointer-events:none!important}' +
+            // The button decorateLists() puts in each picture box; only it opens the gallery.
+            '[data-cw-imgbtn]{all:unset!important;display:block!important;position:absolute!important;left:50%!important;bottom:14px!important;transform:translateX(-50%)!important;z-index:6!important;padding:8px 14px!important;border-radius:999px!important;background:#4f46e5!important;color:#fff!important;font:600 13px system-ui!important;white-space:nowrap!important;cursor:pointer!important;pointer-events:auto!important;opacity:0!important;transition:opacity .15s!important}' +
+            '[data-edit-image]:hover>[data-cw-imgbtn],[data-cw-imgbtn]:focus-visible{opacity:1!important}' +
             'html:not(.cw-editing) [data-ad-empty]{display:none!important}' +
             // The record pencils (partials/_admin-record-edit-link) belong to Edit mode only.
             'html:not(.cw-editing) [data-cw-record-edit]{display:none!important}' +
@@ -282,9 +282,10 @@
                 openAdPicker(parseInt(adSlot.dataset.editAd, 10));
                 return;
             }
-            var img = e.target.closest && e.target.closest('[data-edit-image]');
+            var imgBtn = e.target.closest && e.target.closest('[data-cw-imgbtn]');
             var el = e.target.closest && e.target.closest('[data-edit],[data-edit-tag]');
-            if (img && !el) {
+            if (imgBtn) {
+                var img = imgBtn.parentNode;
                 e.preventDefault();
                 e.stopPropagation();
                 if (current) finish(current, true);
@@ -376,9 +377,17 @@
 
         // ── Lists: a "+" tile after the rows, a pencil on each row ───────────
         function decorateLists() {
-            document.querySelectorAll('[data-cw-tile],[data-cw-pencil],[data-cw-addtag]').forEach(function (n) { n.remove(); });
+            document.querySelectorAll('[data-cw-tile],[data-cw-pencil],[data-cw-addtag],[data-cw-imgbtn]').forEach(function (n) { n.remove(); });
             document.querySelectorAll('[data-cw-pad]').forEach(function (n) { n.style.paddingBottom = ''; n.removeAttribute('data-cw-pad'); });
             if (!editing) return;
+            document.querySelectorAll('[data-edit-image]').forEach(function (box) {
+                if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.cwImgbtn = '1';
+                b.textContent = '📷 Click to change image';
+                box.appendChild(b);
+            });
             document.querySelectorAll('[data-edit-tags]').forEach(function (box) {
                 var p = box.dataset.editTags.split('|');
                 var b = document.createElement('button');
@@ -745,7 +754,15 @@
                     ['[data-edit-list]', '[data-edit-tags]', '[data-edit-image]'].forEach(function (sel) {
                         var now = document.querySelectorAll(sel), next = doc.querySelectorAll(sel);
                         if (now.length !== next.length) throw new Error('shape');
-                        now.forEach(function (n, i) { n.replaceWith(document.importNode(next[i], true)); });
+                        now.forEach(function (n, i) {
+                            var fresh = document.importNode(next[i], true);
+                            // A theme's scroll-in animation only watches the elements present at
+                            // load, so swapped-in ones are marked as already shown.
+                            [fresh].concat(Array.prototype.slice.call(fresh.querySelectorAll('[data-pf-reveal]'))).forEach(function (el) {
+                                if (el.hasAttribute('data-pf-reveal')) el.classList.add('is-visible', 'is-revealed');
+                            });
+                            n.replaceWith(fresh);
+                        });
                     });
                     decorateLists();
                 })

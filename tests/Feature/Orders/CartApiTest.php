@@ -122,7 +122,7 @@ it('is blocked when the orders feature is disabled', function () {
     $this->postJson('/api/v1/cart', ['product_id' => 1, 'quantity' => 1])->assertNotFound();
 });
 
-function variantProduct(string $slug): Product
+function apiCartVariantProduct(string $slug): Product
 {
     $product = Product::factory()->published()->create([
         'price' => 20,
@@ -138,7 +138,7 @@ function variantProduct(string $slug): Product
 }
 
 it('adds a variant combination to the guest cart with its own price', function () {
-    $product = variantProduct('api-cart-variant');
+    $product = apiCartVariantProduct('api-cart-variant');
 
     $this->postJson('/api/v1/cart', [
         'product_id' => $product->id,
@@ -158,7 +158,7 @@ it('adds a variant combination to the guest cart with its own price', function (
 });
 
 it('keeps the base product and a variant combination as separate lines', function () {
-    $product = variantProduct('api-cart-mixed');
+    $product = apiCartVariantProduct('api-cart-mixed');
 
     $this->postJson('/api/v1/cart', ['product_id' => $product->id, 'quantity' => 1]);
     $this->postJson('/api/v1/cart', [
@@ -173,7 +173,7 @@ it('keeps the base product and a variant combination as separate lines', functio
 });
 
 it('increments the same variant line when the same combination is added again', function () {
-    $product = variantProduct('api-cart-variant-twice');
+    $product = apiCartVariantProduct('api-cart-variant-twice');
 
     $this->postJson('/api/v1/cart', ['product_id' => $product->id, 'quantity' => 2, 'attributes' => ['Size' => 'M', 'Color' => 'Red']]);
     $this->postJson('/api/v1/cart', ['product_id' => $product->id, 'quantity' => 3, 'attributes' => ['Color' => 'Red', 'Size' => 'M']])
@@ -183,7 +183,7 @@ it('increments the same variant line when the same combination is added again', 
 });
 
 it('rejects a variant combination that does not exist', function () {
-    $product = variantProduct('api-cart-bad-combo');
+    $product = apiCartVariantProduct('api-cart-bad-combo');
 
     $this->postJson('/api/v1/cart', [
         'product_id' => $product->id,
@@ -195,7 +195,7 @@ it('rejects a variant combination that does not exist', function () {
 });
 
 it('updates and removes a variant line by product id plus attributes', function () {
-    $product = variantProduct('api-cart-variant-crud');
+    $product = apiCartVariantProduct('api-cart-variant-crud');
 
     $this->postJson('/api/v1/cart', ['product_id' => $product->id, 'quantity' => 3, 'attributes' => ['Color' => 'Red', 'Size' => 'M']]);
 
@@ -214,7 +214,7 @@ it('updates and removes a variant line by product id plus attributes', function 
 });
 
 it('drops a line whose combination has since been hidden by the admin', function () {
-    $product = variantProduct('api-cart-variant-hidden');
+    $product = apiCartVariantProduct('api-cart-variant-hidden');
 
     $this->postJson('/api/v1/cart', ['product_id' => $product->id, 'quantity' => 1, 'attributes' => ['Color' => 'Red', 'Size' => 'M']]);
 

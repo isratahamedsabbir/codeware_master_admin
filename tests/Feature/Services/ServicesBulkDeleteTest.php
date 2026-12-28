@@ -28,13 +28,13 @@ it('shows the bulk action toolbar only once something is selected', function () 
 
     Livewire::test(ServicesIndex::class)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (')
+        ->assertDontSee('Export selected (')
         ->call('toggleSelect', $service->id)
         ->assertSee('Delete (1)')
-        ->assertSee('Export (1)')
+        ->assertSee('Export selected (1)')
         ->call('toggleSelect', $service->id)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (');
+        ->assertDontSee('Export selected (');
 });
 
 it('toggles a service id in and out of the selection', function () {

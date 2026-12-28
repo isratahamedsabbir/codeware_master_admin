@@ -20,7 +20,7 @@ beforeEach(function () {
         'credentials' => ['account_number' => '01711111111', 'account_type' => 'Personal', 'instructions' => 'Send money']]);
 });
 
-function cartProduct(string $type = 'physical'): Product
+function manualPaymentProduct(string $type = 'physical'): Product
 {
     $product = Product::factory()->published()->create(['quantity' => 5, 'price' => 100, 'product_type' => $type]);
     // A real product always has its paired Page (where its slug lives).
@@ -39,21 +39,21 @@ function fillCheckout($component, string $method = 'manual_bkash')
 }
 
 it('shows the shop number and asks for the TrxID when a manual method is picked', function () {
-    cartProduct();
+    manualPaymentProduct();
 
     fillCheckout(Livewire::test(Checkout::class))
         ->assertSee('01711111111')->assertSee('Transaction ID');
 });
 
 it('requires a TrxID and sender number for a manual method', function () {
-    cartProduct();
+    manualPaymentProduct();
 
     fillCheckout(Livewire::test(Checkout::class))->call('placeOrder')
         ->assertHasErrors(['payer_number', 'trx_id']);
 });
 
 it('places a pending order keeping the TrxID, for a physical and a digital product alike', function (string $type) {
-    cartProduct($type);
+    manualPaymentProduct($type);
 
     fillCheckout(Livewire::test(Checkout::class))
         ->set('payer_number', '01900000000')->set('trx_id', '8n7a6d5ee7m')
@@ -71,7 +71,7 @@ it('rejects a TrxID already used on another order', function () {
     $order = Order::factory()->create(['payment_method' => 'manual_bkash']);
     Transaction::create(['order_id' => $order->id, 'payment_method' => 'manual_bkash', 'amount' => 1, 'meta' => ['trx_id' => 'ABC123XYZ', 'payer_number' => '017']]);
 
-    cartProduct();
+    manualPaymentProduct();
 
     fillCheckout(Livewire::test(Checkout::class))
         ->set('payer_number', '01900000000')->set('trx_id', 'abc123xyz')
