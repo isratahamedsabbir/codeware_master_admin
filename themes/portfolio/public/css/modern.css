@@ -1,0 +1,201 @@
+/* Modern redesign layer - loaded after style.css and polish.css. Delete its <link> to go back.
+   Colours come from the --pf-* tokens, so the theme colour settings and light/dark still apply.
+   `body.` prefix outranks polish.css's selectors without !important. */
+
+body.theme-portfolio {
+    --pf-gradient: linear-gradient(115deg, var(--pf-primary) 0%, #a855f7 50%, var(--pf-accent) 100%);
+    --pf-radius: 1.5rem;
+    --pf-section-y: clamp(5rem, 9vw, 8rem);
+    --pf-line: color-mix(in srgb, var(--pf-heading) 9%, transparent);
+}
+
+/* ── Section headings: centred and large ── */
+body.theme-portfolio main section .max-w-2xl[data-pf-reveal] { margin-inline: auto; text-align: center; }
+body.theme-portfolio main section h2.pf-heading {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    letter-spacing: -.045em;
+}
+body.theme-portfolio main section h2.pf-heading + p { margin-inline: auto; }
+body.theme-portfolio main > section + section::before { display: none; }
+body.theme-portfolio main section .mt-10 { margin-top: 3.5rem; }
+
+/* ── Cards: one glassy surface everywhere ── */
+body.theme-portfolio main .pf-card {
+    border: 1px solid var(--pf-line);
+    border-radius: var(--pf-radius);
+    background: color-mix(in srgb, var(--pf-bg-elevated) 88%, transparent);
+    box-shadow: 0 1px 2px #0f172a0a, 0 18px 40px -28px #0f172a40;
+}
+body.theme-portfolio main .pf-card-hover:hover {
+    border-color: color-mix(in srgb, var(--pf-primary) 45%, transparent);
+    box-shadow: 0 32px 60px -34px color-mix(in srgb, var(--pf-primary) 60%, transparent);
+}
+
+/* ── Hero ── */
+body.theme-portfolio #home {
+    min-height: min(100svh, 60rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    isolation: isolate;
+    background:
+        radial-gradient(45% 55% at 8% 12%, color-mix(in srgb, var(--pf-primary) 18%, transparent), transparent 70%),
+        radial-gradient(40% 50% at 92% 18%, color-mix(in srgb, #a855f7 15%, transparent), transparent 70%),
+        radial-gradient(45% 45% at 62% 96%, color-mix(in srgb, var(--pf-accent) 14%, transparent), transparent 70%);
+}
+body.theme-portfolio #home > div.relative { width: 100%; }
+body.theme-portfolio #home.pf-grid-bg::before {
+    background-image: radial-gradient(color-mix(in srgb, var(--pf-heading) 16%, transparent) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+    opacity: .6;
+}
+body.theme-portfolio #home .pf-badge {
+    border: 1px solid var(--pf-line);
+    background: color-mix(in srgb, var(--pf-bg-elevated) 75%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px -16px #0f172a66;
+    color: var(--pf-heading);
+}
+body.theme-portfolio #home .pf-badge .pf-pulse-dot,
+body.theme-portfolio #home .pf-badge .pf-pulse-dot::after { background: #22c55e; }
+body.theme-portfolio #home h1 > span:first-child { font-size: 1.25rem; }
+body.theme-portfolio #home h1 .pf-typewriter {
+    font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+    font-weight: 800;
+    letter-spacing: -.05em;
+    line-height: 1.1;
+    padding-bottom: .06em;
+    background: var(--pf-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--pf-primary);
+}
+body.theme-portfolio #home h1 + p {
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    font-weight: 700;
+    color: var(--pf-heading);
+}
+body.theme-portfolio #home .pf-btn-solid,
+body.theme-portfolio #home .pf-btn-outline { border-radius: 999px; padding: .85rem 1.75rem; }
+body.theme-portfolio #home .pf-btn-solid {
+    background: var(--pf-heading);
+    color: var(--pf-bg);
+    box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--pf-heading) 70%, transparent);
+}
+body.theme-portfolio #home .pf-btn-solid:hover { background: var(--pf-primary); color: #fff; }
+body.theme-portfolio #home .pf-btn-outline {
+    border-color: var(--pf-line);
+    background: color-mix(in srgb, var(--pf-bg-elevated) 70%, transparent);
+    backdrop-filter: blur(10px);
+}
+
+/* Stats: separate bento tiles */
+body.theme-portfolio #home > div.relative:last-child > .pf-card {
+    gap: 1rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+}
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat {
+    padding: 1.75rem 1.25rem;
+    align-items: flex-start;
+    text-align: left;
+    border: 1px solid var(--pf-line);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--pf-bg-elevated) 75%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 40px -30px #0f172a80;
+}
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat::before { display: none; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat::after { left: 1.25rem; right: 1.25rem; }
+body.theme-portfolio #home .pf-stat .pf-heading { font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 800; }
+
+/* ── Services: icon tiles with a gradient edge on hover ── */
+body.theme-portfolio #services .pf-service { padding: 2rem; overflow: hidden; }
+body.theme-portfolio #services .pf-service::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: var(--pf-gradient);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .5s var(--pf-ease);
+}
+body.theme-portfolio #services .pf-service:hover::after { transform: scaleX(1); }
+body.theme-portfolio #services h3 { font-size: 1.25rem; }
+
+/* ── Projects: the first one is a wide feature ── */
+body.theme-portfolio #projects .grid > .pf-card:first-child,
+body.theme-portfolio #projects .grid > .pf-card:nth-child(even):last-of-type { grid-column: 1 / -1; }
+body.theme-portfolio #projects h3 { font-size: 1.375rem; }
+@media (min-width: 900px) {
+    body.theme-portfolio #projects .grid > .pf-card:first-child:has(> .pf-shot) { flex-direction: row; }
+    body.theme-portfolio #projects .grid > .pf-card:first-child > .pf-shot {
+        flex: 0 0 56%;
+        aspect-ratio: auto;
+        min-height: 22rem;
+        position: relative;
+        border-bottom: 0;
+        border-right: 1px solid var(--pf-line);
+    }
+    body.theme-portfolio #projects .grid > .pf-card:first-child > .pf-shot img { position: absolute; inset: 0; }
+    body.theme-portfolio #projects .grid > .pf-card:first-child > div:last-child { justify-content: center; padding: 2.5rem; }
+    body.theme-portfolio #projects .grid > .pf-card:first-child > div:last-child > p { flex: 0 1 auto; }
+    body.theme-portfolio #projects .grid > .pf-card:first-child h3 { font-size: 1.875rem; letter-spacing: -.03em; }
+}
+
+/* ── Experience ── */
+body.theme-portfolio #experience h3.pf-mono { color: var(--pf-primary); }
+body.theme-portfolio #experience .pf-card { padding: 1.5rem; }
+
+/* ── Skills: each group is its own panel ── */
+body.theme-portfolio #technology .space-y-9 { display: grid; gap: 1.25rem; align-items: start; }
+body.theme-portfolio #technology .space-y-9 > * {
+    margin: 0;
+    min-width: 0;
+    padding: 1.75rem;
+    border: 1px solid var(--pf-line);
+    border-radius: var(--pf-radius);
+    background: color-mix(in srgb, var(--pf-bg-elevated) 85%, transparent);
+}
+body.theme-portfolio #technology .space-y-9 .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+body.theme-portfolio #technology .pf-skill { border-color: var(--pf-line); background: var(--pf-bg-inset); }
+body.theme-portfolio #technology .pf-skill:hover { border-color: var(--pf-primary); }
+@media (min-width: 900px) {
+    body.theme-portfolio #technology .space-y-9 { grid-template-columns: 1fr 1fr; }
+    body.theme-portfolio #technology .space-y-9 > :nth-child(odd):last-child { grid-column: 1 / -1; }
+}
+
+/* ── Testimonials ── */
+body.theme-portfolio #testimonials .pf-testimonial { padding: 2rem; }
+body.theme-portfolio #testimonials blockquote { color: var(--pf-heading); }
+
+/* ── Contact ── */
+body.theme-portfolio #contact {
+    background: radial-gradient(60% 70% at 50% 100%, color-mix(in srgb, var(--pf-primary) 14%, transparent), transparent 75%);
+}
+body.theme-portfolio #contact .pf-contact-form {
+    border-color: transparent;
+    background:
+        linear-gradient(var(--pf-bg-elevated), var(--pf-bg-elevated)) padding-box,
+        var(--pf-gradient) border-box;
+}
+
+@media (max-width: 1023px) {
+    body.theme-portfolio #home { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.theme-portfolio #services .pf-service::after { transition: none; }
+}
+
+/* The code window is always a dark editor: its syntax colours are unreadable on a light surface. */
+body.theme-portfolio .pf-code { background: #0b1020; border-color: #ffffff1a; }
+body.theme-portfolio .pf-code-bar { border-color: #ffffff1a; }
+body.theme-portfolio .pf-code-bar span { color: #94a3b8; }
+body.theme-portfolio #home .pf-photo-frame:has(.pf-code)::after { display: none; }
+
+/* An empty Projects section is only an anchor for the nav: no tall blank band. */
+body.theme-portfolio main > section#projects:not(:has(.pf-card, [data-cw-tile])) { padding-block: 0; background: none; }
