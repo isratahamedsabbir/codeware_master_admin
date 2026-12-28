@@ -10,7 +10,6 @@
                     <div data-pf-reveal class="max-w-2xl">
                         <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_projects_eyebrow') !!}>{{ $copy['projects']['eyebrow'] }}</span>
                         <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_projects_title') !!}>{{ $copy['projects']['title'] }}</h2>
-                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_projects_subtitle') !!}>{{ $copy['projects']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2"{!! ($projects->first()['managed'] ?? false) ? '' : $editList('theme_portfolio_projects', 'project', [$fT('title', 'Project name'), $fT('image', 'Screenshot', 'media'), $fT('icon', 'Icon'), $fT('description', 'What it does', 'textarea'), $fT('tech', 'Tech stack (comma separated)'), $fT('stats', 'Badge'), $fT('link', 'Live site'), $fT('repo', 'Source code')], 12, ['title' => 'New project', 'icon' => '🚀', 'description' => 'Describe the problem it solved and your part in it.', 'tech' => 'Laravel, MySQL', 'stats' => 'In progress']) !!}>

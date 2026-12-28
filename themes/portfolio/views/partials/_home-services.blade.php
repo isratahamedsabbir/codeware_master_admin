@@ -28,7 +28,6 @@
                     <div data-pf-reveal class="max-w-2xl">
                         <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_services_eyebrow') !!}>{{ $copy['services']['eyebrow'] }}</span>
                         <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_services_title') !!}>{{ $copy['services']['title'] }}</h2>
-                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_services_subtitle') !!}>{{ $copy['services']['subtitle'] }}</p>
                     </div>
 
                     {{-- One card per active Service row. "Request This" opens a popup

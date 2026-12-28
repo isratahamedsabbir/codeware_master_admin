@@ -13,7 +13,6 @@
             <div data-pf-reveal class="max-w-2xl">
                 <span class="pf-eyebrow pf-mono">{{ $csCopy['eyebrow'] }}</span>
                 <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl">{{ $csCopy['title'] }}</h2>
-                <p class="mt-4 text-(--pf-text-muted)">{{ $csCopy['subtitle'] }}</p>
             </div>
 
             <div class="mt-10 grid gap-5 lg:grid-cols-3">

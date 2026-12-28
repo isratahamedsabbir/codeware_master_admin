@@ -19,7 +19,6 @@
                     <div data-pf-reveal class="max-w-2xl">
                         <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_writing_eyebrow') !!}>{{ $copy['writing']['eyebrow'] }}</span>
                         <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_writing_title') !!}>{{ $copy['writing']['title'] }}</h2>
-                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_writing_subtitle') !!}>{{ $copy['writing']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

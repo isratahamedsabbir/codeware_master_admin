@@ -9,7 +9,6 @@
                 <div data-pf-reveal class="max-w-2xl">
                     <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_contact_eyebrow') !!}>{{ $copy['contact']['eyebrow'] }}</span>
                     <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_contact_title') !!}>{{ $copy['contact']['title'] }}</h2>
-                    <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_contact_subtitle') !!}>{{ $copy['contact']['subtitle'] }}</p>
                 </div>
 
                 {{-- One column until there is something to put side by side, and

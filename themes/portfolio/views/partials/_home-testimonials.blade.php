@@ -13,7 +13,6 @@
                     <div data-pf-reveal class="max-w-2xl">
                         <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_testimonials_eyebrow') !!}>{{ $copy['testimonials']['eyebrow'] }}</span>
                         <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_testimonials_title') !!}>{{ $copy['testimonials']['title'] }}</h2>
-                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_testimonials_subtitle') !!}>{{ $copy['testimonials']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"{!! $editList('theme_portfolio_testimonials', 'testimonial', [$fT('quote', 'Quote', 'textarea'), $fT('name', 'Name'), $fT('role', 'Role / company'), $fT('rating', 'Rating (1-5)')], 12, ['quote' => 'What the client said about the work.', 'name' => 'Client name', 'role' => 'Role, Company', 'rating' => '5']) !!}>
