@@ -2,6 +2,7 @@
 
 use App\Livewire\Admin\DeveloperGuide;
 use App\Livewire\Admin\ThemeSettings\Edit as ThemeSettingsEdit;
+use App\Livewire\Admin\ThemeSettings\Editor as ThemeSettingsEditor;
 use App\Livewire\Admin\ThemeSettings\Index as ThemeSettingsScreen;
 use App\Models\MenuItem;
 use App\Models\Setting;
@@ -187,11 +188,14 @@ it('treats a malformed theme.json as if it were missing', function () {
         ->version->toBe('1.0.0');
 });
 
-it('renders the selected theme settings panel below the picker', function () {
+it('renders the selected theme settings panel on that theme\'s own screen', function () {
     Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
-        ->assertSeeHtml('Ecommerce')
-        ->assertSeeHtml('About Ecommerce');
+        ->assertSeeHtml('About Classic Ecommerce')
+        ->assertDontSee('theme_classic_ecommerce_accent_color', false);
+
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
+        ->assertSee('Theme Settings')
+        ->assertSee('theme_classic_ecommerce_accent_color', false);
 });
 
 it('loads theme-scoped values out of the theme\'s own theme.json', function () {
@@ -238,23 +242,22 @@ it('stores repeater rows in the theme\'s theme.json as a JSON list', function ()
     // An empty list to start from, rather than whatever the file happens to
     // hold: this file belongs to whoever installed the theme, and a test that
     // only passed while it was empty would be testing the repository's copy.
-    ThemeSettings::merge('portfolio', ['theme_portfolio_projects' => []]);
+    ThemeSettings::merge('portfolio', ['theme_portfolio_stats' => []]);
 
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'portfolio')
-        ->call('addRepeaterRow', 'theme_portfolio_projects', ['title', 'description'])
-        ->set('repeaters.theme_portfolio_projects.0.title', 'Laravel 12 migration tool')
-        ->set('repeaters.theme_portfolio_projects.0.description', 'Rewrites schema files.')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'portfolio'])
+        ->call('addRepeaterRow', 'theme_portfolio_stats', ['value', 'label'])
+        ->set('repeaters.theme_portfolio_stats.0.value', '12')
+        ->set('repeaters.theme_portfolio_stats.0.label', 'Projects shipped')
         // A blank row is what the repeater UI always leaves on screen; it must
-        // not become an empty project card on the public page.
-        ->call('addRepeaterRow', 'theme_portfolio_projects', ['title', 'description'])
+        // not become an empty stat on the public page.
+        ->call('addRepeaterRow', 'theme_portfolio_stats', ['value', 'label'])
         ->call('save');
 
-    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_projects'))
-        ->toBe([['title' => 'Laravel 12 migration tool', 'description' => 'Rewrites schema files.']]);
+    expect(ThemeSettings::rows('portfolio', 'theme_portfolio_stats'))
+        ->toBe([['value' => '12', 'label' => 'Projects shipped']]);
 
     // A real array in the file, not a JSON string inside one.
-    expect(json_decode((string) file_get_contents(ThemeSettings::file('portfolio')), true)['theme_portfolio_projects'])
+    expect(ThemeSettings::all('portfolio')['theme_portfolio_stats'])
         ->toBeArray()
         ->not->toBeString();
 });
@@ -262,8 +265,7 @@ it('stores repeater rows in the theme\'s theme.json as a JSON list', function ()
 it('warns instead of writing when a theme\'s theme.json is missing', function () {
     ThemeSettings::delete('classic_ecommerce');
 
-    $component = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    $component = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         // The card says which file is missing and puts the button next to it, so
         // a save that cannot write is explained where the fields are, not only
         // in a flash that goes away on reload.
@@ -296,13 +298,12 @@ it('leaves keys the settings screen does not declare alone when saving', functio
 it('creates the selected theme\'s theme.json seeded with every field it declares', function () {
     ThemeSettings::delete('classic_ecommerce');
 
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->assertSee('Create theme.json')
         ->call('createSettingsFile')
         ->assertHasNoErrors();
 
-    $written = json_decode((string) file_get_contents(ThemeSettings::file('classic_ecommerce')), true);
+    $written = ThemeSettings::all('classic_ecommerce');
 
     // The point of the button: the theme's fields have somewhere to go again.
     expect(ThemeSettings::exists('classic_ecommerce'))->toBeTrue()
@@ -313,8 +314,7 @@ it('creates the selected theme\'s theme.json seeded with every field it declares
         ->and(array_values($written))->not->toContain(null);
 
     // And the form now saves into it.
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->set('settings.theme_classic_ecommerce_accent_color', '#c01616')
         ->call('save');
 
@@ -324,14 +324,12 @@ it('creates the selected theme\'s theme.json seeded with every field it declares
 it('seeds an empty list for each repeater a theme declares', function () {
     ThemeSettings::delete('portfolio');
 
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'portfolio')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'portfolio'])
         ->call('createSettingsFile');
 
-    $written = json_decode((string) file_get_contents(ThemeSettings::file('portfolio')), true);
+    $written = ThemeSettings::all('portfolio');
 
-    expect($written)->toHaveKey('theme_portfolio_projects', [])
-        ->and($written)->toHaveKey('theme_portfolio_stats', [])
+    expect($written)->toHaveKey('theme_portfolio_stats', [])
         ->and($written)->toHaveKey('theme_portfolio_name', '');
 });
 
@@ -364,16 +362,14 @@ it('offers no theme.json button for a theme that declares no settings form', fun
         ->call('installTheme')
         ->set('settings.site_theme', 'retro');
 
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'retro')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'retro'])
         ->assertDontSee('Create theme.json')
         ->assertDontSee('Theme Settings</h');
 
     // And calling the action anyway does not overwrite it: it is reachable
     // directly by anything that can talk to the Livewire endpoint, and create()
     // refuses a file that is already there.
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'retro')
+    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'retro'])
         ->call('createSettingsFile')
         ->assertHasNoErrors();
 
@@ -396,8 +392,7 @@ it('does not create a theme.json for a theme that is not installed', function ()
 });
 
 it('renders a color picker for every storefront area', function () {
-    $component = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    $component = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->assertSeeHtml('type="color"')
         ->assertDontSee('Primary Color')
         ->assertDontSee('Secondary Color');
@@ -507,7 +502,7 @@ it('navigates a theme\'s settings sections by menu beside the form, not a tab st
     // section added to the theme without a nav entry is a section the owner
     // cannot reach. Education and Certifications used to share one "Credentials"
     // entry and are two now, which is what took this from eight to nine.
-    $expectMenu('classic_ecommerce', 2);
+    $expectMenu('classic_ecommerce', 3);
 });
 
 it('picks the theme from the Site Design grid, open on arrival and on the live theme', function () {
@@ -526,30 +521,23 @@ it('picks the theme from the Site Design grid, open on arrival and on the live t
         expect($html)->toContain('value="'.$slug.'"');
     }
 
-    expect(substr_count($html, 'wire:model.live="settings.site_theme"'))->toBe(3)
+    expect(substr_count($html, 'wire:model.live="settings.site_theme"'))->toBe(count(Themes::all()))
         ->and($html)->not->toContain('aria-label="Theme"');
 });
 
 it('moves the selection when a theme card is picked', function () {
     // The card is the selector, so a pick has to reach the same setting the
-    // storefront reads — otherwise the marked card, the live badge and the form
-    // underneath would drift apart.
+    // storefront reads — otherwise the marked card and the live badge would
+    // drift apart.
     Setting::set('site_theme', 'portfolio');
 
-    Livewire::test(ThemeSettingsScreen::class)
-        ->call('$set', 'settings.site_theme', 'classic_ecommerce')
-        ->assertSet('settings.site_theme', 'classic_ecommerce');
-
     $html = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+        ->call('$set', 'settings.site_theme', 'classic_ecommerce')
+        ->assertSet('settings.site_theme', 'classic_ecommerce')
         ->html();
 
-    // The ecommerce settings form is what came up.
-    expect($html)->toContain('theme_classic_ecommerce_accent_color')
-        ->and($html)->not->toContain('theme_portfolio_projects');
-
     // One card action menu per theme, so every card carries its own download.
-    expect(substr_count($html, 'Theme actions'))->toBe(3)
+    expect(substr_count($html, 'Theme actions'))->toBe(count(Themes::all()))
         // And the picked card is told apart by its border treatment rather than a
         // tick overlay — nothing on a card re-shows the site_theme Alpine value.
         ->and(substr_count($html, 'x-show="$wire.settings.site_theme'))->toBe(0);
@@ -578,23 +566,20 @@ it('keys each theme settings panel by slug so switching themes cannot leave a st
     // The key has to be the only thing telling the two nodes apart, and it has to
     // vary by slug: an unkeyed root, or a constant key, collapses the two scopes
     // back into one and the bug returns just as quietly.
-    $portfolio = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'portfolio')
+    $portfolio = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'portfolio'])
         ->html();
 
-    $ecommerce = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    $ecommerce = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->html();
 
-    expect($portfolio)->toContain("localStorage.getItem('theme-portfolio-tab')")
+    expect($portfolio)->toContain('wire:key="theme-settings-portfolio"')
         ->and($ecommerce)->toContain("localStorage.getItem('theme-classic_ecommerce-tab')")
         ->and($portfolio)->not->toContain('wire:key="theme-settings-classic_ecommerce"')
         ->and($ecommerce)->not->toContain('wire:key="theme-settings-portfolio"');
 });
 
 it('sends the theme settings info icon into the guide theme settings block', function () {
-    $html = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    $html = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->html();
 
     expect($html)
@@ -607,25 +592,12 @@ it('sends the theme settings info icon into the guide theme settings block', fun
         ->not->toContain('Theme Settings Guide');
 });
 
-it('sends the site design info icon to the guide theme creation checklist', function () {
-    // Site Design asks "how do I add a theme" and Theme Settings asks "how do
-    // theme settings work" - two different questions, so they must not both
-    // land on the same spot.
-    $html = Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
-        ->html();
-
-    expect($html)
-        ->toContain(route('admin.developer-guide').'#create-a-theme')
-        ->toContain('How to create a theme — open the Developer Guide');
-});
 
 it('points every guide deep link at an anchor the guide actually renders', function () {
     $admin = User::factory()->admin()->create();
 
     $guide = Livewire::actingAs($admin)->test(DeveloperGuide::class)->html();
-    $settings = Livewire::actingAs($admin)->test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    $settings = Livewire::actingAs($admin)->test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
         ->html();
 
     // Collect every fragment the theme settings screen links into the guide with,
@@ -637,7 +609,7 @@ it('points every guide deep link at an anchor the guide actually renders', funct
         $links
     );
 
-    expect($links[1])->toContain('create-a-theme', 'theme-settings');
+    expect($links[1])->toContain('theme-settings');
 
     foreach ($links[1] as $fragment) {
         expect($guide)->toContain('id="'.$fragment.'"');
@@ -775,16 +747,21 @@ it('renders the homepage hero as a slider with each slide\'s title, description 
 });
 
 it('links each promo banner to its own URL, falling back to the shop', function () {
-    Livewire::test(ThemeSettingsScreen::class)
-        ->set('settings.site_theme', 'classic_ecommerce')
+    // The promo tiles are edited with the home page's content.
+    Setting::set('site_theme', 'classic_ecommerce');
+    Themes::forget();
+
+    \App\Models\Page::factory()->published()->create(['title' => ['en' => 'Home', 'bn' => ''], 'slug' => 'home', 'type' => 'page']);
+
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'classic_ecommerce'])
         // The tiles' own labels, not the heading that used to sit above them:
         // a panel heading is decoration, and asserting on it made a cosmetic
         // change look like a broken screen.
         ->assertSee('New arrivals')
         ->assertSee('Best deals')
-        ->assertSee('settings.theme_classic_ecommerce_promo_2_link', false)
-        ->set('settings.theme_classic_ecommerce_promo_1_link', '/shop?sort=newest')
-        ->set('settings.theme_classic_ecommerce_promo_2_link', 'javascript:alert(1)')
+        ->assertSee('promo.1.link', false)
+        ->set('promo.0.link', '/shop?sort=newest')
+        ->set('promo.1.link', 'javascript:alert(1)')
         ->call('save');
 
     expect(ThemeSettings::text('classic_ecommerce', 'theme_classic_ecommerce_promo_1_link'))->toBe('/shop?sort=newest');

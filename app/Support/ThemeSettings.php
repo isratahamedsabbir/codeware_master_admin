@@ -805,7 +805,8 @@ class ThemeSettings
         $out = [];
 
         foreach ($decoded as $key => $value) {
-            if ($key === 'global' && is_array($value) && ! array_is_list($value)) {
+            // An empty "global": {} decodes to [], which is also a list.
+            if ($key === 'global' && is_array($value) && ($value === [] || ! array_is_list($value))) {
                 foreach ($value as $field => $fieldValue) {
                     $out[$prefix.$field] = $fieldValue;
                 }

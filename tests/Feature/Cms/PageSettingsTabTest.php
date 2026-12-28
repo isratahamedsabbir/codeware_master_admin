@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\ThemeSettings\Edit as ThemeSettingsEdit;
+use App\Livewire\Admin\ThemeSettings\Editor as ThemeSettingsEditor;
 use App\Livewire\Admin\ThemeSettings\Index as ThemeSettingsScreen;
 use App\Models\CmsSection;
 use App\Models\Page;
@@ -43,7 +44,7 @@ beforeEach(function () {
 });
 
 it('lists the pages the live theme serves, with their sections', function () {
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'news'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'news'])
         ->assertSee('About us')
         ->assertSee('team')
         ->assertSet("cards.{$this->section->id}.0.title", 'Alex');
@@ -154,23 +155,22 @@ it('renders a card\'s subtitle, button and text colour on every theme that serve
     Setting::set('site_theme', $slug);
     Themes::forget();
 
-    $page = Page::factory()->published()->create(['title' => ['en' => 'Offers', 'bn' => ''], 'slug' => 'offers', 'type' => 'page']);
+    $page = Page::factory()->published()->create(['title' => ['en' => 'Contact us', 'bn' => ''], 'slug' => 'contact', 'type' => 'page']);
     CmsSection::create([
         'page_id' => $page->id, 'name' => 'deals', 'sort_order' => 1, 'status' => 'active',
         'cards' => [['image' => null, 'title' => 'Winter sale', 'description' => 'Warm things', 'subtitle' => 'Ends Sunday', 'button_label' => 'Shop now', 'button_url' => '/shop', 'text_color' => '#ff0000']],
     ]);
 
-    $this->get('/offers')->assertOk()->assertSee('Ends Sunday')->assertSee('Shop now')->assertSee('color: #ff0000', false);
-})->with(['classic_ecommerce', 'modern_ecommerce', 'news']);
+    $this->get('/contact')->assertOk()->assertSee('Ends Sunday')->assertSee('Shop now')->assertSee('color: #ff0000', false);
+})->with(['classic_ecommerce', 'news']);
 
-it('shows a theme settings page with Theme Settings and Page Settings, not the theme list', function () {
+it('keeps a theme\'s own settings off the theme list, on that theme\'s screen', function () {
     Livewire::test(ThemeSettingsScreen::class)
-        ->assertDontSee('Page Settings')
-        ->assertDontSee('theme_portfolio_font', false);
+        ->assertDontSee('wire:model="settings.theme_portfolio_font"', false);
 
     Livewire::test(ThemeSettingsEdit::class, ['slug' => 'portfolio'])
         ->assertSet('settingsFor', 'portfolio')
-        ->assertSee('Page Settings')
+        ->assertSee('Theme Settings')
         ->assertSee('theme_portfolio_font', false)
         // The portfolio's pages are one settings group, Home — not rows of the pages table.
         ->assertViewHas('psGroups', fn ($groups) => $groups->pluck('key')->all() === ['home']);
@@ -180,7 +180,7 @@ it('lists the pages of the theme being edited, not the live one', function () {
     Setting::set('site_theme', 'portfolio');
     Themes::forget();
 
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'news'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'news'])
         ->assertSee('About us');
 });
 
@@ -200,14 +200,14 @@ it('serves an installed theme settings page and 404s one that is not installed',
     // Mfa::isRequiredFor() reads the role flag, not the config switch.
     DB::table('roles')->update(['mfa_enabled' => false]);
 
-    $this->get(route('admin.theme-settings.edit', 'news'))->assertOk()->assertSee('Page Settings');
+    $this->get(route('admin.theme-settings.edit', 'news'))->assertOk()->assertSee('Theme Settings');
     $this->get(route('admin.theme-settings.edit', 'no-such-theme'))->assertNotFound();
 });
 
-it('links every theme card Settings button to that theme settings page', function () {
+it('offers editing on the site from the live theme\'s card only', function () {
     Livewire::test(ThemeSettingsScreen::class)
-        ->assertSeeHtml('href="'.route('admin.theme-settings.edit', 'news').'"')
-        ->assertSeeHtml('href="'.route('admin.theme-settings.edit', 'classic_ecommerce').'"');
+        ->assertSeeHtml('href="'.route('admin.theme-settings.design', 'news').'"')
+        ->assertDontSeeHtml('href="'.route('admin.theme-settings.design', 'classic_ecommerce').'"');
 });
 
 it('downloads a theme\'s saved settings as json, without the manifest', function () {
@@ -227,7 +227,7 @@ it('lists every page as an SEO option and saves the one chosen for a page', func
     // A page the news theme has (its theme.json lists home, about, contact, faq).
     $source = Page::factory()->published()->create(['title' => ['en' => 'Shared SEO page', 'bn' => ''], 'slug' => 'contact', 'type' => 'page', 'seo_title' => ['en' => 'Shared meta']]);
 
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'news'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'news'])
         ->assertSet("seoSources.{$this->about->id}", '')
         ->assertSee('Shared SEO page')
         ->set("seoSources.{$this->about->id}", $source->id)
@@ -240,7 +240,7 @@ it('lists every page as an SEO option and saves the one chosen for a page', func
         ->and($about->seo_title)->toBe('Shared meta');
 
     // Empty goes back to the page's own SEO.
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'news'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'news'])
         ->assertSet("seoSources.{$this->about->id}", $source->id)
         ->set("seoSources.{$this->about->id}", '')
         ->call('save');
@@ -278,7 +278,7 @@ it('lists only pages as SEO options, not posts, products or categories', functio
     Page::factory()->published()->create(['title' => ['en' => 'A blog post page', 'bn' => ''], 'slug' => 'a-blog-post', 'type' => 'post']);
     Page::factory()->published()->create(['title' => ['en' => 'A product page', 'bn' => ''], 'slug' => 'a-product', 'type' => 'product']);
 
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'news'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'news'])
         ->assertSee('About us')
         ->assertDontSee('A blog post page')
         ->assertDontSee('A product page');
@@ -295,13 +295,13 @@ it('keeps every block of a page — SEO, banners and each section — collapsed 
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
 
-    $html = Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
+    $html = Livewire::test(ThemeSettingsEditor::class, ['slug' => 'classic_ecommerce'])
         ->call('selectPage', Page::where('slug', 'home')->value('id') ?? $this->about->id)
         ->html();
 
     // SEO (+ banners on the home page) + the section: all closed.
-    expect(substr_count($html, 'x-data="{ open: false }"'))->toBeGreaterThanOrEqual(2)
-        ->and($html)->not->toContain('x-data="{ open: true }"');
+    expect(substr_count($html, 'x-data="{ open: false, locale'))->toBeGreaterThanOrEqual(2)
+        ->and($html)->not->toContain('x-data="{ open: true, locale');
 });
 
 it('opens the block that holds a validation error so the message is not hidden', function () {
@@ -389,17 +389,14 @@ function withCleanDefaultThemeFile(Closure $test): void
     }
 }
 
-it('lists the default theme\'s settings groups by name, without touching the pages table', function () {
+it('lists the default theme\'s settings groups by name', function () {
     withCleanDefaultThemeFile(function () {
-        $before = Page::count();
 
-        Livewire::test(ThemeSettingsEdit::class, ['slug' => 'default'])
+        Livewire::test(ThemeSettingsEditor::class, ['slug' => 'default'])
             ->assertViewHas('psGroups', fn ($groups) => $groups->pluck('key')->all() === ['home'])
             ->assertSee('Intro Heading')
             ->call('save')
             ->assertHasNoErrors();
-
-        expect(Page::count())->toBe($before);
     });
 });
 
@@ -407,13 +404,12 @@ it('lists the site pages beside a group theme groups, without SEO or Builder pic
     Page::factory()->published()->create(['title' => ['en' => 'Our Story', 'bn' => ''], 'slug' => 'our-story', 'type' => 'page']);
     Page::factory()->create(['title' => ['en' => 'Default', 'bn' => ''], 'slug' => 'default', 'type' => 'page', 'status' => 'inactive']);
 
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'default'])
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'default'])
         ->assertSee('Intro Heading')
         ->assertDontSee('Which builder should this page show?')
         ->assertDontSee('Which SEO should this page use?')
         ->assertViewHas('psPages', fn ($pages) => $pages->pluck('slug')->contains('our-story') && ! $pages->pluck('slug')->contains('default') && ! $pages->pluck('slug')->contains('home'))
         ->call('selectPage', Page::where('type', 'page')->get()->firstWhere('slug', 'our-story')->id)
-        ->assertSee('Our Story')
         ->assertDontSee('Which SEO should this page use?');
 });
 

@@ -63,7 +63,12 @@ it('leaves a field that is not translated unbadged', function () {
 
     // The whole reason the badge exists: these sit inside the locale tabs but
     // hold one value for every language, so a code on them would be a lie.
-    expect($labels)->toContain('Slug')
+    // Its label carries a hint after the word, but never a locale code.
+    $slug = collect($labels)->first(fn (string $label) => str_starts_with($label, 'Slug'));
+
+    expect($slug)->not->toBeNull()
+        ->and($slug)->not->toContain('| en')
+        ->and($slug)->not->toContain('| bn')
         ->and($labels)->toContain('OG Image')
         ->and($labels)->toContain('Twitter Image');
 });

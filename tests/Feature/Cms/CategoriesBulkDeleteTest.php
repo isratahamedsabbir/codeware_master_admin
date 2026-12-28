@@ -12,15 +12,13 @@ beforeEach(function () {
     $this->actingAs($this->admin);
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $categories = Category::factory()->count(2)->create();
 
     $component = Livewire::test(CategoriesIndex::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $categories[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$categories[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$categories[1]->id.')');
 });
 
 it('shows the bulk action toolbar only once something is selected', function () {

@@ -86,7 +86,7 @@ it('merges into an existing file instead of replacing it', function () {
 
     $before = ThemeSettings::all('default');
 
-    settingRow('theme_default_hero_title', 'From the table');
+    settingRow('theme_default_migrated_note', 'From the table');
 
     migration()->up();
 
@@ -95,9 +95,9 @@ it('merges into an existing file instead of replacing it', function () {
     // Everything the file held before the move is still there — the bundled
     // skeleton included — with the table's row added on top rather than in
     // place of it.
-    expect(ThemeSettings::get('default', 'theme_default_hero_title'))->toBe('From the table')
+    expect(ThemeSettings::get('default', 'theme_default_migrated_note'))->toBe('From the table')
         ->and($after)->toHaveCount(count($before) + 1)
-        ->and(array_diff_key($after, $before))->toBe(['theme_default_hero_title' => 'From the table'])
+        ->and(array_diff_key($after, $before))->toBe(['theme_default_migrated_note' => 'From the table'])
         ->and(ThemeSettings::get('default', 'theme_default_footer_text'))->toBe('In the file already');
 });
 

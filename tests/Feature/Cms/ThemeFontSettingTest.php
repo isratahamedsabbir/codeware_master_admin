@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\ThemeSettings\Edit as ThemeSettingsEdit;
 use App\Livewire\Admin\ThemeSettings\Index as ThemeSettingsIndex;
 use App\Models\Setting;
 use App\Models\User;
@@ -159,7 +160,11 @@ it('describes no file for a system face or for the theme default', function () {
 it('emits nothing at all for a theme that has not chosen a font', function () {
     // The no-regression property. A theme's font is chosen to go with its
     // design, and a picker that overwrote that on install would be a bug.
+    // Some bundled themes ship a font of their own choosing, so "not chosen" is
+    // set here rather than assumed of the repository's theme.json.
     foreach (['default', 'classic_ecommerce', 'portfolio'] as $theme) {
+        chooseFontFor($theme, ThemeFont::THEME_DEFAULT);
+
         expect(storefrontHome($theme))->not->toContain(storefrontOverride(), escape: false);
     }
 });
@@ -211,7 +216,7 @@ it('applies a choice to one theme without touching another', function () {
     chooseFontFor('portfolio', 'roboto');
 
     expect(storefrontHome('portfolio'))->toContain("'roboto', ui-sans-serif", escape: false)
-        ->and(storefrontHome('default'))->not->toContain(storefrontOverride(), escape: false);
+        ->and(storefrontHome('default'))->not->toContain("'roboto', ui-sans-serif", escape: false);
 });
 
 it('declares the face it names, so the family exists on every theme', function () {
@@ -306,17 +311,18 @@ it('saves and reloads the choice for every theme, not just the active one', func
     }
 });
 
-it('offers the picker, reachable from the section menu, on every theme', function () {
+it('offers the picker on every theme, reachable where the form has a section menu', function () {
     foreach (array_keys(Themes::all()) as $slug) {
-        Setting::set('site_theme', $slug);
+        $html = Livewire::test(ThemeSettingsEdit::class, ['slug' => $slug])->html();
 
-        $html = Livewire::test(ThemeSettingsIndex::class)->html();
+        expect($html)->toContain('Body Font');
 
-        // The label proves the field renders and the nav entry proves it can be
-        // reached — a panel behind no menu button is a setting nobody finds.
-        expect($html)
-            ->toContain('Body Font')
-            ->toContain("open('typography')");
+        // Short forms have no Typography section, and nothing to hide the field in.
+        if (! str_contains($html, "open('typography')")) {
+            expect($html)->toContain('wire:model="settings.theme_'.$slug.'_font"');
+
+            continue;
+        }
 
         // The picker has to live *inside* the Typography panel, and that panel
         // has to be reachable on its own. Both of those are invisible to a

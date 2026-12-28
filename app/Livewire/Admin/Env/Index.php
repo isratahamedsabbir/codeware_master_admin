@@ -211,7 +211,14 @@ class Index extends Component
     {
         return function (string $attribute, mixed $value, \Closure $fail): void {
             $value = (string) $value;
-            $known = [...EnvFile::all(), ...array_map('strval', $this->env)];
+            try {
+                $stored = EnvFile::all();
+            } catch (\RuntimeException) {
+                // An unreadable .env is reported by the save itself.
+                $stored = [];
+            }
+
+            $known = [...$stored, ...array_map('strval', $this->env)];
             $missing = null;
 
             $resolved = preg_replace_callback('/\$\{([A-Z_][A-Z0-9_]*)\}/', function (array $m) use ($known, &$missing) {

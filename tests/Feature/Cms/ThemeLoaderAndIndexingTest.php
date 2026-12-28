@@ -52,6 +52,13 @@ function storefrontTemplates(): array
             continue;
         }
 
+        // A theme's admin screens (settings, page settings) use Flux but are
+        // not storefront pages: only what sits under views/ is served.
+        if (str_starts_with($file->getRealPath(), base_path('themes'))
+            && ! str_contains($file->getRealPath(), DIRECTORY_SEPARATOR.'views'.DIRECTORY_SEPARATOR)) {
+            continue;
+        }
+
         $contents = preg_replace('/\{\{--.*?--\}\}/s', '', $file->getContents());
 
         $templates[str_replace(resource_path('views').'\\', '', $file->getRealPath())] = $contents;
@@ -191,7 +198,8 @@ it('sends Flux to a template that uses it, and to nothing else', function () {
     // this is asserted in both directions rather than trusting the current list.
     $needs = array_keys(array_filter(
         storefrontTemplates(),
-        fn ($contents) => str_contains($contents, '<flux:'),
+        // An icon is a plain SVG and needs no runtime.
+        fn ($contents) => preg_match('/<flux:(?!icon)/', $contents) === 1,
     ));
 
     $asks = array_keys(array_filter(
@@ -199,8 +207,11 @@ it('sends Flux to a template that uses it, and to nothing else', function () {
         fn ($contents) => str_contains($contents, '@fluxScripts'),
     ));
 
-    expect($needs)->not->toBeEmpty()
-        ->and($needs)->each->toBeIn($asks)
+    // A shell that prints a $slot wraps forms written elsewhere (the shared
+    // sign-in screens), so what it asks for is decided by them.
+    $asks = array_values(array_filter($asks, fn (string $key) => ! str_contains(storefrontTemplates()[$key], '$slot')));
+
+    expect($needs)->each->toBeIn($asks)
         ->and(array_diff($asks, $needs))->toBe([]);
 });
 

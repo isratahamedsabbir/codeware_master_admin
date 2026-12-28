@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\ThemeSettings\Edit;
+use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Livewire\Admin\ThemeSettings\Index as S;
 use App\Models\Page;
 use App\Models\Setting;
@@ -9,7 +10,7 @@ use App\Support\Themes;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
 
-it('renders Theme Settings + Page Settings for every theme', function (string $slug, array $mustSee, array $mustNotSee) {
+it('renders the Theme Settings screen for every theme', function (string $slug, array $globals, array $content) {
     $this->seed(RolePermissionSeeder::class);
     $this->actingAs(User::factory()->admin()->create());
     Page::factory()->published()->create(['title' => ['en' => 'Home', 'bn' => ''], 'slug' => 'home', 'type' => 'page']);
@@ -19,21 +20,25 @@ it('renders Theme Settings + Page Settings for every theme', function (string $s
     Setting::set('site_theme', $slug);
     Themes::forget();
     // Closed by default: the settings live in the dialog a card's Settings button opens.
-    Livewire::test(S::class)->assertOk()->assertDontSee('Page Settings');
+    Livewire::test(S::class)->assertOk()->assertDontSee('settings.theme_', false);
 
-    $c = Livewire::test(Edit::class, ['slug' => $slug])->assertOk()->assertSee('Page Settings');
-    foreach ($mustSee as $t) {
-        $c->assertSee($t, false);
+    // The global look on the theme's own screen…
+    $look = Livewire::test(Edit::class, ['slug' => $slug])->assertOk()->assertSee('Theme Settings');
+    foreach ($globals as $t) {
+        $look->assertSee($t, false);
     }
-    foreach ($mustNotSee as $t) {
-        $c->assertDontSee($t, false);
+    $look->call('save')->assertHasNoErrors();
+
+    // …and the content of its home page in the site editor.
+    $editor = Livewire::test(Editor::class, ['slug' => $slug])->assertOk();
+    foreach ($content as $t) {
+        $editor->assertSee($t, false);
     }
-    $c->call('save')->assertHasNoErrors();
+    $editor->call('save')->assertHasNoErrors();
 })->with([
-    'classic' => ['classic_ecommerce', ['Add slide', 'theme_classic_ecommerce_header_bg_color'], []],
-    'default' => ['default', ['settings.theme_default_intro_heading', 'theme_default_font'], []],
-    // About us is still an SEO option, but the portfolio serves no standalone pages, so it has no entry in the page list.
-    'portfolio' => ['portfolio', ['theme_portfolio_projects', 'theme_portfolio_font'], ['>/about<']],
-    'modern' => ['modern_ecommerce', ['theme_modern_ecommerce_accent_color', 'About us'], []],
-    'news' => ['news', ['theme_news_tagline', 'About us'], []],
+    'classic' => ['classic_ecommerce', ['theme_classic_ecommerce_header_bg_color'], ['Add slide']],
+    'default' => ['default', ['theme_default_font'], ['settings.theme_default_intro_heading']],
+    'portfolio' => ['portfolio', ['theme_portfolio_font'], ['theme_portfolio_stats']],
+    'modern' => ['modern_ecommerce', ['theme_modern_ecommerce_accent_color'], []],
+    'news' => ['news', ['theme_news_tagline'], []],
 ]);

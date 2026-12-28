@@ -219,7 +219,7 @@ it('saves the google tag manager container id to the environment', function () {
 it('links every integration card to its section of the developer guide', function () {
     $anchors = [
         'maintenance', 'debug', 'app', 'google-login', 'facebook-login',
-        'pixel', 'google-tag-manager', 'recaptcha', 'google-maps', 'aws-s3', 'firebase', 'cms-editor',
+        'google-tag-manager', 'recaptcha', 'google-maps', 'aws-s3', 'firebase', 'cms-editor',
     ];
 
     $html = Livewire::test(EnvIndex::class)->html();
@@ -245,7 +245,7 @@ it('retires the section info modal in favour of the developer guide', function (
 it('answers every question the info modal used to answer, in the guide', function () {
     $anchors = [
         'maintenance', 'debug', 'app', 'google-login', 'facebook-login',
-        'pixel', 'google-tag-manager', 'recaptcha', 'google-maps', 'aws-s3', 'firebase', 'cms-editor',
+        'google-tag-manager', 'recaptcha', 'google-maps', 'aws-s3', 'firebase', 'cms-editor',
     ];
 
     $guide = Livewire::actingAs(User::factory()->admin()->create())
@@ -262,7 +262,7 @@ it('answers every question the info modal used to answer, in the guide', functio
 it('opens on the General tab with no Overview tab', function () {
     $this->get(route('admin.env'))
         ->assertOk()
-        ->assertSee("activeTab: 'general'", false)
+        ->assertSee("? new URLSearchParams(location.search).get('tab') : 'general'", false)
         ->assertDontSee('Integration status', false)
         ->assertDontSee("setTab('overview')", false)
         ->assertSee('Save Environment Settings', false);

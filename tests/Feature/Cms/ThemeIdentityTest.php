@@ -93,19 +93,19 @@ it('counts a theme with no serial number as none, not as zero', function () {
 });
 
 it('hands out the next free serial number rather than a count of themes', function () {
-    installThemeWithManifest('retro', ['name' => 'Retro', 'sn' => 7]);
+    installThemeWithManifest('retro', ['name' => 'Retro', 'sn' => 20]);
 
-    expect(Themes::nextSn())->toBe(8);
+    expect(Themes::nextSn())->toBe(21);
 });
 
 it('never reissues the number of a theme that has been deleted', function () {
-    // SNs 1-3 are the bundled themes. A site that deleted its #2 must not get
+    // The bundled themes hold 1..N. A site that deleted its #2 must not get
     // #2 handed to the next install — that number referred to a real theme once.
-    expect(Themes::nextSn())->toBe(4);
+    expect(Themes::nextSn())->toBe(max(Themes::allSn()) + 1);
 
-    installThemeWithManifest('retro', ['name' => 'Retro', 'sn' => 12]);
+    installThemeWithManifest('retro', ['name' => 'Retro', 'sn' => 30]);
 
-    expect(Themes::nextSn())->toBe(13);
+    expect(Themes::nextSn())->toBe(31);
 });
 
 it('reads a hand-typed serial number in any of the shapes a json file can hold', function () {
@@ -138,8 +138,8 @@ it('compares theme names the way the panel shows them', function () {
 });
 
 it('lets a theme keep the name it already has', function () {
-    expect(Themes::isNameUnique('Ecommerce', 'classic_ecommerce'))->toBeTrue();
-    expect(Themes::isNameUnique('Portfolio', 'classic_ecommerce'))->toBeFalse();
+    expect(Themes::isNameUnique('Classic Ecommerce', 'classic_ecommerce'))->toBeTrue();
+    expect(Themes::isNameUnique('Personal Portfolio', 'classic_ecommerce'))->toBeFalse();
 });
 
 it('catches two slugs whose fallback names would collide', function () {
@@ -154,7 +154,7 @@ it('catches two slugs whose fallback names would collide', function () {
 it('refuses to reuse another theme\'s serial number', function () {
     expect(Themes::isSnUnique(1))->toBeFalse();
     expect(Themes::slugBySn(2))->toBe('classic_ecommerce');
-    expect(Themes::isSnUnique(4))->toBeTrue();
+    expect(Themes::isSnUnique(max(Themes::allSn()) + 1))->toBeTrue();
     expect(Themes::isSnUnique(2, 'classic_ecommerce'))->toBeTrue();
 });
 
@@ -234,7 +234,7 @@ it('keeps the serial number a package shipped with', function () {
 it('refuses a package whose theme name is already taken', function () {
     $zip = makeIdentityThemeZip('retro', [
         'views/index.blade.php' => 'retro home',
-        ThemeSettings::FILE => json_encode(['name' => 'Ecommerce']),
+        ThemeSettings::FILE => json_encode(['name' => 'Classic Ecommerce']),
     ]);
 
     installPackagedTheme($zip)->assertHasErrors('themeZip');

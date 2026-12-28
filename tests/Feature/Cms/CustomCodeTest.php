@@ -52,7 +52,7 @@ it('keeps the custom code off the admin panel', function () {
     $this->seed(RolePermissionSeeder::class);
     $this->actingAs(User::factory()->admin()->create());
 
-    $this->get(config('app.admin_url').'/developer-tools')->assertOk()
+    $this->get(route('admin.dashboard'))->assertOk()
         ->assertDontSee('custom-head-probe', false)
         ->assertDontSee('customBodyProbe', false);
 });
@@ -239,5 +239,5 @@ it('puts the body code right after <body> opens', function (string $theme) {
 
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toMatch('/<body[^\n]*>\s*(<noscript>.*?<\/noscript>\s*)?<i id="body-open-probe">/s');
+    expect($html)->toMatch('/<body[^>]*>\s*(<noscript>.*?<\/noscript>\s*)?<i id="body-open-probe">/s');
 })->with(['classic_ecommerce', 'portfolio', 'default']);

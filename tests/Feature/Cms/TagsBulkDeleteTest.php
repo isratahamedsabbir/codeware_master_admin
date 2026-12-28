@@ -21,15 +21,13 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update Tag');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $tags = Tag::factory()->count(2)->create();
 
     $component = Livewire::test(TagsForm::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $tags[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$tags[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$tags[1]->id.')');
 });
 
 it('shows the bulk action toolbar only once something is selected', function () {

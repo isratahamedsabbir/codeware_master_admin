@@ -34,4 +34,11 @@
             </flux:field>
         </div>
     </section>
+    <section class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+        <x-admin-font-picker
+            model="settings.theme_company_font"
+            :value="$settings['theme_company_font'] ?? ''"
+            hint="Applies to this theme's public pages only."
+            description="Theme default keeps the font this theme ships with. Anything else replaces it for this theme alone." />
+    </section>
 </div>

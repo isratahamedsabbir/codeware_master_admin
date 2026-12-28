@@ -22,25 +22,23 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $pages = Page::factory()->count(2)->create(['type' => 'page']);
 
     $component = Livewire::test(PagesIndex::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $pages[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$pages[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$pages[1]->id.')');
 });
 
 it('shows the delete and export buttons only once a selection exists', function () {
     $page = Page::factory()->create(['type' => 'page']);
 
     Livewire::test(PagesIndex::class)
-        ->assertDontSee('Export (')
+        ->assertDontSee('Export selected (')
         ->assertDontSee('Delete (')
         ->call('toggleSelect', $page->id)
-        ->assertSee('Export (1)')
+        ->assertSee('Export selected (1)')
         ->assertSee('Delete (1)');
 });
 

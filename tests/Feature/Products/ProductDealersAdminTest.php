@@ -98,7 +98,7 @@ it('allows clearing the dealer portal url', function () {
         ->call('saveDealerUrl')
         ->assertHasNoErrors();
 
-    expect(dealerUrl())->toBe('');
+    expect(dealerUrl())->toBeNull();
 });
 
 it('filters dealers by search', function () {

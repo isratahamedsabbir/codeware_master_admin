@@ -56,8 +56,10 @@ it('blocks staff from the advance routes', function () {
 
 it('shows the sitemap an admin is looking at, built from published content', function () {
     $this->actingAs($this->admin);
+    // The sitemap lists what the live theme serves.
+    Setting::set('site_theme', 'classic_ecommerce');
 
-    Page::factory()->create(['type' => 'page', 'status' => 'active', 'no_index' => false, 'slug' => 'about-us']);
+    Page::factory()->create(['type' => 'page', 'status' => 'active', 'no_index' => false, 'slug' => 'about']);
     $category = ProductCategory::factory()->create(['status' => 'active']);
     pairPageFor($category, 'product_category', 'gadgets', $this->admin->id);
     $product = Product::factory()->create(['status' => 'active']);
@@ -69,7 +71,7 @@ it('shows the sitemap an admin is looking at, built from published content', fun
     // bytes a crawler gets rather than a button that has to be pressed.
     Livewire::test(Sitemap::class)
         ->assertOk()
-        ->assertSee('about-us')
+        ->assertSee('/about')
         ->assertSee('/products/widget')
         // /products/category/{slug} is not a route this application has; the old
         // sitemap listed it anyway, so a crawler was sent to a 404 by the site's

@@ -44,10 +44,10 @@ it('cannot edit or toggle another users reminder', function () {
     $other = User::factory()->admin()->create();
     $theirs = CalendarEvent::create(calendarPayload() + ['user_id' => $other->id]);
 
-    Livewire::actingAs($mine)->test(Calendar::class)
-        ->call('saveEvent', calendarPayload(['title' => 'Hijack']), $theirs->id)
-        ->call('toggleDone', $theirs->id, true)
-        ->call('markNotified', [$theirs->id]);
+    // One component per call: a refused call answers 404, which ends that instance.
+    Livewire::actingAs($mine)->test(Calendar::class)->call('saveEvent', calendarPayload(['title' => 'Hijack']), $theirs->id)->assertStatus(404);
+    Livewire::actingAs($mine)->test(Calendar::class)->call('toggleDone', $theirs->id, true)->assertStatus(404);
+    Livewire::actingAs($mine)->test(Calendar::class)->call('markNotified', [$theirs->id]);
 
     $theirs->refresh();
     expect($theirs->title)->toBe('Call client')

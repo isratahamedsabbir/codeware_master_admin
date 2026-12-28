@@ -36,10 +36,10 @@ test('URL structure examples use the configured app URL', function () {
     $user = User::factory()->admin()->create();
     $this->actingAs($user);
 
-    $response = $this->get(route('admin.settings'));
+    $response = $this->get(route('admin.products'));
 
     $response->assertOk();
-    $response->assertSee(rtrim((string) config('app.url'), '/').'/products/my-product');
+    $response->assertSee(rtrim((string) config('app.url'), '/').'/'.(\App\Support\UrlStructure::prefix('product') === '' ? '' : \App\Support\UrlStructure::prefix('product').'/').'my-product');
 });
 
 test('payment gateways page renders gateway credentials', function () {

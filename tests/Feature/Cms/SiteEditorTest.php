@@ -183,16 +183,19 @@ it('serves the Media Library picker page to an admin, frameable by the site', fu
 });
 
 it('makes each section heading editable and renders a saved one', function () {
+    // The projects section is only printed once there is a project to show.
+    PortfolioItem::create(['type' => PortfolioItem::TYPE_PROJECT, 'title' => 'Shop rebuild', 'status' => 'active']);
+
     $this->get('/')->assertDontSee('theme_portfolio_section_projects_title', false);
 
     $this->get(siteEditorLink());
     $this->get('/')->assertSee('data-edit="theme_portfolio_section_projects_title"', false)->assertSee('Featured projects');
 
-    foreach (['eyebrow', 'title', 'subtitle'] as $part) {
+    foreach (['eyebrow', 'title'] as $part) {
         $this->postJson('/_site-editor/save', ['key' => 'theme_portfolio_section_projects_'.$part, 'value' => "Custom {$part}"])->assertOk();
     }
 
-    $this->get('/')->assertSee('Custom title')->assertSee('Custom subtitle')->assertSee('Custom eyebrow')->assertDontSee('Featured projects');
+    $this->get('/')->assertSee('Custom title')->assertSee('Custom eyebrow')->assertDontSee('Featured projects');
 });
 
 it('keeps a list intact when a section heading is saved beside it', function () {

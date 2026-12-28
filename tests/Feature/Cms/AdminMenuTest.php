@@ -238,7 +238,8 @@ it('hides an inactive item from the live sidebar but keeps it in the management 
     MenuItem::where('label', 'Contacts')->update(['is_active' => false]);
 
     $dashboard = $this->get(config('app.admin_url'))->assertOk();
-    $dashboard->assertDontSee('Contacts');
+    // The sidebar link; the dashboard's own Contacts card is not a menu item.
+    $dashboard->assertDontSee('href="/contacts"', false);
 
     Livewire::test(MenuIndex::class)->assertSee('Contacts');
 });

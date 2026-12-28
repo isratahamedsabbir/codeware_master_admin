@@ -37,15 +37,13 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $upazilas = [createUpazila($this->district->id), createUpazila($this->district->id)];
 
     $component = Livewire::test(UpazilasIndex::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $upazilas[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$upazilas[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$upazilas[1]->id.')');
 });
 
 it('shows the bulk action toolbar only once something is selected', function () {

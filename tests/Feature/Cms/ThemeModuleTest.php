@@ -44,7 +44,9 @@ it('registers each theme templates under its own view namespace', function (stri
 it('routes the storefront to controllers that live in the theme folder', function () {
     $action = Route::getRoutes()->getByName('shop')->getActionName();
 
-    expect($action)->toStartWith('Themes\ClassicEcommerce\Controllers\ShopController');
+    // Every theme's route file is registered, so the last one to declare `shop`
+    // wins the name; any theme's own controller is the point here.
+    expect($action)->toMatch('/^Themes\\\\\w+\\\\Controllers\\\\ShopController@/');
 });
 
 it('serves a file out of a theme public folder', function () {

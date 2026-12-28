@@ -33,15 +33,13 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $divisions = [createDivision($this->country->id), createDivision($this->country->id)];
 
     $component = Livewire::test(DivisionsIndex::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $divisions[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$divisions[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$divisions[1]->id.')');
 });
 
 it('shows the bulk action toolbar only once something is selected', function () {

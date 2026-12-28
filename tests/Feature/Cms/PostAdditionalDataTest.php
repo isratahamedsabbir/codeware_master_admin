@@ -16,7 +16,7 @@ beforeEach(function () {
 it('renders the Additional Data section with the description editor', function () {
     Livewire::test(PostsForm::class)
         ->assertSee('Additional Data')
-        ->assertSee('Rich-text description shown in blog listings and as a fallback');
+        ->assertSee('Short summary for blog listings');
 });
 
 it('hides the Additional Data section when the setting is off', function () {

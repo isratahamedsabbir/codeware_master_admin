@@ -37,13 +37,13 @@ it('shows the bulk action toolbar only once something is selected', function () 
 
     Livewire::test(PostsIndex::class)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (')
+        ->assertDontSee('Export selected (')
         ->call('toggleSelect', $post->id)
         ->assertSee('Delete (1)')
-        ->assertSee('Export (1)')
+        ->assertSee('Export selected (1)')
         ->call('toggleSelect', $post->id)
         ->assertDontSee('Delete (')
-        ->assertDontSee('Export (');
+        ->assertDontSee('Export selected (');
 });
 
 it('toggles a post id in and out of the selection', function () {

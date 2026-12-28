@@ -54,7 +54,7 @@ it('keeps every theme stylesheet inside its own folder', function () {
         }
     }
 
-    expect($found)->toBe(['default', 'classic_ecommerce', 'portfolio']);
+    expect($found)->toContain('default', 'classic_ecommerce', 'portfolio');
 
     foreach ($found as $theme) {
         // Scans its own templates, and declares no other theme's folder as a
@@ -72,8 +72,7 @@ it('keeps every theme stylesheet inside its own folder', function () {
         ));
 
         expect($sources)
-            ->toContain("@source '../..';")
-            ->toContain("@source not '../../settings.blade.php';")
-            ->toHaveCount(2); // its own folder, and the `not` rule for its settings screen
+            ->toContain("@source '../../views';")
+            ->not->toContain("@source '../..';"); // the admin screens beside views/ stay out
     }
 });

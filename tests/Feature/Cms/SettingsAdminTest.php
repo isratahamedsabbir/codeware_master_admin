@@ -529,14 +529,6 @@ it('answers every question the constants modal used to answer, in the guide', fu
         ->toContain('max:1000');
 });
 
-it('renders the Additional Data section toggles on the widgets tab', function () {
-    Setting::factory()->create(['key' => 'additional_data_products_enabled', 'value' => '1', 'group' => 'other', 'type' => 'boolean']);
-    Setting::factory()->create(['key' => 'additional_data_posts_enabled', 'value' => '1', 'group' => 'other', 'type' => 'boolean']);
-
-    Livewire::test(SettingsIndex::class)
-        ->assertSee('Product Additional Data')
-        ->assertSee('Blog Post Additional Data');
-});
 
 it('saves the Additional Data section toggles through the form', function () {
     Setting::factory()->create(['key' => 'additional_data_products_enabled', 'value' => '1', 'group' => 'other', 'type' => 'boolean']);

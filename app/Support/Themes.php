@@ -1109,6 +1109,8 @@ class Themes
         'flash-deals' => 'Flash deals',
         'blog' => 'Blog',
         'post' => 'Post',
+        'careers' => 'Careers',
+        'career' => 'Job post',
         'cart' => 'Cart',
         'checkout' => 'Checkout',
         'order-confirmation' => 'Order confirmation',
@@ -1117,6 +1119,7 @@ class Themes
         'account/order' => 'Account order',
         'account/profile' => 'Account profile',
         'account/password' => 'Change password',
+        'account/delete' => 'Delete account',
     ];
 
     /**

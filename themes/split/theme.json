@@ -1,4 +1,5 @@
 {
+    "sn": 7,
     "name": "Split Login",
     "description": "A two-column sign-in design for the admin, dealer and delivery panels: form on one side, artwork on the other.",
     "version": "1.0.0",

@@ -209,7 +209,7 @@ it('creates the theme from the New Theme modal', function () {
     // render does not emit — the modal it opens is what this screen renders.
     Livewire::test(ThemeSettingsScreen::class)
         ->call('openCreateModal')
-        ->assertSee('Nothing goes live')
+        ->assertSee('New Theme')
         ->set('newName', 'Aurora')
         ->set('newSlug', 'aurora')
         ->set('newVersion', '1.0.0')

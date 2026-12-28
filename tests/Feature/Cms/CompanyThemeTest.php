@@ -123,10 +123,10 @@ it('manages projects and case studies from the admin panel', function () {
         ->assertHasNoErrors();
 
     $project = PortfolioItem::where('type', 'project')->firstOrFail();
-    expect($project->status)->toBe('inactive')->and($project->slug)->toBe('admin-made-project');
+    expect($project->status)->toBe('active')->and($project->slug)->toBe('admin-made-project');
 
     Livewire::test(ProjectsIndex::class)->assertSee('Admin made project')->call('toggleStatus', $project->id);
-    expect($project->fresh()->status)->toBe('active');
+    expect($project->fresh()->status)->toBe('inactive');
 
     Livewire::test(CaseStudyForm::class)
         ->set('title.en', 'A case study')

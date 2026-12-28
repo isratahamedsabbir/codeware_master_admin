@@ -87,7 +87,7 @@ it('imports new posts with their translations, category, status and paired page'
         ->and($page->getTranslation('title', 'en'))->toBe('Hello World');
 });
 
-it('creates an active post with a generated slug and no publish date by default', function () {
+it('creates an active post with a generated slug and a publish date by default', function () {
     $component = ($this->import)(postImportCsv([[
         'Title (EN)' => 'A New Post',
         'Slug' => '',
@@ -98,7 +98,7 @@ it('creates an active post with a generated slug and no publish date by default'
 
     expect($component->get('importResult')['created'])->toBe(1)
         ->and($post->status)->toBe('active')
-        ->and($post->published_at)->toBeNull()
+        ->and($post->published_at)->not->toBeNull()
         ->and($post->slug)->toBe('a-new-post');
 });
 

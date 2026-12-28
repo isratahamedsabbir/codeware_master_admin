@@ -42,6 +42,6 @@
 </script>
 @endif
 
-@if (filled($customHeadCode = \App\Support\CustomCode::render('head', $page ?? null)))
+@if (filled($customHeadCode = \App\Support\CustomCode::render('head', ($page ?? null) instanceof \App\Models\Page ? $page : null)))
 {!! $customHeadCode !!}
 @endif

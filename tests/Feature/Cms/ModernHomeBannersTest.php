@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\ThemeSettings\Edit as ThemeSettingsEdit;
+use App\Livewire\Admin\ThemeSettings\Editor as ThemeSettingsEditor;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
@@ -23,8 +24,8 @@ beforeEach(function () {
     $this->home = Page::factory()->published()->create(['title' => ['en' => 'Home', 'bn' => ''], 'slug' => 'home', 'type' => 'page']);
 });
 
-it('offers the hero slider and promo tiles under Page Settings → Home', function () {
-    Livewire::test(ThemeSettingsEdit::class, ['slug' => 'modern_ecommerce'])
+it('offers the hero slider and promo tiles in the home page editor', function () {
+    Livewire::test(ThemeSettingsEditor::class, ['slug' => 'modern_ecommerce'])
         ->assertSee('Hero slider')
         ->assertSee('Promo tiles')
         ->assertSee('theme_modern_ecommerce_hero_slides', false)

@@ -67,6 +67,7 @@ it('shows a single published post and hides drafts', function () {
 it('renders the post description as rich HTML when it contains markup', function () {
     storefrontPost('html-post', [
         'title' => ['en' => 'HTML Post', 'bn' => ''],
+        'short_description' => ['en' => '', 'bn' => ''],
         'description' => ['en' => '<h2>Rich lead</h2><p>Body with <strong>bold</strong>.</p>', 'bn' => ''],
     ]);
 
@@ -80,10 +81,11 @@ it('renders the post description as rich HTML when it contains markup', function
     expect($listing)->toContain('Rich lead');
 });
 
-it('caps the blog listing description at 1000 characters instead of clamping it', function () {
+it('caps the blog listing description at 180 characters', function () {
     $longText = str_repeat('Word ', 400);
     storefrontPost('long-post', [
         'title' => ['en' => 'Long Post', 'bn' => ''],
+        'short_description' => ['en' => '', 'bn' => ''],
         'description' => ['en' => '<p>'.$longText.'</p>', 'bn' => ''],
     ]);
 
@@ -93,7 +95,7 @@ it('caps the blog listing description at 1000 characters instead of clamping it'
 
     expect($listing)->toContain('Long Post')
         ->and($listing)->not->toContain($plain)
-        ->and($listing)->toContain(Str::limit($plain, 1000));
+        ->and($listing)->toContain(Str::limit($plain, 180));
 });
 
 it('filters the blog by category', function () {

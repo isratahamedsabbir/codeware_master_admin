@@ -411,7 +411,7 @@ it('leaves the other applications on their own hosts alone', function () {
     // Reaching the login page at all is the proof no canonical redirect ran.
     Setting::set('seo_site_url', 'https://codeware.test');
 
-    $this->get('http://admin.codeware.test/products')
+    $this->get(config('app.admin_url').'/products')
         ->assertRedirect(route('login'));
 });
 

@@ -24,15 +24,13 @@ it('keeps the correct breadcrumb after a wire:click round trip', function () {
         ->assertDontSee('Update');
 });
 
-it('hides the row checkboxes until a bulk selection is active', function () {
+it('selects rows with Ctrl+click', function () {
     $contacts = Contact::factory()->count(2)->create();
 
     $component = Livewire::test(ContactsIndex::class);
 
-    $component->assertDontSeeHtml('wire:click="toggleSelect(');
-
-    $component->call('toggleSelect', $contacts[0]->id)
-        ->assertSeeHtml('wire:click="toggleSelect(');
+    $component->assertSeeHtml('$wire.toggleSelect('.$contacts[0]->id.')')
+        ->assertSeeHtml('$wire.toggleSelect('.$contacts[1]->id.')');
 });
 
 it('shows only the export button in the bulk toolbar, never a delete button', function () {

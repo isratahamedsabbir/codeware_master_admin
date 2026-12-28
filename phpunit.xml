@@ -18,6 +18,7 @@
         </include>
     </source>
     <php>
+        <env name="GOOGLE_TAG_MANAGER_ID" value=""/>
         <env name="APP_ENV" value="testing"/>
         <env name="ALLOW_PLUGIN_UPLOAD" value="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

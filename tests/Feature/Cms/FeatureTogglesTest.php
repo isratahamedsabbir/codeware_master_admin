@@ -201,11 +201,11 @@ it('blocks the services route when its feature is off, leaving products reachabl
 it('hides the Services link from the live sidebar once its feature is off', function () {
     $this->seed(AdminMenuSeeder::class);
 
-    $this->get(route('admin.dashboard'))->assertOk()->assertSee('Services');
+    $this->get(route('admin.dashboard'))->assertOk()->assertSee('href="/services"', false);
 
     disableFeature('services');
 
-    $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('Services');
+    $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('href="/services"', false);
 });
 
 it('blocks the bookings route when its own feature is off, leaving services reachable', function () {
@@ -279,13 +279,21 @@ it('excludes every products-feature menu item and its child features, leaving Br
 it('hides a disabled feature\'s group from the menu management screen, leaving Brands (a child of Types) reachable', function () {
     $this->seed(AdminMenuSeeder::class);
 
+    // Groups arrive folded; open them all so their links are on the page.
+    $groups = MenuItem::query()->where('is_group', true)->pluck('id')->all();
+
     Livewire::test(Index::class)
+        ->set('expandedGroups', $groups)
         ->assertSee('Products')
         ->assertSee('Attributes');
 
     disableFeature('products');
 
+    // Groups arrive folded; open them all so their links are on the page.
+    $groups = MenuItem::query()->where('is_group', true)->pluck('id')->all();
+
     Livewire::test(Index::class)
+        ->set('expandedGroups', $groups)
         ->assertDontSee('Attributes')
         ->assertDontSee('Dealers')
         ->assertSee('Brands');
@@ -402,6 +410,9 @@ it('hides the Location group from the live sidebar once its feature is off', fun
 });
 
 it('hides the CMS row action on the Pages list once the cms feature is off', function () {
+    // The CMS action is a developer tool.
+    app()->instance('env', 'developer');
+
     $page = Page::factory()->create();
 
     Livewire::test(App\Livewire\Admin\Pages\Index::class)
@@ -413,12 +424,14 @@ it('hides the CMS row action on the Pages list once the cms feature is off', fun
         ->assertDontSeeHtml(route('admin.cms', ['pageId' => $page->id]));
 });
 
-it('shows the product-, blog- and language-related Settings toggles while their features are on', function () {
+it('shows the shop and language toggles, and offers Additional Data, while their features are on', function () {
     Livewire::test(App\Livewire\Admin\Settings\Index::class)
         ->assertSee('Shop Toggle')
-        ->assertSee('Product Additional Data')
-        ->assertSee('Blog Post Additional Data')
         ->assertSee('Language Switcher');
+
+    // The Additional Data switches sit on the product and post forms.
+    expect(Features::settingAvailable('additional_data_products_enabled'))->toBeTrue()
+        ->and(Features::settingAvailable('additional_data_posts_enabled'))->toBeTrue();
 });
 
 it('hides the product-related Settings toggles once the products feature is off, leaving the blog and language ones', function () {
@@ -426,19 +439,21 @@ it('hides the product-related Settings toggles once the products feature is off,
 
     Livewire::test(App\Livewire\Admin\Settings\Index::class)
         ->assertDontSee('Shop Toggle')
-        ->assertDontSee('Product Additional Data')
-        ->assertSee('Blog Post Additional Data')
         ->assertSee('Language Switcher');
+
+    expect(Features::settingAvailable('additional_data_products_enabled'))->toBeFalse()
+        ->and(Features::settingAvailable('additional_data_posts_enabled'))->toBeTrue();
 });
 
 it('hides the blog-related Settings toggle once the blog feature is off, leaving the product and language ones', function () {
     disableFeature('blog');
 
     Livewire::test(App\Livewire\Admin\Settings\Index::class)
-        ->assertDontSee('Blog Post Additional Data')
         ->assertSee('Shop Toggle')
-        ->assertSee('Product Additional Data')
         ->assertSee('Language Switcher');
+
+    expect(Features::settingAvailable('additional_data_products_enabled'))->toBeTrue()
+        ->and(Features::settingAvailable('additional_data_posts_enabled'))->toBeFalse();
 });
 
 it('hides the language-related Settings toggle once the localization feature is off, leaving the product and blog ones', function () {
@@ -446,9 +461,10 @@ it('hides the language-related Settings toggle once the localization feature is 
 
     Livewire::test(App\Livewire\Admin\Settings\Index::class)
         ->assertDontSee('Language Switcher')
-        ->assertSee('Shop Toggle')
-        ->assertSee('Product Additional Data')
-        ->assertSee('Blog Post Additional Data');
+        ->assertSee('Shop Toggle');
+
+    expect(Features::settingAvailable('additional_data_products_enabled'))->toBeTrue()
+        ->and(Features::settingAvailable('additional_data_posts_enabled'))->toBeTrue();
 });
 
 it('keeps a hidden toggle out of the way without discarding the value behind it', function () {
@@ -541,9 +557,9 @@ it('renders the features screen, only in the developer environment', function ()
     Livewire::test(FeaturesIndex::class)
         // Each card shows the name as a title and the bracketed part as its hint.
         ->assertSee('Blog')
-        ->assertSee('Posts')
+        ->assertSee('Write and publish blog posts')
         ->assertSee('Categories')
-        ->assertSee('shared by Blog and Products')
+        ->assertSee('Organise posts and products into categories.')
         ->assertSee('Tags')
         ->assertSee('Chat')
         ->assertSee('File Manager')
