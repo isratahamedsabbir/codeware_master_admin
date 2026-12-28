@@ -287,19 +287,10 @@ body.theme-portfolio footer { padding-top: var(--pf-section-y); }
     body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { padding-inline: .75rem; }
 }
 
-/* Stats bar: a clearly drawn border around it and between the cells */
-body.theme-portfolio #home > div.relative:last-child > .pf-card {
-    border: 1.5px solid color-mix(in srgb, var(--pf-primary) 40%, transparent);
-    box-shadow: 0 18px 40px -32px color-mix(in srgb, var(--pf-primary) 70%, transparent);
-}
-body.theme-portfolio #home .pf-stat + .pf-stat::before {
-    display: block; top: 0; height: 100%; width: 1px;
-    background: color-mix(in srgb, var(--pf-primary) 25%, transparent);
-}
-@media (max-width: 639px) {
-    body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat:nth-child(odd)::before { display: none; }
-    body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--pf-primary) 25%, transparent); }
-}
+/* Stats bar: no border around it or between the cells */
+body.theme-portfolio #home > div.relative:last-child > .pf-card { border: 0; box-shadow: none; }
+body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { border: 0; }
+body.theme-portfolio #home .pf-stat + .pf-stat::before { display: none; }
 
 /* ── Laptops: a wide but short screen. Shrink the hero so name, buttons and stack fit in one view. ── */
 @media (min-width: 1024px) and (max-height: 820px) {
@@ -339,3 +330,36 @@ body.theme-portfolio #home .pf-stat + .pf-stat::before {
     body.theme-portfolio #testimonials .pf-testimonial,
     body.theme-portfolio #services .pf-service { padding: 1.35rem; }
 }
+
+/* ── Hero rhythm: a smaller name and tighter, even gaps ── */
+@media (min-width: 640px) {
+    body.theme-portfolio #home { padding-top: 6rem; padding-bottom: 2.5rem; }
+    body.theme-portfolio #home .pf-badge { margin-bottom: 1rem; }
+    body.theme-portfolio #home h1 > span:first-child { margin-bottom: 0; }
+    body.theme-portfolio #home h1 .pf-typewriter { margin-top: .25rem; font-size: clamp(2.5rem, 4.4vw, 3.75rem); }
+    body.theme-portfolio #home h1 + p { margin-top: .5rem; font-size: clamp(1.25rem, 2vw, 1.625rem); }
+    body.theme-portfolio #home h1 + p + p { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.8; }
+    body.theme-portfolio #home h1 + p + p + p { margin-top: 1.25rem; }
+    body.theme-portfolio #home .mt-9 { margin-top: 1.5rem; }
+    body.theme-portfolio #home .pf-stack { margin-top: 1.25rem; }
+    body.theme-portfolio #home .pf-stack-label { margin-bottom: .5rem; }
+    body.theme-portfolio #home > div.relative:last-child { margin-top: 2rem; }
+    body.theme-portfolio #home > div.relative:last-child > .pf-card > .pf-stat { padding-block: 1rem; }
+}
+
+/* ── Contact form: soft filled fields, name and email side by side ── */
+body.theme-portfolio #contact .pf-contact-form { overflow: hidden; box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--pf-primary) 55%, transparent); }
+body.theme-portfolio #contact .pf-contact-form::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--pf-primary), var(--pf-accent)); }
+body.theme-portfolio #contact .pf-contact-form form { display: grid; gap: 1.125rem; }
+body.theme-portfolio #contact .pf-contact-form form > * { margin: 0; min-width: 0; }
+@media (min-width: 640px) {
+    body.theme-portfolio #contact .pf-contact-form form { grid-template-columns: 1fr 1fr; }
+    body.theme-portfolio #contact .pf-contact-form form > :nth-child(n+3) { grid-column: 1 / -1; }
+}
+body.theme-portfolio #contact .contact-form-label { margin-bottom: .5rem; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--pf-text-muted); }
+body.theme-portfolio #contact .contact-form-field { padding: .85rem 1rem; border-color: transparent; border-radius: .875rem; background: color-mix(in srgb, var(--pf-primary) 6%, var(--pf-bg-elevated)); font-size: .9375rem; }
+body.theme-portfolio #contact .contact-form-field:hover { border-color: color-mix(in srgb, var(--pf-primary) 30%, transparent); }
+body.theme-portfolio #contact .contact-form-field:focus { border-color: var(--pf-primary); background: var(--pf-bg-elevated); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-primary) 16%, transparent); }
+body.theme-portfolio #contact textarea.contact-form-field { height: 9rem; resize: vertical; }
+body.theme-portfolio #contact .contact-form-submit { padding-block: .95rem; border-radius: .875rem; background: linear-gradient(100deg, var(--pf-primary), var(--pf-accent)); box-shadow: 0 16px 30px -16px var(--pf-primary); }
+body.theme-portfolio #contact .contact-form-submit:hover { opacity: 1; transform: translateY(-2px); }

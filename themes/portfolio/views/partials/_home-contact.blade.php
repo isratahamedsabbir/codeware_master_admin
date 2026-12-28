@@ -25,7 +25,7 @@
                     ])>
                         @if ($contactBlock)
                             <div data-pf-reveal class="pf-card pf-contact-form rounded-2xl p-6 sm:p-8">
-                                @livewire($contactBlock)
+                                @livewire($contactBlock, ['emailOrPhone' => true])
                             </div>
                         @endif
 

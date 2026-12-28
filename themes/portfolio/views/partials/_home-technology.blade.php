@@ -10,7 +10,6 @@
                     <div data-pf-reveal class="max-w-2xl">
                         <span class="pf-eyebrow pf-mono"{!! $edit('theme_portfolio_section_technology_eyebrow') !!}>{{ $copy['technology']['eyebrow'] }}</span>
                         <h2 class="pf-heading mt-5 text-3xl font-bold sm:text-4xl"{!! $edit('theme_portfolio_section_technology_title') !!}>{{ $copy['technology']['title'] }}</h2>
-                        <p class="mt-4 text-(--pf-text-muted)"{!! $edit('theme_portfolio_section_technology_subtitle') !!}>{{ $copy['technology']['subtitle'] }}</p>
                     </div>
 
                     <div class="mt-10 space-y-9">

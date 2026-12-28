@@ -42,8 +42,8 @@
             </div>
 
             <div>
-                <label class="contact-form-label mb-1.5 block text-sm font-semibold">{{ __('Your Email') }}</label>
-                <input type="email" wire:model="email" placeholder="name@example.com"
+                <label class="contact-form-label mb-1.5 block text-sm font-semibold">{{ $emailOrPhone ? __('Email or Phone') : __('Your Email') }}</label>
+                <input type="{{ $emailOrPhone ? 'text' : 'email' }}" wire:model="email" placeholder="{{ $emailOrPhone ? __('name@example.com or 01XXXXXXXXX') : 'name@example.com' }}"
                     class="contact-form-field w-full rounded-lg border px-3 py-2.5 text-sm transition" />
                 @error('email') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
             </div>
