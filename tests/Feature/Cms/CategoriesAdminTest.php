@@ -36,7 +36,7 @@ it('switches to the post pool via the type filter', function () {
         ->assertDontSee('Fertilizers');
 });
 
-it('creates a product category with an icon and a parent, inactive by default', function () {
+it('creates a product category with an icon and a parent, active by default', function () {
     $parent = Category::factory()->create(['name' => ['en' => 'Garden', 'bn' => '']]);
 
     Livewire::test(CategoryForm::class)
@@ -48,10 +48,10 @@ it('creates a product category with an icon and a parent, inactive by default', 
     $category = Category::where('type_id', $this->productTypeId)->whereJsonContains('name->en', 'Fertilizers')->firstOrFail();
     expect($category->icon)->toBe('/storage/media/icon.png')
         ->and($category->parent_id)->toBe($parent->id)
-        ->and($category->status)->toBe('inactive');
+        ->and($category->status)->toBe('active');
 });
 
-it('creates a post category with a description, inactive by default', function () {
+it('creates a post category with a description, active by default', function () {
     Livewire::test(CategoryForm::class)
         ->set('typeId', $this->postTypeId)
         ->set('name.en', 'Company News')
@@ -61,7 +61,7 @@ it('creates a post category with a description, inactive by default', function (
     $category = Category::where('type_id', $this->postTypeId)->whereJsonContains('name->en', 'Company News')->firstOrFail();
     expect($category->getTranslation('description', 'en', false))->toBe('Announcements and updates')
         ->and($category->parent_id)->toBeNull()
-        ->and($category->status)->toBe('inactive');
+        ->and($category->status)->toBe('active');
 });
 
 it('refuses to save without a type', function () {

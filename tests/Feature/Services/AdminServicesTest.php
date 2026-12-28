@@ -39,7 +39,7 @@ it('filters services by search', function () {
         ->assertDontSee('Installation');
 });
 
-it('creates a service, inactive by default, with an auto-generated slug', function () {
+it('creates a service, active by default, with an auto-generated slug', function () {
     Livewire::test(ServiceForm::class)
         ->set('name.en', 'Home Installation')
         ->set('price', '1500')
@@ -49,7 +49,7 @@ it('creates a service, inactive by default, with an auto-generated slug', functi
     expect($service->getTranslation('name', 'en', false))->toBe('Home Installation')
         ->and($service->slug)->toBe('home-installation')
         ->and((float) $service->price)->toBe(1500.0)
-        ->and($service->status)->toBe('inactive');
+        ->and($service->status)->toBe('active');
 });
 
 it('rejects a duplicate slug', function () {

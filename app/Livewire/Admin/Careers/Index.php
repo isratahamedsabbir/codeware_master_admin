@@ -40,7 +40,7 @@ class Index extends Component
 
     public string $requirements = '';
 
-    public string $status = 'draft';
+    public string $status = 'open';
 
     public function updatedStatusFilter(): void
     {

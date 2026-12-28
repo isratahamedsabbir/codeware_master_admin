@@ -34,7 +34,7 @@ it('filters vouchers by status', function () {
         ->assertDontSee('Active One');
 });
 
-it('creates a voucher, generating its slug, and defaults it to inactive', function () {
+it('creates a voucher, generating its slug, and defaults it to active', function () {
     Livewire::test(VoucherForm::class)
         ->set('name.en', 'Gift Voucher 500')
         ->set('price', '500')
@@ -45,7 +45,7 @@ it('creates a voucher, generating its slug, and defaults it to inactive', functi
 
     $voucher = Voucher::where('slug', 'gift-voucher-500')->firstOrFail();
 
-    expect($voucher->status)->toBe('inactive')
+    expect($voucher->status)->toBe('active')
         ->and($voucher->currency)->toBe('BDT');
 });
 

@@ -111,10 +111,10 @@ it('does not expose a status field on the product form', function () {
         ->toThrow(PublicPropertyNotFoundException::class);
 });
 
-it('creates new records inactive by default across resources', function () {
+it('creates new records active by default across resources', function () {
     Livewire::test(TagsForm::class)
         ->set('name.en', 'Fresh Tag')
         ->call('save');
 
-    expect(Tag::whereJsonContains('name->en', 'Fresh Tag')->sole()->status)->toBe('inactive');
+    expect(Tag::whereJsonContains('name->en', 'Fresh Tag')->sole()->status)->toBe('active');
 });

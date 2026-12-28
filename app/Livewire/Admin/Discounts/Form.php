@@ -88,9 +88,8 @@ class Form extends Component
             $discount->update($data);
             $this->dispatch('notify', message: 'Discount updated successfully');
         } else {
-            // New discounts stay inactive until switched on from the list — status is
-            // no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $discount = Discount::create($data);
             $this->dispatch('notify', message: 'Discount created successfully');
         }

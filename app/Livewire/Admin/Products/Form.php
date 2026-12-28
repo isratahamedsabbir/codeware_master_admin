@@ -992,9 +992,8 @@ class Form extends Component
             $product = Product::findOrFail($this->productId);
             $product->update($data);
         } else {
-            // New products stay inactive until switched on from the list — status
-            // is no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $product = Product::create($data);
             $this->productId = $product->id;
         }

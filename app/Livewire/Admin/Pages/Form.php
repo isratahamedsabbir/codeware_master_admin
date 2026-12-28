@@ -287,9 +287,8 @@ class Form extends Component
             Page::findOrFail($this->pageId)->update($data);
             $this->dispatch('notify', message: 'Page updated successfully');
         } else {
-            // New pages stay inactive until switched on from the list — status is
-            // no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $page = Page::create($data);
             $this->pageId = $page->id;
             $this->dispatch('notify', message: 'Page created successfully');

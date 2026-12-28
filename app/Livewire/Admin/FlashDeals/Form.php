@@ -90,9 +90,8 @@ class Form extends Component
             $deal->update($data);
             $this->dispatch('notify', message: 'Flash deal updated successfully');
         } else {
-            // Like a Discount, a new deal stays inactive until switched on from the
-            // list — see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $deal = FlashDeal::create($data);
             $this->dispatch('notify', message: 'Flash deal created successfully');
         }

@@ -44,7 +44,7 @@ it('filters discounts by search, status and type', function () {
         ->assertDontSee('Active Sale');
 });
 
-it('creates a discount and defaults it to inactive', function () {
+it('creates a discount and defaults it to active', function () {
     Livewire::test(DiscountsForm::class)
         ->set('name', 'New Year 30%')
         ->set('type', 'percentage')
@@ -52,7 +52,7 @@ it('creates a discount and defaults it to inactive', function () {
         ->call('save');
 
     $discount = Discount::where('name', 'New Year 30%')->firstOrFail();
-    expect($discount->status)->toBe('inactive');
+    expect($discount->status)->toBe('active');
 });
 
 it('attaches products to a discount', function () {

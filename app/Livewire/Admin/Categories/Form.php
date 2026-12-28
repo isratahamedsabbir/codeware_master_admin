@@ -296,9 +296,8 @@ class Form extends Component
             $category->update($data);
             $this->dispatch('notify', message: 'Category updated successfully');
         } else {
-            // New categories stay inactive until switched on from the list —
-            // status is no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $category = Category::create($data);
             $this->categoryId = $category->id;
             $this->dispatch('notify', message: 'Category created successfully');

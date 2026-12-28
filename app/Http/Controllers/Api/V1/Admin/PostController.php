@@ -104,7 +104,11 @@ class PostController extends Controller
         ]);
 
         $validated['user_id'] = $request->user()->id;
-        $validated['status'] = $validated['status'] ?? 'inactive';
+        $validated['status'] = $validated['status'] ?? 'active';
+
+        if ($validated['status'] === 'active') {
+            $validated['published_at'] ??= now();
+        }
 
         // The puck-builder content lives on the paired Page, not on the post itself.
         $puckData = $validated['puck_data'] ?? null;

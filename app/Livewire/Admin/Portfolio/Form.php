@@ -145,8 +145,8 @@ abstract class Form extends Component
         if ($this->itemId) {
             PortfolioItem::where('type', $this->type())->findOrFail($this->itemId)->update($data);
         } else {
-            // New items stay inactive until switched on from the list.
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $this->itemId = PortfolioItem::create($data)->id;
         }
 

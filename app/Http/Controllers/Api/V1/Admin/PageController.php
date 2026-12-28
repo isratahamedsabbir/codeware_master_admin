@@ -87,7 +87,7 @@ class PageController extends Controller
         ]);
 
         $validated['user_id'] = $request->user()->id;
-        $validated['status'] = $validated['status'] ?? 'inactive';
+        $validated['status'] = $validated['status'] ?? 'active';
         $validated['template'] = $validated['template'] ?? 'puck';
 
         $page = Page::create($validated);

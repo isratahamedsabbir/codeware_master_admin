@@ -108,9 +108,8 @@ class Form extends Component
             Tag::findOrFail($this->tagId)->update($data);
             $this->dispatch('notify', message: 'Tag updated successfully');
         } else {
-            // New tags stay inactive until switched on from the list — status is
-            // no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $this->tagId = Tag::create($data)->id;
             $this->dispatch('notify', message: 'Tag created successfully');
         }

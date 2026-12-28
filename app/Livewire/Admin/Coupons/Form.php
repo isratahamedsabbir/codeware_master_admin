@@ -101,9 +101,8 @@ class Form extends Component
             $coupon->update($data);
             $this->dispatch('notify', message: 'Coupon updated successfully');
         } else {
-            // New coupons stay inactive until switched on from the list — status is
-            // no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $coupon = Coupon::create($data);
             $this->dispatch('notify', message: 'Coupon created successfully');
         }

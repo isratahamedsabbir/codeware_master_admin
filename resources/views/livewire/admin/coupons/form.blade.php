@@ -216,7 +216,7 @@
                         <span wire:loading wire:target="save">Saving...</span>
                     </button>
                     @unless ($couponId)
-                        <p class="mt-2 text-center text-xs text-zinc-500">New coupons start inactive — switch them on from the list.</p>
+                        <p class="mt-2 text-center text-xs text-zinc-500">New coupons start active — switch them off from the list.</p>
                     @endunless
                 </div>
             </div>

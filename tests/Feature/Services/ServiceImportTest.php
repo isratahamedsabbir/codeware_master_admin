@@ -81,7 +81,7 @@ it('imports a new service with its translations, price, image, order and descrip
         ->and($service->getTranslation('description', 'bn'))->toBe('বাংলা বর্ণনা');
 });
 
-it('creates an inactive service with a generated slug, zero price and the next sort order by default', function () {
+it('creates an active service with a generated slug, zero price and the next sort order by default', function () {
     Service::factory()->create(['sort_order' => 7]);
 
     $component = ($this->import)(serviceImportCsv([[
@@ -93,7 +93,7 @@ it('creates an inactive service with a generated slug, zero price and the next s
     $service = Service::whereJsonContains('name->en', 'A New Service')->sole();
 
     expect($component->get('importResult')['created'])->toBe(1)
-        ->and($service->status)->toBe('inactive')
+        ->and($service->status)->toBe('active')
         ->and($service->slug)->toBe('a-new-service')
         ->and((float) $service->price)->toBe(0.0)
         ->and($service->sort_order)->toBe(8);

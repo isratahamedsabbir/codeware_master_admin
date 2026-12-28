@@ -107,9 +107,8 @@ class Form extends Component
             Voucher::findOrFail($this->voucherId)->update($data);
             $this->dispatch('notify', message: 'Voucher updated successfully');
         } else {
-            // New vouchers stay inactive until switched on from the list —
-            // status is not editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $this->voucherId = Voucher::create($data)->id;
             $this->dispatch('notify', message: 'Voucher created successfully');
         }

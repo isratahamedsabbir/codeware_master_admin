@@ -39,7 +39,7 @@ it('filters coupons by search and status', function () {
         ->assertDontSee('ACTIVE10');
 });
 
-it('creates a coupon, stores the code uppercase, and defaults it to inactive', function () {
+it('creates a coupon, stores the code uppercase, and defaults it to active', function () {
     Livewire::test(CouponsForm::class)
         ->set('code', 'newcode')
         ->set('type', 'percentage')
@@ -47,7 +47,7 @@ it('creates a coupon, stores the code uppercase, and defaults it to inactive', f
         ->call('save');
 
     $coupon = Coupon::where('code', 'NEWCODE')->firstOrFail();
-    expect($coupon->status)->toBe('inactive');
+    expect($coupon->status)->toBe('active');
 });
 
 it('validates required fields and a unique code', function () {

@@ -76,7 +76,7 @@ it('imports a new standalone page with its translations, template, status and or
         ->and($page->user_id)->toBe($this->admin->id);
 });
 
-it('creates an inactive puck page with a generated slug and the next sort order by default', function () {
+it('creates an active puck page with a generated slug and the next sort order by default', function () {
     Page::factory()->create(['sort_order' => 7]);
 
     $component = ($this->import)(pageImportCsv([[
@@ -88,7 +88,7 @@ it('creates an inactive puck page with a generated slug and the next sort order 
     $page = Page::whereJsonContains('title->en', 'A New Page')->sole();
 
     expect($component->get('importResult')['created'])->toBe(1)
-        ->and($page->status)->toBe('inactive')
+        ->and($page->status)->toBe('active')
         ->and($page->slug)->toBe('a-new-page')
         ->and($page->type)->toBe('page')
         ->and($page->template)->toBe('puck')

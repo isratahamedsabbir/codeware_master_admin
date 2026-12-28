@@ -146,7 +146,7 @@ describe('admin', function () {
         $this->actingAs(User::factory()->admin()->create());
     });
 
-    it('creates an inactive flash deal with its products', function () {
+    it('creates an active flash deal with its products', function () {
         $product = flashProduct();
 
         Livewire::test(FlashDealForm::class)
@@ -161,7 +161,7 @@ describe('admin', function () {
 
         $deal = FlashDeal::firstOrFail();
 
-        expect($deal->status)->toBe('inactive')
+        expect($deal->status)->toBe('active')
             ->and($deal->products->pluck('id')->all())->toBe([$product->id]);
     });
 

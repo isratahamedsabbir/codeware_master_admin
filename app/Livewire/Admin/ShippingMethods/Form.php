@@ -47,9 +47,8 @@ class Form extends Component
             ShippingMethod::findOrFail($this->shippingMethodId)->update($data);
             $this->dispatch('notify', message: 'Shipping method updated successfully');
         } else {
-            // New shipping methods stay inactive until switched on from the list —
-            // status is no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
             $this->shippingMethodId = ShippingMethod::create($data)->id;
             $this->dispatch('notify', message: 'Shipping method created successfully');
         }

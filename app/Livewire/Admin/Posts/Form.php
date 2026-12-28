@@ -292,9 +292,9 @@ class Form extends Component
             $post = Post::findOrFail($this->postId);
             $post->update($data);
         } else {
-            // New posts stay inactive until switched on from the list — status is
-            // no longer editable from this form, see Index::toggleStatus().
-            $data['status'] = 'inactive';
+            // New records are live straight away; the list's status toggle switches them off.
+            $data['status'] = 'active';
+            $data['published_at'] = now();
             $post = Post::create($data);
             $this->postId = $post->id;
         }

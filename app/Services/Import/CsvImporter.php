@@ -169,7 +169,7 @@ abstract class CsvImporter
     /**
      * Normalises the active/inactive status column. Returns null when the
      * column is blank so an update can leave the existing status alone, while
-     * a create falls back to inactive (the same state the admin forms use).
+     * a create falls back to active (the same state the admin forms use).
      *
      * @param  array<string, string>  $row
      */
@@ -185,7 +185,7 @@ abstract class CsvImporter
             return 'inactive';
         }
 
-        return $creating ? 'inactive' : null;
+        return $creating ? 'active' : null;
     }
 
     /**
