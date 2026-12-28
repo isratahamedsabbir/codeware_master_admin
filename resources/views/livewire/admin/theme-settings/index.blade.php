@@ -31,6 +31,27 @@
             'hero'  => 'from-indigo-500 to-cyan-400',
             'cta'   => 'bg-indigo-500 text-white',
         ],
+        'company' => [
+            'bg'    => 'bg-white',
+            'nav'   => 'bg-[#0f172a]',
+            'trim'  => 'text-[#2563eb]',
+            'hero'  => 'from-[#2563eb] to-[#1e3a8a]',
+            'cta'   => 'bg-[#2563eb] text-white',
+        ],
+        'video' => [
+            'bg'    => 'bg-white',
+            'nav'   => 'bg-white border-b border-zinc-200',
+            'trim'  => 'text-[#dc2626]',
+            'hero'  => 'from-zinc-600 to-zinc-900',
+            'cta'   => 'bg-[#dc2626] text-white',
+        ],
+        'split' => [
+            'bg'    => 'bg-[#030617]',
+            'nav'   => 'bg-[#030617]',
+            'trim'  => 'text-[#00d3b8]',
+            'hero'  => 'from-[#0f172a] to-[#1e293b]',
+            'cta'   => 'bg-[#00d3b8] text-white',
+        ],
         'default' => [
             'bg'    => 'bg-slate-100',
             'nav'   => 'bg-slate-800',
@@ -128,6 +149,7 @@
                     <div class="relative h-44 shrink-0 overflow-hidden {{ $preview['bg'] }} p-2.5 dark:bg-zinc-900">
                         <div class="flex h-full flex-col gap-1.5">
 
+                            @if (! in_array($slug, ['split', 'video'], true))
                             {{-- Nav bar --}}
                             <div class="flex items-center justify-between rounded-md {{ $preview['nav'] }} px-2.5 py-1.5">
                                 <div class="flex items-center gap-1.5">
@@ -140,6 +162,7 @@
                                     <span class="h-1.5 w-6 rounded bg-white/30"></span>
                                 </div>
                             </div>
+                            @endif
 
                             @if ($slug === 'classic_ecommerce')
                                 {{-- Hero + "Shop now" --}}
@@ -235,6 +258,65 @@
                                 <div class="flex justify-between gap-1 rounded-md border border-white/5 px-2 py-1.5">
                                     @foreach (range(1, 4) as $stat)
                                         <span class="h-1 flex-1 rounded bg-zinc-700"></span>
+                                    @endforeach
+                                </div>
+                            @elseif ($slug === 'split')
+                                {{-- Two-column sign-in: form on the left, artwork on the right. --}}
+                                <div class="-m-1 grid flex-1 grid-cols-2 gap-2">
+                                    <div class="flex flex-col justify-center gap-1.5 px-4">
+                                        <span class="h-2 w-12 rounded-sm bg-white"></span>
+                                        <span class="mt-1 h-1.5 w-20 rounded bg-white/80"></span>
+                                        <span class="h-1 w-24 rounded bg-slate-600"></span>
+                                        <span class="mt-1 h-3.5 w-full rounded border border-slate-700 bg-[#0f172a]"></span>
+                                        <span class="h-3.5 w-full rounded border border-slate-700 bg-[#0f172a]"></span>
+                                        <span class="rounded {{ $preview['cta'] }} py-0.5 text-center text-[8px] font-bold">Sign in</span>
+                                    </div>
+                                    <div class="relative flex items-center justify-center rounded-md bg-gradient-to-br {{ $preview['hero'] }}">
+                                        <span class="size-16 rounded-full border-4 border-[#ff7a00]"></span>
+                                        <span class="absolute h-12 w-10 rotate-12 rounded-md bg-violet-600"></span>
+                                        <span class="absolute bottom-6 right-6 h-3 w-10 rounded-full bg-[#ffb703]"></span>
+                                    </div>
+                                </div>
+                            @elseif ($slug === 'company')
+                                {{-- Corporate site: headline beside a picture, then service cards. --}}
+                                <div class="flex flex-1 items-center gap-3 rounded-md bg-slate-50 px-3">
+                                    <div class="flex flex-1 flex-col items-start gap-1.5">
+                                        <span class="h-2 w-24 rounded-sm bg-slate-800"></span>
+                                        <span class="h-2 w-16 rounded-sm {{ $preview['cta'] }}"></span>
+                                        <span class="h-1 w-28 rounded bg-slate-300"></span>
+                                        <span class="rounded {{ $preview['cta'] }} px-2 py-0.5 text-[7px] font-bold uppercase">Get a quote</span>
+                                    </div>
+                                    <span class="h-14 w-20 shrink-0 rounded-md bg-gradient-to-br {{ $preview['hero'] }}"></span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    @foreach (range(1, 3) as $service)
+                                        <div class="flex flex-col items-center gap-1 rounded-md border border-slate-200 p-1.5">
+                                            <span class="size-3 rounded-full bg-[#2563eb]/25 ring-1 ring-[#2563eb]"></span>
+                                            <span class="h-1 w-10 rounded bg-slate-700"></span>
+                                            <span class="h-1 w-14 rounded bg-slate-200"></span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @elseif ($slug === 'video')
+                                {{-- Video site: search bar, category chips, a grid of thumbnails. --}}
+                                <div class="flex items-center gap-2 px-1">
+                                    <span class="flex h-3 w-4 items-center justify-center rounded-sm {{ $preview['cta'] }} text-[6px]">&#9654;</span>
+                                    <span class="h-1.5 w-8 rounded bg-zinc-800"></span>
+                                    <span class="mx-4 h-3 flex-1 rounded-full border border-zinc-200"></span>
+                                    <span class="size-3 rounded-full bg-zinc-300"></span>
+                                </div>
+                                <div class="flex gap-1 px-1">
+                                    <span class="h-2.5 w-7 rounded bg-zinc-900"></span>
+                                    @foreach (range(1, 5) as $chip)
+                                        <span class="h-2.5 w-10 rounded bg-zinc-100"></span>
+                                    @endforeach
+                                </div>
+                                <div class="grid flex-1 grid-cols-3 grid-rows-2 gap-1.5">
+                                    @foreach (range(1, 6) as $video)
+                                        <div class="flex min-h-0 flex-col gap-0.5">
+                                            <div class="flex flex-1 items-center justify-center rounded bg-gradient-to-br {{ $preview['hero'] }} text-[7px] text-white">&#9654;</div>
+                                            <span class="h-1 w-3/4 rounded bg-zinc-300"></span>
+                                        </div>
                                     @endforeach
                                 </div>
                             @else
