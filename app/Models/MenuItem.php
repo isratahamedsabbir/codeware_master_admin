@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\CachesContent;
+use App\Support\AdminAccess;
 use App\Support\Features;
 use App\Support\Plugins;
 use App\Support\Themes;
@@ -361,6 +362,12 @@ class MenuItem extends Model
         $role = $this->requiredRole();
 
         if ($role !== null && ! User::isRoleActive($role)) {
+            return false;
+        }
+
+        // Per-permission: a link the user would only get a 403 from is not shown.
+        if ($this->route_name && str_starts_with($this->route_name, 'admin.')
+            && ! AdminAccess::allowsRoute(auth()->user(), $this->route_name)) {
             return false;
         }
 

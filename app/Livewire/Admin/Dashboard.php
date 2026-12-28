@@ -12,6 +12,7 @@ use App\Models\ProductCategory;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\AdminAccess;
 use App\Support\Features;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -140,11 +141,21 @@ class Dashboard extends Component
                 ->orderBy('id')
                 ->take(10)
                 ->get(),
-            'productsEnabled' => Features::enabled('products'),
-            'servicesEnabled' => Features::enabled('services'),
+            'productsEnabled' => Features::enabled('products') && $this->canOpen('admin.products'),
+            'servicesEnabled' => Features::enabled('services') && $this->canOpen('admin.services'),
             'usersEnabled' => Features::enabled('access-control') && Gate::allows('access-admin-system'),
             'ordersEnabled' => Features::enabled('orders') && Gate::allows('access-admin-system'),
             'contactsEnabled' => Features::enabled('contacts') && Gate::allows('access-admin-system'),
+            // Stat cards this account may not open are not shown at all.
+            'deniedCards' => array_keys(array_filter(
+                ['products' => 'admin.products', 'posts' => 'admin.posts', 'pages' => 'admin.pages', 'media' => 'admin.media-library'],
+                fn (string $route) => ! $this->canOpen($route),
+            )),
         ])->layout('layouts.admin', ['title' => 'Dashboard', 'hidePageHeading' => true]);
+    }
+
+    private function canOpen(string $route): bool
+    {
+        return AdminAccess::allowsRoute(auth()->user(), $route);
     }
 }

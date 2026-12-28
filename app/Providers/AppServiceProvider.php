@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\MediaLibrary;
 use App\Models\User;
 use App\Policies\MediaLibraryPolicy;
+use App\Support\AdminLivewireGuard;
 use App\Support\DatabaseTranslationLoader;
 use App\Support\Favorites;
 use App\Support\GoogleDriveBackup;
@@ -92,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configurePublicFormLimiters();
         GoogleDriveBackup::register();
+        AdminLivewireGuard::register();
 
         // @richtext($html): purified authored HTML, safe to print unescaped.
         Blade::directive('richtext', fn (string $expression) => "<?php echo \App\Support\Html::clean({$expression}); ?>");

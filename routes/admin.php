@@ -27,6 +27,7 @@ use App\Http\Controllers\PosReportController;
 use App\Http\Controllers\ProductLabelController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WarrantyController;
+use App\Http\Middleware\EnsureAdminPermission;
 use App\Livewire\Admin\About;
 use App\Livewire\Admin\Advance\Backup;
 use App\Livewire\Admin\Advance\Calendar;
@@ -93,7 +94,7 @@ Route::get('/mfa-required', MfaRequired::class)
 // has a second factor (App\Support\Mfa::audiencesFor). It sits outside the group
 // below because the enrolment screen it redirects to has to answer while
 // enforcement is on.
-Route::middleware(['auth', 'admin', 'activity-log', 'mfa'])->group(function () {
+Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission::class])->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
     // Profile — also where the MFA panel lives, so it is deliberately allowed

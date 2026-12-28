@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SubscriberController;
 use App\Http\Controllers\Api\V1\VoucherController;
 use App\Http\Controllers\WarrantyController;
+use App\Http\Middleware\EnsureAdminPermission;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
@@ -199,7 +200,7 @@ Route::middleware('feature:chat')->prefix('chat')->name('chat.')->group(function
 });
 
 // Admin endpoints — require Sanctum token AND admin role
-Route::middleware(['auth:sanctum', 'token-scope', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:sanctum', 'token-scope', 'can:access-admin', EnsureAdminPermission::class])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/posts', [AdminPostController::class, 'index'])->name('posts.index');
     Route::get('/posts/{id}', [AdminPostController::class, 'show'])->name('posts.show');

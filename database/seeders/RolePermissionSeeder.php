@@ -32,6 +32,16 @@ class RolePermissionSeeder extends Seeder
             'view roles', 'manage roles',
             'view users', 'create users', 'update users', 'delete users',
             'view file manager', 'manage file manager',
+            'view brands', 'create brands', 'update brands', 'delete brands',
+            'view types', 'create types', 'update types', 'delete types',
+            'view groups', 'create groups', 'update groups', 'delete groups',
+            'view services', 'create services', 'update services', 'delete services',
+            'view bookings', 'create bookings', 'update bookings', 'delete bookings',
+            'view portfolio', 'create portfolio', 'update portfolio', 'delete portfolio',
+            'view careers', 'create careers', 'update careers', 'delete careers',
+            'view advertisements', 'create advertisements', 'update advertisements', 'delete advertisements',
+            'view product attributes', 'create product attributes', 'update product attributes', 'delete product attributes',
+            'view developer guide',
         ];
 
         foreach ($permissions as $permission) {
@@ -57,6 +67,16 @@ class RolePermissionSeeder extends Seeder
             'view products', 'create products', 'update products', 'delete products',
             'view product categories', 'create product categories', 'update product categories', 'delete product categories',
             'view media', 'upload media', 'delete media',
+            'view brands', 'create brands', 'update brands', 'delete brands',
+            'view types', 'create types', 'update types', 'delete types',
+            'view groups', 'create groups', 'update groups', 'delete groups',
+            'view services', 'create services', 'update services', 'delete services',
+            'view bookings', 'create bookings', 'update bookings', 'delete bookings',
+            'view portfolio', 'create portfolio', 'update portfolio', 'delete portfolio',
+            'view careers', 'create careers', 'update careers', 'delete careers',
+            'view advertisements', 'create advertisements', 'update advertisements', 'delete advertisements',
+            'view product attributes', 'create product attributes', 'update product attributes', 'delete product attributes',
+            'view developer guide',
         ]);
 
         // Dealer: no admin-panel permissions at all — this role only gates entry to

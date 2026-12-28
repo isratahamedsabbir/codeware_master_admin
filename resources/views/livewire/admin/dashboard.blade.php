@@ -28,6 +28,20 @@
         }
     }
 
+    // Per-permission: drop the cards (and the charts built from them) for
+    // sections this account cannot open.
+    foreach ($deniedCards as $cardId) {
+        unset($dashboardCards[$cardId]);
+    }
+
+    if (in_array('posts', $deniedCards, true)) {
+        unset($dashboardCards['post-status']);
+    }
+
+    if ($deniedCards !== []) {
+        unset($dashboardCards['overview']);
+    }
+
     // Every stat card, rendered by one loop below. The footer line never repeats
     // the big number: when everything is new this month it says so in words.
     $monthNote = fn (int $total, int $month): array => match (true) {
@@ -140,6 +154,7 @@
     </div>
 
     {{-- Charts --}}
+    @if ($deniedCards === [])
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6"
          x-show="! isCardHidden('overview') || ! isCardHidden('post-status')">
         <div class="admin-card p-5 shadow-sm! lg:col-span-2 relative overflow-hidden"
@@ -204,6 +219,7 @@
             @endif
         </div>
     </div>
+    @endif
 
     @assets
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
