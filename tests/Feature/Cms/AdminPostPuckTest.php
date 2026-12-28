@@ -53,7 +53,7 @@ it('admin can create a post via store', function () {
         ->assertCreated()
         ->assertJsonStructure(['data' => ['id', 'slug']]);
 
-    expect(Post::where('status', 'inactive')->exists())->toBeTrue();
+    expect(Post::where('status', 'active')->exists())->toBeTrue();
 });
 
 it('admin post store requires en title', function () {

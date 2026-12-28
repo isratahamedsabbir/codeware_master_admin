@@ -5,6 +5,10 @@ use App\Models\CalendarBadge;
 use App\Models\CalendarEvent;
 use App\Models\User;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
+
+// The calendar is one of the admin-only Advance tools.
+beforeEach(fn () => Role::findOrCreate('admin', 'web'));
 
 function calendarPayload(array $over = []): array
 {
@@ -12,7 +16,7 @@ function calendarPayload(array $over = []): array
 }
 
 it('stores a reminder against the signed-in user', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
 
     Livewire::actingAs($user)->test(Calendar::class)
         ->call('saveEvent', calendarPayload())
@@ -25,8 +29,8 @@ it('stores a reminder against the signed-in user', function () {
 });
 
 it('only shows a user their own reminders', function () {
-    $mine = User::factory()->create();
-    $other = User::factory()->create();
+    $mine = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
     CalendarEvent::create(calendarPayload(['title' => 'Mine']) + ['user_id' => $mine->id]);
     CalendarEvent::create(calendarPayload(['title' => 'Theirs']) + ['user_id' => $other->id]);
 
@@ -36,8 +40,8 @@ it('only shows a user their own reminders', function () {
 });
 
 it('cannot edit or toggle another users reminder', function () {
-    $mine = User::factory()->create();
-    $other = User::factory()->create();
+    $mine = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
     $theirs = CalendarEvent::create(calendarPayload() + ['user_id' => $other->id]);
 
     Livewire::actingAs($mine)->test(Calendar::class)
@@ -53,8 +57,8 @@ it('cannot edit or toggle another users reminder', function () {
 });
 
 it('leaves another users reminder untouched by delete', function () {
-    $mine = User::factory()->create();
-    $other = User::factory()->create();
+    $mine = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
     $theirs = CalendarEvent::create(calendarPayload() + ['user_id' => $other->id]);
 
     Livewire::actingAs($mine)->test(Calendar::class)->call('deleteEvent', $theirs->id);
@@ -63,7 +67,7 @@ it('leaves another users reminder untouched by delete', function () {
 });
 
 it('rejects an invalid reminder', function () {
-    Livewire::actingAs(User::factory()->create())->test(Calendar::class)
+    Livewire::actingAs(User::factory()->admin()->create())->test(Calendar::class)
         ->call('saveEvent', calendarPayload(['title' => '', 'color' => 'pink']))
         ->assertHasErrors(['title', 'color']);
 
@@ -71,8 +75,8 @@ it('rejects an invalid reminder', function () {
 });
 
 it('keeps one badge per day and keeps it private to the user', function () {
-    $mine = User::factory()->create();
-    $other = User::factory()->create();
+    $mine = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
 
     Livewire::actingAs($mine)->test(Calendar::class)
         ->call('setBadge', '2026-12-25', ['label' => 'Holiday', 'emoji' => '🎉', 'color' => 'rose'])
@@ -95,7 +99,7 @@ it('keeps one badge per day and keeps it private to the user', function () {
 });
 
 it('rejects an invalid badge', function () {
-    Livewire::actingAs(User::factory()->create())->test(Calendar::class)
+    Livewire::actingAs(User::factory()->admin()->create())->test(Calendar::class)
         ->call('setBadge', '2026-12-25', ['label' => str_repeat('x', 40), 'color' => 'pink'])
         ->assertHasErrors(['label', 'color']);
 

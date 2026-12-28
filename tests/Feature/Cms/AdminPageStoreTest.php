@@ -19,7 +19,7 @@ it('admin can create a page via store', function () {
         ->assertCreated()
         ->assertJsonStructure(['data' => ['id', 'slug']]);
 
-    expect(Page::where('template', 'puck')->where('status', 'inactive')->exists())->toBeTrue();
+    expect(Page::where('template', 'puck')->where('status', 'active')->exists())->toBeTrue();
 });
 
 it('admin page store requires en title', function () {

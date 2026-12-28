@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
@@ -21,8 +22,8 @@ it('rejects a plain customer account from the admin users api', function () {
 });
 
 it('rejects a staff-role user from the admin users api, unlike the general admin endpoints', function () {
-    $staff = User::factory()->create();
-    $staff->assignRole(Role::findOrCreate('staff', 'web'));
+    $this->seed(RolePermissionSeeder::class);
+    $staff = User::factory()->staff()->create();
     Sanctum::actingAs($staff);
 
     // Staff passes the general admin gate (can reach e.g. products) ...

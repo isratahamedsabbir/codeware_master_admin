@@ -176,33 +176,6 @@ it('allows a blank frontend url', function () {
     expect(EnvFile::get('FRONTEND_URL'))->toBe('');
 });
 
-it('saves the dealer portal url', function () {
-    Livewire::test(EnvIndex::class)
-        ->set('env.DEALER_URL', 'https://dealer.example.test')
-        ->call('confirmSaveEnv')
-        ->call('saveEnv')
-        ->assertHasNoErrors();
-
-    expect(EnvFile::get('DEALER_URL'))->toBe('https://dealer.example.test');
-});
-
-it('rejects an invalid dealer portal url', function () {
-    Livewire::test(EnvIndex::class)
-        ->set('env.DEALER_URL', 'not-a-url')
-        ->call('confirmSaveEnv')
-        ->assertHasErrors(['env.DEALER_URL']);
-});
-
-it('allows a blank dealer portal url', function () {
-    Livewire::test(EnvIndex::class)
-        ->set('env.DEALER_URL', '')
-        ->call('confirmSaveEnv')
-        ->call('saveEnv')
-        ->assertHasNoErrors();
-
-    expect(EnvFile::get('DEALER_URL'))->toBe('');
-});
-
 it('loads and saves the cms editor base url', function () {
     Livewire::test(EnvIndex::class)
         ->assertSet('env.CMS_EDITOR_BASE_URL', '')
@@ -336,30 +309,6 @@ it('serves the page at /developer-tools and redirects the old /env path there', 
     $this->get(config('app.admin_url').'/env')
         ->assertStatus(301)
         ->assertRedirect(config('app.admin_url').'/developer-tools');
-});
-
-it('shows the delivery portal url field', function () {
-    $this->get(route('admin.env'))
-        ->assertOk()
-        ->assertSee('Delivery Portal URL')
-        ->assertSee('id="env-field-DELIVERY_URL"', false);
-});
-
-it('saves the delivery portal url', function () {
-    Livewire::test(EnvIndex::class)
-        ->set('env.DELIVERY_URL', 'https://deliveryboy.example.test')
-        ->call('confirmSaveEnv')
-        ->call('saveEnv')
-        ->assertHasNoErrors();
-
-    expect(EnvFile::get('DELIVERY_URL'))->toBe('https://deliveryboy.example.test');
-});
-
-it('rejects an invalid delivery portal url', function () {
-    Livewire::test(EnvIndex::class)
-        ->set('env.DELIVERY_URL', 'not-a-url')
-        ->call('confirmSaveEnv')
-        ->assertHasErrors(['env.DELIVERY_URL']);
 });
 
 it('refuses a value with a line break and leaves the file untouched', function () {

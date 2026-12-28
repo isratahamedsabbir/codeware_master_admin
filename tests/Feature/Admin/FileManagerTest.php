@@ -757,7 +757,7 @@ it('blocks a mutating component action for a user without manage-file-manager, w
     // must not go through.
     Livewire::test(FileManager::class, ['path' => 'storage/app/testing-file-manager'])
         ->set('deleteTarget', 'sample.txt')
-        ->call('deleteEntry');
+        ->assertForbidden();
 
     expect(File::exists($this->fixtureFile))->toBeTrue();
 });

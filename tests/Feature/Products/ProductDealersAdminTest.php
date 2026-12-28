@@ -6,26 +6,21 @@ use App\Livewire\Admin\Products\Form as ProductForm;
 use App\Models\Product;
 use App\Models\ProductDealer;
 use App\Models\User;
-use App\Support\EnvFile;
+use App\Support\Domains;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
-beforeEach(function () {
-    // EnvFile must never touch the real project .env during tests — see
-    // tests/Feature/Cms/AdminSettingsEnvTest.php for the same pattern.
-    $this->envPath = sys_get_temp_dir().'/product-dealers-test-'.uniqid().'.env';
-    file_put_contents($this->envPath, "APP_NAME=Test\nDEALER_URL=\n");
-    EnvFile::$pathOverride = $this->envPath;
+function dealerUrl(): ?string
+{
+    return DB::table('domains')->where('key', 'dealer')->value('url');
+}
 
+beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     $this->admin = User::factory()->admin()->create();
     $this->actingAs($this->admin);
-});
-
-afterEach(function () {
-    EnvFile::$pathOverride = null;
-    @unlink($this->envPath);
 });
 
 test('guests and non-admins are blocked from the product dealers screen', function () {
@@ -62,8 +57,7 @@ it('shows a Settings modal to edit the dealer portal url for an admin, but not f
 
 it('blocks staff from saving the dealer portal url even by calling the component method directly', function () {
     $this->seed(RolePermissionSeeder::class);
-    $staff = User::factory()->create();
-    $staff->assignRole('staff');
+    $staff = User::factory()->staff()->create();
 
     Livewire::actingAs($staff)
         ->test(ProductDealerIndex::class)
@@ -71,11 +65,11 @@ it('blocks staff from saving the dealer portal url even by calling the component
         ->call('saveDealerUrl')
         ->assertForbidden();
 
-    expect(EnvFile::get('DEALER_URL'))->toBe('');
+    expect(dealerUrl())->toBeNull();
 });
 
 it('loads the current dealer portal url into the settings modal', function () {
-    EnvFile::set(['DEALER_URL' => 'https://dealer.codeware.test']);
+    Domains::save(['dealer' => 'https://dealer.codeware.test']);
 
     Livewire::test(ProductDealerIndex::class)
         ->assertSet('dealerUrl', 'https://dealer.codeware.test');
@@ -86,7 +80,7 @@ it('saves a new dealer portal url', function () {
         ->set('dealerUrl', 'https://dealer.codeware.com')
         ->call('saveDealerUrl');
 
-    expect(EnvFile::get('DEALER_URL'))->toBe('https://dealer.codeware.com');
+    expect(dealerUrl())->toBe('https://dealer.codeware.com');
 });
 
 it('rejects an invalid dealer portal url', function () {
@@ -97,14 +91,14 @@ it('rejects an invalid dealer portal url', function () {
 });
 
 it('allows clearing the dealer portal url', function () {
-    EnvFile::set(['DEALER_URL' => 'https://dealer.codeware.test']);
+    Domains::save(['dealer' => 'https://dealer.codeware.test']);
 
     Livewire::test(ProductDealerIndex::class)
         ->set('dealerUrl', '')
         ->call('saveDealerUrl')
         ->assertHasNoErrors();
 
-    expect(EnvFile::get('DEALER_URL'))->toBe('');
+    expect(dealerUrl())->toBe('');
 });
 
 it('filters dealers by search', function () {

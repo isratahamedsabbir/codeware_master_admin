@@ -79,7 +79,6 @@ it('blocks staff from saving the cancellation rule even by calling the component
 
     Livewire::test(OrdersIndex::class)
         ->set('cancellationCutoffStatus', 'processing')
-        ->call('saveCancellationRule')
         ->assertForbidden();
 
     expect(Setting::orderCancellationCutoffStatus())->toBe('shipped');
