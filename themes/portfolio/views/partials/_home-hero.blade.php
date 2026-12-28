@@ -4,6 +4,8 @@
     variables ($services, $projects, …) used here.
 --}}
         {{-- Hero --}}
+        {{-- The first few skills, for the at-a-glance stack under the buttons and beside the portrait. --}}
+        @php($stack = $skillGroups->flatten(1)->filter(fn ($skill) => filled($skill['name'] ?? null))->take(6)->values())
         <section id="home" class="pf-grid-bg relative overflow-hidden px-6 pt-28 pb-14 sm:pt-32 sm:pb-20">
             {{-- Two coloured blooms behind the copy and the portrait. Decorative
                  only, so they are hidden from assistive tech. --}}
@@ -48,8 +50,8 @@
                     @endif
 
                     <div class="pf-animate mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style="animation-delay:400ms">
-                        <a href="#projects" class="pf-btn-solid px-7 py-3 text-sm">
-                            View Projects
+                        <a href="{{ $projects->isNotEmpty() ? '#projects' : '#experience' }}" class="pf-btn-solid px-7 py-3 text-sm">
+                            {{ $projects->isNotEmpty() ? 'View Projects' : 'View Experience' }}
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <line x1="5" y1="12" x2="19" y2="12" />
                                 <polyline points="12 5 19 12 12 19" />
@@ -68,6 +70,17 @@
 
                         <a href="#contact" class="pf-btn-outline px-7 py-3 text-sm">Contact Me</a>
                     </div>
+
+                    @if ($stack->isNotEmpty())
+                        <div class="pf-stack pf-animate" style="animation-delay:440ms">
+                            <span class="pf-stack-label pf-mono">Core stack</span>
+                            <ul>
+                                @foreach ($stack as $skill)
+                                    <li>@if (filled($skill['icon'] ?? null))<span aria-hidden="true">{{ $skill['icon'] }}</span>@endif{{ $skill['name'] }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
                     @if ($socials->isNotEmpty())
                         <div class="pf-animate mt-9 flex justify-center lg:justify-start" style="animation-delay:480ms">
@@ -107,6 +120,19 @@
                             </div>
                         @endif
                     </div>
+
+                    {{-- Decoration on the portrait's edges; the same facts are readable in the copy column. --}}
+                    <div class="pf-float pf-float-top pf-mono" aria-hidden="true"><b>201</b> Created</div>
+                    @if ($stack->isNotEmpty())
+                        <div class="pf-float pf-float-bottom" aria-hidden="true">
+                            <span class="pf-float-icons">
+                                @foreach ($stack->take(3) as $skill)
+                                    <i>{{ ($skill['icon'] ?? '') ?: mb_substr($skill['name'], 0, 1) }}</i>
+                                @endforeach
+                            </span>
+                            <span>{{ $stack->take(3)->pluck('name')->implode(' · ') }}</span>
+                        </div>
+                    @endif
 
                     {{-- A stat card overlapping the frame's bottom-left corner.
                          Only worth drawing when there is a stat to draw. --}}
