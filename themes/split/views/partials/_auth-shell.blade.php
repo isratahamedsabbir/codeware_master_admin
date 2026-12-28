@@ -6,6 +6,9 @@
 @php
     $siteName = \App\Models\Setting::get('site_name') ?: config('app.name');
     $siteIcon = \App\Models\Setting::get('site_icon');
+    // The site editor's "Logo icon" and "Site name" switches.
+    $showLogo = $siteIcon && \App\Support\SiteEditor::toggleOn('split', 'logo');
+    $showName = \App\Support\SiteEditor::toggleOn('split', 'brand_text');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
@@ -48,10 +51,10 @@
         <main class="flex flex-col items-center justify-center px-6 py-10">
             <div class="split-form w-full max-w-sm">
                 <a href="{{ url('/') }}" class="mb-12 flex items-center gap-3">
-                    @if ($siteIcon)
+                    @if ($showLogo)
                         <img src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-10 w-auto">
                     @endif
-                    <span class="text-2xl font-extrabold text-white">{{ $siteName }}</span>
+                    <span class="text-2xl font-extrabold text-white {{ $showName ? '' : 'sr-only' }}">{{ $siteName }}</span>
                 </a>
 
                 @if (request()->routeIs('*.login'))
