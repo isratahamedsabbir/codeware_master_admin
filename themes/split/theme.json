@@ -1,0 +1,25 @@
+{
+    "name": "Split Login",
+    "description": "A two-column sign-in design for the admin, dealer and delivery panels: form on one side, artwork on the other.",
+    "version": "1.0.0",
+    "author": "Codeware",
+    "tags": [
+        "Login",
+        "Dark"
+    ],
+    "default": false,
+    "global": {
+        "font": "system"
+    },
+    "pages": {
+        "home": {
+            "label": "Home",
+            "intro": {
+                "heading": "",
+                "text": "",
+                "heading_bn": "",
+                "text_bn": ""
+            }
+        }
+    }
+}
