@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Roles;
 
 use App\Concerns\StaysOnForm;
 use App\Models\User;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
@@ -124,6 +125,42 @@ class Form extends Component
     }
 
     /**
+     * The permission table: one row per module, a column per common verb.
+     *
+     * @return array{rows: array<string, array<string, mixed>>, columns: array<string, array<int, string>>, all: array<int, string>}
+     */
+    private function matrix(): array
+    {
+        // Modules whose permissions are actually enforced; the rest are admin-only screens.
+        $enforced = [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager'];
+
+        $rows = [];
+        $columns = array_fill_keys(AdminAccess::VERBS, []);
+        $all = [];
+
+        foreach ($this->permissionGroups() as $module => $group) {
+            $row = ['label' => $group['label'], 'used' => in_array($module, $enforced, true), 'verbs' => [], 'other' => [], 'names' => []];
+
+            foreach ($group['permissions'] as $permission) {
+                $verb = Str::before($permission->name, ' ');
+
+                if (isset($columns[$verb])) {
+                    $row['verbs'][$verb] = $permission->name;
+                    $columns[$verb][] = $permission->name;
+                } else {
+                    $row['other'][$verb] = $permission->name;
+                }
+
+                $row['names'][] = $all[] = $permission->name;
+            }
+
+            $rows[$module] = $row;
+        }
+
+        return ['rows' => $rows, 'columns' => $columns, 'all' => $all];
+    }
+
+    /**
      * The Login URL rows. A built-in role cannot lose its own panel, and admin,
      * staff and dealer accounts can never be delivery riders.
      *
@@ -139,6 +176,9 @@ class Form extends Component
 
             $portals[$permission] = [
                 'label' => $portal['label'],
+                'icon' => ['admin' => 'computer-desktop', 'dealer' => 'building-storefront', 'delivery' => 'truck'][$portal['key']],
+                // A locked box shows what the role really has, not the stored permission.
+                'on' => $builtIn,
                 'url' => (string) config("app.{$portal['key']}_url"),
                 'locked' => $builtIn || $blocked,
                 'note' => match (true) {
@@ -157,7 +197,7 @@ class Form extends Component
         $role = $this->roleId ? Role::findOrFail($this->roleId) : null;
 
         return view('livewire.admin.roles.form', [
-            'permissionGroups' => $this->permissionGroups(),
+            'matrix' => $this->matrix(),
             'role' => $role,
             'portals' => $this->portals($role),
         ])->layout('layouts.admin', ['title' => $this->roleId ? 'Edit Role' : 'New Role']);

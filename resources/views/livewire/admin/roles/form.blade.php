@@ -19,19 +19,29 @@
                     <p class="text-sm font-medium text-zinc-800 mb-2">Login URL</p>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         @foreach ($portals as $permission => $portal)
-                            <label class="flex items-start gap-2.5 rounded-lg border border-zinc-200 p-3 cursor-pointer select-none"
-                                wire:key="portal-{{ $loop->index }}">
-                                <input type="checkbox" wire:model="selectedPermissions" value="{{ $permission }}"
-                                    @disabled($portal['locked'])
-                                    class="mt-0.5 size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2">
-                                <span class="min-w-0">
-                                    <span class="block text-sm font-medium text-zinc-700">{{ $portal['label'] }}</span>
+                            <label wire:key="portal-{{ $loop->index }}" @class([
+                                'flex items-center gap-3 rounded-xl border p-3 select-none transition-colors',
+                                'border-zinc-200 has-checked:border-indigo-400 has-checked:bg-indigo-50/60',
+                                'cursor-pointer hover:border-indigo-300' => ! $portal['locked'],
+                                'opacity-60' => $portal['locked'] && ! $portal['on'],
+                            ])>
+                                <span class="size-9 shrink-0 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                    <flux:icon :icon="$portal['icon']" class="size-5" />
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-semibold text-zinc-800">{{ $portal['label'] }}</span>
                                     <a href="{{ $portal['url'] }}" target="_blank" rel="noopener"
-                                        class="block text-xs text-indigo-600 break-all hover:underline">{{ $portal['url'] }}</a>
+                                        class="block text-xs text-indigo-600 truncate hover:underline">{{ $portal['url'] }}</a>
                                     @if ($portal['note'])
                                         <span class="block text-xs text-zinc-400">{{ $portal['note'] }}</span>
                                     @endif
                                 </span>
+                                @if ($portal['locked'])
+                                    <input type="checkbox" disabled @checked($portal['on']) class="size-4 rounded border-zinc-300 text-indigo-600">
+                                @else
+                                    <input type="checkbox" wire:model="selectedPermissions" value="{{ $permission }}"
+                                        class="size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                @endif
                             </label>
                         @endforeach
                     </div>
@@ -46,36 +56,85 @@
         </x-admin-section-card>
 
         {{-- ── PERMISSIONS ── --}}
-        <x-admin-section-card variant="postbox" persist-key="role-permissions" title="Permissions" :collapsed="false"
-            body-class="p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <x-admin-section-card variant="postbox" persist-key="role-permissions" title="Permissions" :collapsed="false" body-class="p-0">
             <x-slot:actions>
-                <span class="text-xs text-zinc-500">{{ count($selectedPermissions) }} selected</span>
+                <span class="text-xs text-zinc-500"><span x-data x-text="$wire.selectedPermissions.length">{{ count($selectedPermissions) }}</span> selected</span>
             </x-slot:actions>
 
-            @foreach ($permissionGroups as $group => $data)
-                <div class="border border-zinc-200 rounded-lg overflow-hidden">
-                    <div class="flex items-center justify-between px-4 py-2.5 bg-zinc-50 border-b border-zinc-200">
-                        <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wide">
-                            {{ $data['label'] }}
-                        </span>
-                        <button type="button" wire:click="toggleGroup('{{ $group }}')"
-                            class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer">
-                            Toggle all
-                        </button>
-                    </div>
-                    <div class="px-4 py-3 space-y-2">
-                        @foreach ($data['permissions'] as $permission)
-                            <label class="flex items-start gap-2.5 cursor-pointer select-none group">
-                                <input type="checkbox" wire:model="selectedPermissions" value="{{ $permission->name }}"
-                                    class="mt-0.5 size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2 cursor-pointer">
-                                <span class="text-sm text-zinc-700 group-hover:text-zinc-900 leading-snug">
-                                    {{ $permission->name }}
-                                </span>
-                            </label>
-                        @endforeach
-                    </div>
+            <div x-data="{
+                    search: '',
+                    has(names) { return names.length > 0 && names.every(n => $wire.selectedPermissions.includes(n)) },
+                    flip(names) {
+                        $wire.selectedPermissions = this.has(names)
+                            ? $wire.selectedPermissions.filter(n => ! names.includes(n))
+                            : [...new Set([...$wire.selectedPermissions, ...names])];
+                    },
+                }">
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3 border-b border-zinc-200">
+                    <input type="search" x-model="search" placeholder="Search module…"
+                        class="w-full sm:w-64 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                    <button type="button" x-on:click="flip(@js($matrix['all']))"
+                        class="text-xs font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                        x-text="has(@js($matrix['all'])) ? 'Clear all' : 'Select all'">Select all</button>
                 </div>
-            @endforeach
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-zinc-50 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                            <tr>
+                                <th class="px-4 py-2.5 text-left">Module</th>
+                                @foreach ($matrix['columns'] as $column => $names)
+                                    <th class="px-3 py-2.5 text-center w-24">
+                                        <button type="button" x-on:click="flip(@js($names))" title="Select the whole column"
+                                            class="uppercase font-semibold hover:text-indigo-600 cursor-pointer">{{ $column }}</button>
+                                    </th>
+                                @endforeach
+                                <th class="px-4 py-2.5 text-left">Other</th>
+                                <th class="px-3 py-2.5 text-center w-20">All</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-100">
+                            @foreach ($matrix['rows'] as $module => $row)
+                                <tr wire:key="module-{{ \Illuminate\Support\Str::slug($module) }}" class="hover:bg-indigo-50/30"
+                                    x-show="@js(mb_strtolower($module)).includes(search.toLowerCase().trim())">
+                                    <td class="px-4 py-2 font-medium text-zinc-700 whitespace-nowrap">
+                                        {{ $row['label'] }}
+                                        @unless ($row['used'])
+                                            <span class="ml-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600"
+                                                title="These screens are open to the admin role only, so ticking this changes nothing yet.">Admin only</span>
+                                        @endunless
+                                    </td>
+                                    @foreach (array_keys($matrix['columns']) as $column)
+                                        <td class="px-3 py-2 text-center">
+                                            @if (isset($row['verbs'][$column]))
+                                                <input type="checkbox" wire:model="selectedPermissions" value="{{ $row['verbs'][$column] }}"
+                                                    aria-label="{{ $row['verbs'][$column] }}"
+                                                    class="size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                            @else
+                                                <span class="text-zinc-300">–</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                    <td class="px-4 py-2">
+                                        @foreach ($row['other'] as $verb => $name)
+                                            <label class="inline-flex items-center gap-1.5 mr-3 cursor-pointer select-none">
+                                                <input type="checkbox" wire:model="selectedPermissions" value="{{ $name }}"
+                                                    class="size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                                <span class="text-xs text-zinc-600 capitalize">{{ $verb }}</span>
+                                            </label>
+                                        @endforeach
+                                    </td>
+                                    <td class="px-3 py-2 text-center">
+                                        <input type="checkbox" aria-label="All {{ $module }}" x-bind:checked="has(@js($row['names']))"
+                                            x-on:change="flip(@js($row['names']))"
+                                            class="size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2 cursor-pointer">
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </x-admin-section-card>
 
         {{-- ── LOGIN SECURITY ── --}}
@@ -110,7 +169,7 @@
         </x-admin-section-card>
 
         {{-- ── FOOTER ── --}}
-        <div class="flex items-center gap-3 flex-wrap">
+        <div class="sticky bottom-0 z-10 flex items-center gap-3 flex-wrap rounded-t-xl border border-zinc-200 bg-white/90 backdrop-blur px-4 py-3 dark:bg-zinc-900/90 dark:border-zinc-700">
             <button wire:click="save" wire:loading.attr="disabled" wire:target="save"
                 class="admin-btn-save inline-flex items-center gap-2 px-5 h-8 text-sm font-medium rounded-lg text-white disabled:opacity-60 transition-colors">
                 <svg wire:loading.remove wire:target="save" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
