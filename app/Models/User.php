@@ -134,7 +134,36 @@ class User extends Authenticatable implements PasskeyUser
      */
     public function isDeliveryBoy(): bool
     {
-        return $this->hasRole(self::DELIVERY_ROLE) && ! $this->hasAnyRole(self::DELIVERY_INELIGIBLE_ROLES);
+        return ($this->hasRole(self::DELIVERY_ROLE) || $this->checkPermissionTo('access delivery portal'))
+            && ! $this->hasAnyRole(self::DELIVERY_INELIGIBLE_ROLES);
+    }
+
+    /** The dealer role always opens the Dealer Portal; other roles when ticked on the role form. */
+    public function mayUseDealerPortal(): bool
+    {
+        return $this->hasRole('dealer') || $this->checkPermissionTo('access dealer portal');
+    }
+
+    /**
+     * Names of the roles that open the dealer or delivery portal: the built-in
+     * one, plus any role given the portal's permission.
+     *
+     * @return array<int, string>
+     */
+    public static function portalRoleNames(string $portal): array
+    {
+        $builtIn = $portal === 'delivery' ? self::DELIVERY_ROLE : 'dealer';
+
+        $names = Role::where('guard_name', 'web')
+            ->whereHas('permissions', fn (Builder $q) => $q->where('name', "access {$portal} portal"))
+            ->pluck('name')
+            ->push($builtIn)
+            ->unique();
+
+        // admin holds every permission, which must not make it a dealer or rider role.
+        $names = $names->diff($portal === 'delivery' ? self::DELIVERY_INELIGIBLE_ROLES : ['admin']);
+
+        return $names->values()->all();
     }
 
     /**
@@ -145,7 +174,7 @@ class User extends Authenticatable implements PasskeyUser
     public function scopeDeliveryBoys(Builder $query): Builder
     {
         return $query->where('is_blocked', false)
-            ->whereHas('roles', fn (Builder $q) => $q->where('name', self::DELIVERY_ROLE))
+            ->whereHas('roles', fn (Builder $q) => $q->whereIn('name', self::portalRoleNames('delivery')))
             ->whereDoesntHave('roles', fn (Builder $q) => $q->where(fn (Builder $q2) => $q2
                 ->whereIn('name', self::DELIVERY_INELIGIBLE_ROLES)
                 ->orWhere('status', 'inactive')));

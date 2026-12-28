@@ -15,6 +15,28 @@
                     <flux:error name="name" />
                 </flux:field>
 
+                <div>
+                    <p class="text-sm font-medium text-zinc-800 mb-2">Login URL</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        @foreach ($portals as $permission => $portal)
+                            <label class="flex items-start gap-2.5 rounded-lg border border-zinc-200 p-3 cursor-pointer select-none"
+                                wire:key="portal-{{ $loop->index }}">
+                                <input type="checkbox" wire:model="selectedPermissions" value="{{ $permission }}"
+                                    @disabled($portal['locked'])
+                                    class="mt-0.5 size-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 focus:ring-2">
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-medium text-zinc-700">{{ $portal['label'] }}</span>
+                                    <a href="{{ $portal['url'] }}" target="_blank" rel="noopener"
+                                        class="block text-xs text-indigo-600 break-all hover:underline">{{ $portal['url'] }}</a>
+                                    @if ($portal['note'])
+                                        <span class="block text-xs text-zinc-400">{{ $portal['note'] }}</span>
+                                    @endif
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
                 @if ($roleId && $role->name === 'admin')
                     <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
                         The <strong>admin</strong> role always has every permission and cannot be renamed.

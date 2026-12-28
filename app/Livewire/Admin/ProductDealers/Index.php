@@ -7,13 +7,12 @@ use App\Concerns\HasPerPage;
 use App\Concerns\WithSearch;
 use App\Models\ProductDealer;
 use App\Support\AdminActivity;
-use App\Support\EnvFile;
-use Illuminate\Support\Facades\Artisan;
+use App\Support\Domains;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
-use RuntimeException;
 
 class Index extends Component
 {
@@ -21,12 +20,12 @@ class Index extends Component
 
     public ?int $deletingId = null;
 
-    /** The DEALER_URL .env value, edited from the Settings modal (see saveDealerUrl()). */
+    /** The dealer portal's saved domain, edited from the Settings modal (see saveDealerUrl()). */
     public string $dealerUrl = '';
 
     public function mount(): void
     {
-        $this->dealerUrl = EnvFile::get('DEALER_URL', '') ?? '';
+        $this->dealerUrl = (string) DB::table('domains')->where('key', 'dealer')->value('url');
     }
 
     /**
@@ -44,20 +43,7 @@ class Index extends Component
 
         $this->validate(['dealerUrl' => 'nullable|url'], [], ['dealerUrl' => 'dealer portal URL']);
 
-        try {
-            EnvFile::set(['DEALER_URL' => $this->dealerUrl]);
-        } catch (RuntimeException $e) {
-            $this->dispatch('notify', message: 'Could not save the dealer portal URL: '.$e->getMessage());
-
-            return;
-        }
-
-        Artisan::call('config:clear');
-
-        // DEALER_URL controls which host the Dealer Portal route group binds to
-        // — if routes are ever cached (route:cache, as a production deploy
-        // might run), that cache would keep serving the old host otherwise.
-        Artisan::call('route:clear');
+        Domains::save(['dealer' => $this->dealerUrl]);
 
         AdminActivity::log('updated', 'Dealer portal URL updated');
 

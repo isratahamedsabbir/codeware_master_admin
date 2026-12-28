@@ -101,7 +101,7 @@
 
             {{-- Delivery Portal — shown once the delivery_boy role (left) is
                  selected, the same way Dealer Access follows the dealer role. --}}
-            @if (in_array(\App\Models\User::DELIVERY_ROLE, $selectedRoles))
+            @if (array_intersect(\App\Models\User::portalRoleNames('delivery'), $selectedRoles) !== [])
                 @php $deliveryConflict = array_intersect(\App\Models\User::DELIVERY_INELIGIBLE_ROLES, $selectedRoles) !== []; @endphp
                 <x-admin-section-card variant="postbox" persist-key="user-delivery" title="Delivery Portal" :collapsed="false">
                     @if ($deliveryConflict)
@@ -118,7 +118,7 @@
             {{-- Dealer Access — only meaningful once the Dealer role (below) is
                  selected; see Form::save(), which clears any assignment made here
                  if that role isn't checked when saved. --}}
-            @if (in_array('dealer', $selectedRoles))
+            @if (array_intersect(\App\Models\User::portalRoleNames('dealer'), $selectedRoles) !== [])
                 <x-admin-section-card variant="postbox" persist-key="user-dealer-access" title="Dealer Access" :collapsed="false"
                     description="Dealers this user can log in and see in the Dealer Portal.">
                     <flux:checkbox.group wire:model="dealer_ids" class="flex-col items-stretch gap-0.5 max-h-56 overflow-y-auto">

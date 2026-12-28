@@ -96,18 +96,6 @@ class Index extends Component
                 // not here — it gets its own save action and confirm modal there.
                 'APP_URL' => ['label' => 'App URL', 'type' => 'text'],
                 'FRONTEND_URL' => ['label' => 'Frontend URL', 'type' => 'text'],
-                // Dealer Portal subdomain (see bootstrap/app.php) — e.g.
-                // https://dealer.codeware.test locally, https://dealer.codeware.com
-                // in production. Requires the corresponding DNS/hosts entry to
-                // already exist; this only changes which host Laravel routes to
-                // App\Livewire\Dealer\* and where dealer.* URLs point.
-                'DEALER_URL' => ['label' => 'Dealer Portal URL', 'type' => 'text'],
-                // Delivery Portal subdomain — same idea as DEALER_URL, for
-                // App\Livewire\Delivery\* (e.g. https://deliveryboy.codeware.test).
-                'DELIVERY_URL' => ['label' => 'Delivery Portal URL', 'type' => 'text'],
-                // REST API host (routes/api.php is bound to it in bootstrap/app.php),
-                // e.g. https://api.codeware.test. Needs its own DNS/hosts entry.
-                'API_URL' => ['label' => 'API URL', 'type' => 'text'],
                 // 'database'/'file' work on any server with no extra setup; 'redis' is
                 // faster but only picked when the server actually has one — saveEnv()
                 // refuses to save 'redis' here unless it can reach it first.
@@ -170,9 +158,6 @@ class Index extends Component
             // These may reference another key, e.g. ${APP_URL} or ${APP_URL}/shop —
             // phpdotenv resolves it at runtime (EnvFile writes it unquoted).
             'env.FRONTEND_URL' => ['nullable', $this->urlOrReference()],
-            'env.DEALER_URL' => ['nullable', $this->urlOrReference()],
-            'env.DELIVERY_URL' => ['nullable', $this->urlOrReference()],
-            'env.API_URL' => ['nullable', $this->urlOrReference()],
             'env.CACHE_STORE' => 'required|in:database,file,redis',
             'env.GOOGLE_CLIENT_ID' => 'nullable|string',
             'env.GOOGLE_CLIENT_SECRET' => 'nullable|string',

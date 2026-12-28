@@ -99,6 +99,7 @@ class AdminMenuSeeder extends Seeder
         // instead of floating far away at the bottom of the sidebar.
         $this->group('Library & Settings', 15, [
             ['Settings', 'cog-6-tooth', 'admin.settings'],
+            ['Domains', 'globe-alt', 'admin.domains'],
             ['Theme Settings', 'swatch', 'admin.theme-settings'],
             ['Plugin Settings', 'squares-plus', 'admin.plugin-settings'],
             ['Developer Tools', 'command-line', 'admin.env'],

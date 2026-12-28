@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Roles;
 
 use App\Concerns\StaysOnForm;
+use App\Models\User;
 use App\Support\AdminActivity;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Validate;
@@ -19,7 +20,15 @@ class Form extends Component
     #[Validate('required|string|max:255')]
     public string $name = '';
 
-    public array $selectedPermissions = [];
+    /** A new role starts with the Admin Panel login ticked. */
+    public array $selectedPermissions = ['access admin panel'];
+
+    /** Which panel each "access …" permission opens — shown as Login URL, not in the grid. */
+    private const PORTALS = [
+        'access admin panel' => ['key' => 'admin', 'label' => 'Admin Panel', 'role' => 'admin'],
+        'access dealer portal' => ['key' => 'dealer', 'label' => 'Dealer Portal', 'role' => 'dealer'],
+        'access delivery portal' => ['key' => 'delivery', 'label' => 'Delivery Portal', 'role' => 'delivery_boy'],
+    ];
 
     /**
      * The same two switches the roles table carries, editable here too so a
@@ -82,13 +91,7 @@ class Form extends Component
             $this->dispatch('notify', message: 'Role updated successfully');
         } else {
             $role = Role::create(['name' => $name, 'guard_name' => 'web', 'status' => 'active'] + $requirements);
-            // Roles created here are Admin Portal roles by default. Dedicated
-            // portal and storefront roles do not inherit Admin Portal access.
-            $permissions = $this->selectedPermissions;
-            if (! in_array($name, ['dealer', 'delivery_boy', 'customer'], true)) {
-                $permissions[] = 'access admin panel';
-            }
-            $role->syncPermissions(array_values(array_unique($permissions)));
+            $role->syncPermissions($this->selectedPermissions);
             $this->dispatch('notify', message: 'Role created successfully');
         }
 
@@ -105,6 +108,10 @@ class Form extends Component
         $groups = [];
 
         foreach (Permission::orderBy('name')->get() as $permission) {
+            if (isset(self::PORTALS[$permission->name])) {
+                continue;
+            }
+
             $parts = explode(' ', $permission->name);
             $group = count($parts) > 1 ? implode(' ', array_slice($parts, 1)) : 'general';
             $groups[$group]['label'] = Str::title($group);
@@ -116,11 +123,43 @@ class Form extends Component
         return $groups;
     }
 
+    /**
+     * The Login URL rows. A built-in role cannot lose its own panel, and admin,
+     * staff and dealer accounts can never be delivery riders.
+     *
+     * @return array<string, array{label: string, url: string, locked: bool, note: ?string}>
+     */
+    private function portals(?Role $role): array
+    {
+        $portals = [];
+
+        foreach (self::PORTALS as $permission => $portal) {
+            $builtIn = $role?->name === $portal['role'];
+            $blocked = $portal['key'] === 'delivery' && in_array($role?->name, User::DELIVERY_INELIGIBLE_ROLES, true);
+
+            $portals[$permission] = [
+                'label' => $portal['label'],
+                'url' => (string) config("app.{$portal['key']}_url"),
+                'locked' => $builtIn || $blocked,
+                'note' => match (true) {
+                    $blocked => 'Not available to this role.',
+                    $portal['key'] === 'dealer' => 'The user also needs a dealer assigned.',
+                    default => null,
+                },
+            ];
+        }
+
+        return $portals;
+    }
+
     public function render()
     {
+        $role = $this->roleId ? Role::findOrFail($this->roleId) : null;
+
         return view('livewire.admin.roles.form', [
             'permissionGroups' => $this->permissionGroups(),
-            'role' => $this->roleId ? Role::findOrFail($this->roleId) : null,
+            'role' => $role,
+            'portals' => $this->portals($role),
         ])->layout('layouts.admin', ['title' => $this->roleId ? 'Edit Role' : 'New Role']);
     }
 }

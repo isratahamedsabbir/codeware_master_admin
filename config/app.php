@@ -1,5 +1,9 @@
 <?php
 
+$siteUrl = (string) env('APP_URL', 'http://localhost');
+$siteHost = parse_url($siteUrl, PHP_URL_HOST) ?: 'localhost';
+$siteScheme = parse_url($siteUrl, PHP_URL_SCHEME) ?: 'http';
+
 return [
 
     /*
@@ -36,72 +40,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Dealer Portal Host
+    | Panel Domains
     |--------------------------------------------------------------------------
     |
-    | The hostname the dealer portal (App\Livewire\Dealer\*) is served on —
-    | its own subdomain rather than a path prefix, so it stays a fully
-    | separate panel from /admin. Read here and in bootstrap/app.php (for the
-    | dealer route group's ->domain() binding) and AdminMiddleware (to keep
-    | /admin unreachable on this host), rather than duplicating the parsing.
+    | The admin panel, dealer portal, delivery portal and REST API each live on
+    | their own host. The real values are kept in the `domains` table (Admin →
+    | Domains) and laid over these at boot by App\Support\Domains. What follows
+    | is only the default for a blank row: a subdomain of APP_URL.
     |
     */
 
-    'dealer_host' => env(
-        'DEALER_HOST',
-        parse_url((string) env('DEALER_URL', ''), PHP_URL_HOST)
-            ?: env('DEALER_SUBDOMAIN', 'dealer').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
-    ),
+    'dealer_host' => 'dealer.'.$siteHost,
+    'dealer_url' => $siteScheme.'://dealer.'.$siteHost,
 
-    /*
-    |--------------------------------------------------------------------------
-    | Delivery Portal Host
-    |--------------------------------------------------------------------------
-    |
-    | The hostname the delivery-rider portal (App\Livewire\Delivery\*) is
-    | served on — its own subdomain with its own login, exactly like the
-    | dealer portal above. Read in bootstrap/app.php for the delivery route
-    | group's ->domain() binding.
-    |
-    */
+    'delivery_host' => 'deliveryboy.'.$siteHost,
+    'delivery_url' => $siteScheme.'://deliveryboy.'.$siteHost,
 
-    'delivery_host' => env(
-        'DELIVERY_HOST',
-        parse_url((string) env('DELIVERY_URL', ''), PHP_URL_HOST)
-            ?: env('DELIVERY_SUBDOMAIN', 'deliveryboy').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
-    ),
+    'api_host' => 'api.'.$siteHost,
+    'api_url' => $siteScheme.'://api.'.$siteHost,
 
-    // REST API host (routes/api.php is bound to it in bootstrap/app.php).
-    'api_url' => env('API_URL', env('APP_URL')),
-    'api_host' => env(
-        'API_HOST',
-        parse_url((string) env('API_URL', ''), PHP_URL_HOST)
-            ?: 'api.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
-    ),
-
-    // The admin panel's base URL — where /dashboard and the old /admin path
-    // bounce users to. Kept separate from APP_URL because the panel now lives
-    // on its own host (see admin_host below).
-    'admin_url' => env('ADMIN_URL', env('APP_URL')),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Admin Panel Host
-    |--------------------------------------------------------------------------
-    |
-    | The hostname the admin panel (App\Livewire\Admin\*) is served on — its
-    | own subdomain rather than a path prefix (deduplicated from the dealer
-    | portal), so it stays a fully separate panel. Read here and in
-    | bootstrap/app.php (for the admin route group's ->domain() binding)
-    | rather than duplicating the parsing.
-    |
-    */
-
-    'admin_host' => env(
-        'ADMIN_HOST',
-        parse_url((string) env('ADMIN_URL', ''), PHP_URL_HOST)
-            ?: env('ADMIN_SUBDOMAIN', 'admin').'.'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
-    ),
+    'admin_host' => 'admin.'.$siteHost,
+    'admin_url' => $siteScheme.'://admin.'.$siteHost,
 
     /*
     |--------------------------------------------------------------------------

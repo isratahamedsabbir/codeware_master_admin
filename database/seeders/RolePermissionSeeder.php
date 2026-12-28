@@ -17,7 +17,7 @@ class RolePermissionSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
-            'access admin panel',
+            'access admin panel', 'access dealer portal', 'access delivery portal',
             'view dashboard',
             'view posts', 'create posts', 'update posts', 'delete posts',
             'view post categories', 'create post categories', 'update post categories', 'delete post categories',

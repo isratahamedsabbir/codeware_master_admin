@@ -94,7 +94,7 @@ class Form extends Component
      */
     private function hasDeliveryRoleConflict(): bool
     {
-        return in_array(User::DELIVERY_ROLE, $this->selectedRoles, true)
+        return array_intersect(User::portalRoleNames('delivery'), $this->selectedRoles) !== []
             && array_intersect(User::DELIVERY_INELIGIBLE_ROLES, $this->selectedRoles) !== [];
     }
 
@@ -239,7 +239,7 @@ class Form extends Component
         // an empty set instead of $this->dealer_ids when the role isn't selected,
         // so removing the role also revokes any access-dealer-portal already
         // granted through a prior assignment (see the gate in AppServiceProvider).
-        $dealerIds = in_array('dealer', $this->selectedRoles, true) ? $this->dealer_ids : [];
+        $dealerIds = array_intersect(User::portalRoleNames('dealer'), $this->selectedRoles) !== [] ? $this->dealer_ids : [];
         $user->dealers()->sync($dealerIds);
 
         $this->dispatch('notify', message: $creating ? 'User created successfully' : 'User updated successfully');

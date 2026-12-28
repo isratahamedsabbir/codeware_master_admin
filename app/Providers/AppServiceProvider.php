@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Policies\MediaLibraryPolicy;
 use App\Support\AdminLivewireGuard;
 use App\Support\DatabaseTranslationLoader;
+use App\Support\Domains;
 use App\Support\Favorites;
 use App\Support\GoogleDriveBackup;
 use App\Support\WindowsSafeFilesystem;
@@ -40,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Before any provider boots, so routes bind to the saved hosts.
+        $this->app->booting(fn () => Domains::apply());
+
         $this->registerDatabaseTranslations();
         $this->registerWindowsSafeBladeCompiler();
     }
@@ -125,7 +129,7 @@ class AppServiceProvider extends ServiceProvider
         // no dealer assigned yet) or a dealer assignment left over without the role
         // (see Users\Form::save(), which clears dealer_ids when the role is removed)
         // should never be enough on its own.
-        Gate::define('access-dealer-portal', fn ($user) => $user->hasRole('dealer')
+        Gate::define('access-dealer-portal', fn ($user) => $user->mayUseDealerPortal()
             && $user->dealers()->exists()
             && ! $user->hasInactiveRole());
 
