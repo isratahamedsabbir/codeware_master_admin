@@ -147,7 +147,8 @@ it('keeps theme-independent pages in the API after a theme is deleted', function
         ->assertOk()
         ->assertJsonPath('data.slug', 'about');
 
-    $this->get('/')->assertOk();
+    // The full address: after an API call a bare "/" would stay on the API's host.
+    $this->get(config('app.url').'/')->assertOk();
 });
 
 it('falls back to a live theme when the deleted theme was the one picked in Site Design', function () {

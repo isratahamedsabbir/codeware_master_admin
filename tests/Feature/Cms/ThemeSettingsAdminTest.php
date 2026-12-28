@@ -5,6 +5,7 @@ use App\Livewire\Admin\ThemeSettings\Edit as ThemeSettingsEdit;
 use App\Livewire\Admin\ThemeSettings\Editor as ThemeSettingsEditor;
 use App\Livewire\Admin\ThemeSettings\Index as ThemeSettingsScreen;
 use App\Models\MenuItem;
+use App\Models\Page;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Themes;
@@ -592,7 +593,6 @@ it('sends the theme settings info icon into the guide theme settings block', fun
         ->not->toContain('Theme Settings Guide');
 });
 
-
 it('points every guide deep link at an anchor the guide actually renders', function () {
     $admin = User::factory()->admin()->create();
 
@@ -751,7 +751,7 @@ it('links each promo banner to its own URL, falling back to the shop', function 
     Setting::set('site_theme', 'classic_ecommerce');
     Themes::forget();
 
-    \App\Models\Page::factory()->published()->create(['title' => ['en' => 'Home', 'bn' => ''], 'slug' => 'home', 'type' => 'page']);
+    Page::factory()->published()->create(['title' => ['en' => 'Home', 'bn' => ''], 'slug' => 'home', 'type' => 'page']);
 
     Livewire::test(ThemeSettingsEditor::class, ['slug' => 'classic_ecommerce'])
         // The tiles' own labels, not the heading that used to sit above them:
@@ -760,6 +760,9 @@ it('links each promo banner to its own URL, falling back to the shop', function 
         ->assertSee('New arrivals')
         ->assertSee('Best deals')
         ->assertSee('promo.1.link', false)
+        // A tile with no image is left off the page, so each gets one.
+        ->set('promo.0.image', 'media/tile-one.jpg')
+        ->set('promo.1.image', 'media/tile-two.jpg')
         ->set('promo.0.link', '/shop?sort=newest')
         ->set('promo.1.link', 'javascript:alert(1)')
         ->call('save');
@@ -771,7 +774,7 @@ it('links each promo banner to its own URL, falling back to the shop', function 
         ->assertSee('href="/shop?sort=newest"', false)
         // An unsafe link never reaches the page — that tile opens the shop.
         ->assertDontSee('javascript:alert(1)', false)
-        ->assertSee('href="'.route('shop').'" class="group/promo', false);
+        ->assertSee('href="'.route('shop').'"  class="group/promo', false);
 });
 
 it('lists every installed theme folder as a selectable design', function () {

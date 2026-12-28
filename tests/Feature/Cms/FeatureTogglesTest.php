@@ -201,11 +201,11 @@ it('blocks the services route when its feature is off, leaving products reachabl
 it('hides the Services link from the live sidebar once its feature is off', function () {
     $this->seed(AdminMenuSeeder::class);
 
-    $this->get(route('admin.dashboard'))->assertOk()->assertSee('href="/services"', false);
+    $this->get(route('admin.dashboard'))->assertOk()->assertSee('href="'.route('admin.services').'"', false);
 
     disableFeature('services');
 
-    $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('href="/services"', false);
+    $this->get(route('admin.dashboard'))->assertOk()->assertDontSee('href="'.route('admin.services').'"', false);
 });
 
 it('blocks the bookings route when its own feature is off, leaving services reachable', function () {

@@ -94,6 +94,9 @@ class Index extends Component
             $this->settings[$key] = (bool) ($this->settings[$key] ?? true);
         }
 
+        // Header buttons are icon-only until the text switch is turned on.
+        $this->settings['header_button_icon'] = (bool) ($this->settings['header_button_icon'] ?? true);
+        $this->settings['header_button_text'] = (bool) ($this->settings['header_button_text'] ?? false);
     }
 
     public function save(): void
@@ -129,11 +132,22 @@ class Index extends Component
         'notifications_enabled' => 'Notifications',
         'shop_toggle_enabled' => 'Shop toggle',
         'language_switcher_enabled' => 'Language switcher',
+        'header_button_icon' => 'Header button icon',
+        'header_button_text' => 'Header button text',
     ];
 
     public function updatedSettings(mixed $value, ?string $key = null): void
     {
         if ($key === null || ! array_key_exists($key, self::WIDGET_KEYS)) {
+            return;
+        }
+
+        // A header button needs an icon or a text — never neither.
+        $pair = ['header_button_icon' => 'header_button_text', 'header_button_text' => 'header_button_icon'];
+        if (isset($pair[$key]) && ! $value && ! ($this->settings[$pair[$key]] ?? false)) {
+            $this->settings[$key] = true;
+            $this->dispatch('notify', message: __('Icon and text cannot both be disabled.'), type: 'error');
+
             return;
         }
 

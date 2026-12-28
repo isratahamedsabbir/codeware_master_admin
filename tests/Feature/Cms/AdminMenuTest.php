@@ -235,13 +235,14 @@ it('shows a route-name-backed seeded item as its resolved path when editing, and
 
 it('hides an inactive item from the live sidebar but keeps it in the management list', function () {
     $this->seed(AdminMenuSeeder::class);
-    MenuItem::where('label', 'Contacts')->update(['is_active' => false]);
+    // A label of its own: the dashboard has a "Contacts" card that is not a menu item.
+    MenuItem::where('label', 'Contacts')->update(['label' => 'Inbox Probe', 'is_active' => false]);
 
-    $dashboard = $this->get(config('app.admin_url'))->assertOk();
-    // The sidebar link; the dashboard's own Contacts card is not a menu item.
-    $dashboard->assertDontSee('href="/contacts"', false);
+    $this->get(config('app.admin_url'))->assertOk()->assertDontSee('Inbox Probe');
 
-    Livewire::test(MenuIndex::class)->assertSee('Contacts');
+    Livewire::test(MenuIndex::class)
+        ->set('expandedGroups', MenuItem::query()->where('is_group', true)->pluck('id')->all())
+        ->assertSee('Inbox Probe');
 });
 
 it('hides the Dealers link from Access Control once the dealer role is deactivated, and brings it back when reactivated', function () {

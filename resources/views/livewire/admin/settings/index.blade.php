@@ -272,6 +272,25 @@ $imageMeta = match ($setting->key) {
                     </p>
                 </x-admin-section-card>
 
+                {{-- Header action buttons (Settings, New …): icon, text or both.
+                     The last one still on is disabled, so both can never be off. --}}
+                <x-admin-section-card header-border="border-zinc-100" icon="squares-plus" title="Header Buttons"
+                    description="Choose whether the buttons at the top of admin pages show an icon, a text, or both.">
+                    <div class="flex flex-wrap gap-6">
+                        <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                            <input type="checkbox" wire:model.live="settings.header_button_icon" @disabled(! ($settings['header_button_text'] ?? false)) class="rounded border-zinc-300 text-primary" />
+                            Icon
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                            <input type="checkbox" wire:model.live="settings.header_button_text" @disabled(! ($settings['header_button_icon'] ?? true)) class="rounded border-zinc-300 text-primary" />
+                            Text
+                        </label>
+                    </div>
+                    <p class="mt-3 text-xs text-zinc-400">
+                        At least one of the two stays on.
+                    </p>
+                </x-admin-section-card>
+
                 {{-- App name label --}}
                 <x-admin-section-card header-border="border-zinc-100" icon="tag" title="App Name"
                     description="Shows the app name, with a soft shine, in the middle of the admin header.">
