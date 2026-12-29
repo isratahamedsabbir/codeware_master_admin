@@ -20,10 +20,6 @@
         #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: rgb(255 255 255 / .92); font-weight: 600; }
         #loader[hidden] { display: none; }
         #loader img { max-width: 120px; max-height: 120px; }
-        .guide { margin-bottom: .9rem; font-size: .8125rem; color: #52525b; overflow-wrap: anywhere; }
-        .guide div { margin-top: .25rem; }
-        .good { color: #15803d; }
-        .bad { color: #b91c1c; }
         .row { display: grid; grid-template-columns: 2fr 1fr; gap: .75rem; }
     </style>
 </head>
@@ -67,19 +63,8 @@
             <button type="submit">Check and migrate</button>
         @else
             <label>Admin domain
-                <input name="domain" value="{{ $input['domain'] ?? $suggestedDomain }}" required autofocus autocomplete="off" spellcheck="false" aria-describedby="domain-guide">
+                <input name="domain" value="{{ $input['domain'] ?? '' }}" placeholder="admin.codeware.com" required autofocus autocomplete="off" spellcheck="false">
             </label>
-            <div class="guide" id="domain-guide">
-                <div class="good">✓ Correct: <strong>{{ $suggestedDomain }}</strong></div>
-                <div class="bad">✗ Wrong: {{ request()->getHost() }} (the website's own domain)</div>
-                <div class="bad">✗ Wrong: {{ $suggestedDomain }}/login (no path after the domain)</div>
-                <div class="bad">✗ Wrong: spaces, or a name without a dot such as "admin"</div>
-                <div id="domain-result" aria-live="polite"></div>
-                <div id="domain-test" hidden>
-                    Before finishing, <a target="_blank" rel="noopener">open this domain in a new tab</a>.
-                    If this setup page appears there, the domain is correct. Close that tab and continue here.
-                </div>
-            </div>
             <div class="login">
                 Log in with:
                 <div>Email: <strong>admin@admin.com</strong></div>
@@ -87,7 +72,6 @@
                 Change this password after your first login.
             </div>
             <button type="submit">Finish and open login</button>
-            <p style="margin: .9rem 0 0; font-size: .8125rem;">The domain must already point to this server.</p>
         @endif
     </form>
 </main>
@@ -98,28 +82,6 @@
 </div>
 
 <script>
-    const domain = document.querySelector('input[name="domain"]');
-    if (domain) {
-        const result = document.getElementById('domain-result');
-        const test = document.getElementById('domain-test');
-        const check = () => {
-            const typed = domain.value.trim().toLowerCase().replace(/\/+$/, '');
-            const url = typed.includes('://') ? typed : location.protocol + '//' + typed;
-            const match = url.match(/^https?:\/\/([a-z0-9_-]+(?:\.[a-z0-9_-]+)+)(?::\d+)?$/);
-            let problem = '';
-            if (!match) problem = 'This is not a valid domain.';
-            else if (match[1] === location.hostname) problem = 'This is the website domain. Use a different one.';
-
-            domain.setCustomValidity(problem);
-            result.className = problem ? 'bad' : 'good';
-            result.textContent = problem || 'Admin login page: ' + url + '/login';
-            test.hidden = problem !== '';
-            if (!problem) test.querySelector('a').href = url + '/';
-        };
-        domain.addEventListener('input', check);
-        check();
-    }
-
     const loader = document.getElementById('loader');
     const button = document.querySelector('form button');
     document.querySelector('form').addEventListener('submit', () => {

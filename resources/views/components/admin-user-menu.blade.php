@@ -14,6 +14,11 @@
     </flux:button>
 
     <flux:menu>
+        <div class="max-w-64 px-2 py-1.5">
+            <flux:heading class="truncate" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</flux:heading>
+            <flux:text class="truncate" title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</flux:text>
+        </div>
+        <flux:menu.separator />
         <flux:menu.item :href="route('admin.profile')" icon="user-circle" wire:navigate>
             My Profile
         </flux:menu.item> 

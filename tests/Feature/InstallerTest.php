@@ -23,6 +23,8 @@ it('refuses a submission from another origin', function () {
 });
 
 it('will not use the website domain as the admin domain', function () {
+    config(['app.url' => 'http://site.test']);
+
     $this->post('http://site.test/', ['domain' => 'site.test'])
         ->assertStatus(422)->assertSee('must differ');
 

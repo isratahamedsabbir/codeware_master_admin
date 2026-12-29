@@ -81,7 +81,7 @@ class RunInstaller
         } else {
             if (! preg_match('#^https?://[a-z0-9_-]+(\.[a-z0-9_-]+)+(:\d+)?$#', $url)) {
                 $errors[] = 'Enter a domain only, for example admin.example.com.';
-            } elseif (parse_url($url, PHP_URL_HOST) === $request->getHost()) {
+            } elseif (parse_url($url, PHP_URL_HOST) === $this->siteHost($request)) {
                 $errors[] = 'The admin domain must differ from the website domain.';
             }
         }
@@ -101,6 +101,12 @@ class RunInstaller
         return redirect()->away($url.'/login');
     }
 
+    /** The website's host: APP_URL, which step 1 saved. */
+    private function siteHost(Request $request): string
+    {
+        return parse_url((string) config('app.url'), PHP_URL_HOST) ?: $request->getHost();
+    }
+
     /** @param  list<string>  $errors */
     private function screen(Request $request, int $step, array $errors = []): Response
     {
@@ -108,7 +114,6 @@ class RunInstaller
             'step' => $step,
             'problems' => $errors,
             'input' => $request->except('password'),
-            'suggestedDomain' => 'admin.'.preg_replace('/^www\./', '', $request->getHost()),
         ], $errors === [] ? 200 : 422, [
             'Cache-Control' => 'no-store',
             'X-Robots-Tag' => 'noindex, nofollow',
