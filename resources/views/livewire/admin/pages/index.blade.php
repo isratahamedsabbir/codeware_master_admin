@@ -47,7 +47,7 @@
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
 
     {{-- Header --}}
-    <div class="flex items-center gap-3 p-4">
+    <div class="flex flex-wrap items-center gap-3 p-4">
         <x-per-page-select :options="$this->perPageOptions()" />
 
         {{-- Type filter --}}

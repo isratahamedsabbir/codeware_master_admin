@@ -4,7 +4,7 @@
         <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.languages') }}" wire:navigate>{{ __('Back') }}</flux:button>
     @endpush
 
-    <div class="flex gap-5 items-start max-lg:flex-col">
+    <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
 
         {{-- ── MAIN ── --}}
         <x-admin-section-card variant="postbox" title="Language Details" :collapsible="false" class="flex-1 min-w-0 max-lg:w-full">

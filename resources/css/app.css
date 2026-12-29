@@ -1404,3 +1404,11 @@ body.admin-panel div:has(> table.divide-y) > table {
 body.admin-panel div:has(> table.divide-y) > table td[colspan] {
     white-space: normal;
 }
+
+/* On a phone a pinned Actions column is wider than what is left of the screen and
+   covers the title, so it scrolls along with the rest of the row instead. */
+@media (max-width: 767px) {
+    body.admin-panel div:has(> table.divide-y) > table tr > .sticky.right-0 {
+        position: static;
+    }
+}

@@ -4,7 +4,7 @@
         <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.categories', ['type' => $typeId]) }}" wire:navigate>Back</flux:button>
     @endpush
 
-    <div class="flex gap-5 items-start">
+    <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
         {{-- ── MAIN ── --}}
         <div class="flex-1 min-w-0 space-y-5">
         <x-admin-section-card variant="postbox" persist-key="category-details" title="Category Details" :collapsed="false" body-class="p-3">
@@ -67,7 +67,7 @@
         </div>
 
         {{-- ── SIDEBAR ── --}}
-        <div class="w-[320px] shrink-0 space-y-5">
+        <div class="w-[320px] max-lg:w-full shrink-0 space-y-5">
             @if ($this->isProductPool)
                 <x-admin-section-card variant="postbox" persist-key="category-parent" title="Parent Category" :collapsed="false"
                     body-class="p-3 space-y-4" description="Nest this under another category.">

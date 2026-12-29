@@ -28,7 +28,7 @@
         <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.posts') }}" wire:navigate>Back</flux:button>
     @endpush
 
-    <div class="flex gap-5 items-start">
+    <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
 
         {{-- ── MAIN ── --}}
         <div class="flex-1 min-w-0 space-y-5">
@@ -110,7 +110,7 @@
         </div>
 
         {{-- ── SIDEBAR ── --}}
-        <div class="w-[320px] shrink-0 space-y-5">
+        <div class="w-[320px] max-lg:w-full shrink-0 space-y-5">
 
             {{-- Tags — product-typed and post-typed pools, no legacy (App\Models\Tag) --}}
             @if (\App\Support\Features::enabled('tags'))

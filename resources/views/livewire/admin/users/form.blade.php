@@ -7,7 +7,7 @@
         <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.users') }}" wire:navigate>Back</flux:button>
     @endpush
 
-    <div class="flex gap-5 items-start">
+    <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
 
         {{-- ── MAIN ── --}}
         <x-admin-section-card variant="postbox" title="User Details" :collapsible="false" class="flex-1 min-w-0" body-class="p-3">
@@ -97,7 +97,7 @@
         </x-admin-section-card>
 
         {{-- ── SIDEBAR ── --}}
-        <div class="w-[320px] shrink-0 space-y-5">
+        <div class="w-[320px] max-lg:w-full shrink-0 space-y-5">
 
             {{-- Delivery Portal — shown once the delivery_boy role (left) is
                  selected, the same way Dealer Access follows the dealer role. --}}

@@ -4,7 +4,7 @@
         <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.services') }}" wire:navigate>Back</flux:button>
     @endpush
 
-    <div class="flex gap-5 items-start">
+    <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
 
         {{-- ── MAIN ── --}}
         <div class="flex-1 min-w-0 space-y-5">
@@ -54,7 +54,7 @@
         </div>
 
         {{-- ── SIDEBAR ── --}}
-        <div class="w-[320px] shrink-0 space-y-5">
+        <div class="w-[320px] max-lg:w-full shrink-0 space-y-5">
             <x-admin-section-card variant="postbox" title="Service Image" :collapsible="false"
                 description="Recommended 1200×675px.">
                 <x-media-picker model="featuredImage" label="" size-hint="1200 × 675" placeholder="Select an image from library" mimes="jpg,jpeg,png,webp,avif,svg" only-images dropzone />

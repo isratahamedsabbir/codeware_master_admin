@@ -522,7 +522,7 @@
             <div class="flex-1"></div>
 
             @if ($appNameLabelEnabled)
-                <div class="pointer-events-none min-w-0 max-w-[35%] lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
+                <div class="pointer-events-none min-w-0 max-w-[35%] max-sm:hidden lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
                     <span class="admin-app-name truncate text-xl font-extrabold tracking-wide">{{ config('app.name') }}</span>
                 </div>
             @endif
