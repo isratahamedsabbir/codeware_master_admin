@@ -71,20 +71,15 @@ class RunInstaller
 
     private function admin(Request $request): Response
     {
-        $validator = Validator::make($request->all(), [
-            'domain' => ['required', 'string', 'max:200'],
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:200'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
-
-        $errors = $validator->errors()->all();
+        $errors = [];
         $domain = strtolower(trim((string) $request->input('domain')));
         $url = str_contains($domain, '://') ? $domain : $request->getScheme().'://'.$domain;
         $url = rtrim($url, '/');
 
-        if ($domain !== '') {
-            if (! preg_match('#^https?://[a-z0-9._-]+(:\d+)?$#', $url)) {
+        if ($domain === '') {
+            $errors[] = 'Enter the admin domain.';
+        } else {
+            if (! preg_match('#^https?://[a-z0-9_-]+(\.[a-z0-9_-]+)+(:\d+)?$#', $url)) {
                 $errors[] = 'Enter a domain only, for example admin.example.com.';
             } elseif (parse_url($url, PHP_URL_HOST) === $request->getHost()) {
                 $errors[] = 'The admin domain must differ from the website domain.';
@@ -96,12 +91,7 @@ class RunInstaller
         }
 
         try {
-            Installer::finish(
-                (string) $request->input('name'),
-                (string) $request->input('email'),
-                (string) $request->input('password'),
-                $url,
-            );
+            Installer::finish($url);
         } catch (\Throwable $e) {
             report($e);
 
@@ -117,7 +107,7 @@ class RunInstaller
         return response()->view('install.index', [
             'step' => $step,
             'problems' => $errors,
-            'input' => $request->except('password', 'password_confirmation'),
+            'input' => $request->except('password'),
             'suggestedDomain' => 'admin.'.preg_replace('/^www\./', '', $request->getHost()),
         ], $errors === [] ? 200 : 422, [
             'Cache-Control' => 'no-store',

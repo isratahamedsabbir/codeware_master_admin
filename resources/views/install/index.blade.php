@@ -16,6 +16,14 @@
         button { width: 100%; margin-top: .5rem; padding: .65rem; border: 0; border-radius: .5rem; background: #18181b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
         button:disabled { opacity: .6; cursor: wait; }
         .errors { margin-bottom: 1rem; padding: .7rem .9rem; border-radius: .5rem; background: #fef2f2; color: #b91c1c; overflow-wrap: anywhere; }
+        .login { margin-bottom: .9rem; padding: .7rem .9rem; border-radius: .5rem; background: #f4f4f5; font-size: .875rem; }
+        #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: rgb(255 255 255 / .92); font-weight: 600; }
+        #loader[hidden] { display: none; }
+        #loader img { max-width: 120px; max-height: 120px; }
+        .guide { margin-bottom: .9rem; font-size: .8125rem; color: #52525b; overflow-wrap: anywhere; }
+        .guide div { margin-top: .25rem; }
+        .good { color: #15803d; }
+        .bad { color: #b91c1c; }
         .row { display: grid; grid-template-columns: 2fr 1fr; gap: .75rem; }
     </style>
 </head>
@@ -26,7 +34,7 @@
         Step {{ $step }} of 2.
         {{ $step === 1
             ? 'Enter an existing, empty MySQL database. Its tables will be created now.'
-            : 'The database is ready. Choose the admin domain and create the first admin account.' }}
+            : 'The database is ready. Choose the admin domain.' }}
     </p>
 
     @if ($problems)
@@ -37,7 +45,7 @@
         </div>
     @endif
 
-    <form method="post" action="/" onsubmit="const b = this.querySelector('button'); b.disabled = true; b.textContent = 'Please wait…';">
+    <form method="post" action="/">
         @if ($step === 1)
             <label>Database name
                 <input name="database" value="{{ $input['database'] ?? '' }}" required autofocus>
@@ -59,24 +67,70 @@
             <button type="submit">Check and migrate</button>
         @else
             <label>Admin domain
-                <input name="domain" value="{{ $input['domain'] ?? $suggestedDomain }}" required autofocus>
+                <input name="domain" value="{{ $input['domain'] ?? $suggestedDomain }}" required autofocus autocomplete="off" spellcheck="false" aria-describedby="domain-guide">
             </label>
-            <label>Your name
-                <input name="name" value="{{ $input['name'] ?? '' }}" required>
-            </label>
-            <label>Email
-                <input type="email" name="email" value="{{ $input['email'] ?? '' }}" required>
-            </label>
-            <label>Password (at least 8 characters)
-                <input type="password" name="password" minlength="8" required>
-            </label>
-            <label>Confirm password
-                <input type="password" name="password_confirmation" minlength="8" required>
-            </label>
+            <div class="guide" id="domain-guide">
+                <div class="good">✓ Correct: <strong>{{ $suggestedDomain }}</strong></div>
+                <div class="bad">✗ Wrong: {{ request()->getHost() }} (the website's own domain)</div>
+                <div class="bad">✗ Wrong: {{ $suggestedDomain }}/login (no path after the domain)</div>
+                <div class="bad">✗ Wrong: spaces, or a name without a dot such as "admin"</div>
+                <div id="domain-result" aria-live="polite"></div>
+                <div id="domain-test" hidden>
+                    Before finishing, <a target="_blank" rel="noopener">open this domain in a new tab</a>.
+                    If this setup page appears there, the domain is correct. Close that tab and continue here.
+                </div>
+            </div>
+            <div class="login">
+                Log in with:
+                <div>Email: <strong>admin@admin.com</strong></div>
+                <div>Password: <strong>12345678</strong></div>
+                Change this password after your first login.
+            </div>
             <button type="submit">Finish and open login</button>
             <p style="margin: .9rem 0 0; font-size: .8125rem;">The domain must already point to this server.</p>
         @endif
     </form>
 </main>
+
+<div id="loader" role="status" hidden>
+    <img src="{{ asset('default/loader.gif') }}" alt="">
+    <div>{{ $step === 1 ? 'Creating database tables…' : 'Finishing setup…' }} Please do not close this page.</div>
+</div>
+
+<script>
+    const domain = document.querySelector('input[name="domain"]');
+    if (domain) {
+        const result = document.getElementById('domain-result');
+        const test = document.getElementById('domain-test');
+        const check = () => {
+            const typed = domain.value.trim().toLowerCase().replace(/\/+$/, '');
+            const url = typed.includes('://') ? typed : location.protocol + '//' + typed;
+            const match = url.match(/^https?:\/\/([a-z0-9_-]+(?:\.[a-z0-9_-]+)+)(?::\d+)?$/);
+            let problem = '';
+            if (!match) problem = 'This is not a valid domain.';
+            else if (match[1] === location.hostname) problem = 'This is the website domain. Use a different one.';
+
+            domain.setCustomValidity(problem);
+            result.className = problem ? 'bad' : 'good';
+            result.textContent = problem || 'Admin login page: ' + url + '/login';
+            test.hidden = problem !== '';
+            if (!problem) test.querySelector('a').href = url + '/';
+        };
+        domain.addEventListener('input', check);
+        check();
+    }
+
+    const loader = document.getElementById('loader');
+    const button = document.querySelector('form button');
+    document.querySelector('form').addEventListener('submit', () => {
+        loader.hidden = false;
+        button.disabled = true;
+    });
+    // Coming back with the browser's Back button restores the page as it was left.
+    window.addEventListener('pageshow', () => {
+        loader.hidden = true;
+        button.disabled = false;
+    });
+</script>
 </body>
 </html>

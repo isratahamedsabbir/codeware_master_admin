@@ -23,13 +23,8 @@ it('refuses a submission from another origin', function () {
 });
 
 it('will not use the website domain as the admin domain', function () {
-    $this->post('http://site.test/', [
-        'domain' => 'site.test',
-        'name' => 'Owner',
-        'email' => 'owner@example.com',
-        'password' => 'secret-pass-1',
-        'password_confirmation' => 'secret-pass-1',
-    ])->assertStatus(422)->assertSee('must differ');
+    $this->post('http://site.test/', ['domain' => 'site.test'])
+        ->assertStatus(422)->assertSee('must differ');
 
     expect(User::count())->toBe(0);
 });

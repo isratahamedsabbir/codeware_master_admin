@@ -2,21 +2,18 @@
 
 namespace App\Support;
 
-use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PDO;
 use PDOException;
 use RuntimeException;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
  * The first-run setup behind App\Http\Middleware\RunInstaller: point the app at
- * an empty MySQL database, migrate it, then create the first admin and save the
- * admin panel's domain.
+ * an empty MySQL database, migrate it, then seed the accounts and save the admin
+ * panel's domain.
  *
  * A site counts as installed once storage/app/installed exists. That file is
  * what keeps the installer shut when the database is briefly unreachable.
@@ -135,22 +132,17 @@ class Installer
         Artisan::call('config:clear');
     }
 
-    /** Step 2. Seeds the essentials, creates the admin and saves the admin domain. */
-    public static function finish(string $name, string $email, string $password, string $adminUrl): void
+    /** Step 2. Seeds the accounts and essentials, then saves the admin domain. */
+    public static function finish(string $adminUrl): void
     {
         static::prepareRuntime();
 
-        DB::transaction(function () use ($name, $email, $password) {
-            app()->call([app('Database\Seeders\RolePermissionSeeder'), 'run']);
-
-            // Before the other seeders: the first user is the permanent primary
-            // admin, and PageSeeder credits its pages to an admin.
-            $admin = User::create(['name' => $name, 'email' => $email, 'password' => $password]);
-            $admin->forceFill(['email_verified_at' => now()])->save();
-            $admin->assignRole('admin');
-
-            Role::whereNull('created_by')->update(['created_by' => $admin->id]);
-            Permission::whereNull('created_by')->update(['created_by' => $admin->id]);
+        DB::transaction(function () {
+            // AdminSeeder first: admin@admin.com must be user #1, the permanent
+            // primary admin, and PageSeeder credits its pages to an admin.
+            foreach (['Database\Seeders\RolePermissionSeeder', 'Database\Seeders\AdminSeeder'] as $seeder) {
+                app()->call([app($seeder), 'run']);
+            }
 
             foreach (self::SEEDERS as $seeder) {
                 // Theme seeders go missing when their theme folder is deleted.

@@ -94,7 +94,7 @@ Public API supports `?locale=en|bn` query parameter for translated fields, and `
 
 ### First-run installer
 
-While `storage/app/installed` is absent and there are no users, every page is the setup screen (`RunInstaller` global middleware + `App\Support\Installer`): an existing, empty MySQL database is migrated, then the admin domain and first admin are saved and the essential (non-demo) seeders run (`Installer::SEEDERS` — add a new required seeder there too). The lock file is written on the first request of any site that already has users. It is off in tests unless `Installer::$enabledInTests`.
+While `storage/app/installed` is absent and there are no users, every page is the setup screen (`RunInstaller` global middleware + `App\Support\Installer`): an existing, empty MySQL database is migrated, then `AdminSeeder` (admin@admin.com / 12345678, shown on the screen) and the essential (non-demo) seeders run and the admin domain is saved (`Installer::SEEDERS` — add a new required seeder there too). The lock file is written on the first request of any site that already has users. It is off in tests unless `Installer::$enabledInTests`.
 
 ### Demo data (seeders)
 
