@@ -199,7 +199,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
             // Site Design → open the live site in editing mode.
             Route::get('/theme-settings/{slug}/design', fn () => redirect()->away(SiteEditor::enterUrl()))->where('slug', '[A-Za-z0-9_-]+')->middleware('can:access-admin-system')->name('theme-settings.design');
         });
-        Route::get('/domains', App\Livewire\Admin\Domains\Index::class)->name('domains');
+        Route::middleware('feature:domains')->get('/domains', App\Livewire\Admin\Domains\Index::class)->name('domains');
         Route::get('/seo', App\Livewire\Admin\Seo\Index::class)->name('seo');
         Route::get('/social', App\Livewire\Admin\Social\Index::class)->name('social');
         Route::get('/mobile-apps', App\Livewire\Admin\MobileApps\Index::class)->name('mobile-apps');

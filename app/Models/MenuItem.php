@@ -83,6 +83,7 @@ class MenuItem extends Model
      */
     private const FEATURE_ROUTE_PREFIXES = [
         'admin.env' => 'env',
+        'admin.domains' => 'domains',
         'admin.roles' => 'access-control',
         'admin.permissions' => 'access-control',
         'admin.users' => 'access-control',

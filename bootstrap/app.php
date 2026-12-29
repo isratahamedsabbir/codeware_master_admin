@@ -12,6 +12,7 @@ use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\RestrictApiHost;
+use App\Http\Middleware\RunInstaller;
 use App\Http\Middleware\ScopeSessionCookieToHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -83,6 +84,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Nothing but the API answers on the API host.
         $middleware->append(RestrictApiHost::class);
+
+        // Until the site is set up, every page is the installer.
+        $middleware->append(RunInstaller::class);
 
         // A changed password ends every other web session of the account, the way
         // User::booted() already ends its API tokens.

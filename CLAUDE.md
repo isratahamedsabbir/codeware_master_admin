@@ -92,6 +92,10 @@ Public API supports `?locale=en|bn` query parameter for translated fields, and `
 - **Product card footer** (classic): divider → options zone of fixed height (the picker's chips, or the "Standard item" note) → button. The picker's chip box carries the hook class `card-options`; a theme sets its height from outside with `[&_.card-options]:…` instead of the shared picker view knowing about any theme. New Tailwind classes need `npm run build`.
 - **Images:** `loading="lazy"` + `decoding="async"` on everything below the fold; never lazy-load the header logo, hero or product gallery's first image.
 
+### First-run installer
+
+While `storage/app/installed` is absent and there are no users, every page is the setup screen (`RunInstaller` global middleware + `App\Support\Installer`): an existing, empty MySQL database is migrated, then the admin domain and first admin are saved and the essential (non-demo) seeders run (`Installer::SEEDERS` — add a new required seeder there too). The lock file is written on the first request of any site that already has users. It is off in tests unless `Installer::$enabledInTests`.
+
 ### Demo data (seeders)
 
 `php artisan migrate:fresh --seed` fills every screen with fake data. `DatabaseSeeder` runs the real-content seeders first (roles, settings, pages, menus…), then `DemoContentSeeder` (products, posts, services), `OrderSeeder`, and finally `DemoExtrasSeeder`, which covers everything else (FAQs, reviews, wishlists, chat, contacts, calendar, media, documents…) and tops up every Featured/Top category to at least four products. Each block of `DemoExtrasSeeder` only fills a table that is still empty, so `php artisan db:seed --class=DemoExtrasSeeder` is safe on an existing database. Fake data only — skip on a real deploy's first seed.

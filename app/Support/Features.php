@@ -58,6 +58,7 @@ class Features
         'about' => 'About (company info page)',
         'theme-settings' => 'Theme Settings',
         'developer-guide' => 'Developer Guide (in-panel documentation & its help links)',
+        'domains' => 'Domains (panel & API domain settings)',
     ];
 
     /**
