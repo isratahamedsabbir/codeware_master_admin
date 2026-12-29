@@ -9,22 +9,13 @@
         {{-- ── ROLE NAME ── --}}
         {{-- Each block reads the same way: what it is on the left, its controls on the right. --}}
         <x-admin-section-card variant="postbox" persist-key="role-details" title="Role Details" :collapsed="false" body-class="px-5 divide-y divide-zinc-100 dark:divide-zinc-700">
-            @if ($roleId && $role->name === 'admin')
-                <div class="py-4">
-                    <div class="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                        <flux:icon.lock-closed class="size-4 shrink-0" />
-                        <span>The <strong>admin</strong> role always has every permission and cannot be renamed.</span>
-                    </div>
-                </div>
-            @endif
-
             <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-x-8 gap-y-3 py-5">
                 <div>
                     <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Role name <span class="text-red-500">*</span></p>
                     <p class="mt-1 text-xs text-zinc-500">Saved in lowercase: <span class="font-mono">Content Manager</span> becomes <span class="font-mono">content-manager</span>.</p>
                 </div>
                 <flux:field>
-                    <flux:input wire:model="name" placeholder="e.g. manager, editor, author" aria-label="Role name" />
+                    <flux:input wire:model="name" placeholder="e.g. manager, editor, author" aria-label="Role name" :readonly="$roleId && $role->name === 'admin'" />
                     <flux:error name="name" />
                 </flux:field>
             </div>

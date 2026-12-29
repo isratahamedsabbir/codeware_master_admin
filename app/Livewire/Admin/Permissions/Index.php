@@ -2,31 +2,86 @@
 
 namespace App\Livewire\Admin\Permissions;
 
-use App\Concerns\WithSearch;
 use App\Support\AdminAccess;
+use App\Support\AdminActivity;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+/** "What can this role do?" — pick a role, switch things on or off, save. */
 class Index extends Component
 {
-    // WithSearch resets the page on a new term, so it needs WithPagination present.
-    use WithPagination, WithSearch;
+    /** Which panel a role signs in to is chosen on the role form, which has the rules for it. */
+    private const PORTALS = ['access admin panel', 'access dealer portal', 'access delivery portal'];
+
+    private const PHRASES = ['view' => 'Can view', 'create' => 'Can add new', 'update' => 'Can edit', 'delete' => 'Can delete'];
+
+    #[Url(as: 'role')]
+    public ?int $roleId = null;
+
+    /** @var array<int, string> the switches as they are on screen */
+    public array $selected = [];
+
+    /** @var array<int, string> the switches as last saved, to tell whether anything changed */
+    public array $saved = [];
 
     public bool $showCreateModal = false;
 
-    /** Name of the role to look at, or '' for every role. */
-    public string $role = '';
-
-    /** all | used | unused */
-    public string $filter = 'all';
-
     #[Validate('required|string|max:255')]
     public string $newName = '';
+
+    public function mount(): void
+    {
+        $role = ($this->roleId ? Role::find($this->roleId) : null)
+            ?? Role::where('name', '!=', 'admin')->whereHas('permissions', fn ($q) => $q->where('name', 'access admin panel'))->orderBy('name')->first()
+            ?? Role::orderBy('name')->first();
+
+        $this->load($role);
+    }
+
+    public function selectRole(int $id): void
+    {
+        $this->load(Role::findOrFail($id));
+    }
+
+    public function save(): void
+    {
+        Gate::authorize('access-admin-system');
+
+        $role = Role::findOrFail($this->roleId);
+
+        // admin always has everything.
+        abort_if($role->name === 'admin', 403);
+
+        // Only what this screen offers is changed; panel access stays as it is.
+        $names = Permission::whereIn('name', array_diff($this->selected, self::PORTALS))->pluck('name')
+            ->merge($role->permissions->pluck('name')->intersect(self::PORTALS));
+
+        $role->syncPermissions($names->all());
+
+        $this->load($role->fresh());
+
+        AdminActivity::log('updated', "Role: {$role->name}");
+        $this->dispatch('notify', message: 'Permissions saved.');
+    }
+
+    public function discard(): void
+    {
+        $this->selected = $this->saved;
+    }
+
+    private function load(?Role $role): void
+    {
+        $this->roleId = $role?->id;
+        $this->selected = $this->saved = $role
+            ? $role->permissions()->pluck('name')->diff(self::PORTALS)->sort()->values()->all()
+            : [];
+    }
 
     /**
      * Listens for a global JS event rather than relying on wire:click, since
@@ -53,44 +108,38 @@ class Index extends Component
         $this->dispatch('close-modal', name: 'permission-create');
     }
 
-    /** One row per module — the whole list is short enough to show without pages. */
     public function render()
     {
-        $all = Permission::query()->with(['creator', 'roles:id,name'])->orderBy('name')->get();
-        // "view product categories" belongs to "product categories".
-        $module = fn (Permission $permission) => Str::contains($permission->name, ' ') ? Str::after($permission->name, ' ') : 'general';
-        $term = trim($this->search);
+        // Modules whose permissions are actually enforced; the rest are admin-only screens.
+        $enforced = [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager'];
 
-        $rows = $all
-            ->when($term !== '', fn ($list) => $list->filter(fn (Permission $p) => Str::contains($p->name, $term, ignoreCase: true)))
-            ->when($this->filter === 'used', fn ($list) => $list->filter(fn (Permission $p) => $p->roles->isNotEmpty()))
-            ->when($this->filter === 'unused', fn ($list) => $list->filter(fn (Permission $p) => $p->roles->isEmpty()))
-            ->groupBy($module)
+        $modules = Permission::whereNotIn('name', self::PORTALS)->orderBy('name')->get()
+            // "view product categories" belongs to "product categories".
+            ->groupBy(fn (Permission $p) => Str::contains($p->name, ' ') ? Str::after($p->name, ' ') : 'general')
             ->sortKeys()
-            ->map(function ($permissions) {
-                $byVerb = $permissions->keyBy(fn (Permission $p) => Str::before($p->name, ' '));
+            ->map(fn ($permissions, string $module) => [
+                'used' => in_array($module, $enforced, true),
+                'items' => $permissions
+                    ->sortBy(function (Permission $p) {
+                        $at = array_search(Str::before($p->name, ' '), AdminAccess::VERBS, true);
 
-                return [
-                    'verbs' => $byVerb->only(AdminAccess::VERBS),
-                    'other' => $byVerb->except(AdminAccess::VERBS),
-                ];
-            });
+                        return $at === false ? count(AdminAccess::VERBS) : $at;
+                    })
+                    ->map(fn (Permission $p) => [
+                        'name' => $p->name,
+                        'label' => self::PHRASES[Str::before($p->name, ' ')] ?? Str::ucfirst(Str::before($p->name, ' ')),
+                    ])
+                    ->values(),
+            ]);
 
-        $used = $all->filter(fn (Permission $p) => $p->roles->isNotEmpty())->count();
+        $roles = Role::orderBy('name')->get();
 
         return view('livewire.admin.permissions.index', [
-            'rows' => $rows,
-            'shown' => $rows->sum(fn (array $row) => $row['verbs']->count() + $row['other']->count()),
-            'verbs' => AdminAccess::VERBS,
-            'roles' => Role::orderBy('name')->pluck('name'),
-            // Modules whose permissions are actually enforced; the rest are admin-only screens.
-            'enforced' => [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager', 'admin panel', 'dealer portal', 'delivery portal'],
-            'stats' => [
-                'total' => $all->count(),
-                'modules' => $all->groupBy($module)->count(),
-                'used' => $used,
-                'unused' => $all->count() - $used,
-            ],
+            'roles' => $roles,
+            'role' => $roles->firstWhere('id', $this->roleId),
+            // Screens that do something come first; admin-only ones are tucked underneath.
+            'modules' => $modules->filter(fn (array $m) => $m['used']),
+            'adminOnly' => $modules->reject(fn (array $m) => $m['used']),
         ])->layout('layouts.admin', ['title' => 'Permissions']);
     }
 }

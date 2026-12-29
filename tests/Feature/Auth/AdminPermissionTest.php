@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\Categories\Index as CategoriesIndex;
+use App\Livewire\Admin\Permissions\Index as PermissionsIndex;
 use App\Livewire\Admin\Posts\Index as PostsIndex;
 use App\Models\Category;
 use App\Models\Post;
@@ -81,4 +82,27 @@ it('opens the developer guide and product attributes once their permission is ti
     $this->get(route('admin.product-attributes'))->assertOk();
     $this->get(route('admin.product-attributes.create'))->assertForbidden();
     $this->get(route('admin.products'))->assertForbidden();
+});
+
+it('lets an admin switch a role\'s permissions from the permissions screen without touching its panel access', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $role = Role::findByName('editor', 'web');
+
+    Livewire::test(PermissionsIndex::class)
+        ->call('selectRole', $role->id)
+        ->assertSee('Can view')
+        ->set('selected', ['view tags'])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($role->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe(['access admin panel', 'view tags']);
+
+    Livewire::test(PermissionsIndex::class)
+        ->call('selectRole', Role::findByName('admin', 'web')->id)
+        ->call('save')
+        ->assertForbidden();
+});
+
+it('keeps the permissions screen closed to other roles', function () {
+    Livewire::test(PermissionsIndex::class)->call('save')->assertForbidden();
 });
