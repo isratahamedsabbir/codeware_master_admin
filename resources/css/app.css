@@ -1412,3 +1412,99 @@ body.admin-panel div:has(> table.divide-y) > table td[colspan] {
         position: static;
     }
 }
+
+/* ── Phones: every list row becomes a card. A 720px table on a 390px screen
+   shows half a column and pushes its empty message off the edge, so below `sm`
+   each cell is a "label — value" line (the label is copied from the column
+   heading by resources/js/table-labels.js). Cells a page hides on small screens
+   (`hidden …:table-cell`) stay hidden. Unlayered, so it outranks utilities. ── */
+@media (max-width: 639px) {
+    body.admin-panel div:has(> table.divide-y) > table {
+        display: block;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > :is(colgroup, thead) {
+        display: none;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > :is(tbody, tfoot),
+    body.admin-panel div:has(> table.divide-y) > table > * > tr:not(.hidden) {
+        display: block;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > * > tr {
+        padding-block: 8px;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > * > tr > td:not(.hidden) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        width: auto !important;
+        max-width: none;
+        padding: 4px 12px;
+        border: 0;
+        text-align: right !important;
+        overflow-wrap: anywhere;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table td[data-label]::before {
+        content: attr(data-label);
+        margin-right: auto;
+        color: #71717a;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-align: left;
+    }
+
+    /* Cells under a blank heading: expand toggle, checkbox, drag handle. */
+    body.admin-panel div:has(> table.divide-y) > table > * > tr > td:not([data-label], [colspan], .hidden) {
+        justify-content: flex-start;
+    }
+
+    /* Detail rows and empty states span the whole card. */
+    body.admin-panel div:has(> table.divide-y) > table > * > tr > td[colspan]:not(.hidden) {
+        display: block;
+        text-align: center !important;
+    }
+
+    /* Toolbar search takes its own full line instead of floating to one side. */
+    body.admin-panel .flex-wrap > .relative:has(> input.pl-9) {
+        flex: 1 1 100%;
+        max-width: none;
+        margin-left: 0;
+    }
+}
+
+/* The expand toggle sits in the card's top corner rather than on a line of its
+   own; the labels step aside for it. Unlayered, like the block above. */
+@media (max-width: 639px) {
+    body.admin-panel div:has(> table.divide-y) > table > tbody > tr {
+        position: relative;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > tbody > tr > td:has(> button[aria-expanded]):not([data-label], .hidden) {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        padding: 4px 8px;
+    }
+
+    body.admin-panel div:has(> table.divide-y) > table > tbody > tr > td:has(> button[aria-expanded]):not([data-label], .hidden) ~ td:not([colspan], .hidden) {
+        padding-left: 44px;
+    }
+}
+
+/* As blocks, rows show the `divide-y` rule a collapsed table hid; tone it down
+   in dark mode. */
+@media (max-width: 639px) {
+    html.dark body.admin-panel div:has(> table.divide-y) > table :is(tbody, tr) {
+        border-color: #3f3f46;
+    }
+}
