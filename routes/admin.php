@@ -1,26 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\CategoryExportController;
 use App\Http\Controllers\Admin\ChunkedUploadController;
-use App\Http\Controllers\Admin\ContactExportController;
-use App\Http\Controllers\Admin\CountryExportController;
-use App\Http\Controllers\Admin\CouponExportController;
-use App\Http\Controllers\Admin\DistrictExportController;
-use App\Http\Controllers\Admin\DivisionExportController;
+use App\Http\Controllers\Admin\DataTransferDownloadController;
+use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\FileManagerController;
-use App\Http\Controllers\Admin\PageExportController;
-use App\Http\Controllers\Admin\PostExportController;
-use App\Http\Controllers\Admin\ProductAttributeExportController;
-use App\Http\Controllers\Admin\ProductBrandExportController;
-use App\Http\Controllers\Admin\ProductDealerExportController;
-use App\Http\Controllers\Admin\ProductExportController;
-use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Admin\ResumeDownloadController;
-use App\Http\Controllers\Admin\ServiceExportController;
-use App\Http\Controllers\Admin\ShippingMethodExportController;
-use App\Http\Controllers\Admin\SubscriberExportController;
-use App\Http\Controllers\Admin\TagExportController;
-use App\Http\Controllers\Admin\UpazilaExportController;
 use App\Http\Controllers\Admin\UserCardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PosReportController;
@@ -53,6 +37,24 @@ use App\Livewire\Admin\Profile;
 use App\Livewire\Admin\ThemeSettings\Edit;
 use App\Livewire\Admin\ThemeSettings\Editor;
 use App\Livewire\Security\MfaRequired;
+use App\Services\Export\CategoryCsvExporter;
+use App\Services\Export\ContactCsvExporter;
+use App\Services\Export\CountryCsvExporter;
+use App\Services\Export\CouponCsvExporter;
+use App\Services\Export\DistrictCsvExporter;
+use App\Services\Export\DivisionCsvExporter;
+use App\Services\Export\OrderCsvExporter;
+use App\Services\Export\PageCsvExporter;
+use App\Services\Export\PostCsvExporter;
+use App\Services\Export\ProductAttributeCsvExporter;
+use App\Services\Export\ProductBrandCsvExporter;
+use App\Services\Export\ProductCsvExporter;
+use App\Services\Export\ProductDealerCsvExporter;
+use App\Services\Export\ServiceCsvExporter;
+use App\Services\Export\ShippingMethodCsvExporter;
+use App\Services\Export\SubscriberCsvExporter;
+use App\Services\Export\TagCsvExporter;
+use App\Services\Export\UpazilaCsvExporter;
 use App\Support\SiteEditor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -97,6 +99,9 @@ Route::get('/mfa-required', MfaRequired::class)
 Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission::class])->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
+    // A finished export, or an import's failed rows. Owner only.
+    Route::get('/data-transfers/{transfer}/download', DataTransferDownloadController::class)->name('data-transfers.download');
+
     // Profile — also where the MFA panel lives, so it is deliberately allowed
     // through by EnsureMfaEnforced even while a policy is unsatisfied.
     Route::get('/profile', Profile::class)->name('profile');
@@ -120,7 +125,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // used by Products too, not just Blog.
     Route::middleware('feature:blog')->group(function () {
         Route::get('/posts', Index::class)->name('posts');
-        Route::get('/posts/export', [PostExportController::class, 'export'])->name('posts.export');
+        Route::get('/posts/export', ExportController::class)->defaults('exporter', PostCsvExporter::class)->name('posts.export');
         Route::get('/posts/create', Form::class)->name('posts.create');
         Route::get('/posts/{id}/edit', Form::class)->name('posts.edit');
     });
@@ -130,7 +135,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // Its own feature toggle, separate from Tags.
     Route::middleware('feature:categories')->group(function () {
         Route::get('/categories', App\Livewire\Admin\Categories\Index::class)->name('categories');
-        Route::get('/categories/export', [CategoryExportController::class, 'export'])->name('categories.export');
+        Route::get('/categories/export', ExportController::class)->defaults('exporter', CategoryCsvExporter::class)->name('categories.export');
         Route::get('/categories/create', App\Livewire\Admin\Categories\Form::class)->name('categories.create');
         Route::get('/categories/{id}/edit', App\Livewire\Admin\Categories\Form::class)->name('categories.edit');
     });
@@ -139,7 +144,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // from Categories.
     Route::middleware('feature:tags')->group(function () {
         Route::get('/tags', App\Livewire\Admin\Tags\Form::class)->name('tags');
-        Route::get('/tags/export', [TagExportController::class, 'export'])->name('tags.export');
+        Route::get('/tags/export', ExportController::class)->defaults('exporter', TagCsvExporter::class)->name('tags.export');
         Route::get('/tags/create', App\Livewire\Admin\Tags\Form::class)->name('tags.create');
         Route::get('/tags/{id}/edit', App\Livewire\Admin\Tags\Form::class)->name('tags.edit');
     });
@@ -147,7 +152,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // Pages
     Route::middleware('feature:pages')->group(function () {
         Route::get('/pages', App\Livewire\Admin\Pages\Index::class)->name('pages');
-        Route::get('/pages/export', [PageExportController::class, 'export'])->name('pages.export');
+        Route::get('/pages/export', ExportController::class)->defaults('exporter', PageCsvExporter::class)->name('pages.export');
         Route::get('/pages/create', App\Livewire\Admin\Pages\Form::class)->name('pages.create');
         Route::get('/pages/{id}/edit', App\Livewire\Admin\Pages\Form::class)->name('pages.edit');
 
@@ -236,7 +241,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // (feature:taxonomy above).
     Route::middleware('feature:products')->group(function () {
         Route::get('/products', App\Livewire\Admin\Products\Index::class)->name('products');
-        Route::get('/products/export', [ProductExportController::class, 'export'])->name('products.export');
+        Route::get('/products/export', ExportController::class)->defaults('exporter', ProductCsvExporter::class)->name('products.export');
         Route::get('/products/create', App\Livewire\Admin\Products\Form::class)->name('products.create');
         Route::get('/products/{id}', App\Livewire\Admin\Products\Show::class)->name('products.show');
         Route::get('/products/{id}/edit', App\Livewire\Admin\Products\Form::class)->name('products.edit');
@@ -248,13 +253,13 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
 
         Route::middleware('feature:attributes')->group(function () {
             Route::get('/product-attributes', App\Livewire\Admin\ProductAttributes\Index::class)->name('product-attributes');
-            Route::get('/product-attributes/export', [ProductAttributeExportController::class, 'export'])->name('product-attributes.export');
+            Route::get('/product-attributes/export', ExportController::class)->defaults('exporter', ProductAttributeCsvExporter::class)->name('product-attributes.export');
             Route::get('/product-attributes/create', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.create');
             Route::get('/product-attributes/{id}/edit', App\Livewire\Admin\ProductAttributes\Form::class)->name('product-attributes.edit');
         });
 
         Route::get('/product-dealers', App\Livewire\Admin\ProductDealers\Index::class)->name('product-dealers');
-        Route::get('/product-dealers/export', [ProductDealerExportController::class, 'export'])->name('product-dealers.export');
+        Route::get('/product-dealers/export', ExportController::class)->defaults('exporter', ProductDealerCsvExporter::class)->name('product-dealers.export');
         Route::get('/product-dealers/create', App\Livewire\Admin\ProductDealers\Form::class)->name('product-dealers.create');
         Route::get('/product-dealers/{id}/edit', App\Livewire\Admin\ProductDealers\Form::class)->name('product-dealers.edit');
     });
@@ -281,7 +286,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // top-level sidebar item rather than nested under Products (see AdminMenuSeeder).
     Route::middleware('feature:brands')->group(function () {
         Route::get('/product-brands', App\Livewire\Admin\ProductBrands\Index::class)->name('product-brands');
-        Route::get('/product-brands/export', [ProductBrandExportController::class, 'export'])->name('product-brands.export');
+        Route::get('/product-brands/export', ExportController::class)->defaults('exporter', ProductBrandCsvExporter::class)->name('product-brands.export');
         Route::get('/product-brands/create', App\Livewire\Admin\ProductBrands\Form::class)->name('product-brands.create');
         Route::get('/product-brands/{id}/edit', App\Livewire\Admin\ProductBrands\Form::class)->name('product-brands.edit');
     });
@@ -300,7 +305,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     // Services — its own feature toggle, separate from Products.
     Route::middleware('feature:services')->group(function () {
         Route::get('/services', App\Livewire\Admin\Services\Index::class)->name('services');
-        Route::get('/services/export', [ServiceExportController::class, 'export'])->name('services.export');
+        Route::get('/services/export', ExportController::class)->defaults('exporter', ServiceCsvExporter::class)->name('services.export');
         Route::get('/services/create', App\Livewire\Admin\Services\Form::class)->name('services.create');
         Route::get('/services/{id}/edit', App\Livewire\Admin\Services\Form::class)->name('services.edit');
 
@@ -337,7 +342,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
         // Contacts (read-only)
         Route::middleware('feature:contacts')->group(function () {
             Route::get('/contacts', App\Livewire\Admin\Contacts\Index::class)->name('contacts');
-            Route::get('/contacts/export', [ContactExportController::class, 'export'])->name('contacts.export');
+            Route::get('/contacts/export', ExportController::class)->defaults('exporter', ContactCsvExporter::class)->name('contacts.export');
         });
 
         // Comments — moderation only, no create form (comments are customer-authored).
@@ -353,7 +358,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
         // Newsletter Subscribers
         Route::middleware('feature:newsletter')->group(function () {
             Route::get('/subscribers', App\Livewire\Admin\Subscribers\Index::class)->name('subscribers');
-            Route::get('/subscribers/export', [SubscriberExportController::class, 'export'])->name('subscribers.export');
+            Route::get('/subscribers/export', ExportController::class)->defaults('exporter', SubscriberCsvExporter::class)->name('subscribers.export');
         });
 
         // Roles, Permissions & Users — the "access-control" feature
@@ -393,22 +398,22 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
         // the "location" feature
         Route::middleware('feature:location')->group(function () {
             Route::get('/countries', App\Livewire\Admin\Countries\Index::class)->name('countries');
-            Route::get('/countries/export', [CountryExportController::class, 'export'])->name('countries.export');
+            Route::get('/countries/export', ExportController::class)->defaults('exporter', CountryCsvExporter::class)->name('countries.export');
             Route::get('/countries/create', App\Livewire\Admin\Countries\Form::class)->name('countries.create');
             Route::get('/countries/{id}/edit', App\Livewire\Admin\Countries\Form::class)->name('countries.edit');
 
             Route::get('/divisions', App\Livewire\Admin\Divisions\Index::class)->name('divisions');
-            Route::get('/divisions/export', [DivisionExportController::class, 'export'])->name('divisions.export');
+            Route::get('/divisions/export', ExportController::class)->defaults('exporter', DivisionCsvExporter::class)->name('divisions.export');
             Route::get('/divisions/create', App\Livewire\Admin\Divisions\Form::class)->name('divisions.create');
             Route::get('/divisions/{id}/edit', App\Livewire\Admin\Divisions\Form::class)->name('divisions.edit');
 
             Route::get('/districts', App\Livewire\Admin\Districts\Index::class)->name('districts');
-            Route::get('/districts/export', [DistrictExportController::class, 'export'])->name('districts.export');
+            Route::get('/districts/export', ExportController::class)->defaults('exporter', DistrictCsvExporter::class)->name('districts.export');
             Route::get('/districts/create', App\Livewire\Admin\Districts\Form::class)->name('districts.create');
             Route::get('/districts/{id}/edit', App\Livewire\Admin\Districts\Form::class)->name('districts.edit');
 
             Route::get('/upazilas', App\Livewire\Admin\Upazilas\Index::class)->name('upazilas');
-            Route::get('/upazilas/export', [UpazilaExportController::class, 'export'])->name('upazilas.export');
+            Route::get('/upazilas/export', ExportController::class)->defaults('exporter', UpazilaCsvExporter::class)->name('upazilas.export');
             Route::get('/upazilas/create', App\Livewire\Admin\Upazilas\Form::class)->name('upazilas.create');
             Route::get('/upazilas/{id}/edit', App\Livewire\Admin\Upazilas\Form::class)->name('upazilas.edit');
         });
@@ -430,7 +435,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
         // Orders, Reports & Coupons
         Route::middleware('feature:orders')->group(function () {
             Route::get('/orders', App\Livewire\Admin\Orders\Index::class)->name('orders');
-            Route::get('/orders/export', [ReportExportController::class, 'export'])->name('orders.export');
+            Route::get('/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('orders.export');
             Route::get('/orders/pos', Pos::class)->name('orders.pos');
             Route::get('/orders/pos/shifts/{shift}', [PosReportController::class, 'zreport'])->name('orders.pos.shift');
             Route::get('/orders/{order}/receipt', [PosReportController::class, 'receipt'])->name('orders.receipt');
@@ -444,15 +449,15 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
             // The bare /reports keeps working for old bookmarks.
             Route::redirect('/reports', '/reports/orders')->name('reports');
             Route::get('/reports/orders', App\Livewire\Admin\Reports\Index::class)->name('reports.orders');
-            Route::get('/reports/orders/export', [ReportExportController::class, 'export'])->name('reports.orders.export');
+            Route::get('/reports/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('reports.orders.export');
 
             Route::get('/coupons', App\Livewire\Admin\Coupons\Index::class)->name('coupons');
-            Route::get('/coupons/export', [CouponExportController::class, 'export'])->name('coupons.export');
+            Route::get('/coupons/export', ExportController::class)->defaults('exporter', CouponCsvExporter::class)->name('coupons.export');
             Route::get('/coupons/create', App\Livewire\Admin\Coupons\Form::class)->name('coupons.create');
             Route::get('/coupons/{id}/edit', App\Livewire\Admin\Coupons\Form::class)->name('coupons.edit');
 
             Route::get('/shipping-methods', App\Livewire\Admin\ShippingMethods\Index::class)->name('shipping-methods');
-            Route::get('/shipping-methods/export', [ShippingMethodExportController::class, 'export'])->name('shipping-methods.export');
+            Route::get('/shipping-methods/export', ExportController::class)->defaults('exporter', ShippingMethodCsvExporter::class)->name('shipping-methods.export');
             Route::get('/shipping-methods/create', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.create');
             Route::get('/shipping-methods/{id}/edit', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.edit');
         });

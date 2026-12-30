@@ -3,17 +3,17 @@
 namespace App\Services\Export;
 
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 class ProductCsvExporter extends CsvExporter
 {
-    /**
-     * @param  list<int>  $ids
-     * @return Collection<int, Product>
-     */
-    protected function records(array $ids, string $search, string $status, string $type = ''): Collection
+    public function query(array $filters): Builder
     {
+        $ids = $this->ids($filters);
+        $search = trim((string) ($filters['search'] ?? ''));
+        $status = (string) ($filters['status'] ?? '');
+
         return Product::query()
             ->with(['categories', 'page', 'brand', 'dealer'])
             ->when($ids !== [], fn ($q) => $q->whereIn('id', $ids), function ($q) use ($search, $status) {
@@ -24,14 +24,13 @@ class ProductCsvExporter extends CsvExporter
                     ->when($status, fn ($q) => $q->where('status', $status));
             })
             ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     /**
      * @return list<string>
      */
-    protected function headers(): array
+    public function headers(): array
     {
         return [
             'ID', 'Name (EN)', 'Name (BN)', 'Slug', 'Category', 'Price',
@@ -44,7 +43,7 @@ class ProductCsvExporter extends CsvExporter
     /**
      * @return list<int|float|string|null>
      */
-    protected function row(Model $record): array
+    public function row(Model $record): array
     {
         /** @var Product $record */
         return [
@@ -73,7 +72,7 @@ class ProductCsvExporter extends CsvExporter
         ];
     }
 
-    protected function fileBaseName(): string
+    public function fileBaseName(): string
     {
         return 'products';
     }

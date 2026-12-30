@@ -53,7 +53,7 @@ it('exports the report as csv honoring active filters', function () {
     Order::factory()->status('delivered')->create(['customer_name' => 'Delivered Export']);
     Order::factory()->status('pending')->create(['customer_name' => 'Pending Export']);
 
-    $csv = $this->get(route('admin.reports.orders.export', ['status' => 'delivered']))->streamedContent();
+    $csv = exportedCsv('admin.reports.orders.export', ['status' => 'delivered']);
 
     expect($csv)->toContain('Delivered Export')
         ->and($csv)->not->toContain('Pending Export');

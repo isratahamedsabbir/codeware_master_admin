@@ -34,7 +34,7 @@ class ServiceCsvImporter extends CsvImporter
      * @param  array<string, string>  $row
      * @return array{status: 'created'|'updated'|'skipped'}
      */
-    protected function importRow(array $row, bool $updateExisting, int $userId): array
+    public function importRow(array $row, bool $updateExisting, int $userId): array
     {
         $nameEn = $this->value($row, 'name en');
 

@@ -18,13 +18,7 @@ it('exports pages as a downloadable csv with the importable fields', function ()
         'sort_order' => 3,
     ]);
 
-    $response = $this->get(route('admin.pages.export'));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    $response->assertDownload();
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.pages.export');
 
     expect($csv)->toContain('Title (EN)')
         ->and($csv)->toContain('Title (BN)')
@@ -40,7 +34,7 @@ it('exports all pages when no ids are given', function () {
     Page::factory()->create(['title' => ['en' => 'Included Page', 'bn' => '']]);
     Page::factory()->create(['title' => ['en' => 'Second Page', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.pages.export'))->streamedContent();
+    $csv = exportedCsv('admin.pages.export');
 
     expect($csv)->toContain('Included Page')
         ->and($csv)->toContain('Second Page');
@@ -61,7 +55,7 @@ it('only includes pages matching the search filter', function () {
     Page::factory()->create(['title' => ['en' => 'Matching Page', 'bn' => '']]);
     Page::factory()->create(['title' => ['en' => 'Other Page', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.pages.export', ['search' => 'Matching']))->streamedContent();
+    $csv = exportedCsv('admin.pages.export', ['search' => 'Matching']);
 
     expect($csv)->toContain('Matching Page')
         ->and($csv)->not->toContain('Other Page');
@@ -71,7 +65,7 @@ it('only includes pages matching the type filter', function () {
     Page::factory()->create(['type' => 'page', 'title' => ['en' => 'Standalone Page', 'bn' => '']]);
     Page::factory()->create(['type' => 'post', 'title' => ['en' => 'Companion Page', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.pages.export', ['type' => 'page']))->streamedContent();
+    $csv = exportedCsv('admin.pages.export', ['type' => 'page']);
 
     expect($csv)->toContain('Standalone Page')
         ->and($csv)->not->toContain('Companion Page');
@@ -81,10 +75,10 @@ it('exports only the requested page ids, ignoring search and type', function () 
     $included = Page::factory()->create(['title' => ['en' => 'Selected Page', 'bn' => '']]);
     Page::factory()->create(['title' => ['en' => 'Other Page', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.pages.export', [
+    $csv = exportedCsv('admin.pages.export', [
         'ids' => [$included->id],
         'search' => 'nonexistent',
-    ]))->streamedContent();
+    ]);
 
     expect($csv)->toContain('Selected Page')
         ->and($csv)->not->toContain('Other Page');

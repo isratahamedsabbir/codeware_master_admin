@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DataTransfer;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 
@@ -10,3 +11,6 @@ Artisan::command('inspire', function () {
 Schedule::command('contacts:flush-alerts')->everyMinute();
 
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+// Old import/export records and their files.
+Schedule::command('model:prune', ['--model' => [DataTransfer::class]])->daily();

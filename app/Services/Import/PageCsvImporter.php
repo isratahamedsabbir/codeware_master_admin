@@ -39,7 +39,7 @@ class PageCsvImporter extends CsvImporter
      * @param  array<string, string>  $row
      * @return array{status: 'created'|'updated'|'skipped', warnings?: list<string>}
      */
-    protected function importRow(array $row, bool $updateExisting, int $userId): array
+    public function importRow(array $row, bool $updateExisting, int $userId): array
     {
         $titleEn = $this->value($row, 'title en');
 

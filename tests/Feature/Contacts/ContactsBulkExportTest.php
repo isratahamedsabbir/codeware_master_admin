@@ -123,12 +123,7 @@ it('exports only the requested contact ids as a downloadable csv', function () {
     $included = Contact::factory()->create(['full_name' => 'Included Person', 'subject' => 'Hello']);
     $excluded = Contact::factory()->create(['full_name' => 'Excluded Person', 'subject' => 'Hi']);
 
-    $response = $this->get(route('admin.contacts.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.contacts.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Person')
         ->and($csv)->not->toContain('Excluded Person');

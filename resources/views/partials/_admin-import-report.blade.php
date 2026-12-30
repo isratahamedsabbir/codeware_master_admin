@@ -11,6 +11,12 @@
             {{ $importResult['skipped'] }} skipped
         </p>
 
+        @if ($importFailedUrl)
+            <a href="{{ $importFailedUrl }}" class="text-xs font-medium text-indigo-600 hover:underline">
+                Download failed rows (fix them and upload again)
+            </a>
+        @endif
+
         @foreach ([
             ['failed_checks', 'Failed the check after import', 'text-rose-700'],
             ['warnings', 'Warnings', 'text-amber-700'],

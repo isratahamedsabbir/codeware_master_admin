@@ -23,6 +23,8 @@ class AdminLivewireGuard
     private const OPEN = [
         'Dashboard', 'Profile', 'About', 'LocaleSwitcher',
         'Auth\\', 'Chat\\', 'Notifications\\',
+        // Scoped to the signed-in user's own imports and exports.
+        'DataTransfers\\',
         // Embedded in other forms; MediaLibraryPolicy authorizes its writes.
         'MediaLibrary\\PickerModal',
     ];
@@ -118,7 +120,7 @@ class AdminLivewireGuard
         return match (true) {
             // Livewire internals, paging and read-only panels.
             str_starts_with($method, '$'), str_starts_with($method, '__'),
-            (bool) preg_match('/^(view|close|goto|nextPage|previousPage|setPage|resetPage|resetFilters|clear(Filters|Selection)|toggleSelect|selectPage|selectTab|selectMedia|ctrlSelectMedia|selectAllOnPage|downloadMedia)/', $method) => ['view'],
+            (bool) preg_match('/^(view|close|goto|nextPage|previousPage|setPage|resetPage|resetFilters|clear(Filters|Selection)|toggleSelect|refreshImport|selectPage|selectTab|selectMedia|ctrlSelectMedia|selectAllOnPage|downloadMedia)/', $method) => ['view'],
             (bool) preg_match('/^(delete|confirmDelete|bulkDelete|confirmBulkDelete)/', $method) => ['delete'],
             (bool) preg_match('/^save(AndOpenPageBuilder)?$/', $method) => [$editing ? 'update' : 'create'],
             (bool) preg_match('/^(create|openCreate|importCsv|openImport)/', $method) => ['create'],

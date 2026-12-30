@@ -65,9 +65,9 @@
                             @endif
                             <span class="block mt-0.5 text-[10px] text-zinc-400">{{ $notification->created_at->diffForHumans() }}</span>
                             @if ($link)
-                                <a x-show="open" x-cloak href="{{ $link }}" wire:navigate @click.stop
+                                <a x-show="open" x-cloak href="{{ $link }}" @if (! str_ends_with($link, '/download')) wire:navigate @endif @click.stop
                                     class="inline-block mt-1.5 text-[11px] font-medium text-secondary hover:text-secondary-hover">
-                                    View details &rarr;
+                                    {{ str_ends_with($link, '/download') ? 'Download' : 'View details' }} &rarr;
                                 </a>
                             @endif
                         </span>

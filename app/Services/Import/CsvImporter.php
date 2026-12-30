@@ -3,11 +3,9 @@
 namespace App\Services\Import;
 
 use App\Models\Page;
-use App\Support\CsvFile;
 use App\Support\Slug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
@@ -15,9 +13,8 @@ use Throwable;
  * Shared plumbing for the admin "Import CSV" buttons.
  *
  * Each concrete importer only describes how one spreadsheet row maps onto its
- * model; this base class opens the upload, keeps a tally, and turns any row
- * that throws into a readable "Line N: ..." entry instead of aborting the
- * whole import. A CSV column is optional unless its importer says otherwise,
+ * model; App\Jobs\ImportCsvFile reads the upload, keeps the tally and turns any
+ * row that throws into a readable "Line N: ..." entry. A CSV column is optional unless its importer says otherwise,
  * so a file exported by this panel can always be imported back unchanged.
  */
 abstract class CsvImporter
@@ -26,91 +23,24 @@ abstract class CsvImporter
     public const MAX_MESSAGES = 25;
 
     /**
-     * Imports every row of the CSV at $path.
+     * Refuses a file that lacks the one column no row can do without.
      *
-     * @return array{
-     *     created: int,
-     *     updated: int,
-     *     skipped: int,
-     *     errors: list<string>,
-     *     warnings: list<string>,
-     *     verified: int,
-     *     failed_checks: list<string>
-     * }
+     * @param  array<string, string>  $row  any row of the file
      */
-    public function import(string $path, bool $updateExisting, int $userId): array
+    public function assertColumns(array $row): void
     {
-        $summary = [
-            'created' => 0,
-            'updated' => 0,
-            'skipped' => 0,
-            'errors' => [],
-            'warnings' => [],
-            'verified' => 0,
-            'failed_checks' => [],
-        ];
-
-        $checks = [];
-
-        $checkedHeader = false;
-
-        foreach (CsvFile::rows($path) as $line => $row) {
-            if (! $checkedHeader) {
-                if (! array_key_exists($this->requiredColumn(), $row)) {
-                    throw new RuntimeException(
-                        'The CSV is missing the "'.$this->requiredColumnLabel().'" column. Download a template from this screen and use its header row.'
-                    );
-                }
-
-                $checkedHeader = true;
-            }
-
-            try {
-                // All or nothing: a row that fails half way leaves no record behind.
-                $outcome = DB::transaction(fn () => $this->importRow($row, $updateExisting, $userId));
-            } catch (Throwable $e) {
-                report($e);
-                $summary['skipped']++;
-                $summary['errors'][] = "Line {$line}: ".$e->getMessage();
-
-                continue;
-            }
-
-            $summary[$outcome['status']]++;
-
-            if (isset($outcome['check'])) {
-                $checks[$line] = $outcome['check'];
-            }
-
-            foreach ($outcome['warnings'] ?? [] as $warning) {
-                $summary['warnings'][] = "Line {$line}: {$warning}";
-            }
+        if (! array_key_exists($this->requiredColumn(), $row)) {
+            throw new RuntimeException(
+                'The CSV is missing the "'.$this->requiredColumnLabel().'" column. Download a template from this screen and use its header row.'
+            );
         }
-
-        // Strict check, after every row is in: read each record back from the
-        // database and compare it with what the sheet asked for.
-        foreach ($checks as $line => [$model, $expected]) {
-            $problems = $this->verify($model, $expected);
-
-            if ($problems === []) {
-                $summary['verified']++;
-            } else {
-                $summary['failed_checks'][] = "Line {$line}: ".implode('; ', $problems);
-            }
-        }
-
-        $summary['failed_checks'] = array_slice($summary['failed_checks'], 0, static::MAX_MESSAGES);
-        $summary['errors'] = array_slice($summary['errors'], 0, static::MAX_MESSAGES);
-        $summary['warnings'] = array_slice($summary['warnings'], 0, static::MAX_MESSAGES);
-
-        return $summary;
     }
 
     /**
      * @param  array<string, mixed>  $expected  attribute => value the row wrote
      * @return list<string>
      */
-    protected function verify(Model $model, array $expected): array
+    public function verify(Model $model, array $expected): array
     {
         $record = $model->newQuery()->find($model->getKey());
 
@@ -157,7 +87,7 @@ abstract class CsvImporter
      * @param  array<string, string>  $row
      * @return array{status: 'created'|'updated'|'skipped', warnings?: list<string>, check?: array{0: Model, 1: array<string, mixed>}}
      */
-    abstract protected function importRow(array $row, bool $updateExisting, int $userId): array;
+    abstract public function importRow(array $row, bool $updateExisting, int $userId): array;
 
     /**
      * @param  array<string, string>  $row

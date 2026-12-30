@@ -21,13 +21,7 @@ it('exports services as a downloadable csv with the importable fields', function
         'sort_order' => 3,
     ]);
 
-    $response = $this->get(route('admin.services.export'));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    $response->assertDownload();
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.services.export');
 
     expect($csv)->toContain('Name (EN)')
         ->and($csv)->toContain('Featured Image')
@@ -47,7 +41,7 @@ it('exports all services when no ids are given', function () {
     Service::factory()->create(['name' => ['en' => 'Included Service', 'bn' => '']]);
     Service::factory()->create(['name' => ['en' => 'Second Service', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.services.export'))->streamedContent();
+    $csv = exportedCsv('admin.services.export');
 
     expect($csv)->toContain('Included Service')
         ->and($csv)->toContain('Second Service');
@@ -69,7 +63,7 @@ it('only includes services matching the search filter', function () {
     Service::factory()->create(['name' => ['en' => 'Matching Service', 'bn' => '']]);
     Service::factory()->create(['name' => ['en' => 'Other Service', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.services.export', ['search' => 'Matching']))->streamedContent();
+    $csv = exportedCsv('admin.services.export', ['search' => 'Matching']);
 
     expect($csv)->toContain('Matching Service')
         ->and($csv)->not->toContain('Other Service');
@@ -79,7 +73,7 @@ it('only includes services matching the status filter', function () {
     Service::factory()->published()->create(['name' => ['en' => 'Active Service', 'bn' => '']]);
     Service::factory()->draft()->create(['name' => ['en' => 'Inactive Service', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.services.export', ['status' => 'active']))->streamedContent();
+    $csv = exportedCsv('admin.services.export', ['status' => 'active']);
 
     expect($csv)->toContain('Active Service')
         ->and($csv)->not->toContain('Inactive Service');
@@ -89,10 +83,10 @@ it('exports only the requested service ids, ignoring search and status', functio
     $included = Service::factory()->create(['name' => ['en' => 'Selected Service', 'bn' => '']]);
     Service::factory()->create(['name' => ['en' => 'Other Service', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.services.export', [
+    $csv = exportedCsv('admin.services.export', [
         'ids' => [$included->id],
         'search' => 'nonexistent',
-    ]))->streamedContent();
+    ]);
 
     expect($csv)->toContain('Selected Service')
         ->and($csv)->not->toContain('Other Service');

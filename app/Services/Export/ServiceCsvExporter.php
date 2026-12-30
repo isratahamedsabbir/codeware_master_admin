@@ -3,17 +3,17 @@
 namespace App\Services\Export;
 
 use App\Models\Service;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 class ServiceCsvExporter extends CsvExporter
 {
-    /**
-     * @param  list<int>  $ids
-     * @return Collection<int, Service>
-     */
-    protected function records(array $ids, string $search, string $status, string $type = ''): Collection
+    public function query(array $filters): Builder
     {
+        $ids = $this->ids($filters);
+        $search = trim((string) ($filters['search'] ?? ''));
+        $status = (string) ($filters['status'] ?? '');
+
         return Service::query()
             ->when($ids !== [], fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q
                 ->when($search, fn ($q) => $q->where(fn ($q) => $q
@@ -21,14 +21,13 @@ class ServiceCsvExporter extends CsvExporter
                     ->orWhere('name->bn', 'like', "%{$search}%")))
                 ->when($status, fn ($q) => $q->where('status', $status)))
             ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     /**
      * @return list<string>
      */
-    protected function headers(): array
+    public function headers(): array
     {
         return [
             'ID', 'Name (EN)', 'Name (BN)', 'Slug', 'Price', 'Status',
@@ -40,7 +39,7 @@ class ServiceCsvExporter extends CsvExporter
     /**
      * @return list<int|float|string|null>
      */
-    protected function row(Model $record): array
+    public function row(Model $record): array
     {
         /** @var Service $record */
         return [
@@ -58,7 +57,7 @@ class ServiceCsvExporter extends CsvExporter
         ];
     }
 
-    protected function fileBaseName(): string
+    public function fileBaseName(): string
     {
         return 'services';
     }

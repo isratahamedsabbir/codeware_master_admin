@@ -61,12 +61,7 @@ it('exports only the requested order ids as a downloadable csv, ignoring filters
     $included = Order::factory()->create(['customer_name' => 'Included Customer']);
     $excluded = Order::factory()->create(['customer_name' => 'Excluded Customer']);
 
-    $response = $this->get(route('admin.orders.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.orders.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Customer')
         ->and($csv)->not->toContain('Excluded Customer');
@@ -76,9 +71,7 @@ it('falls back to the active filters when no ids are given', function () {
     Order::factory()->status('delivered')->create(['customer_name' => 'Delivered Customer']);
     Order::factory()->status('pending')->create(['customer_name' => 'Pending Customer']);
 
-    $response = $this->get(route('admin.orders.export', ['status' => 'delivered']));
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.orders.export', ['status' => 'delivered']);
 
     expect($csv)->toContain('Delivered Customer')
         ->and($csv)->not->toContain('Pending Customer');

@@ -44,7 +44,7 @@ class AdminAccess
     ];
 
     /** Sections every panel user may open. The file manager has its own gate. */
-    private const OPEN = ['dashboard', 'profile', 'about', 'chat', 'mfa', 'file-manager'];
+    private const OPEN = ['dashboard', 'profile', 'about', 'chat', 'mfa', 'file-manager', 'data-transfers'];
 
     public const VERBS = ['view', 'create', 'update', 'delete'];
 

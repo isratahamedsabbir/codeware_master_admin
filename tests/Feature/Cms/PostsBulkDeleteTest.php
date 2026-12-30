@@ -114,12 +114,7 @@ it('exports only the requested post ids as a downloadable csv', function () {
     $included = Post::factory()->create(['title' => ['en' => 'Included Post', 'bn' => '']]);
     $excluded = Post::factory()->create(['title' => ['en' => 'Excluded Post', 'bn' => '']]);
 
-    $response = $this->get(route('admin.posts.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.posts.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Post')
         ->and($csv)->not->toContain('Excluded Post');

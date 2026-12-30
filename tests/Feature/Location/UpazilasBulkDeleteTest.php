@@ -128,12 +128,7 @@ it('exports only the requested upazila ids as a downloadable csv', function () {
     $included = createUpazila($this->district->id, ['name' => 'Included Upazila']);
     $excluded = createUpazila($this->district->id, ['name' => 'Excluded Upazila']);
 
-    $response = $this->get(route('admin.upazilas.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.upazilas.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Upazila')
         ->and($csv)->not->toContain('Excluded Upazila');

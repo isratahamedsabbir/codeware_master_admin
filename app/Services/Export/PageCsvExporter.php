@@ -3,17 +3,18 @@
 namespace App\Services\Export;
 
 use App\Models\Page;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 class PageCsvExporter extends CsvExporter
 {
-    /**
-     * @param  list<int>  $ids
-     * @return Collection<int, Page>
-     */
-    protected function records(array $ids, string $search, string $status, string $type = ''): Collection
+    public function query(array $filters): Builder
     {
+        $ids = $this->ids($filters);
+        $search = trim((string) ($filters['search'] ?? ''));
+        $status = (string) ($filters['status'] ?? '');
+        $type = (string) ($filters['type'] ?? '');
+
         return Page::query()
             ->when($ids !== [], fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q
                 ->when($search, fn ($q) => $q->where(fn ($q) => $q
@@ -23,14 +24,13 @@ class PageCsvExporter extends CsvExporter
                 ->when($status, fn ($q) => $q->where('status', $status))
                 ->when($type !== '' && $type !== 'all', fn ($q) => $q->where('type', $type)))
             ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     /**
      * @return list<string>
      */
-    protected function headers(): array
+    public function headers(): array
     {
         return [
             'ID', 'Title (EN)', 'Title (BN)', 'Slug', 'Type', 'Template',
@@ -41,7 +41,7 @@ class PageCsvExporter extends CsvExporter
     /**
      * @return list<int|string|null>
      */
-    protected function row(Model $record): array
+    public function row(Model $record): array
     {
         /** @var Page $record */
         return [
@@ -57,7 +57,7 @@ class PageCsvExporter extends CsvExporter
         ];
     }
 
-    protected function fileBaseName(): string
+    public function fileBaseName(): string
     {
         return 'pages';
     }

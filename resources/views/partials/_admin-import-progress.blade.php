@@ -5,7 +5,7 @@
         <flux:icon.loading class="w-5 h-5 shrink-0" />
         <div>
             <p class="font-medium">{{ $importState === 'queued' ? 'Import is waiting in the queue…' : 'Importing…' }}</p>
-            <p class="text-xs text-indigo-600">You can keep working; a notification arrives when it finishes.</p>
+            <p class="text-xs text-indigo-600">{{ $importProgress }}{{ $importProgress ? ' · ' : '' }}You can keep working; a notification arrives when it finishes.</p>
         </div>
     </div>
 @endif

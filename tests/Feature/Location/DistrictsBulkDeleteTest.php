@@ -126,12 +126,7 @@ it('exports only the requested district ids as a downloadable csv', function () 
     $included = createDistrict($this->division->id, ['name' => 'Included District']);
     $excluded = createDistrict($this->division->id, ['name' => 'Excluded District']);
 
-    $response = $this->get(route('admin.districts.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.districts.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included District')
         ->and($csv)->not->toContain('Excluded District');

@@ -124,12 +124,7 @@ it('exports only the requested division ids as a downloadable csv', function () 
     $included = createDivision($this->country->id, ['name' => 'Included Division']);
     $excluded = createDivision($this->country->id, ['name' => 'Excluded Division']);
 
-    $response = $this->get(route('admin.divisions.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.divisions.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Division')
         ->and($csv)->not->toContain('Excluded Division');

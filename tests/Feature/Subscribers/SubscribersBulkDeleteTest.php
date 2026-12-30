@@ -108,12 +108,7 @@ it('exports only the requested subscriber ids as a downloadable csv', function (
     $included = Subscriber::factory()->create(['email' => 'included@example.test']);
     $excluded = Subscriber::factory()->create(['email' => 'excluded@example.test']);
 
-    $response = $this->get(route('admin.subscribers.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.subscribers.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('included@example.test')
         ->and($csv)->not->toContain('excluded@example.test');

@@ -14,12 +14,7 @@ it('exports only the requested attribute ids as a downloadable csv', function ()
     $included = ProductAttribute::create(['name' => 'Color', 'values' => ['Red', 'Blue']]);
     $excluded = ProductAttribute::create(['name' => 'Size', 'values' => ['S', 'M']]);
 
-    $response = $this->get(route('admin.product-attributes.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.product-attributes.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Color')
         ->and($csv)->toContain('Red, Blue')
@@ -29,7 +24,7 @@ it('exports only the requested attribute ids as a downloadable csv', function ()
 it('exports nothing but the header row when no ids are given', function () {
     ProductAttribute::create(['name' => 'Color', 'values' => ['Red']]);
 
-    $csv = $this->get(route('admin.product-attributes.export'))->streamedContent();
+    $csv = exportedCsv('admin.product-attributes.export');
 
     expect($csv)->toContain('Name')
         ->and($csv)->not->toContain('Color');

@@ -21,13 +21,7 @@ it('exports posts as a downloadable csv with description columns', function () {
     ]);
     pairPageFor($post, 'post', 'hello-world', $this->admin->id);
 
-    $response = $this->get(route('admin.posts.export'));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    $response->assertDownload();
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.posts.export');
 
     expect($csv)->toContain('Title (EN)')
         ->and($csv)->toContain('Description (EN)')
@@ -56,7 +50,7 @@ it('only includes posts matching the search filter', function () {
     Post::factory()->create(['title' => ['en' => 'Matching Post', 'bn' => '']]);
     Post::factory()->create(['title' => ['en' => 'Other Post', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.posts.export', ['search' => 'Matching']))->streamedContent();
+    $csv = exportedCsv('admin.posts.export', ['search' => 'Matching']);
 
     expect($csv)->toContain('Matching Post')
         ->and($csv)->not->toContain('Other Post');
@@ -66,7 +60,7 @@ it('only includes posts matching the status filter', function () {
     Post::factory()->active()->create(['title' => ['en' => 'Active Post', 'bn' => '']]);
     Post::factory()->inactive()->create(['title' => ['en' => 'Inactive Post', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.posts.export', ['status' => 'active']))->streamedContent();
+    $csv = exportedCsv('admin.posts.export', ['status' => 'active']);
 
     expect($csv)->toContain('Active Post')
         ->and($csv)->not->toContain('Inactive Post');
@@ -76,7 +70,7 @@ it('exports only the requested post ids', function () {
     $included = Post::factory()->create(['title' => ['en' => 'Selected Post', 'bn' => '']]);
     Post::factory()->create(['title' => ['en' => 'Other Post', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.posts.export', ['ids' => [$included->id], 'search' => 'nonexistent']))->streamedContent();
+    $csv = exportedCsv('admin.posts.export', ['ids' => [$included->id], 'search' => 'nonexistent']);
 
     expect($csv)->toContain('Selected Post')
         ->and($csv)->not->toContain('Other Post');

@@ -70,7 +70,7 @@ class CsvFile
                         continue;
                     }
 
-                    $row[$key] = trim((string) ($cells[$index] ?? ''));
+                    $row[$key] = static::unescape(trim((string) ($cells[$index] ?? '')));
                 }
 
                 yield $line => $row;
@@ -82,6 +82,26 @@ class CsvFile
         } finally {
             fclose($handle);
         }
+    }
+
+    /**
+     * Writes one row. Text a spreadsheet would run as a formula ("=...", "@...")
+     * is prefixed with an apostrophe; rows() takes it off again.
+     *
+     * @param  resource  $handle
+     * @param  array<int, int|float|string|null>  $cells
+     */
+    public static function write($handle, array $cells): void
+    {
+        fputcsv($handle, array_map(
+            fn ($cell) => is_string($cell) && ! is_numeric($cell) && preg_match('/^[=+\-@\t\r]/', $cell) ? "'".$cell : $cell,
+            $cells,
+        ), ',', '"', '');
+    }
+
+    protected static function unescape(string $value): string
+    {
+        return preg_match('/^\'[=+\-@]/', $value) ? substr($value, 1) : $value;
     }
 
     /**

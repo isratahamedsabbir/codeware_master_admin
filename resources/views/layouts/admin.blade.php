@@ -698,6 +698,12 @@
 
     @include('partials._admin-action-progress')
 
+    @persist('admin-data-transfers')
+        <livewire:admin.data-transfers.tray />
+    @endpersist
+
+    @include('partials._admin-export-links')
+
     @fluxScripts
 
     {{-- Auto-scroll sidebar so active menu item is always visible --}}

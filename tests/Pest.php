@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DataTransfer;
 use App\Models\Page;
 use App\Models\User;
 use App\Support\SiteEditor;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -203,4 +205,14 @@ function siteEditorLink(?User $admin = null, ?string $panelSession = null): stri
     Auth::forgetUser();
 
     return $url;
+}
+
+/** Runs an "Export CSV" link (the test queue is synchronous) and returns the file's text. */
+function exportedCsv(string $route, array $query = []): string
+{
+    test()->getJson(route($route, $query))->assertStatus(202);
+
+    return (string) Storage::disk('local')->get(
+        DataTransfer::latest('id')->value('file_path')
+    );
 }

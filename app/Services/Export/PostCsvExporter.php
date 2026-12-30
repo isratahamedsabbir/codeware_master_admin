@@ -3,17 +3,17 @@
 namespace App\Services\Export;
 
 use App\Models\Post;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 class PostCsvExporter extends CsvExporter
 {
-    /**
-     * @param  list<int>  $ids
-     * @return Collection<int, Post>
-     */
-    protected function records(array $ids, string $search, string $status, string $type = ''): Collection
+    public function query(array $filters): Builder
     {
+        $ids = $this->ids($filters);
+        $search = trim((string) ($filters['search'] ?? ''));
+        $status = (string) ($filters['status'] ?? '');
+
         return Post::query()
             ->with('category')
             ->when($ids !== [], fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q
@@ -23,13 +23,13 @@ class PostCsvExporter extends CsvExporter
                     ->orWhereHas('page', fn ($p) => $p->where('slug', 'like', "%{$search}%"))))
                 ->when($status, fn ($q) => $q->where('status', $status)))
             ->latest()
-            ->get();
+            ->orderByDesc('id');
     }
 
     /**
      * @return list<string>
      */
-    protected function headers(): array
+    public function headers(): array
     {
         return [
             'ID', 'Title (EN)', 'Title (BN)', 'Slug', 'Category', 'Status',
@@ -40,7 +40,7 @@ class PostCsvExporter extends CsvExporter
     /**
      * @return list<int|string|null>
      */
-    protected function row(Model $record): array
+    public function row(Model $record): array
     {
         /** @var Post $record */
         return [
@@ -57,7 +57,7 @@ class PostCsvExporter extends CsvExporter
         ];
     }
 
-    protected function fileBaseName(): string
+    public function fileBaseName(): string
     {
         return 'posts';
     }

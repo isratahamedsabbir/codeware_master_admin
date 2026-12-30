@@ -14,12 +14,7 @@ it('exports only the requested category ids as a downloadable csv, including the
     $included = Category::factory()->product()->create(['name' => ['en' => 'Included Category', 'bn' => '']]);
     $excluded = Category::factory()->post()->create(['name' => ['en' => 'Excluded Category', 'bn' => '']]);
 
-    $response = $this->get(route('admin.categories.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.categories.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Category')
         ->and($csv)->toContain('Product')
@@ -29,7 +24,7 @@ it('exports only the requested category ids as a downloadable csv, including the
 it('exports nothing but the header row when no ids are given', function () {
     Category::factory()->create(['name' => ['en' => 'Included Category', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.categories.export'))->streamedContent();
+    $csv = exportedCsv('admin.categories.export');
 
     expect($csv)->toContain('Type')
         ->and($csv)->not->toContain('Included Category');

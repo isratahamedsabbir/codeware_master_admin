@@ -14,12 +14,7 @@ it('exports only the requested brand ids as a downloadable csv', function () {
     $included = ProductBrand::factory()->create(['name' => ['en' => 'Included Brand', 'bn' => '']]);
     $excluded = ProductBrand::factory()->create(['name' => ['en' => 'Excluded Brand', 'bn' => '']]);
 
-    $response = $this->get(route('admin.product-brands.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.product-brands.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Brand')
         ->and($csv)->not->toContain('Excluded Brand');
@@ -28,7 +23,7 @@ it('exports only the requested brand ids as a downloadable csv', function () {
 it('exports nothing but the header row when no ids are given', function () {
     ProductBrand::factory()->create(['name' => ['en' => 'Included Brand', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.product-brands.export'))->streamedContent();
+    $csv = exportedCsv('admin.product-brands.export');
 
     expect($csv)->toContain('Name')
         ->and($csv)->not->toContain('Included Brand');

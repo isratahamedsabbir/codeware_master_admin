@@ -15,12 +15,7 @@ it('exports only the requested dealer ids as a downloadable csv', function () {
     $included = ProductDealer::factory()->create(['name' => 'Acme Supplies']);
     $excluded = ProductDealer::factory()->create(['name' => 'Other Supplier']);
 
-    $response = $this->get(route('admin.product-dealers.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.product-dealers.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Name')
         ->and($csv)->toContain('Acme Supplies')
@@ -30,7 +25,7 @@ it('exports only the requested dealer ids as a downloadable csv', function () {
 it('exports nothing but the header row when no ids are given', function () {
     ProductDealer::factory()->create(['name' => 'Acme Supplies']);
 
-    $csv = $this->get(route('admin.product-dealers.export'))->streamedContent();
+    $csv = exportedCsv('admin.product-dealers.export');
 
     expect($csv)->toContain('Name')
         ->and($csv)->not->toContain('Acme Supplies');

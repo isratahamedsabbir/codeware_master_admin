@@ -121,12 +121,7 @@ it('exports only the requested country ids as a downloadable csv', function () {
     $included = createCountry(['name' => 'Included Country']);
     $excluded = createCountry(['name' => 'Excluded Country']);
 
-    $response = $this->get(route('admin.countries.export', ['ids' => [$included->id]]));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.countries.export', ['ids' => [$included->id]]);
 
     expect($csv)->toContain('Included Country')
         ->and($csv)->not->toContain('Excluded Country');

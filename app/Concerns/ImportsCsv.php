@@ -3,8 +3,8 @@
 namespace App\Concerns;
 
 use App\Jobs\ImportCsvFile;
+use App\Models\DataTransfer;
 use App\Services\Import\CsvImporter;
-use App\Support\ImportStatus;
 use Livewire\WithFileUploads;
 
 /**
@@ -12,9 +12,9 @@ use Livewire\WithFileUploads;
  *
  * The screen supplies three tiny pieces: the importer that knows the model
  * (PostCsvImporter / ProductCsvImporter), the modal's name and the noun used in
- * the result toast. Everything else — upload validation, the tally, closing on
- * success — lives here; the rows themselves are imported by ImportCsvFile so Posts and Products behave
- * identically.
+ * the result toast. Everything else — upload validation, progress, the report —
+ * lives here; the rows themselves are imported by ImportCsvFile and tracked in
+ * a DataTransfer, so all screens behave identically.
  */
 trait ImportsCsv
 {
@@ -46,6 +46,12 @@ trait ImportsCsv
 
     public ?string $importMessage = null;
 
+    /** e.g. "120 / 500 rows" while running. */
+    public ?string $importProgress = null;
+
+    /** The rows that did not go in, as a CSV. */
+    public ?string $importFailedUrl = null;
+
     abstract protected function csvImporter(): CsvImporter;
 
     abstract protected function importModalName(): string;
@@ -73,11 +79,8 @@ trait ImportsCsv
     {
         // A finished report has been seen; a pending import keeps its status.
         if (in_array($this->importState, ['done', 'failed'], true)) {
-            ImportStatus::forget($this->csvImporter()::class, (int) auth()->id());
-
-            $this->importResult = null;
-            $this->importState = null;
-            $this->importMessage = null;
+            $this->latestImport()?->update(['dismissed_at' => now()]);
+            $this->loadImportStatus();
         }
 
         $this->importFile = null;
@@ -97,29 +100,31 @@ trait ImportsCsv
         $importer = $this->csvImporter()::class;
         $userId = (int) auth()->id();
 
-        if (in_array(ImportStatus::get($importer, $userId)['state'] ?? null, ['queued', 'running'], true)) {
+        if (DataTransfer::active()->where('user_id', $userId)->where('handler', $importer)->exists()) {
             $this->dispatch('notify', type: 'error', message: 'An import is already running. Wait for it to finish.');
 
             return;
         }
 
-        $path = $this->importFile->store('csv-imports', 'local');
+        $transfer = DataTransfer::create([
+            'user_id' => $userId,
+            'direction' => DataTransfer::IMPORT,
+            'handler' => $importer,
+            'label' => ucfirst($this->importEntityLabel()),
+            'source_path' => $this->importFile->store('csv-imports', 'local'),
+            'options' => [
+                'update_existing' => $this->importUpdateExisting,
+                'link' => (string) request()->header('Referer', url('/')),
+            ],
+        ]);
 
-        ImportStatus::put($importer, $userId, 'queued');
-
-        ImportCsvFile::dispatch(
-            $importer,
-            $path,
-            $this->importUpdateExisting,
-            $userId,
-            ucfirst($this->importEntityLabel()),
-            (string) request()->header('Referer', url('/')),
-        );
+        ImportCsvFile::dispatch($transfer->id);
 
         // The job runs on the queue, so there is nothing to wait for in the
         // modal: close it and let the list page show the progress.
         $this->importState = null;
         $this->closeImport();
+        $this->dispatch('transfer-started', id: $transfer->id);
         $this->refreshImport();
 
         if (in_array($this->importState, ['queued', 'running'], true)) {
@@ -153,12 +158,29 @@ trait ImportsCsv
         }
     }
 
+    private function latestImport(): ?DataTransfer
+    {
+        return DataTransfer::query()
+            ->where('user_id', auth()->id())
+            ->where('direction', DataTransfer::IMPORT)
+            ->where('handler', $this->csvImporter()::class)
+            ->latest('id')
+            ->first();
+    }
+
     private function loadImportStatus(): void
     {
-        $status = ImportStatus::get($this->csvImporter()::class, (int) auth()->id());
+        $transfer = $this->latestImport();
 
-        $this->importState = $status['state'] ?? null;
-        $this->importResult = $status['result'] ?? null;
-        $this->importMessage = $status['message'] ?? null;
+        // Seen, or cancelled: nothing to report.
+        if ($transfer && ($transfer->dismissed_at || $transfer->status === 'cancelled')) {
+            $transfer = null;
+        }
+
+        $this->importState = $transfer?->status;
+        $this->importResult = $transfer?->result;
+        $this->importMessage = $transfer?->message;
+        $this->importProgress = $transfer?->total_rows ? "{$transfer->processed_rows} / {$transfer->total_rows} rows" : null;
+        $this->importFailedUrl = $transfer?->downloadUrl();
     }
 }

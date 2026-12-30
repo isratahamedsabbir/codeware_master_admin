@@ -17,12 +17,7 @@ beforeEach(function () {
 it('exports products as a downloadable csv', function () {
     Product::factory()->published()->create(['name' => ['en' => 'Widget', 'bn' => 'উইজেট']]);
 
-    $response = $this->get(route('admin.products.export'));
-
-    $response->assertOk();
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-
-    $csv = $response->streamedContent();
+    $csv = exportedCsv('admin.products.export');
 
     expect($csv)->toContain('Name (EN)')
         ->and($csv)->toContain('Widget');
@@ -32,7 +27,7 @@ it('only includes products matching the search filter', function () {
     Product::factory()->published()->create(['name' => ['en' => 'Blue Widget', 'bn' => '']]);
     Product::factory()->published()->create(['name' => ['en' => 'Red Gadget', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.products.export', ['search' => 'Widget']))->streamedContent();
+    $csv = exportedCsv('admin.products.export', ['search' => 'Widget']);
 
     expect($csv)->toContain('Blue Widget')
         ->and($csv)->not->toContain('Red Gadget');
@@ -42,7 +37,7 @@ it('only includes products matching the status filter', function () {
     Product::factory()->published()->create(['name' => ['en' => 'Active Product', 'bn' => '']]);
     Product::factory()->draft()->create(['name' => ['en' => 'Draft Product', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.products.export', ['status' => 'active']))->streamedContent();
+    $csv = exportedCsv('admin.products.export', ['status' => 'active']);
 
     expect($csv)->toContain('Active Product')
         ->and($csv)->not->toContain('Draft Product');
@@ -53,7 +48,7 @@ it('includes the category name for products that have one', function () {
     $product = Product::factory()->published()->create(['name' => ['en' => 'Laptop', 'bn' => '']]);
     $product->categories()->attach($category);
 
-    $csv = $this->get(route('admin.products.export'))->streamedContent();
+    $csv = exportedCsv('admin.products.export');
 
     expect($csv)->toContain('Electronics');
 });
@@ -62,7 +57,7 @@ it('exports only the requested product ids, ignoring search and status', functio
     $included = Product::factory()->published()->create(['name' => ['en' => 'Selected Widget', 'bn' => '']]);
     $excluded = Product::factory()->published()->create(['name' => ['en' => 'Other Widget', 'bn' => '']]);
 
-    $csv = $this->get(route('admin.products.export', ['ids' => [$included->id], 'search' => 'nonexistent']))->streamedContent();
+    $csv = exportedCsv('admin.products.export', ['ids' => [$included->id], 'search' => 'nonexistent']);
 
     expect($csv)->toContain('Selected Widget')
         ->not->toContain('Other Widget');
@@ -88,7 +83,7 @@ it('exports the product fields the importer expects back', function () {
     $product->categories()->attach($category);
     $product->update(['brand_id' => $brand->id, 'dealer_id' => $dealer->id]);
 
-    $csv = $this->get(route('admin.products.export'))->streamedContent();
+    $csv = exportedCsv('admin.products.export');
 
     expect($csv)
         ->toContain('SKU')
