@@ -645,7 +645,7 @@
         x-on:close-modal.window="if ($event.detail.name === 'product-import') $flux.modal('product-import').close()">
         @if ($importModalOpen)
         <div class="space-y-4">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 pr-8">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                         <flux:icon.arrow-up-tray class="w-5 h-5 text-primary" />
