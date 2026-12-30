@@ -116,7 +116,7 @@ class Form extends Component
         ]);
 
         foreach ($this->newDocuments as $file) {
-            $path = $file->storeAs('user-documents', Str::uuid().'.'.SafeUpload::extension($file), 'public');
+            $path = $file->storeAs('user-documents', Str::uuid().'.'.SafeUpload::extension($file), UserDocument::DISK);
 
             UserDocument::create([
                 'user_id' => $this->userId,
@@ -133,9 +133,7 @@ class Form extends Component
     {
         $document = UserDocument::where('user_id', $this->userId)->findOrFail($documentId);
 
-        if (Storage::disk('public')->exists($document->file)) {
-            Storage::disk('public')->delete($document->file);
-        }
+        Storage::disk(UserDocument::DISK)->delete($document->file);
 
         $document->delete();
 

@@ -1,12 +1,17 @@
 <?php
 
+use App\Livewire\Admin\VoucherPurchases\Index;
 use App\Mail\TemplateDrivenMail;
 use App\Models\EmailTemplate;
 use App\Models\Feature;
+use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherPurchase;
 use App\Support\Features;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 it('lists only active vouchers', function () {
     Voucher::factory()->active()->create(['name' => ['en' => 'Active Gift', 'bn' => '']]);
@@ -38,7 +43,7 @@ it('does not expose an inactive voucher by slug', function () {
     $this->getJson('/api/v1/vouchers/hidden-gift')->assertNotFound();
 });
 
-it('buys a voucher, issues a code and emails the pdf', function () {
+it('records a pending purchase, then issues and emails it once marked paid', function () {
     Mail::fake();
     EmailTemplate::factory()->create(['key' => 'voucher_purchase', 'active' => true]);
 
@@ -61,9 +66,21 @@ it('buys a voucher, issues a code and emails the pdf', function () {
         ->assertJsonPath('data.value', 1000)
         ->assertJsonPath('data.price_paid', 900)
         ->assertJsonPath('data.recipient_name', 'John Doe')
-        ->assertJsonPath('data.status', 'issued');
+        ->assertJsonPath('data.status', 'pending')
+        ->assertJsonMissingPath('data.voucher_url');
 
     $purchase = VoucherPurchase::firstOrFail();
+
+    Mail::assertNothingQueued();
+    $this->get(URL::signedRoute('vouchers.public.show', ['voucher' => $purchase->code]))->assertNotFound();
+
+    Role::findOrCreate('admin', 'web');
+    Livewire::actingAs(User::factory()->admin()->create())
+        ->test(Index::class)
+        ->call('markPaid', $purchase->id);
+
+    $purchase->refresh();
+    expect($purchase->status)->toBe('issued');
 
     expect($purchase->code)->toStartWith('VCH-')
         ->and($purchase->expires_at)->not->toBeNull()
@@ -89,21 +106,6 @@ it('rejects a voucher that is not active', function () {
 it('requires the buyer details', function () {
     $this->postJson('/api/v1/vouchers', [])
         ->assertJsonValidationErrors(['voucher_id', 'customer_name', 'customer_email']);
-});
-
-it('still issues the voucher when the confirmation email throws', function () {
-    EmailTemplate::factory()->create(['key' => 'voucher_purchase', 'active' => true]);
-    Mail::shouldReceive('to')->andThrow(new Exception('SMTP connection refused'));
-
-    $voucher = Voucher::factory()->active()->create();
-
-    $this->postJson('/api/v1/vouchers', [
-        'voucher_id' => $voucher->id,
-        'customer_name' => 'Jane Doe',
-        'customer_email' => 'jane@example.com',
-    ])->assertCreated();
-
-    expect(VoucherPurchase::query()->count())->toBe(1);
 });
 
 it('returns a 404 for every voucher endpoint when the vouchers feature is disabled', function () {

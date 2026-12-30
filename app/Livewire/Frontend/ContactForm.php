@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\Contact;
 use App\Support\Telegram;
 use Closure;
@@ -20,6 +21,8 @@ use Livewire\Component;
  */
 class ContactForm extends Component
 {
+    use LimitsSubmissions;
+
     public string $full_name = '';
 
     public string $email = '';
@@ -50,6 +53,10 @@ class ContactForm extends Component
     public function send(): void
     {
         $validated = $this->validate();
+
+        if (! $this->withinSubmissionLimit('contacts', 5, 30, 'message')) {
+            return;
+        }
 
         // The one field holds either; each goes to its own column.
         $isPhone = $this->emailOrPhone && ! str_contains($validated['email'], '@');

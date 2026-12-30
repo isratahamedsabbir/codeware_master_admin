@@ -727,25 +727,6 @@
         document.addEventListener('livewire:navigated', scrollActiveNavItem);
     </script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            @if (Auth::check())
-                window.Echo.private('test-private-channel.{{ Auth::id() }}').listen('TestPrivateChannel', (
-                    e) => {
-                    Swal.fire({ icon: 'info', title: 'Private channel event received', text: JSON.stringify(e.msg) });
-                });
-            @endif
-        });
-    </script>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            window.Echo.channel('test-public-channel').listen('TestPublicChannel', (e) => {
-                Swal.fire({ icon: 'info', title: 'Public channel event received', text: JSON.stringify(e.msg) });
-            });
-        });
-    </script>
-    
 </body>
 
 </html>

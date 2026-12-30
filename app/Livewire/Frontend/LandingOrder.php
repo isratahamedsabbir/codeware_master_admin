@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
@@ -30,6 +31,8 @@ use Livewire\Component;
  */
 class LandingOrder extends Component
 {
+    use LimitsSubmissions;
+
     public int $productId;
 
     /** 'compact' (two columns, basic page) or 'wide' (stacked sections, standard page). */
@@ -220,6 +223,10 @@ class LandingOrder extends Component
         if ($this->options->contains(fn (array $option) => $this->quantityOf($option['index']) > 0 && ! $option['in_stock'])) {
             $this->addError('quantities', __('Sorry, one of the selected items is out of stock.'));
 
+            return;
+        }
+
+        if (! $this->withinSubmissionLimit('orders', 10, 60, 'quantities')) {
             return;
         }
 

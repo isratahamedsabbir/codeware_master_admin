@@ -165,7 +165,7 @@ it('revokes a user\'s dealer assignments when the dealer role is removed', funct
 });
 
 it('uploads documents against an existing user', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
 
     Livewire::test(UsersForm::class, ['id' => $user->id])
@@ -177,7 +177,7 @@ it('uploads documents against an existing user', function () {
 
     expect($user->documents()->count())->toBe(2);
     $document = $user->documents()->where('name', 'nid.pdf')->sole();
-    Storage::disk('public')->assertExists($document->file);
+    Storage::disk('local')->assertExists($document->file);
 });
 
 it('rejects a document of an unsupported file type', function () {
@@ -204,16 +204,16 @@ it('lists uploaded documents by name, without showing who uploaded them', functi
 });
 
 it('deletes a user document', function () {
-    Storage::fake('public');
+    Storage::fake('local');
     $user = User::factory()->create();
-    Storage::disk('public')->put('user-documents/doc.pdf', 'contents');
+    Storage::disk('local')->put('user-documents/doc.pdf', 'contents');
     $document = UserDocument::create(['user_id' => $user->id, 'name' => 'doc.pdf', 'file' => 'user-documents/doc.pdf']);
 
     Livewire::test(UsersForm::class, ['id' => $user->id])
         ->call('deleteDocument', $document->id);
 
     expect(UserDocument::find($document->id))->toBeNull();
-    Storage::disk('public')->assertMissing('user-documents/doc.pdf');
+    Storage::disk('local')->assertMissing('user-documents/doc.pdf');
 });
 
 it('cannot delete own account', function () {

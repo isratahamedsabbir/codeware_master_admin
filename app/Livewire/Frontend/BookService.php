@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\Booking;
 use App\Models\Service;
 use App\Support\Features;
@@ -22,6 +23,8 @@ use Livewire\Component;
  */
 class BookService extends Component
 {
+    use LimitsSubmissions;
+
     public int $serviceId = 0;
 
     public string $fullName = '';
@@ -80,6 +83,10 @@ class BookService extends Component
             // put a booking against something the visitor can no longer see.
             $this->addError('serviceId', 'This service is no longer available.');
 
+            return;
+        }
+
+        if (! $this->withinSubmissionLimit('bookings', 5, 30, 'message')) {
             return;
         }
 

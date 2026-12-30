@@ -17,13 +17,16 @@ class VoucherPurchase extends Model
 {
     use HasFactory;
 
+    /** Ordered but not paid for yet: not a usable voucher. */
+    public const STATUS_PENDING = 'pending';
+
     public const STATUS_ISSUED = 'issued';
 
     public const STATUS_REDEEMED = 'redeemed';
 
     public const STATUS_EXPIRED = 'expired';
 
-    public const STATUSES = [self::STATUS_ISSUED, self::STATUS_REDEEMED, self::STATUS_EXPIRED];
+    public const STATUSES = [self::STATUS_PENDING, self::STATUS_ISSUED, self::STATUS_REDEEMED, self::STATUS_EXPIRED];
 
     protected $fillable = [
         'voucher_id', 'code', 'customer_name', 'customer_email', 'customer_phone',
@@ -89,6 +92,23 @@ class VoucherPurchase extends Model
     public function voucher(): BelongsTo
     {
         return $this->belongsTo(Voucher::class)->withTrashed();
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === self::STATUS_PENDING;
+    }
+
+    /** Payment received: the voucher becomes usable and its validity starts now. */
+    public function markPaid(): void
+    {
+        $days = $this->voucher?->valid_days;
+
+        $this->update([
+            'status' => self::STATUS_ISSUED,
+            'purchased_at' => now(),
+            'expires_at' => $days ? now()->addDays($days) : null,
+        ]);
     }
 
     public function isExpired(): bool

@@ -20,7 +20,7 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
     $this->guest = User::factory()->create();
     $this->conversation = Conversation::between($this->guest, $this->admin);
-    $this->token = encrypt(['conversation_id' => $this->conversation->id, 'user_id' => $this->guest->id]);
+    $this->token = encrypt(['conversation_id' => $this->conversation->id, 'user_id' => $this->guest->id, 'expires_at' => now()->addDay()->timestamp]);
 });
 
 function guestSends(string $token, string $body): void

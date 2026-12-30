@@ -37,6 +37,12 @@ class Index extends Component
     {
         $purchase = VoucherPurchase::findOrFail($id);
 
+        if ($purchase->isPending()) {
+            $this->dispatch('notify', message: 'Mark this voucher as paid before sending it.');
+
+            return;
+        }
+
         $sent = $email->sendVoucher($purchase);
 
         AdminActivity::log('updated', "Voucher purchase: {$purchase->code} email ".($sent ? 'resent' : 'resend failed'));
@@ -44,6 +50,24 @@ class Index extends Component
         $this->dispatch('notify', message: $sent
             ? 'Voucher email resent successfully'
             : 'Could not send the voucher email — check the mail settings.');
+    }
+
+    public function markPaid(int $id, VoucherEmailService $email): void
+    {
+        $purchase = VoucherPurchase::findOrFail($id);
+
+        if (! $purchase->isPending()) {
+            return;
+        }
+
+        $purchase->markPaid();
+        $sent = $email->sendVoucher($purchase);
+
+        AdminActivity::log('updated', "Voucher purchase: {$purchase->code} marked as paid");
+
+        $this->dispatch('notify', message: $sent
+            ? 'Voucher issued and emailed'
+            : 'Voucher issued, but the email could not be sent — use Resend.');
     }
 
     public function render()

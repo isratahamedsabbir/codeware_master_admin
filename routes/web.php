@@ -22,8 +22,8 @@ use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\Themes\SlugController;
+use App\Http\Controllers\UserDocumentController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WarrantyController;
 use App\Models\Setting;
@@ -86,6 +86,10 @@ Route::middleware('auth')->whereNumber(['product', 'file'])->group(function () {
     Route::get('/downloads/{product}/{file}/view', [DigitalDownloadController::class, 'view'])->name('downloads.view');
 });
 
+// Identity documents live on the private disk; the controller checks who is asking.
+Route::middleware('auth')->get('/user-documents/{document}', [UserDocumentController::class, 'show'])
+    ->whereNumber('document')->name('documents.show');
+
 Route::middleware('signed')->group(function () {
     Route::get('/invoices/{order:order_number}', [InvoiceController::class, 'publicShow'])->name('invoices.public.show');
     Route::get('/invoices/{order:order_number}/download', [InvoiceController::class, 'publicDownload'])->name('invoices.public.download');
@@ -125,9 +129,6 @@ Route::get('/admin/{path?}', fn (?string $path = null) => $path
 // App\Support\PuckEditor::token(), called from the Admin\{Pages,Posts,Products}
 // Livewire screens. Keep it that way - anything that hands a token to a browser
 // on a non-admin route has to hand out an ability narrower than '*'.
-
-Route::get('/test-private-channel', [TestController::class, 'testPrivateChannel']);
-Route::get('/test-public-channel', [TestController::class, 'testPublicChannel']);
 
 // The chat bubble's contents, fetched the first time somebody opens it. Not
 // theme-scoped for the same reason the storefront's own pages are not: the

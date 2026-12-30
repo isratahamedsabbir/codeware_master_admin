@@ -276,7 +276,7 @@
                         <ul class="space-y-1.5">
                             @forelse ($documents as $document)
                                 <li class="flex items-center justify-between gap-2 text-xs bg-zinc-50 border border-zinc-100 rounded-md px-2.5 py-1.5">
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($document->file) }}" target="_blank"
+                                    <a href="{{ $document->viewUrl() }}" target="_blank"
                                         class="min-w-0 truncate text-zinc-700 hover:text-indigo-600 font-medium" title="{{ $document->name }}">
                                         {{ $document->name }}
                                     </a>

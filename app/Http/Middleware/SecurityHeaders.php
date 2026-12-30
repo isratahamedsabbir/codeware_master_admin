@@ -23,6 +23,8 @@ class SecurityHeaders
         $response = $next($request);
         $headers = $response->headers;
 
+        $headers->remove('X-Powered-By');
+        header_remove('X-Powered-By');
         $headers->set('X-Content-Type-Options', 'nosniff');
         // The panel's editor screen is framed by the storefront's on-site editor
         // (a different host), so it alone drops X-Frame-Options; its CSP

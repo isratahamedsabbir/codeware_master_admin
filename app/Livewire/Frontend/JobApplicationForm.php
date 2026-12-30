@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\JobApplication;
 use App\Models\JobPost;
 use Illuminate\Support\Str;
@@ -15,6 +16,7 @@ use Livewire\WithFileUploads;
  */
 class JobApplicationForm extends Component
 {
+    use LimitsSubmissions;
     use WithFileUploads;
 
     public int $jobPostId;
@@ -54,6 +56,10 @@ class JobApplicationForm extends Component
         }
 
         $data = $this->validate();
+
+        if (! $this->withinSubmissionLimit('applications', 5, 30, 'resume')) {
+            return;
+        }
 
         $original = $this->resume->getClientOriginalName();
         $filename = now()->format('YmdHis').'_'.Str::random(6).'.'.$this->resume->getClientOriginalExtension();

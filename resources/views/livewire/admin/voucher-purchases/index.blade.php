@@ -15,6 +15,7 @@
             class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
             style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
             <option value="">All statuses</option>
+            <option value="pending">Pending payment</option>
             <option value="issued">Issued</option>
             <option value="redeemed">Redeemed</option>
             <option value="expired">Expired</option>
@@ -91,6 +92,7 @@
                             <td class="px-4 py-2">
                                 @php
                                     $statusStyles = [
+                                        'pending' => 'bg-amber-50 text-amber-600 border-amber-200',
                                         'issued' => 'bg-green-50 text-green-600 border-green-200',
                                         'redeemed' => 'bg-indigo-50 text-indigo-600 border-indigo-200',
                                         'expired' => 'bg-red-50 text-red-600 border-red-200',
@@ -112,6 +114,12 @@
                             </td>
 
                             <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
+                                @if ($purchase->isPending())
+                                    <div class="mb-1 text-center">
+                                        <flux:button size="xs" variant="primary" wire:click="markPaid({{ $purchase->id }})"
+                                            wire:confirm="Confirm that payment was received for {{ $purchase->code }}?">Mark as paid</flux:button>
+                                    </div>
+                                @endif
                                 <x-admin-row-actions :actions="[
                                     ['href' => \Illuminate\Support\Facades\URL::signedRoute('vouchers.public.show', ['voucher' => $purchase->code]), 'icon' => 'eye', 'label' => 'View', 'color' => 'primary'],
                                     ['href' => route('admin.voucher-purchases.view', $purchase), 'icon' => 'document', 'label' => 'View PDF', 'color' => 'cyan-500', 'external' => true],

@@ -82,7 +82,11 @@ class ChatController extends Controller
 
         return response()->json([
             'data' => [
-                'token' => encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id]),
+                'token' => encrypt([
+                    'conversation_id' => $conversation->id,
+                    'user_id' => $guest->id,
+                    'expires_at' => now()->addDays(ChatOtp::TOKEN_DAYS)->timestamp,
+                ]),
                 'conversation_id' => $conversation->id,
                 'admin_name' => $admin->name,
                 'guest' => ['id' => $guest->id, 'name' => $guest->name, 'email' => $guest->email],
@@ -150,7 +154,7 @@ class ChatController extends Controller
         $conversation = Conversation::find($data['conversation_id'] ?? null);
         $guest = User::find($data['user_id'] ?? null);
 
-        if (! $token || ! $data || ! $conversation || ! $guest || $guest->hasRole('admin') || ! $conversation->isParticipant($guest)) {
+        if (! $token || ! $data || ($data['expires_at'] ?? 0) < now()->timestamp || ! $conversation || ! $guest || $guest->is_blocked || $guest->hasRole('admin') || ! $conversation->isParticipant($guest)) {
             abort(response()->json(['message' => 'Unauthenticated.'], 401));
         }
 

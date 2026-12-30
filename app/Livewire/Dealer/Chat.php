@@ -104,6 +104,7 @@ class Chat extends Component
         $recipient = User::findOrFail($userId);
 
         abort_if($recipient->id === auth()->id(), 403);
+        abort_unless($recipient->roles()->whereIn('name', ['admin', 'staff'])->exists(), 403);
 
         $this->openConversation(Conversation::between(auth()->user(), $recipient)->id);
     }

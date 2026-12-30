@@ -34,7 +34,6 @@ class SystemUpdate
 
         try {
             self::extract($zip, $temp);
-            $zip->close();
 
             $source = self::locateRoot($temp);
             $backup = storage_path('app/update-backups/'.date('Ymd-His'));
@@ -46,7 +45,7 @@ class SystemUpdate
 
             return ['files' => $count, 'backup' => $backup];
         } finally {
-            @$zip->close();
+            $zip->close();
             File::deleteDirectory($temp);
         }
     }

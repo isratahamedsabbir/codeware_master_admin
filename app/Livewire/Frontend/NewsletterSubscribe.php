@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\Subscriber;
 use Livewire\Component;
 
@@ -15,6 +16,8 @@ use Livewire\Component;
  */
 class NewsletterSubscribe extends Component
 {
+    use LimitsSubmissions;
+
     public string $email = '';
 
     public bool $done = false;
@@ -31,6 +34,10 @@ class NewsletterSubscribe extends Component
     public function subscribe(): void
     {
         $validated = $this->validate();
+
+        if (! $this->withinSubmissionLimit('subscribers', 5, 30, 'email')) {
+            return;
+        }
 
         $subscriber = Subscriber::firstOrNew(['email' => $validated['email']]);
 

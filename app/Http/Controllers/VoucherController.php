@@ -23,6 +23,8 @@ class VoucherController extends Controller
 
     public function publicShow(Request $request, VoucherPurchase $voucher): View
     {
+        abort_if($voucher->isPending(), 404);
+
         return view('vouchers.show', $this->pdf->data(
             $voucher,
             URL::signedRoute('vouchers.public.download', ['voucher' => $voucher->code]),
@@ -32,6 +34,8 @@ class VoucherController extends Controller
 
     public function publicDownload(Request $request, VoucherPurchase $voucher): Response
     {
+        abort_if($voucher->isPending(), 404);
+
         return $this->pdf->make($voucher)->download($this->pdf->fileName($voucher));
     }
 

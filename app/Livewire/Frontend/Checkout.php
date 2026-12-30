@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\Transaction;
@@ -32,6 +33,8 @@ use Throwable;
  */
 class Checkout extends Component
 {
+    use LimitsSubmissions;
+
     /** Coupon checks one IP may make a minute. */
     public const COUPON_CHECKS_PER_MINUTE = 15;
 
@@ -311,6 +314,10 @@ class Checkout extends Component
             OrderLog::invalid(array_keys($e->errors()), ['email' => $this->customer_email, 'payment_method' => $this->payment_method]);
 
             throw $e;
+        }
+
+        if (! $this->withinSubmissionLimit('orders', 10, 60, 'cart')) {
+            return;
         }
 
         $paymentMeta = null;

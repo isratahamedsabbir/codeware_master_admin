@@ -6,20 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\Voucher;
 use App\Models\VoucherPurchase;
-use App\Services\VoucherEmailService;
 use App\Support\ContentCache;
 use App\Support\Locale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 
 /**
  * Public gift-voucher endpoints: browse active voucher products and buy one.
- * Buying issues a unique voucher code and immediately emails the customer a
- * designed PDF voucher (see VoucherEmailService) — mirroring how
- * OrderController::store() creates an order and fires the confirmation email.
+ * Buying only records a pending purchase: the voucher is issued and emailed once
+ * an admin confirms the payment (Admin → Voucher Sales).
  */
 class VoucherController extends Controller
 {
@@ -50,7 +47,7 @@ class VoucherController extends Controller
         ]);
     }
 
-    public function store(Request $request, VoucherEmailService $email): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         abort_unless((bool) Setting::get('shop_enabled', true), 503, 'The shop is currently closed.');
 
@@ -79,10 +76,10 @@ class VoucherController extends Controller
             'price_paid' => $voucher->price,
             'value' => $voucher->value,
             'currency' => $voucher->currency,
+            // Nothing has been paid yet. An admin confirms the payment under
+            // Voucher Sales, which issues the voucher and emails it.
+            'status' => VoucherPurchase::STATUS_PENDING,
         ]));
-
-        // Sent immediately, best-effort — a mail failure must not fail the sale.
-        $email->sendVoucher($purchase);
 
         return response()->json([
             'data' => $this->formatPurchase($purchase),
@@ -135,7 +132,6 @@ class VoucherController extends Controller
             'expires_at' => $purchase->expires_at?->toIso8601String(),
             'expires_at_display' => $purchase->expires_at?->toDisplay(),
             'purchased_at' => $purchase->purchased_at?->toIso8601String(),
-            'voucher_url' => URL::signedRoute('vouchers.public.show', ['voucher' => $purchase->code]),
         ];
     }
 }

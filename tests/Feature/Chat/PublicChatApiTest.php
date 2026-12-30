@@ -109,7 +109,7 @@ it('rejects messages without a valid token', function () {
 });
 
 it('rejects a token that points at an admin account', function () {
-    $token = encrypt(['conversation_id' => 1, 'user_id' => $this->admin->id]);
+    $token = encrypt(['conversation_id' => 1, 'user_id' => $this->admin->id, 'expires_at' => now()->addDay()->timestamp]);
 
     $this->withHeader('Authorization', "Bearer {$token}")
         ->getJson('/api/v1/chat/messages')
@@ -121,7 +121,7 @@ it('sends a message as the guest and broadcasts it to the admin', function () {
 
     $guest = User::factory()->create();
     $conversation = Conversation::between($guest, $this->admin);
-    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id]);
+    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id, 'expires_at' => now()->addDay()->timestamp]);
 
     $this->withHeader('Authorization', "Bearer {$token}")
         ->postJson('/api/v1/chat/messages', ['body' => 'Hi, I need help'])
@@ -141,7 +141,7 @@ it('sends a message as the guest and broadcasts it to the admin', function () {
 it('lists messages for the authenticated guest, optionally since a given id', function () {
     $guest = User::factory()->create();
     $conversation = Conversation::between($guest, $this->admin);
-    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id]);
+    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id, 'expires_at' => now()->addDay()->timestamp]);
 
     $first = $conversation->messages()->create(['sender_id' => $guest->id, 'body' => 'first']);
     $second = $conversation->messages()->create(['sender_id' => $this->admin->id, 'body' => 'second']);

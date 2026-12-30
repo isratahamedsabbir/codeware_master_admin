@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Frontend;
 
+use App\Concerns\LimitsSubmissions;
 use App\Events\MessageSent;
 use App\Models\ChatMessage;
 use App\Models\Conversation;
@@ -35,6 +36,7 @@ use Throwable;
  */
 class ChatWidget extends Component
 {
+    use LimitsSubmissions;
     use WithFileUploads;
 
     public bool $isOpen = false;
@@ -77,6 +79,10 @@ class ChatWidget extends Component
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
         ]);
+
+        if (! $this->withinSubmissionLimit('chat-otp', 6, 30, 'email')) {
+            return;
+        }
 
         if ($error = ChatOtp::send($this->email, $this->name)) {
             $this->addError('email', $error);
@@ -144,6 +150,7 @@ class ChatWidget extends Component
         $this->dispatch('chat-widget-verified', token: encrypt([
             'conversation_id' => $conversation->id,
             'user_id' => $guest->id,
+            'expires_at' => now()->addDays(ChatOtp::TOKEN_DAYS)->timestamp,
         ]));
     }
 
@@ -155,10 +162,14 @@ class ChatWidget extends Component
             return;
         }
 
+        if (($data['expires_at'] ?? 0) < now()->timestamp) {
+            return;
+        }
+
         $conversation = Conversation::find($data['conversation_id'] ?? null);
         $guest = User::find($data['user_id'] ?? null);
 
-        if (! $conversation || ! $guest || $guest->hasRole('admin') || ! $conversation->isParticipant($guest)) {
+        if ($guest?->is_blocked || ! $conversation || ! $guest || $guest->hasRole('admin') || ! $conversation->isParticipant($guest)) {
             return;
         }
 

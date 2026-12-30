@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Support\CodeInstall;
 use App\Support\SystemUpdate;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -20,6 +21,9 @@ class About extends Component
 
     public function applyUpdate(): void
     {
+        // Every panel user may open About; overwriting the project's code is for admins.
+        abort_unless(Gate::allows('access-admin-system'), 403);
+
         $this->validate(['updateZip' => ['required', 'file', 'mimes:zip']]);
 
         if ($refusal = CodeInstall::refusal($this->updatePassword, $this->updateZip->getRealPath())) {

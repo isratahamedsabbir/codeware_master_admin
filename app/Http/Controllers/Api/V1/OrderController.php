@@ -44,6 +44,8 @@ class OrderController extends Controller
                 Rule::exists('products', 'id')->where('status', 'active')->where('is_upcoming', false),
             ],
             'items.*.quantity' => 'required|integer|min:1|max:1000',
+            'items.*.attributes' => 'sometimes|array|max:10',
+            'items.*.attributes.*' => 'required|string|max:190',
         ]);
 
         $products = Product::whereIn('id', collect($validated['items'])->pluck('product_id'))
@@ -53,15 +55,26 @@ class OrderController extends Controller
         $lines = collect($validated['items'])->map(function (array $item) use ($products) {
             $product = $products->get($item['product_id']);
             $quantity = (int) $item['quantity'];
-            $unitPrice = (float) $product->price;
+            $attributes = array_map('strval', $item['attributes'] ?? []);
+            $variation = $attributes !== [] ? $product->variationRow($attributes) : null;
+
+            if ($attributes !== [] && $variation === null) {
+                throw ValidationException::withMessages([
+                    'items' => 'The selected combination is not available.',
+                ]);
+            }
+
+            $unitPrice = $attributes !== [] ? $product->variationPrice($attributes) : (float) $product->price;
+            $discountPrice = $product->effectiveDiscount($attributes);
 
             return [
                 'product_id' => $product->id,
                 'item_name' => $product->getTranslation('name', 'en', false),
-                'sku' => $product->sku,
+                'sku' => filled($variation['sku'] ?? null) ? $variation['sku'] : $product->sku,
                 'unit_price' => $unitPrice,
                 'quantity' => $quantity,
-                'line_total' => round($unitPrice * $quantity, 2),
+                'line_total' => round(($discountPrice ?? $unitPrice) * $quantity, 2),
+                'variations' => $attributes !== [] ? $attributes : null,
             ];
         });
 

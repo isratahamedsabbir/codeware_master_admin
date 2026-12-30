@@ -16,6 +16,9 @@ class ChatOtp
 {
     public const PURPOSE = 'chat';
 
+    /** How long a verified guest's resume token works before a new code is needed. */
+    public const TOKEN_DAYS = 30;
+
     /** Emails a code. Returns null when it was sent, else the message to show. */
     public static function send(string $email, string $name): ?string
     {

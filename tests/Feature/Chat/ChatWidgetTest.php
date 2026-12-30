@@ -130,7 +130,7 @@ it('resumes a verified conversation from an encrypted token without re-verifying
     $guest = User::factory()->create();
     $conversation = Conversation::between($guest, $this->admin);
 
-    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id]);
+    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id, 'expires_at' => now()->addDay()->timestamp]);
 
     Livewire::test(ChatWidget::class)
         ->call('resume', $token)
@@ -145,7 +145,7 @@ it('ignores a resume token that is invalid, tampered, or points at an admin acco
         ->assertSet('step', 'form');
 
     $conversation = Conversation::between(User::factory()->create(), $this->admin);
-    $adminToken = encrypt(['conversation_id' => $conversation->id, 'user_id' => $this->admin->id]);
+    $adminToken = encrypt(['conversation_id' => $conversation->id, 'user_id' => $this->admin->id, 'expires_at' => now()->addDay()->timestamp]);
 
     Livewire::test(ChatWidget::class)
         ->call('resume', $adminToken)
@@ -157,7 +157,7 @@ it('sends a message as the guest and broadcasts it to the admin', function () {
 
     $guest = User::factory()->create();
     $conversation = Conversation::between($guest, $this->admin);
-    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id]);
+    $token = encrypt(['conversation_id' => $conversation->id, 'user_id' => $guest->id, 'expires_at' => now()->addDay()->timestamp]);
 
     Livewire::test(ChatWidget::class)
         ->call('resume', $token)

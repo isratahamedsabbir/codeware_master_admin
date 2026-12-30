@@ -139,7 +139,7 @@ class Profile extends Component
         ]);
 
         foreach ($this->newDocuments as $file) {
-            $path = $file->storeAs('user-documents', Str::uuid().'.'.SafeUpload::extension($file), 'public');
+            $path = $file->storeAs('user-documents', Str::uuid().'.'.SafeUpload::extension($file), UserDocument::DISK);
 
             UserDocument::create([
                 'user_id' => auth()->id(),
@@ -156,9 +156,7 @@ class Profile extends Component
     {
         $document = UserDocument::where('user_id', auth()->id())->findOrFail($documentId);
 
-        if (Storage::disk('public')->exists($document->file)) {
-            Storage::disk('public')->delete($document->file);
-        }
+        Storage::disk(UserDocument::DISK)->delete($document->file);
 
         $document->delete();
 

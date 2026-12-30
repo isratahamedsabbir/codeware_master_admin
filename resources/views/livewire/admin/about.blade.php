@@ -46,7 +46,7 @@
                 </div>
             </x-admin-section-card>
 
-            @can('access-admin')
+            @can('access-admin-system')
                 <x-admin-section-card icon="arrow-up-tray" title="Update" body-class="px-6 py-5">
                     <div class="space-y-4">
                         <p class="text-sm text-zinc-500 dark:text-zinc-400">
