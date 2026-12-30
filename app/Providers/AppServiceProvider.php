@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Mail\QueuedMail;
 use App\Models\MediaLibrary;
 use App\Models\User;
 use App\Policies\MediaLibraryPolicy;
@@ -13,17 +14,20 @@ use App\Support\GoogleDriveBackup;
 use App\Support\WindowsSafeFilesystem;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Worker;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -95,6 +99,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureQueuePriority();
         $this->configurePublicFormLimiters();
         GoogleDriveBackup::register();
         AdminLivewireGuard::register();
@@ -193,6 +198,26 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureCustomerAuthNotificationUrls();
         $this->configureCreatorTracking();
+    }
+
+    /**
+     * A plain `php artisan queue:work` serves the "high" queue (every email)
+     * before "default" (imports and the rest), so nobody has to remember
+     * --queue=high,default. Queues named with --queue are served as given.
+     */
+    protected function configureQueuePriority(): void
+    {
+        Worker::popUsing('default', function (Closure $pop, string $queues) {
+            $queues = $queues === 'default' ? QueuedMail::QUEUE.',default' : $queues;
+
+            foreach (explode(',', $queues) as $queue) {
+                if (! Queue::isPaused(config('queue.default'), $queue) && ($job = $pop($queue)) !== null) {
+                    return $job;
+                }
+            }
+
+            return null;
+        });
     }
 
     /**

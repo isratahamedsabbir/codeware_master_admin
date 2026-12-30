@@ -32,3 +32,15 @@ it('puts mail on the high queue, encrypted, and can still send it from there', f
         ->and($sent->getAttachments()[0]->getBody())->toBe($binary)
         ->and(DB::table('jobs')->count())->toBe(0);
 });
+
+it('serves emails before older jobs with a plain queue:work', function () {
+    config(['queue.default' => 'database', 'mail.default' => 'array']);
+
+    DB::table('jobs')->insert(['queue' => 'default', 'payload' => '{}', 'attempts' => 0, 'available_at' => time() - 60, 'created_at' => time() - 60]);
+    Mail::to('jane@example.com')->send(new TemplateDrivenMail('Hi', '<p>Body</p>'));
+
+    $this->artisan('queue:work', ['--once' => true])->assertSuccessful();
+
+    expect(Mail::getSymfonyTransport()->messages())->toHaveCount(1)
+        ->and(DB::table('jobs')->pluck('queue')->all())->toBe(['default']);
+});
