@@ -71,29 +71,20 @@
 @endphp
 
 <div class="max-w-[1600px]" x-data="{ q: '', f: 'all' }">
-    {{-- Summary + search --}}
+    {{-- Filter + search --}}
     <div class="mb-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 sm:p-5">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div class="min-w-0">
-                <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">{{ __('Feature management') }}</h2>
-                <p class="mt-0.5 text-sm text-zinc-500">{{ __('Turn modules on or off. Disabled modules disappear from the admin menu and the storefront.') }}</p>
-            </div>
-
-            <div class="relative w-full lg:w-80 lg:shrink-0">
-                <flux:icon.magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-                <input type="search" x-model="q" placeholder="{{ __('Search features...') }}"
-                    class="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm text-zinc-700 placeholder-zinc-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-200" />
-            </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-            <span class="text-xs font-medium text-zinc-500">{{ __('Show') }}:</span>
+        <div class="flex flex-wrap items-center gap-2">
             @foreach (['all' => __('All'), 'on' => __('Enabled'), 'off' => __('Disabled')] as $fv => $fl)
                 <button type="button" x-on:click="f = '{{ $fv }}'"
                     x-bind:class="f === '{{ $fv }}' ? 'bg-primary text-white border-primary' : 'bg-white text-zinc-600 border-zinc-200 hover:border-primary/40 dark:bg-zinc-800/40 dark:text-zinc-300 dark:border-zinc-700'"
                     class="rounded-full border px-3 py-1 text-xs font-medium transition">{{ $fl }}</button>
             @endforeach
-            <span class="ml-auto hidden text-xs text-zinc-400 sm:inline">{{ __('Changes save instantly — no Save button needed.') }}</span>
+
+            <div class="relative w-full sm:ml-auto sm:w-80">
+                <flux:icon.magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                <input type="search" x-model="q" placeholder="{{ __('Search features...') }}"
+                    class="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm text-zinc-700 placeholder-zinc-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-200" />
+            </div>
         </div>
     </div>
 
