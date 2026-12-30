@@ -249,8 +249,9 @@ class SettingsSeeder extends Seeder
             ['key' => 'order_cancellation_cutoff_status', 'value' => 'shipped', 'type' => 'string', 'group' => 'orders', 'is_public' => false],
 
             // ── Newsletter ── whether a subscriber email blast fires when a new
-            // product is created (Product::booted()).
-            ['key' => 'notify_subscribers_on_new_product', 'value' => '1', 'type' => 'boolean', 'group' => 'newsletter', 'is_public' => false],
+            // product is created (Product::booted()). Off by default: a CSV import
+            // would otherwise mail every subscriber once per new product.
+            ['key' => 'notify_subscribers_on_new_product', 'value' => '0', 'type' => 'boolean', 'group' => 'newsletter', 'is_public' => false],
 
             // ── Custom Code ── raw HTML/JS injected into <head> / before </body> by the
             // frontend (e.g. Google Analytics, Facebook Pixel) — public since the

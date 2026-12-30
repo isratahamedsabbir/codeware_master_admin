@@ -5,6 +5,8 @@ use App\Models\EmailTemplate;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Subscriber;
+use Database\Seeders\SettingsSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 
 it('emails subscribed subscribers when a new product is created', function () {
@@ -48,4 +50,13 @@ it('does not email subscribers when the template is missing', function () {
     Product::factory()->create();
 
     Mail::assertNothingOutgoing();
+});
+
+it('is switched off on a fresh install', function () {
+    Setting::query()->where('key', 'notify_subscribers_on_new_product')->delete();
+    Cache::forget('setting:notify_subscribers_on_new_product');
+
+    $this->seed(SettingsSeeder::class);
+
+    expect((bool) Setting::get('notify_subscribers_on_new_product'))->toBeFalse();
 });
