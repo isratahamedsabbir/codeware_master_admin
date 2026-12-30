@@ -90,12 +90,21 @@ class ServiceCsvImporter extends CsvImporter
         if ($existing) {
             $existing->update($data);
 
-            return ['status' => 'updated'];
+            return ['status' => 'updated', 'check' => [$existing, $this->expected($nameEn, $data)]];
         }
 
-        Service::create($data);
+        $service = Service::create($data);
 
-        return ['status' => 'created'];
+        return ['status' => 'created', 'check' => [$service, $this->expected($nameEn, $data)]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function expected(string $nameEn, array $data): array
+    {
+        return ['name' => $nameEn] + array_intersect_key($data, array_flip(['price', 'status']));
     }
 
     /**

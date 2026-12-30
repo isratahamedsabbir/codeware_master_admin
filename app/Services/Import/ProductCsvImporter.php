@@ -178,6 +178,10 @@ class ProductCsvImporter extends CsvImporter
         return [
             'status' => $creating ? 'created' : 'updated',
             'warnings' => $warnings,
+            'check' => [$product, ['name' => $nameEn] + array_intersect_key(
+                $data,
+                array_flip(['price', 'discount_price', 'quantity', 'sku', 'status']),
+            )],
         ];
     }
 

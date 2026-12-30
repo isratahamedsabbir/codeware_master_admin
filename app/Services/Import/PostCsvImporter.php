@@ -107,6 +107,7 @@ class PostCsvImporter extends CsvImporter
         return [
             'status' => $creating ? 'created' : 'updated',
             'warnings' => $warnings,
+            'check' => [$post, ['title' => $titleEn] + array_intersect_key($data, array_flip(['status']))],
         ];
     }
 

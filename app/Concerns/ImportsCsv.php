@@ -2,10 +2,10 @@
 
 namespace App\Concerns;
 
+use App\Jobs\ImportCsvFile;
 use App\Services\Import\CsvImporter;
-use App\Support\AdminActivity;
+use App\Support\ImportStatus;
 use Livewire\WithFileUploads;
-use Throwable;
 
 /**
  * Adds the "Import CSV" modal plumbing to an admin list component.
@@ -13,7 +13,7 @@ use Throwable;
  * The screen supplies three tiny pieces: the importer that knows the model
  * (PostCsvImporter / ProductCsvImporter), the modal's name and the noun used in
  * the result toast. Everything else — upload validation, the tally, closing on
- * success and the activity-log entry — lives here so Posts and Products behave
+ * success — lives here; the rows themselves are imported by ImportCsvFile so Posts and Products behave
  * identically.
  */
 trait ImportsCsv
@@ -37,9 +37,14 @@ trait ImportsCsv
     /**
      * The last import's tally, shown in the modal. Null until one has run.
      *
-     * @var array{created: int, updated: int, skipped: int, errors: list<string>, warnings: list<string>}|null
+     * @var array{created: int, updated: int, skipped: int, errors: list<string>, warnings: list<string>, verified: int, failed_checks: list<string>}|null
      */
     public ?array $importResult = null;
+
+    /** queued, running, done, failed — or null when nothing is pending. */
+    public ?string $importState = null;
+
+    public ?string $importMessage = null;
 
     abstract protected function csvImporter(): CsvImporter;
 
@@ -49,20 +54,27 @@ trait ImportsCsv
 
     public function openImport(): void
     {
-        $this->importResult = null;
         $this->importFile = null;
         $this->importUpdateExisting = false;
         $this->importModalOpen = true;
         $this->resetValidation();
+        $this->refreshImport();
 
         $this->dispatch('open-modal', name: $this->importModalName());
     }
 
     public function closeImport(): void
     {
+        // A finished report has been seen; a running import keeps its status.
+        if (in_array($this->importState, ['done', 'failed'], true)) {
+            ImportStatus::forget($this->csvImporter()::class, (int) auth()->id());
+        }
+
         $this->importFile = null;
         $this->importUpdateExisting = false;
         $this->importResult = null;
+        $this->importState = null;
+        $this->importMessage = null;
         $this->importModalOpen = false;
         $this->resetValidation();
 
@@ -75,27 +87,57 @@ trait ImportsCsv
             'importFile' => ['required', 'file', 'extensions:csv,txt', 'max:10240'],
         ], [], ['importFile' => 'CSV file']);
 
-        try {
-            $result = $this->csvImporter()->import(
-                $this->importFile->getRealPath(),
-                $this->importUpdateExisting,
-                (int) auth()->id(),
-            );
-        } catch (Throwable $e) {
-            $this->dispatch('notify', type: 'error', message: 'Import failed: '.$e->getMessage());
+        $importer = $this->csvImporter()::class;
+        $userId = (int) auth()->id();
+
+        if (in_array(ImportStatus::get($importer, $userId)['state'] ?? null, ['queued', 'running'], true)) {
+            $this->dispatch('notify', type: 'error', message: 'An import is already running. Wait for it to finish.');
 
             return;
         }
 
-        $this->importResult = $result;
+        $path = $this->importFile->store('csv-imports', 'local');
+
+        ImportStatus::put($importer, $userId, 'queued');
+
+        ImportCsvFile::dispatch(
+            $importer,
+            $path,
+            $this->importUpdateExisting,
+            $userId,
+            ucfirst($this->importEntityLabel()),
+            (string) request()->header('Referer', url('/')),
+        );
+
         $this->importFile = null;
         $this->importUpdateExisting = false;
         $this->resetValidation();
+        $this->refreshImport();
+    }
 
-        $summary = "{$result['created']} created, {$result['updated']} updated, {$result['skipped']} skipped";
+    /** Picks up where the queued import stands; the modal polls this. */
+    public function refreshImport(): void
+    {
+        $status = ImportStatus::get($this->csvImporter()::class, (int) auth()->id());
+        $wasFinished = in_array($this->importState, ['done', 'failed'], true);
 
-        AdminActivity::log('imported', ucfirst($this->importEntityLabel()).'s imported: '.$summary);
+        $this->importState = $status['state'] ?? null;
+        $this->importResult = $status['result'] ?? null;
+        $this->importMessage = $status['message'] ?? null;
 
-        $this->dispatch('notify', message: ucfirst($this->importEntityLabel()).' import finished: '.$summary.'.');
+        if ($wasFinished) {
+            return;
+        }
+
+        if ($this->importState === 'failed') {
+            $this->dispatch('notify', type: 'error', message: 'Import failed: '.$this->importMessage);
+        }
+
+        if ($this->importState === 'done') {
+            $result = $this->importResult;
+            $summary = "{$result['created']} created, {$result['updated']} updated, {$result['skipped']} skipped";
+
+            $this->dispatch('notify', message: ucfirst($this->importEntityLabel()).' import finished: '.$summary.'.');
+        }
     }
 }

@@ -62,7 +62,7 @@ it('verifying the correct otp creates a real account, starts a conversation, and
 
     $this->postJson('/api/v1/chat/otp/request', ['name' => 'Jane Doe', 'email' => 'jane@example.com'])->assertOk();
 
-    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $code = Mail::queued(ChatOtpMail::class)->last()->code;
     expect($code)->not->toBeNull();
 
     $response = $this->postJson('/api/v1/chat/otp/verify', [
@@ -87,7 +87,7 @@ it('does not let chat support start when no admin account exists', function () {
     Mail::fake();
 
     $this->postJson('/api/v1/chat/otp/request', ['name' => 'Jane Doe', 'email' => 'jane@example.com'])->assertOk();
-    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $code = Mail::queued(ChatOtpMail::class)->last()->code;
 
     $this->postJson('/api/v1/chat/otp/verify', [
         'name' => 'Jane Doe',

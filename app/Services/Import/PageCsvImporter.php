@@ -105,12 +105,21 @@ class PageCsvImporter extends CsvImporter
         if ($existing) {
             $existing->update($data);
 
-            return ['status' => 'updated', 'warnings' => $warnings];
+            return ['status' => 'updated', 'warnings' => $warnings, 'check' => [$existing, $this->expected($titleEn, $data)]];
         }
 
-        Page::create($data);
+        $page = Page::create($data);
 
-        return ['status' => 'created'];
+        return ['status' => 'created', 'check' => [$page, $this->expected($titleEn, $data)]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function expected(string $titleEn, array $data): array
+    {
+        return ['title' => $titleEn] + array_intersect_key($data, array_flip(['status']));
     }
 
     /**

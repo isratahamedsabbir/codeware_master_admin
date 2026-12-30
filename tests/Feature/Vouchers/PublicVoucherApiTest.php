@@ -71,8 +71,8 @@ it('buys a voucher, issues a code and emails the pdf', function () {
 
     Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) use ($purchase) {
         return $mail->hasTo('jane@example.com')
-            && count($mail->attachments) === 1
-            && $mail->attachments[0]->as === "voucher-{$purchase->code}.pdf";
+            && count($mail->rawAttachments) === 1
+            && $mail->rawAttachments[0]['name'] === "voucher-{$purchase->code}.pdf";
     });
 });
 

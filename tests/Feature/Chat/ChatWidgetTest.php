@@ -88,7 +88,7 @@ it('verifying the correct otp creates a real account and starts a conversation w
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $code = Mail::queued(ChatOtpMail::class)->last()->code;
     expect($code)->not->toBeNull();
 
     $component->set('otp', $code)
@@ -117,7 +117,7 @@ it('does not let chat support start when no admin account exists', function () {
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $code = Mail::queued(ChatOtpMail::class)->last()->code;
 
     $component->set('otp', $code)
         ->call('verifyOtp')
@@ -256,7 +256,7 @@ it('burns the code after too many wrong guesses', function () {
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $code = Mail::sent(ChatOtpMail::class)->last()->code;
+    $code = Mail::queued(ChatOtpMail::class)->last()->code;
     $wrong = $code === '111111' ? '222222' : '111111';
 
     foreach (range(1, OtpService::MAX_ATTEMPTS) as $_) {
@@ -278,7 +278,7 @@ it('does not vouch for an unverified account that already had the email', functi
         ->set('email', 'jane@example.com')
         ->call('requestOtp');
 
-    $component->set('otp', Mail::sent(ChatOtpMail::class)->last()->code)
+    $component->set('otp', Mail::queued(ChatOtpMail::class)->last()->code)
         ->call('verifyOtp')
         ->assertSet('step', 'chat');
 

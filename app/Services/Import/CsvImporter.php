@@ -5,7 +5,9 @@ namespace App\Services\Import;
 use App\Models\Page;
 use App\Support\CsvFile;
 use App\Support\Slug;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
@@ -31,7 +33,9 @@ abstract class CsvImporter
      *     updated: int,
      *     skipped: int,
      *     errors: list<string>,
-     *     warnings: list<string>
+     *     warnings: list<string>,
+     *     verified: int,
+     *     failed_checks: list<string>
      * }
      */
     public function import(string $path, bool $updateExisting, int $userId): array
@@ -42,7 +46,11 @@ abstract class CsvImporter
             'skipped' => 0,
             'errors' => [],
             'warnings' => [],
+            'verified' => 0,
+            'failed_checks' => [],
         ];
+
+        $checks = [];
 
         $checkedHeader = false;
 
@@ -58,8 +66,10 @@ abstract class CsvImporter
             }
 
             try {
-                $outcome = $this->importRow($row, $updateExisting, $userId);
+                // All or nothing: a row that fails half way leaves no record behind.
+                $outcome = DB::transaction(fn () => $this->importRow($row, $updateExisting, $userId));
             } catch (Throwable $e) {
+                report($e);
                 $summary['skipped']++;
                 $summary['errors'][] = "Line {$line}: ".$e->getMessage();
 
@@ -68,15 +78,67 @@ abstract class CsvImporter
 
             $summary[$outcome['status']]++;
 
+            if (isset($outcome['check'])) {
+                $checks[$line] = $outcome['check'];
+            }
+
             foreach ($outcome['warnings'] ?? [] as $warning) {
                 $summary['warnings'][] = "Line {$line}: {$warning}";
             }
         }
 
+        // Strict check, after every row is in: read each record back from the
+        // database and compare it with what the sheet asked for.
+        foreach ($checks as $line => [$model, $expected]) {
+            $problems = $this->verify($model, $expected);
+
+            if ($problems === []) {
+                $summary['verified']++;
+            } else {
+                $summary['failed_checks'][] = "Line {$line}: ".implode('; ', $problems);
+            }
+        }
+
+        $summary['failed_checks'] = array_slice($summary['failed_checks'], 0, static::MAX_MESSAGES);
         $summary['errors'] = array_slice($summary['errors'], 0, static::MAX_MESSAGES);
         $summary['warnings'] = array_slice($summary['warnings'], 0, static::MAX_MESSAGES);
 
         return $summary;
+    }
+
+    /**
+     * @param  array<string, mixed>  $expected  attribute => value the row wrote
+     * @return list<string>
+     */
+    protected function verify(Model $model, array $expected): array
+    {
+        $record = $model->newQuery()->find($model->getKey());
+
+        if ($record === null) {
+            return ['the record is not in the database'];
+        }
+
+        $problems = [];
+
+        foreach ($expected as $attribute => $value) {
+            $stored = method_exists($record, 'isTranslatableAttribute') && $record->isTranslatableAttribute($attribute)
+                ? $record->getTranslation($attribute, 'en', false)
+                : $record->getAttribute($attribute);
+
+            $same = is_numeric($value) && is_numeric($stored)
+                ? abs((float) $stored - (float) $value) < 0.005
+                : (string) $stored === (string) $value;
+
+            if (! $same) {
+                $problems[] = $attribute.' is "'.$stored.'", expected "'.$value.'"';
+            }
+        }
+
+        if ((string) $record->slug === '') {
+            $problems[] = 'it has no URL (slug)';
+        }
+
+        return $problems;
     }
 
     /**
@@ -93,7 +155,7 @@ abstract class CsvImporter
      * Creates or updates one row.
      *
      * @param  array<string, string>  $row
-     * @return array{status: 'created'|'updated'|'skipped', warnings?: list<string>}
+     * @return array{status: 'created'|'updated'|'skipped', warnings?: list<string>, check?: array{0: Model, 1: array<string, mixed>}}
      */
     abstract protected function importRow(array $row, bool $updateExisting, int $userId): array;
 

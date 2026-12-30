@@ -303,6 +303,8 @@
             <flux:checkbox wire:model="importUpdateExisting"
                 label="Overwrite existing services (matched by ID or slug)" />
 
+            @include('partials._admin-import-status')
+
             @if ($importResult)
                 <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 space-y-2 text-sm">
                     <p class="font-medium text-zinc-700">
