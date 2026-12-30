@@ -252,9 +252,9 @@ Route::get('/favicon.ico', function () {
         }
     }
 
-    $default = public_path('default/logo.svg');
+    $default = public_path('default/logo.png');
     if (is_file($default)) {
-        return response()->file($default, ['Content-Type' => 'image/svg+xml']);
+        return response()->file($default, ['Content-Type' => 'image/png']);
     }
 
     $path = public_path('favicon/favicon.ico');

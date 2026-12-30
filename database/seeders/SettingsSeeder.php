@@ -83,7 +83,7 @@ class SettingsSeeder extends Seeder
             ],
             [
                 'key' => 'favicon',
-                'value' => '/default/logo.svg',
+                'value' => '/default/logo.png',
                 'type' => 'string',
                 'group' => 'images',
                 'is_public' => true,
