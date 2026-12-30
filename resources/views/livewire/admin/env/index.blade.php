@@ -20,77 +20,56 @@
 
         {{-- Status at a glance: the queue (`jobs` / `failed_jobs`) and the two site switches. --}}
         @php
-            $stalled = $oldestJobAt && $oldestJobAt->lt(now()->subMinutes(5));
-            $guide = \App\Support\Features::enabled('developer-guide');
-            $card = 'relative flex flex-col rounded-xl border bg-white p-4 shadow-sm dark:bg-zinc-900';
+            $card = 'relative flex items-center gap-3 rounded-xl border bg-white p-4 shadow-sm dark:bg-zinc-900';
             $plain = 'border-zinc-200 dark:border-zinc-700';
-            $value = 'mt-4 text-3xl font-semibold leading-none tabular-nums text-zinc-800 dark:text-zinc-100';
+            $name = 'min-w-0 flex-1 text-sm font-semibold text-zinc-600 dark:text-zinc-300';
         @endphp
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
-                ['jobs', __('Pending Jobs'), $pendingJobs, 'clock', 'bg-primary/10 text-primary', $stalled ? 'border-red-300 dark:border-red-800' : $plain,
-                    $oldestJobAt ? __('Oldest added :time', ['time' => $oldestJobAt->diffForHumans()]) : __('Nothing is waiting')],
-                ['failed_jobs', __('Failed Jobs'), $failedJobs, 'exclamation-triangle', $failedJobs ? 'bg-red-500/10 text-red-600' : 'bg-emerald-500/10 text-emerald-600', $plain,
-                    $failedJobs ? __('See Logs for the reason') : __('No failures')],
-            ] as [$table, $label, $count, $icon, $iconColor, $border, $hint])
-                <div class="{{ $card }} {{ $border }}">
-                    <div class="flex items-center gap-2">
-                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $iconColor }}">
-                            <flux:icon :name="$icon" variant="mini" class="size-5" />
-                        </span>
-                        <p class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">{{ $label }}</p>
-                    </div>
-                    <p class="{{ $value }}" data-test="count-{{ $table }}">{{ $count === null ? '—' : number_format($count) }}</p>
-                    <p class="mt-2 text-xs text-zinc-400">{{ $hint }}</p>
+                ['jobs', __('Pending Jobs'), $pendingJobs, 'clock', 'bg-primary/10 text-primary'],
+                ['failed_jobs', __('Failed Jobs'), $failedJobs, 'exclamation-triangle', $failedJobs ? 'bg-red-500/10 text-red-600' : 'bg-emerald-500/10 text-emerald-600'],
+            ] as [$table, $label, $count, $icon, $iconColor])
+                <div class="{{ $card }} {{ $plain }}">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $iconColor }}">
+                        <flux:icon :name="$icon" variant="mini" class="size-5" />
+                    </span>
+                    <p class="{{ $name }}">{{ $label }}</p>
+                    <span class="text-2xl font-semibold leading-none tabular-nums text-zinc-800 dark:text-zinc-100" data-test="count-{{ $table }}">{{ $count === null ? '—' : number_format($count) }}</span>
                 </div>
             @endforeach
 
-            {{-- Maintenance mode --}}
+            {{-- Maintenance Mode --}}
             <div id="env-section-maintenance" class="{{ $card }} scroll-mt-24 {{ $maintenanceMode ? 'border-red-300 dark:border-red-800' : $plain }}">
-                <div class="flex items-center gap-2">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $maintenanceMode ? 'bg-red-500/10 text-red-600' : 'bg-primary/10 text-primary' }}">
-                        <flux:icon.wrench variant="mini" class="size-5" />
-                    </span>
-                    <p class="min-w-0 flex-1 text-sm font-semibold text-zinc-600 dark:text-zinc-300">{{ __('Maintenance Mode') }}</p>
-                    @if ($guide)
-                        <a href="{{ route('admin.developer-guide') }}#integration-maintenance"
-                            aria-label="What maintenance mode does — open the Developer Guide"
-                            class="text-zinc-400 transition-colors hover:text-primary">
-                            <flux:icon.information-circle class="size-4" />
-                        </a>
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $maintenanceMode ? 'bg-red-500/10 text-red-600' : 'bg-primary/10 text-primary' }}">
+                    <flux:icon.wrench variant="mini" class="size-5" />
+                </span>
+                <p class="{{ $name }}">
+                    @if (\App\Support\Features::enabled('developer-guide'))
+                        <a href="{{ route('admin.developer-guide') }}#integration-maintenance" class="transition-colors hover:text-primary">{{ __('Maintenance Mode') }}</a>
+                    @else
+                        {{ __('Maintenance Mode') }}
                     @endif
-                </div>
-                <div class="mt-4 flex items-center justify-between gap-3">
-                    <p class="text-2xl font-semibold leading-none {{ $maintenanceMode ? 'text-red-600' : 'text-emerald-600' }}">{{ $maintenanceMode ? __('Offline') : __('Live') }}</p>
-                    <flux:switch wire:model.live="maintenanceMode" aria-label="Maintenance mode" title="Take the public site offline" />
-                </div>
-                <p class="mt-2 text-xs text-zinc-400">{{ $maintenanceMode ? __('Visitors cannot open the site') : __('Visitors can open the site') }}</p>
+                </p>
+                <flux:switch wire:model.live="maintenanceMode" aria-label="Maintenance mode" title="Take the public site offline for every visitor" />
                 <div wire:loading.flex wire:target="maintenanceMode" data-inline-loader
                     class="absolute inset-0 z-50 hidden items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
                     <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">
                 </div>
             </div>
 
-            {{-- Debug mode --}}
+            {{-- Debug Mode --}}
             <div id="env-section-debug" class="{{ $card }} scroll-mt-24 {{ $debugMode ? 'border-amber-300 dark:border-amber-800' : $plain }}">
-                <div class="flex items-center gap-2">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $debugMode ? 'bg-amber-500/10 text-amber-600' : 'bg-primary/10 text-primary' }}">
-                        <flux:icon.bug-ant variant="mini" class="size-5" />
-                    </span>
-                    <p class="min-w-0 flex-1 text-sm font-semibold text-zinc-600 dark:text-zinc-300">{{ __('Debug Mode') }}</p>
-                    @if ($guide)
-                        <a href="{{ route('admin.developer-guide') }}#integration-debug"
-                            aria-label="What debug mode does — open the Developer Guide"
-                            class="text-zinc-400 transition-colors hover:text-primary">
-                            <flux:icon.information-circle class="size-4" />
-                        </a>
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $debugMode ? 'bg-amber-500/10 text-amber-600' : 'bg-primary/10 text-primary' }}">
+                    <flux:icon.bug-ant variant="mini" class="size-5" />
+                </span>
+                <p class="{{ $name }}">
+                    @if (\App\Support\Features::enabled('developer-guide'))
+                        <a href="{{ route('admin.developer-guide') }}#integration-debug" class="transition-colors hover:text-primary">{{ __('Debug Mode') }}</a>
+                    @else
+                        {{ __('Debug Mode') }}
                     @endif
-                </div>
-                <div class="mt-4 flex items-center justify-between gap-3">
-                    <p class="text-2xl font-semibold leading-none {{ $debugMode ? 'text-amber-600' : 'text-emerald-600' }}">{{ $debugMode ? __('On') : __('Off') }}</p>
-                    <flux:switch wire:model.live="debugMode" :disabled="! $debugMode && $this->debugLocked()" aria-label="Debug mode" title="{{ ! $debugMode && $this->debugLocked() ? 'Disabled in production' : 'Show full error details to visitors' }}" />
-                </div>
-                <p class="mt-2 text-xs text-zinc-400">{{ $debugMode ? __('Error details are visible to visitors') : __('Error details are hidden') }}</p>
+                </p>
+                <flux:switch wire:model.live="debugMode" :disabled="! $debugMode && $this->debugLocked()" aria-label="Debug mode" title="{{ ! $debugMode && $this->debugLocked() ? 'Disabled in production' : 'Show full error details to visitors' }}" />
                 <div wire:loading.flex wire:target="debugMode" data-inline-loader
                     class="absolute inset-0 z-50 hidden items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
                     <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">

@@ -21,8 +21,4 @@ it('shows how many rows the jobs and failed_jobs tables hold', function () {
         ->assertViewHas('failedJobs', 1)
         ->assertSee('Pending Jobs')
         ->assertSee('Failed Jobs');
-
-    DB::table('jobs')->update(['created_at' => time() - 3600]);
-
-    Livewire::actingAs($admin)->test(Index::class)->assertSee('Oldest added 1 hour ago');
 });

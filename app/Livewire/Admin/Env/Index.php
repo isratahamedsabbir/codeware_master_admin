@@ -9,7 +9,6 @@ use App\Support\CustomCode;
 use App\Support\EnvFile;
 use App\Support\PuckEditor;
 use App\Support\Telegram;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -748,7 +747,6 @@ class Index extends Component
             'colorSettings' => Setting::where('group', 'colors')->get(),
             'adminFontOptions' => AdminFont::options(),
             'pendingJobs' => $this->rowCount((string) config('queue.connections.database.table', 'jobs')),
-            'oldestJobAt' => $this->oldestJobAt(),
             'failedJobs' => $this->rowCount((string) config('queue.failed.table', 'failed_jobs')),
         ])->layout('layouts.admin', ['title' => 'Developer Tools']);
     }
@@ -757,14 +755,5 @@ class Index extends Component
     private function rowCount(string $table): ?int
     {
         return Schema::hasTable($table) ? DB::table($table)->count() : null;
-    }
-
-    /** When the longest-waiting job was queued; null when nothing is waiting. */
-    private function oldestJobAt(): ?Carbon
-    {
-        $table = (string) config('queue.connections.database.table', 'jobs');
-        $oldest = Schema::hasTable($table) ? DB::table($table)->min('created_at') : null;
-
-        return $oldest === null ? null : Carbon::createFromTimestamp((int) $oldest);
     }
 }
