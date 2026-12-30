@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Where a queued CSV import stands: one entry per importer and admin, written
- * by ImportCsvFile and read by the import modal.
+ * by ImportCsvFile and read by the list screen.
  */
 class ImportStatus
 {

@@ -46,6 +46,8 @@
 
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
 
+    @include('partials._admin-import-progress')
+
     {{-- Header --}}
     <div class="flex flex-wrap items-center gap-3 p-4">
         <x-per-page-select :options="$this->perPageOptions()" />
@@ -473,50 +475,9 @@
             <flux:checkbox wire:model="importUpdateExisting"
                 label="Overwrite existing pages (matched by ID or slug)" />
 
-            @include('partials._admin-import-status')
+            @include('partials._admin-import-report')
 
-            @if ($importResult)
-                <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 space-y-2 text-sm">
-                    <p class="font-medium text-zinc-700">
-                        {{ $importResult['created'] }} created &middot;
-                        {{ $importResult['updated'] }} updated &middot;
-                        {{ $importResult['skipped'] }} skipped
-                    </p>
-
-                    @if (count($importResult['warnings']))
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-amber-600">Warnings</p>
-                            <ul class="mt-1 list-disc pl-4 space-y-1 text-xs text-amber-700">
-                                @foreach ($importResult['warnings'] as $warning)
-                                    <li>{{ $warning }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if (count($importResult['errors']))
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">Skipped rows</p>
-                            <ul class="mt-1 list-disc pl-4 space-y-1 text-xs text-rose-700">
-                                @foreach ($importResult['errors'] as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                </div>
-            @endif
-
-            <div class="flex items-center gap-2 pt-1">
-                <flux:button size="sm" variant="primary" wire:click="importCsv"
-                    wire:loading.attr="disabled" wire:target="importFile,importCsv">
-                    Import
-                </flux:button>
-                <flux:modal.close>
-                    <flux:button size="sm" variant="ghost" wire:click="closeImport">Close</flux:button>
-                </flux:modal.close>
-                <span wire:loading wire:target="importFile" class="text-xs text-zinc-500">Uploading&hellip;</span>
-            </div>
+            @include('partials._admin-import-actions')
         </div>
         @endif
     </flux:modal>

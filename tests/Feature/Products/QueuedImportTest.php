@@ -1,11 +1,16 @@
 <?php
 
 use App\Jobs\ImportCsvFile;
+use App\Livewire\Admin\Products\Index as ProductsIndex;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Import\ProductCsvImporter;
 use App\Support\ImportStatus;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 function runProductImport(string $csv, ?string $importer = null): array
 {
@@ -54,4 +59,39 @@ it('marks the import failed when the file cannot be read as that type', function
 
     expect($status['state'])->toBe('failed')
         ->and($status['message'])->toContain('Name (EN)');
+});
+
+it('closes the modal once the file is queued and shows the progress on the list', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = tap(User::factory()->create())->assignRole('admin');
+    Storage::fake('local');
+    Queue::fake();
+
+    Livewire::actingAs($admin)->test(ProductsIndex::class)
+        ->call('openImport')
+        ->set('importFile', UploadedFile::fake()->createWithContent('p.csv', "Name (EN)\nChair\n"))
+        ->call('importCsv')
+        ->assertSet('importModalOpen', false)
+        ->assertSet('importState', 'queued')
+        ->assertDispatched('close-modal', name: 'product-import')
+        ->assertSee('Import is waiting in the queue');
+
+    Queue::assertPushed(ImportCsvFile::class);
+
+    // A reload picks the pending import back up.
+    Livewire::test(ProductsIndex::class)->assertSee('Import is waiting in the queue');
+});
+
+it('shows a finished report in the modal, never on the list', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = tap(User::factory()->create())->assignRole('admin');
+    ImportStatus::put(ProductCsvImporter::class, $admin->id, 'failed', message: 'Bad header');
+
+    Livewire::actingAs($admin)->test(ProductsIndex::class)
+        ->assertDontSee('Import failed: Bad header')
+        ->call('openImport')
+        ->assertSee('Import failed: Bad header')
+        ->call('closeImport');
+
+    expect(ImportStatus::get(ProductCsvImporter::class, $admin->id))->toBeNull();
 });

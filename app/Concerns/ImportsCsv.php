@@ -35,7 +35,7 @@ trait ImportsCsv
     public bool $importModalOpen = false;
 
     /**
-     * The last import's tally, shown in the modal. Null until one has run.
+     * The last import's tally, shown in the modal when it is reopened. Null until one has run.
      *
      * @var array{created: int, updated: int, skipped: int, errors: list<string>, warnings: list<string>, verified: int, failed_checks: list<string>}|null
      */
@@ -52,6 +52,12 @@ trait ImportsCsv
 
     abstract protected function importEntityLabel(): string;
 
+    /** An import outlives the page: a reload picks its progress or report back up. */
+    public function mountImportsCsv(): void
+    {
+        $this->loadImportStatus();
+    }
+
     public function openImport(): void
     {
         $this->importFile = null;
@@ -65,16 +71,17 @@ trait ImportsCsv
 
     public function closeImport(): void
     {
-        // A finished report has been seen; a running import keeps its status.
+        // A finished report has been seen; a pending import keeps its status.
         if (in_array($this->importState, ['done', 'failed'], true)) {
             ImportStatus::forget($this->csvImporter()::class, (int) auth()->id());
+
+            $this->importResult = null;
+            $this->importState = null;
+            $this->importMessage = null;
         }
 
         $this->importFile = null;
         $this->importUpdateExisting = false;
-        $this->importResult = null;
-        $this->importState = null;
-        $this->importMessage = null;
         $this->importModalOpen = false;
         $this->resetValidation();
 
@@ -109,21 +116,23 @@ trait ImportsCsv
             (string) request()->header('Referer', url('/')),
         );
 
-        $this->importFile = null;
-        $this->importUpdateExisting = false;
-        $this->resetValidation();
+        // The job runs on the queue, so there is nothing to wait for in the
+        // modal: close it and let the list page show the progress.
+        $this->importState = null;
+        $this->closeImport();
         $this->refreshImport();
+
+        if (in_array($this->importState, ['queued', 'running'], true)) {
+            $this->dispatch('notify', message: 'File uploaded. Import started; you can keep working.');
+        }
     }
 
-    /** Picks up where the queued import stands; the modal polls this. */
+    /** Picks up where the queued import stands; the list page polls this. */
     public function refreshImport(): void
     {
-        $status = ImportStatus::get($this->csvImporter()::class, (int) auth()->id());
         $wasFinished = in_array($this->importState, ['done', 'failed'], true);
 
-        $this->importState = $status['state'] ?? null;
-        $this->importResult = $status['result'] ?? null;
-        $this->importMessage = $status['message'] ?? null;
+        $this->loadImportStatus();
 
         if ($wasFinished) {
             return;
@@ -137,7 +146,19 @@ trait ImportsCsv
             $result = $this->importResult;
             $summary = "{$result['created']} created, {$result['updated']} updated, {$result['skipped']} skipped";
 
-            $this->dispatch('notify', message: ucfirst($this->importEntityLabel()).' import finished: '.$summary.'.');
+            $notes = count($result['warnings']) + count($result['errors']) + count($result['failed_checks']);
+            $details = $notes ? ' Open Import CSV to see '.$notes.' note(s).' : '';
+
+            $this->dispatch('notify', message: ucfirst($this->importEntityLabel()).' import finished: '.$summary.'.'.$details);
         }
+    }
+
+    private function loadImportStatus(): void
+    {
+        $status = ImportStatus::get($this->csvImporter()::class, (int) auth()->id());
+
+        $this->importState = $status['state'] ?? null;
+        $this->importResult = $status['result'] ?? null;
+        $this->importMessage = $status['message'] ?? null;
     }
 }

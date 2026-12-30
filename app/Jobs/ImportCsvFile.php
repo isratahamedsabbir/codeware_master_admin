@@ -18,7 +18,7 @@ use Throwable;
 /**
  * Runs one "Import CSV" upload on the queue (default priority, so emails go
  * first). Progress and the final report are kept in ImportStatus, which the
- * import modal polls; the admin also gets a bell notification.
+ * list screen polls; the admin also gets a bell notification.
  *
  * Never retried: a second run would import the rows twice.
  */
@@ -71,9 +71,12 @@ class ImportCsvFile implements ShouldQueue
             ? "{$result['verified']} verified"
             : count($result['failed_checks']).' failed the check';
 
+        $warnings = count($result['warnings']);
+        $notes = $warnings ? ", {$warnings} warning(s)" : '';
+
         AdminActivity::log('imported', "{$this->label}s imported: {$summary}, {$check}", $this->link, 'QUEUE', $this->userId);
 
-        Auth::user()?->notify(new AdminAlert("{$this->label} import finished", "{$summary}, {$check}.", $this->link, 'Import'));
+        Auth::user()?->notify(new AdminAlert("{$this->label} import finished", "{$summary}, {$check}{$notes}.", $this->link, 'Import'));
     }
 
     public function failed(?Throwable $e): void
