@@ -16,6 +16,8 @@
 <body style="background: transparent">
     <livewire:admin.media-library.picker-modal />
 
+    @include('partials._admin-loader-overlay')
+
     @fluxScripts
 
     <script>

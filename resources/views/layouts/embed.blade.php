@@ -15,6 +15,8 @@
 <body class="bg-zinc-50 text-zinc-800 antialiased dark:bg-zinc-900 dark:text-zinc-100">
     {{ $slot }}
 
+    @include('partials._admin-loader-overlay')
+
     @fluxScripts
 </body>
 

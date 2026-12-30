@@ -107,6 +107,8 @@
 
         {{ $slot }}
 
+        @include('partials._admin-loader-overlay')
+
         @fluxScripts
     </body>
 </html>

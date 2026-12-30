@@ -14,6 +14,8 @@
     </head>
     <body class="bg-slate-50 text-slate-900">
         {{ $slot }}
+        @include('partials._admin-loader-overlay')
+
         @livewireScripts
     </body>
 </html>

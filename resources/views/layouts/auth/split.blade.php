@@ -367,6 +367,8 @@
         });
     </script>
 
+    @include('partials._admin-loader-overlay')
+
     @fluxScripts
 @if ($customCode ?? false)
     @include('partials._custom-code-body')

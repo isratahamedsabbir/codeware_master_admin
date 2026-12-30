@@ -147,7 +147,7 @@ $imageMeta = match ($setting->key) {
                 x-on:change="lock($event)">
                 <div x-show="busy" x-cloak class="fixed inset-0 z-40 cursor-wait"></div>
                 <div x-ref="grid" class="relative grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-                <div x-show="busy" x-cloak :style="box"
+                <div x-show="busy" x-cloak :style="box" data-inline-loader
                     class="absolute z-50 flex items-center justify-center rounded-[5px] bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
                     {{-- Settings → General → Loader, same GIF as partials/_admin-loader-overlay. --}}
                     <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading"
