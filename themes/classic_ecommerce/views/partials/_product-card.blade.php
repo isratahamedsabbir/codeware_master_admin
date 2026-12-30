@@ -12,6 +12,8 @@
         );
     };
 
+    \App\Livewire\Frontend\AddToCartButton::share($product);
+
     $isUpcoming = $product->is_upcoming;
     $inStock = $product->inStock();
     $hasVariations = $product->hasVisibleVariations();

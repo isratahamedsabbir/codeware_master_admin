@@ -85,13 +85,28 @@ class AddToCartButton extends Component
     /** Request-scoped memo: mount(), add() and render() all read the same product row. */
     private ?Product $loaded = null;
 
+    private const SHARED = 'storefront.card-product.';
+
+    /**
+     * Called by a product card, which already holds the row: its button then
+     * reads that instead of querying the same product again, once per card.
+     * Lasts for this request only, so add() and later updates still read fresh.
+     */
+    public static function share(Product $product): void
+    {
+        if ($product->relationLoaded('flashDeals')) {
+            request()->attributes->set(self::SHARED.$product->getKey(), $product);
+        }
+    }
+
     /**
      * The product with its flash deals eager-loaded — visibleVariations() and
      * inStock() price against them, which was one lazy query per card.
      */
     private function product(): ?Product
     {
-        return $this->loaded ??= Product::with('flashDeals')->find($this->productId);
+        return $this->loaded ??= request()->attributes->get(self::SHARED.$this->productId)
+            ?? Product::with('flashDeals')->find($this->productId);
     }
 
     public function increase(): void

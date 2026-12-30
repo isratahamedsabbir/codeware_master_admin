@@ -1,5 +1,7 @@
 @php
     $inStock = $product->inStock();
+    \App\Livewire\Frontend\AddToCartButton::share($product);
+
     $isUpcoming = $product->is_upcoming;
     $hasVariations = $product->hasVisibleVariations();
     $discount = $product->effectiveDiscount();
