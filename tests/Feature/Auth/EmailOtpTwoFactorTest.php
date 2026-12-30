@@ -38,7 +38,7 @@ it('mails a code to the challenged account and signs them in with it', function 
 
     $this->post(route('two-factor.email-otp-send'))->assertRedirect();
 
-    Mail::assertSent(MfaOtpMail::class, function (MfaOtpMail $mail) use ($user, &$sent) {
+    Mail::assertQueued(MfaOtpMail::class, function (MfaOtpMail $mail) use ($user, &$sent) {
         $sent = $mail->code;
 
         return $mail->hasTo($user->email);
@@ -68,7 +68,7 @@ it('refuses the emailed code for an account that has not turned it on', function
 
     $this->post(route('two-factor.email-otp-send'))->assertRedirect(route('two-factor.login'));
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
     $this->assertGuest();
 });
 
@@ -82,7 +82,7 @@ it('turns the factor on only after the mailed code is typed back', function () {
         ->call('startEmailOtpSetup')
         ->assertSet('emailOtpPending', true);
 
-    Mail::assertSent(MfaOtpMail::class, function (MfaOtpMail $mail) use (&$sent) {
+    Mail::assertQueued(MfaOtpMail::class, function (MfaOtpMail $mail) use (&$sent) {
         $sent = $mail->code;
 
         return $mail->enrolling;

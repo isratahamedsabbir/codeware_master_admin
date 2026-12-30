@@ -14,9 +14,9 @@ it('sends a customer confirmation and an admin notification when an order is cre
 
     $order = Order::factory()->create(['customer_email' => 'jane@example.com']);
 
-    Mail::assertSent(TemplateDrivenMail::class, 2);
-    Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
-    Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, 2);
+    Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
 });
 
 it('falls back to the contact email when no dedicated order email is set', function () {
@@ -27,7 +27,7 @@ it('falls back to the contact email when no dedicated order email is set', funct
 
     Order::factory()->create();
 
-    Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('hello@example.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('hello@example.com'));
 });
 
 it('sends nothing when no admin recipient is configured at all', function () {
@@ -46,7 +46,7 @@ it('sends nothing when the templates do not exist or are inactive', function () 
 
     Order::factory()->create();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('still creates the order even if sending its emails throws', function () {

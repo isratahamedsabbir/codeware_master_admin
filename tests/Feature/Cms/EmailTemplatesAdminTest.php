@@ -168,7 +168,7 @@ it('sends email through the template service', function () {
 
     expect($sent)->toBeTrue();
 
-    Mail::assertSent(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
+    Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
         return $mail->subjectLine === 'Order #10 confirmed'
             && str_contains($mail->bodyHtml, 'Dear Rahim')
             && $mail->emailTheme === 'slate'
@@ -189,7 +189,7 @@ it('does not send when template is inactive or missing', function () {
     expect($service->send('inactive_key', 'rahim@example.com'))->toBeFalse();
     expect($service->send('missing_key', 'rahim@example.com'))->toBeFalse();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('previews a template through the service', function () {
@@ -311,7 +311,7 @@ describe('send test email', function () {
             ->call('sendTestEmail')
             ->assertHasErrors(['testEmailAddress']);
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 
     it('sends the test email template to the given address', function () {
@@ -324,7 +324,7 @@ describe('send test email', function () {
             ->assertHasNoErrors()
             ->assertDispatched('notify', message: 'Test email sent to destination@example.test.');
 
-        Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('destination@example.test'));
+        Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('destination@example.test'));
     });
 
     it('reports failure instead of a false success when the test template is missing or inactive', function () {
@@ -337,7 +337,7 @@ describe('send test email', function () {
             ->call('sendTestEmail')
             ->assertDispatched('notify', message: 'Could not send — the "'.Index::TEST_EMAIL_TEMPLATE_KEY.'" template is missing or inactive.');
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 });
 
@@ -357,7 +357,7 @@ describe('send custom email', function () {
             ->call('sendCustomEmail')
             ->assertHasErrors(['customEmailTo', 'customEmailSubject', 'customEmailDescription']);
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 
     it('sends a freeform email with the given subject and description', function () {
@@ -375,7 +375,7 @@ describe('send custom email', function () {
             ->assertSet('customEmailSubject', '')
             ->assertSet('customEmailDescription', '');
 
-        Mail::assertSent(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
+        Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
             return $mail->hasTo('destination@example.test')
                 && $mail->subjectLine === 'Hello there'
                 && str_contains($mail->bodyHtml, 'Line one<br />')
@@ -394,7 +394,7 @@ describe('send custom email', function () {
             ->call('sendCustomEmail')
             ->assertHasNoErrors();
 
-        Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => str_contains($mail->bodyHtml, '&lt;script&gt;'));
+        Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => str_contains($mail->bodyHtml, '&lt;script&gt;'));
     });
 
     it('pre-fills the variables editor when a template is selected', function () {
@@ -438,7 +438,7 @@ describe('send custom email', function () {
             ->assertSet('customEmailSubject', '')
             ->assertSet('customEmailDescription', '');
 
-        Mail::assertSent(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
+        Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
             return $mail->hasTo('destination@example.test')
                 && $mail->subjectLine === 'Hi Rahim, welcome!'
                 && $mail->emailTheme === 'sunset'
@@ -459,7 +459,7 @@ describe('send custom email', function () {
             ->call('sendCustomEmail')
             ->assertHasErrors(['customEmailVariables' => 'json']);
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 
     it('warns when the selected template is missing or inactive', function () {
@@ -475,7 +475,7 @@ describe('send custom email', function () {
             ->call('sendCustomEmail')
             ->assertDispatched('notify', message: 'Could not send — the selected template is missing or inactive.');
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 });
 

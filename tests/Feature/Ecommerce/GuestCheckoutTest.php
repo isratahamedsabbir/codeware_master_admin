@@ -102,7 +102,7 @@ it('gives the account it creates a password nobody can sign in with, and lets a 
     // email the order was placed with. The order itself already sent a claim
     // code, and asking for another straight away leaves that one in place.
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -324,7 +324,7 @@ describe('account claim email', function () {
         // the customer thought to ask for it.
         $code = null;
 
-        Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use ($account, &$code) {
+        Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use ($account, &$code) {
             expect($mail->hasTo($account->email))->toBeTrue()
                 ->and($mail->code)->toMatch('/^\d{6}$/')
                 // The order email and the claim email are different things, and
@@ -440,7 +440,7 @@ describe('order emails only describe committed orders', function () {
 
         expect(Order::count())->toBe(0);
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
         Notification::assertNothingSent();
     });
 
@@ -452,7 +452,7 @@ describe('order emails only describe committed orders', function () {
 
         DB::transaction(fn () => Order::factory()->create(['customer_email' => 'jane@example.com']));
 
-        Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
-        Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
+        Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
+        Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
     });
 });

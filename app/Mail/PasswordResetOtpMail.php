@@ -3,11 +3,8 @@
 namespace App\Mail;
 
 use App\Services\OtpService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /**
  * The code a customer types to set a new password — see
@@ -16,11 +13,8 @@ use Illuminate\Queue\SerializesModels;
  * the subject line when a message is filtered or previewed, and a one-time code
  * buried in a body is a code that never arrives.
  */
-class PasswordResetOtpMail extends Mailable
+class PasswordResetOtpMail extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     public function __construct(
         public string $code,
         public string $name,

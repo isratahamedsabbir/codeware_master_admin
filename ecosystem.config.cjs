@@ -13,7 +13,7 @@ module.exports = {
             name: 'codeware_backend-queue',
             script: 'artisan',
             interpreter: 'php',
-            args: 'queue:work --tries=3 --max-time=3600 --sleep=3',
+            args: 'queue:work --queue=high,default --tries=3 --max-time=3600 --sleep=3',
             cwd: __dirname,
             exec_mode: 'fork',
             instances: 1,

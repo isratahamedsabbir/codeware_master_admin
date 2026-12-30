@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasUniqueCode;
+use App\Notifications\QueuedVerifyEmail;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -292,5 +293,10 @@ class User extends Authenticatable implements PasskeyUser
         }
 
         return Storage::disk('public')->url($this->signature);
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail);
     }
 }

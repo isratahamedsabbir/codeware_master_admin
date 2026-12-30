@@ -174,7 +174,7 @@ it('resends the customer confirmation email from the orders list', function () {
     Livewire::test(OrdersIndex::class)
         ->call('resendEmail', $order->id, 'customer');
 
-    Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('jane@example.com'));
 });
 
 it('resends the admin notification email from the orders list', function () {
@@ -187,7 +187,7 @@ it('resends the admin notification email from the orders list', function () {
     Livewire::test(OrdersIndex::class)
         ->call('resendEmail', $order->id, 'admin');
 
-    Mail::assertSent(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn ($mail) => $mail->hasTo('shop-admin@example.com'));
 });
 
 it('notifies instead of crashing when a resend has no active template to send', function () {
@@ -207,7 +207,7 @@ it('rejects an unknown resend audience without sending anything', function () {
     Livewire::test(OrdersIndex::class)
         ->call('resendEmail', $order->id, 'someone-else');
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 describe('send custom email', function () {
@@ -230,7 +230,7 @@ describe('send custom email', function () {
             ->call('sendCustomEmail')
             ->assertHasErrors(['customEmailTo', 'customEmailSubject', 'customEmailDescription']);
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 
     it('sends a freeform email with the given subject and description', function () {
@@ -247,7 +247,7 @@ describe('send custom email', function () {
             ->assertSet('customEmailSubject', '')
             ->assertSet('customEmailDescription', '');
 
-        Mail::assertSent(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
+        Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) {
             return $mail->hasTo('destination@example.test')
                 && $mail->subjectLine === 'About your order'
                 && str_contains($mail->bodyHtml, 'Line one<br />')

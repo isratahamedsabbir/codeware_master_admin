@@ -48,7 +48,7 @@ it('emails a 6-digit otp and moves to the otp step', function () {
         ->assertHasNoErrors()
         ->assertSet('step', 'otp');
 
-    Mail::assertSent(ChatOtpMail::class, fn ($mail) => $mail->hasTo('jane@example.com') && preg_match('/^\d{6}$/', $mail->code));
+    Mail::assertQueued(ChatOtpMail::class, fn ($mail) => $mail->hasTo('jane@example.com') && preg_match('/^\d{6}$/', $mail->code));
 
     expect(User::where('email', 'jane@example.com')->exists())->toBeFalse();
 });
@@ -63,7 +63,7 @@ it('rejects requesting another otp within the cooldown window', function () {
 
     $component->call('requestOtp')->assertHasErrors(['email']);
 
-    Mail::assertSent(ChatOtpMail::class, 1);
+    Mail::assertQueued(ChatOtpMail::class, 1);
 });
 
 it('rejects an incorrect otp', function () {

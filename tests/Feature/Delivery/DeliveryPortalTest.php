@@ -97,7 +97,7 @@ it('emails an OTP to the customer and marks the order delivered only with the ri
     $component = Livewire::test(Show::class, ['orderId' => $order->id])->call('sendOtp');
 
     $code = null;
-    Mail::assertSent(DeliveryOtpMail::class, function (DeliveryOtpMail $mail) use (&$code) {
+    Mail::assertQueued(DeliveryOtpMail::class, function (DeliveryOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return $mail->hasTo('buyer@example.com');
@@ -125,7 +125,7 @@ it('burns the code after too many wrong attempts', function () {
     $component = Livewire::test(Show::class, ['orderId' => $order->id])->call('sendOtp');
 
     $code = null;
-    Mail::assertSent(DeliveryOtpMail::class, function (DeliveryOtpMail $mail) use (&$code) {
+    Mail::assertQueued(DeliveryOtpMail::class, function (DeliveryOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;

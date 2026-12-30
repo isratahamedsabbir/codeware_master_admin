@@ -33,7 +33,7 @@ function mailedCode(): string
 {
     $code = null;
 
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -64,7 +64,7 @@ it('emails a code to the address given', function () {
         ->assertRedirect(route('password.verify'))
         ->assertSessionHasNoErrors();
 
-    Mail::assertSent(PasswordResetOtpMail::class, fn (PasswordResetOtpMail $mail) => $mail->hasTo($user->email));
+    Mail::assertQueued(PasswordResetOtpMail::class, fn (PasswordResetOtpMail $mail) => $mail->hasTo($user->email));
 });
 
 it('answers the same way for an address with no account, and mails nothing', function () {
@@ -79,7 +79,7 @@ it('answers the same way for an address with no account, and mails nothing', fun
     // Saying "no such account" would turn this form into a way of finding out
     // who shops here. The only cost is that a mistyped address waits for a code
     // that never comes.
-    Mail::assertSent(PasswordResetOtpMail::class, 1);
+    Mail::assertQueued(PasswordResetOtpMail::class, 1);
 });
 
 it('sends the customer on to enter the code they were sent', function () {
@@ -213,7 +213,7 @@ it('lets the code already in the inbox be used when another is asked for straigh
         ->assertSessionHasNoErrors();
 
     // No second code went out, so the one in the inbox is still the real one.
-    Mail::assertSent(PasswordResetOtpMail::class, 1);
+    Mail::assertQueued(PasswordResetOtpMail::class, 1);
 
     $this->post(route('password.verify.check'), ['code' => $code])->assertRedirect(route('password.reset'));
     $this->post(route('password.update'), [
@@ -238,7 +238,7 @@ it('stops sending after the hour\'s worth, and says so', function () {
 
     $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasErrors('email');
 
-    Mail::assertSent(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
+    Mail::assertQueued(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
 });
 
 it('stops answering an address with no account just the same', function () {
@@ -259,7 +259,7 @@ it('stops answering an address with no account just the same', function () {
     $this->post(route('password.email'), ['email' => $user->email])->assertSessionHasErrors('email');
     $this->post(route('password.email'), ['email' => 'nobody@example.com'])->assertSessionHasErrors('email');
 
-    Mail::assertSent(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
+    Mail::assertQueued(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
 });
 
 it('turns away a script at the address+IP limit, without mailing anything', function () {
@@ -275,7 +275,7 @@ it('turns away a script at the address+IP limit, without mailing anything', func
     $this->post(route('password.email'), ['email' => $user->email])->assertStatus(429);
 
     // Those requests all shared the single code the cooldown allowed.
-    Mail::assertSent(PasswordResetOtpMail::class, 1);
+    Mail::assertQueued(PasswordResetOtpMail::class, 1);
 });
 
 it('goes on refusing the same address from every other address', function () {
@@ -299,7 +299,7 @@ it('goes on refusing the same address from every other address', function () {
         ->post(route('password.email'), ['email' => $user->email])
         ->assertSessionHasErrors('email');
 
-    Mail::assertSent(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
+    Mail::assertQueued(PasswordResetOtpMail::class, OtpService::MAX_ISSUES_PER_HOUR);
 });
 
 it('does not let one address lock out another behind the same IP', function () {

@@ -69,7 +69,7 @@ it('buys a voucher, issues a code and emails the pdf', function () {
         ->and($purchase->expires_at)->not->toBeNull()
         ->and($purchase->expires_at->isFuture())->toBeTrue();
 
-    Mail::assertSent(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) use ($purchase) {
+    Mail::assertQueued(TemplateDrivenMail::class, function (TemplateDrivenMail $mail) use ($purchase) {
         return $mail->hasTo('jane@example.com')
             && count($mail->attachments) === 1
             && $mail->attachments[0]->as === "voucher-{$purchase->code}.pdf";

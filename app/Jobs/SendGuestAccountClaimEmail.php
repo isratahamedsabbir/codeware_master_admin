@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Mail\QueuedMail;
 use App\Services\OtpService;
 use App\Services\PasswordResetService;
 use Illuminate\Bus\Queueable;
@@ -23,7 +24,10 @@ class SendGuestAccountClaimEmail implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public string $email) {}
+    public function __construct(public string $email)
+    {
+        $this->onQueue(QueuedMail::QUEUE);
+    }
 
     public function handle(PasswordResetService $resets): void
     {

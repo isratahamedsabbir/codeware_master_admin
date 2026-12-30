@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Mail\QueuedMail;
 use App\Models\Order;
 use App\Models\User;
 use App\Notifications\AdminAlert;
@@ -22,7 +23,7 @@ use Throwable;
  * SMS / Telegram gateway) never makes the shopper wait on "Place order".
  *
  * New order-time messages (an SMS, a Telegram ping…) belong in handle(), not in
- * OrderPlacement or the checkout component. Needs `php artisan queue:work`
+ * OrderPlacement or the checkout component. Needs `php artisan queue:work --queue=high,default`
  * (`composer dev` already runs one).
  */
 class SendOrderNotifications implements ShouldQueue
@@ -31,7 +32,10 @@ class SendOrderNotifications implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public int $orderId) {}
+    public function __construct(public int $orderId)
+    {
+        $this->onQueue(QueuedMail::QUEUE);
+    }
 
     public function handle(OrderEmailService $emails): void
     {

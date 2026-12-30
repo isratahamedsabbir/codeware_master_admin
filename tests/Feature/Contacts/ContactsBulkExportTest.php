@@ -102,7 +102,7 @@ it('sends a reply email to the contact', function () {
         ->call('sendCustomEmail')
         ->assertHasNoErrors();
 
-    Mail::assertSent(TemplateDrivenMail::class);
+    Mail::assertQueued(TemplateDrivenMail::class);
 });
 
 it('marks a contact as read but never lets it be flipped back to unread', function () {

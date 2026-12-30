@@ -2,7 +2,7 @@
 
 use App\Mail\PasswordResetOtpMail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -30,7 +30,7 @@ it('registers a new customer, issues a token, and sends a verification email', f
     $user = User::where('email', 'jane@example.com')->sole();
     expect($user->hasRole('customer'))->toBeTrue();
 
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 });
 
 it('rejects registration with a duplicate email', function () {
@@ -93,7 +93,7 @@ it('sends a reset code to a known email', function () {
         ->assertOk()
         ->assertJsonPath('data.message', 'If that email address has an account, a code is on its way.');
 
-    Mail::assertSent(PasswordResetOtpMail::class, fn (PasswordResetOtpMail $mail) => $mail->hasTo($user->email));
+    Mail::assertQueued(PasswordResetOtpMail::class, fn (PasswordResetOtpMail $mail) => $mail->hasTo($user->email));
 });
 
 it('answers the same for an email with no account, and sends nothing', function () {
@@ -107,7 +107,7 @@ it('answers the same for an email with no account, and sends nothing', function 
     // out who has an account here.
     expect($unknown->json('data.message'))->toBe($known->json('data.message'));
 
-    Mail::assertSent(PasswordResetOtpMail::class, 1);
+    Mail::assertQueued(PasswordResetOtpMail::class, 1);
 });
 
 it('resets a customer\'s password with the emailed code, in one call', function () {
@@ -117,7 +117,7 @@ it('resets a customer\'s password with the emailed code, in one call', function 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
 
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -142,7 +142,7 @@ it('marks the address verified, having proven control of its inbox', function ()
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email]);
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -180,7 +180,7 @@ it('will not accept the same code twice', function () {
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email]);
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -203,7 +203,7 @@ it('leaves the code already in the inbox usable when another is asked for straig
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -214,7 +214,7 @@ it('leaves the code already in the inbox usable when another is asked for straig
     // wait that buys it nothing.
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
 
-    Mail::assertSent(PasswordResetOtpMail::class, 1);
+    Mail::assertQueued(PasswordResetOtpMail::class, 1);
 
     $this->postJson('/api/v1/auth/reset-password', [
         'email' => $user->email,
@@ -230,7 +230,7 @@ it('refuses a weak password without spending the code', function () {
 
     $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email]);
     $code = null;
-    Mail::assertSent(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
+    Mail::assertQueued(PasswordResetOtpMail::class, function (PasswordResetOtpMail $mail) use (&$code) {
         $code = $mail->code;
 
         return true;
@@ -300,7 +300,7 @@ it('resends the verification email for an authenticated but unverified customer'
         ->postJson('/api/v1/auth/email/resend')
         ->assertOk();
 
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 });
 
 // --- Admin can't be bypassed through this API ---

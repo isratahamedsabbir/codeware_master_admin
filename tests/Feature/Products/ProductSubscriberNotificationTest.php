@@ -22,7 +22,7 @@ it('emails subscribed subscribers when a new product is created', function () {
 
     Product::factory()->create(['name' => ['en' => 'Wireless Mouse', 'bn' => '']]);
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('jane@example.com')
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('jane@example.com')
         && $mail->subjectLine === 'New Product: Wireless Mouse'
     );
     Mail::assertNotSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('john@example.com'));
@@ -36,7 +36,7 @@ it('does not email subscribers when the setting is disabled', function () {
 
     Product::factory()->create();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('does not email subscribers when the template is missing', function () {
@@ -47,5 +47,5 @@ it('does not email subscribers when the template is missing', function () {
 
     Product::factory()->create();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });

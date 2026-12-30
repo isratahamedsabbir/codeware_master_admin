@@ -3,18 +3,12 @@
 namespace App\Mail;
 
 use App\Support\EmailThemes;
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
-class TemplateDrivenMail extends Mailable
+class TemplateDrivenMail extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     /**
      * @param  array<int, Attachment>  $attachments
      */
@@ -25,9 +19,11 @@ class TemplateDrivenMail extends Mailable
         public string $emailTheme = 'default',
         array $attachments = [],
     ) {
-        // Assigned to the inherited (untyped) Mailable::$attachments property,
-        // which buildAttachments() already knows how to send.
-        $this->attachments = $attachments;
+        // attach() reads the bytes now: an Attachment holds a closure, which
+        // cannot be serialized onto the queue.
+        foreach ($attachments as $attachment) {
+            $this->attach($attachment);
+        }
     }
 
     public function envelope(): Envelope
@@ -47,10 +43,5 @@ class TemplateDrivenMail extends Mailable
                 'emailTheme' => $this->emailTheme,
             ],
         );
-    }
-
-    public function attachments(): array
-    {
-        return $this->attachments;
     }
 }

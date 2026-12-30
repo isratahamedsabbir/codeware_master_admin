@@ -106,7 +106,7 @@ it('notifies the admins in the bell and by email', function () {
 
     // Mail is the channel that actually reaches someone, so it goes too — and to
     // the same admins, so there is one place to change who is told.
-    Mail::assertSent(TemplateDrivenMail::class, 1);
+    Mail::assertQueued(TemplateDrivenMail::class, 1);
 });
 
 it('still stores the booking when the notification cannot be delivered', function () {

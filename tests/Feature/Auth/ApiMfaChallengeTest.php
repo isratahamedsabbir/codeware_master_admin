@@ -414,7 +414,7 @@ it('asks an account whose only factor is the emailed code for that code', functi
     $this->postJson('/api/v1/auth/mfa/email-code', ['mfa_token' => $token])->assertOk();
 
     $code = null;
-    Mail::assertSent(MfaOtpMail::class, function (MfaOtpMail $mail) use (&$code, $user) {
+    Mail::assertQueued(MfaOtpMail::class, function (MfaOtpMail $mail) use (&$code, $user) {
         $code = $mail->code;
 
         return $mail->hasTo($user->email);
@@ -435,7 +435,7 @@ it('mails no code to an account that has not switched that on', function () {
     $this->postJson('/api/v1/auth/mfa/email-code', ['mfa_token' => $token])->assertUnprocessable();
     $this->postJson('/api/v1/auth/mfa/verify', ['mfa_token' => $token, 'email_code' => '123456'])->assertUnprocessable();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('spends a recovery code on use', function () {

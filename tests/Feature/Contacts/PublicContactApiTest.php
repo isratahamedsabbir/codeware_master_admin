@@ -25,7 +25,7 @@ it('falls back to the default support email when contact_email is not configured
         'message' => 'I would like to know more about your products.',
     ])->assertCreated();
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com'));
 });
 
 it('sends contact form submissions to the configured contact_email setting', function () {
@@ -40,7 +40,7 @@ it('sends contact form submissions to the configured contact_email setting', fun
         'message' => 'I would like to know more about your products.',
     ])->assertCreated();
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('support@codeware.test'));
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('support@codeware.test'));
 });
 
 it('submits a contact form successfully', function () {
@@ -65,7 +65,7 @@ it('submits a contact form successfully', function () {
         'status' => 'unread',
     ]);
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
         && $mail->subjectLine === 'Product Inquiry - John Doe'
     );
 });
@@ -88,7 +88,7 @@ it('submits a request demo form to the support email', function () {
         'subject' => 'Request Demo',
     ]);
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
         && $mail->subjectLine === 'Request Demo - Jane Doe'
     );
 });
@@ -112,7 +112,7 @@ it('submits a book demo form with preferred date and time', function () {
         'subject' => 'Book a Demo',
     ]);
 
-    Mail::assertSent(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
+    Mail::assertQueued(TemplateDrivenMail::class, fn (TemplateDrivenMail $mail) => $mail->hasTo('contact@idesk360.com')
         && $mail->subjectLine === 'Book a Demo - Jane Doe'
     );
 });
@@ -150,7 +150,7 @@ it('stores a contact but sends no email when contact emails are switched off', f
     ])->assertCreated();
 
     expect(Contact::count())->toBe(1);
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('toggles contact emails from the admin contacts page', function () {

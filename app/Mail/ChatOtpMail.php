@@ -2,17 +2,11 @@
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
-class ChatOtpMail extends Mailable
+class ChatOtpMail extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     public function __construct(
         public string $code,
         public string $name,

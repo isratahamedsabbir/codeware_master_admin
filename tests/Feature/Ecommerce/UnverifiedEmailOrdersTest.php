@@ -5,6 +5,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\QueuedVerifyEmail;
 use App\Services\OrderPlacement;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Mail;
@@ -68,7 +69,7 @@ it('emails a verification link on sign-up', function () {
         'password_confirmation' => 'password',
     ])->assertSessionHasNoErrors();
 
-    Notification::assertSentToTimes(User::where('email', 'jane@example.com')->sole(), VerifyEmail::class, 1);
+    Notification::assertSentToTimes(User::where('email', 'jane@example.com')->sole(), QueuedVerifyEmail::class, 1);
 });
 
 it('sends a browser opening the link to the storefront', function () {
@@ -98,7 +99,7 @@ it('takes the current password to change the storefront account email', function
     expect($user->email)->toBe('new@example.com')
         ->and($user->hasVerifiedEmail())->toBeFalse();
 
-    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertSentTo($user, QueuedVerifyEmail::class);
 });
 
 it('saves a new name without asking for the password', function () {

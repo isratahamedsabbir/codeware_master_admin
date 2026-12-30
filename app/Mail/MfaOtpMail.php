@@ -3,11 +3,8 @@
 namespace App\Mail;
 
 use App\Services\OtpService;
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /**
  * The code mailed as a second factor: at sign-in, and once when the factor is
@@ -15,11 +12,8 @@ use Illuminate\Queue\SerializesModels;
  * App\Services\OtpService, which owns the expiry, attempt cap and resend limits.
  * The code is in the subject too, for the same reason as PasswordResetOtpMail.
  */
-class MfaOtpMail extends Mailable
+class MfaOtpMail extends QueuedMail
 {
-    use Queueable;
-    use SerializesModels;
-
     public function __construct(
         public string $code,
         public string $name,

@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 
@@ -47,7 +47,7 @@ it('resets verification and resends the email when the customer changes their em
     expect($fresh->email)->toBe('new@example.com')
         ->and($fresh->hasVerifiedEmail())->toBeFalse();
 
-    Notification::assertSentTo($fresh, VerifyEmail::class);
+    Notification::assertSentTo($fresh, QueuedVerifyEmail::class);
 });
 
 it('rejects a profile update with an email already taken by another user', function () {
