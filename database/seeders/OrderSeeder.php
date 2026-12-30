@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingMethod;
 use App\Models\Transaction;
+use App\Support\Outbound;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -47,7 +48,7 @@ class OrderSeeder extends Seeder
                 ? ShippingMethod::active()->inRandomOrder()->first()
                 : null;
 
-            $order = Order::create([
+            $order = Outbound::silently(fn () => Order::create([
                 'customer_name' => fake()->name(),
                 'customer_email' => fake()->safeEmail(),
                 'customer_phone' => fake()->numerify('01#########'),
@@ -62,7 +63,7 @@ class OrderSeeder extends Seeder
                 'total' => round($subtotal + (float) ($shipping?->cost ?? 0), 2),
                 'notes' => fake()->boolean(20) ? fake()->sentence() : null,
                 'created_at' => fake()->dateTimeBetween('-60 days', 'now'),
-            ]);
+            ]));
 
             $order->items()->createMany($lines->all());
 

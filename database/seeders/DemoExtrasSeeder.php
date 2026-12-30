@@ -28,6 +28,7 @@ use App\Models\Type;
 use App\Models\User;
 use App\Models\UserDocument;
 use App\Models\Wishlist;
+use App\Support\Outbound;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -341,14 +342,14 @@ class DemoExtrasSeeder extends Seeder
         }
 
         Service::query()->take(5)->get()->each(function (Service $service, int $i): void {
-            Booking::create([
+            Outbound::silently(fn () => Booking::create([
                 'service_id' => $service->id,
                 'full_name' => fake()->name(),
                 'email' => fake()->safeEmail(),
                 'phone_number' => '+880'.fake()->numerify('17########'),
                 'message' => fake()->sentence(10),
                 'status' => $i % 2 === 0 ? Booking::STATUS_NEW : Booking::STATUS_COMPLETED,
-            ]);
+            ]));
         });
     }
 

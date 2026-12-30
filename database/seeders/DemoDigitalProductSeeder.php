@@ -9,6 +9,7 @@ use App\Models\ProductCategory;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\DigitalDownloads;
+use App\Support\Outbound;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -132,7 +133,7 @@ class DemoDigitalProductSeeder extends Seeder
 
         $price = (float) ($product->discount_price ?? $product->price);
 
-        $order = Order::create([
+        $order = Outbound::silently(fn () => Order::create([
             'user_id' => $buyer->id,
             'customer_name' => $buyer->name,
             'customer_email' => $buyer->email,
@@ -145,7 +146,7 @@ class DemoDigitalProductSeeder extends Seeder
             'subtotal' => $price,
             'shipping_cost' => 0,
             'total' => $price,
-        ]);
+        ]));
 
         $order->items()->create([
             'product_id' => $product->id,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\HasUniqueCode;
 use App\Jobs\SendOrderNotifications;
+use App\Support\Outbound;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -77,6 +78,10 @@ class Order extends Model
         // Outside a transaction (an order created directly, say) the callback
         // runs inline, so the send is not deferred further than it has to be.
         static::created(function (Order $order) {
+            if (Outbound::muted()) {
+                return;
+            }
+
             // Queued (not sent here): SMTP/SMS can take seconds and the shopper
             // is waiting on this request. See App\Jobs\SendOrderNotifications.
             DB::afterCommit(fn () => SendOrderNotifications::dispatch($order->id));

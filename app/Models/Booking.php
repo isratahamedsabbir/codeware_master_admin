@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\HasUniqueCode;
 use App\Mail\TemplateDrivenMail;
 use App\Notifications\AdminAlert;
+use App\Support\Outbound;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,10 @@ class Booking extends Model
     protected static function booted(): void
     {
         static::created(function (Booking $booking) {
+            if (Outbound::muted()) {
+                return;
+            }
+
             $admins = User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->get();
 
             if ($admins->isEmpty()) {

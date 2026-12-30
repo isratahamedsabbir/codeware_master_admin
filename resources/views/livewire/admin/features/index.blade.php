@@ -73,14 +73,16 @@
 <div class="max-w-[1600px]" x-data="{ q: '', f: 'all' }">
     {{-- Filter + search --}}
     <div class="mb-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 sm:p-5">
-        <div class="flex flex-wrap items-center gap-2">
-            @foreach (['all' => __('All'), 'on' => __('Enabled'), 'off' => __('Disabled')] as $fv => $fl)
-                <button type="button" x-on:click="f = '{{ $fv }}'"
-                    x-bind:class="f === '{{ $fv }}' ? 'bg-primary text-white border-primary' : 'bg-white text-zinc-600 border-zinc-200 hover:border-primary/40 dark:bg-zinc-800/40 dark:text-zinc-300 dark:border-zinc-700'"
-                    class="rounded-full border px-3 py-1 text-xs font-medium transition">{{ $fl }}</button>
-            @endforeach
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                @foreach (['all' => __('All'), 'on' => __('Enabled'), 'off' => __('Disabled')] as $fv => $fl)
+                    <button type="button" x-on:click="f = '{{ $fv }}'"
+                        x-bind:class="f === '{{ $fv }}' ? 'bg-primary text-white border-primary' : 'bg-white text-zinc-600 border-zinc-200 hover:border-primary/40 dark:bg-zinc-800/40 dark:text-zinc-300 dark:border-zinc-700'"
+                        class="rounded-full border px-3 py-1 text-xs font-medium transition">{{ $fl }}</button>
+                @endforeach
+            </div>
 
-            <div class="relative w-full sm:ml-auto sm:w-80">
+            <div class="relative w-full max-w-xs">
                 <flux:icon.magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
                 <input type="search" x-model="q" placeholder="{{ __('Search features...') }}"
                     class="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm text-zinc-700 placeholder-zinc-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-200" />
