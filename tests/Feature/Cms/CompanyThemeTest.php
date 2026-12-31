@@ -202,3 +202,44 @@ it('puts the cruising plane on the personal portfolio home page only', function 
     $this->get('/')->assertOk()->assertSee('data-pf-plane', false);
     $this->get('/blog')->assertOk()->assertDontSee('data-pf-plane', false);
 });
+
+it('draws the product tabs, service groups, FAQ and offices of the software-company layout', function () {
+    ThemeSettings::merge('company', [
+        'theme_company_hero_title' => '*Smart* software <b>for</b> [Teams]',
+        'theme_company_tech' => [['name' => 'Laravel', 'icon' => '/themes/company/img/tech/laravel.svg'], ['name' => 'No picture', 'icon' => '']],
+        'theme_company_products' => [['name' => 'Hotel System', 'features' => 'Rooms, Guests', 'url' => '']],
+        'theme_company_service_groups' => [['title' => 'Build', 'items' => "Web Development | https://example.com/web\nMobile Apps"]],
+        'theme_company_faqs' => [['question' => 'How much?', 'answer' => 'It depends.'], ['question' => 'Unanswered?', 'answer' => '']],
+        'theme_company_offices' => [['country' => 'Denmark', 'phone' => '+45 31 87']],
+        'theme_company_products_title' => 'Our own products title',
+    ]);
+
+    $this->get('/')->assertOk()
+        ->assertSee('<span class="co-grad-text">Smart</span>', false)
+        ->assertSee('&lt;b&gt;for&lt;/b&gt;', false)
+        ->assertSee('/themes/company/img/tech/laravel.svg', false)
+        ->assertDontSee('No picture')
+        ->assertSee('Our own products title')
+        ->assertSee('Rooms')
+        ->assertSee('href="https://example.com/web"', false)
+        ->assertSee('Mobile Apps')
+        ->assertSee('It depends.')
+        ->assertDontSee('Unanswered?')
+        ->assertSee('href="tel:+453187"', false)
+        ->assertSee('href="#products"', false)
+        ->assertSee('href="#services"', false);
+});
+
+it('hides the new sections while they are empty', function () {
+    $this->get('/')->assertOk()
+        ->assertDontSee('id="products"', false)
+        ->assertDontSee('id="services"', false)
+        ->assertDontSee('id="faq"', false)
+        ->assertDontSee('id="offices"', false)
+        ->assertDontSee('co-orbit', false);
+});
+
+it('serves the fonts and technology logos the theme ships', function () {
+    $this->get('/themes/company/fonts/manrope-latin.woff2')->assertOk()->assertHeader('Content-Type', 'font/woff2');
+    $this->get('/themes/company/img/tech/react.svg')->assertOk();
+});

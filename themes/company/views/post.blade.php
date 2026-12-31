@@ -6,7 +6,7 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @include('theme-company::partials._header')
@@ -16,11 +16,11 @@
 @endphp
 
 <main>
-    <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <article class="mx-auto max-w-3xl px-5 pb-16 pt-32 sm:px-6">
         @if ($category)
-            <a href="{{ route('blog', ['category' => $category->page->slug]) }}" class="text-xs font-bold uppercase tracking-widest hover:underline" style="color: var(--co-accent)">{{ $category->name }}</a>
+            <a href="{{ route('blog', ['category' => $category->page->slug]) }}" class="text-xs font-bold uppercase tracking-widest hover:underline" style="color: var(--co-accent-ink)">{{ $category->name }}</a>
         @endif
-        <h1 class="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-zinc-900 sm:text-5xl" {!! \App\Support\SiteEditor::postTitle($post) !!}>{{ $post->title }}</h1>
+        <h1 class="mt-2 co-title" {!! \App\Support\SiteEditor::postTitle($post) !!}>{{ $post->title }}</h1>
         <p class="mt-4 text-sm text-zinc-500">
             @if ($post->user?->name){{ $post->user->name }} · @endif
             @if ($post->published_at)<time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->toDisplay() }}</time>@endif
@@ -43,7 +43,7 @@
 
     @if ($related->isNotEmpty())
         <section class="bg-zinc-50 px-4 py-14 sm:px-6">
-            <div class="mx-auto max-w-6xl">
+            <div class="mx-auto max-w-[78rem]">
                 <h2 class="text-2xl font-bold text-zinc-900">{{ __('More news') }}</h2>
                 <div class="mt-6 grid gap-6 md:grid-cols-3">
                     @foreach ($related as $relatedPost)

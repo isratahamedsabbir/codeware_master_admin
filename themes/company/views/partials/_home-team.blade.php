@@ -1,18 +1,20 @@
 @if ($team->isNotEmpty())
-    <section id="team" class="px-4 py-16 sm:px-6 sm:py-24">
-        <div class="mx-auto max-w-6xl">
-            @include('theme-company::partials._heading', ['eyebrow' => __('Our people'), 'title' => __('Meet the team')])
+    <section id="team" class="co-section">
+        <div class="co-wrap">
+            @include('theme-company::partials._heading', ['key' => 'team', 'eyebrow' => __('Our people'), 'title' => __('Meet the team')])
 
-            <div class="mt-12 grid grid-cols-2 gap-8 md:grid-cols-3 lg:grid-cols-4">
+            <div class="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
                 @foreach ($team as $member)
-                    <div class="text-center">
+                    <div class="co-card overflow-hidden">
                         @if (filled($member['photo'] ?? ''))
-                            <img src="{{ $member['photo'] }}" alt="{{ $member['name'] }}" loading="lazy" decoding="async" width="240" height="240" class="mx-auto h-32 w-32 rounded-full object-cover shadow-md sm:h-40 sm:w-40">
+                            <img src="{{ $member['photo'] }}" alt="{{ $member['name'] }}" loading="lazy" decoding="async" width="300" height="300" class="aspect-square w-full object-cover">
                         @else
-                            <span class="mx-auto flex h-32 w-32 items-center justify-center rounded-full text-4xl font-bold text-white sm:h-40 sm:w-40" style="background: var(--co-accent)">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($member['name'], 0, 1)) }}</span>
+                            <span class="flex aspect-square w-full items-center justify-center text-6xl font-bold" style="color: var(--co-accent-ink); background: color-mix(in srgb, var(--co-accent) 14%, white)" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($member['name'], 0, 1)) }}</span>
                         @endif
-                        <p class="mt-4 font-semibold text-zinc-900">{{ $member['name'] }}</p>
-                        @if (filled($member['role'] ?? ''))<p class="text-sm text-zinc-500">{{ $member['role'] }}</p>@endif
+                        <div class="p-5">
+                            <p class="font-semibold">{{ $member['name'] }}</p>
+                            @if (filled($member['role'] ?? ''))<p class="text-sm text-(--co-muted)">{{ $member['role'] }}</p>@endif
+                        </div>
                     </div>
                 @endforeach
             </div>

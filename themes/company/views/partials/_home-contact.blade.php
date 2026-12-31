@@ -1,30 +1,36 @@
-{{-- Contact: the shared contact form block (Pages → Contact) beside the company's details. The #contact anchor always exists, the nav and hero buttons point at it. --}}
-<section id="contact" class="px-4 py-16 sm:px-6 sm:py-24">
-    <div class="mx-auto max-w-6xl">
-        @include('theme-company::partials._heading', ['eyebrow' => __('Contact'), 'title' => __('Let’s work together'), 'subtitle' => __('Tell us about your project and we will get back to you.')])
+{{-- Contact: the company's details beside the shared contact form block (Pages → Contact). The #contact anchor always exists, the nav and hero buttons point at it. --}}
+<section id="contact" class="co-section bg-[#f3f5f7]">
+    <div class="co-wrap grid gap-12 {{ $contactBlock ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,45rem)]' : '' }}">
+        <div>
+            @include('theme-company::partials._heading', ['key' => 'contact', 'eyebrow' => __('Let’s talk'), 'title' => __('Let’s work together'), 'text' => __('Tell us about your project and we will get back to you.')])
 
-        @if ($contactBlock || $contactDetails->isNotEmpty())
-            <div class="mt-12 grid gap-8 {{ $contactBlock && $contactDetails->isNotEmpty() ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : 'mx-auto max-w-2xl' }}">
-                @if ($contactBlock)
-                    <div class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-                        @livewire($contactBlock)
-                    </div>
-                @endif
-
-                @if ($contactDetails->isNotEmpty())
-                    <div class="space-y-5 rounded-2xl bg-zinc-50 p-6 ring-1 ring-zinc-200">
-                        @foreach ($contactDetails as $row)
-                            <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">{{ $row['label'] }}</p>
+            @if ($contactDetails->isNotEmpty())
+                <ul class="mt-8 space-y-4">
+                    @foreach ($contactDetails as $row)
+                        <li class="flex items-center gap-4">
+                            <span class="co-icon">@include('theme-company::partials._icon', ['name' => $row['type']])</span>
+                            <span class="min-w-0">
+                                <span class="sr-only">{{ $row['label'] }}:</span>
                                 @if ($row['href'])
-                                    <a href="{{ $row['href'] }}" class="mt-1 block break-words font-semibold text-zinc-900 hover:underline">{{ $row['value'] }}</a>
+                                    <a href="{{ $row['href'] }}" class="break-words font-semibold hover:underline">{{ $row['value'] }}</a>
                                 @else
-                                    <p class="mt-1 font-semibold text-zinc-900">{{ $row['value'] }}</p>
+                                    <span class="co-text">{{ $row['value'] }}</span>
                                 @endif
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        @if ($contactBlock)
+            <div class="co-form overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-30px_rgb(19_36_47/0.25)]">
+                <div class="h-1.5" style="background: var(--co-grad)"></div>
+                <div class="p-6 sm:p-10">
+                    <h3 class="text-3xl font-bold">{{ __('Send us a message') }}</h3>
+                    <p class="co-text mb-7 mt-1 text-[15px]">{{ __('Fill in a few details and the right person will get back to you.') }}</p>
+                    @livewire($contactBlock)
+                </div>
             </div>
         @endif
     </div>

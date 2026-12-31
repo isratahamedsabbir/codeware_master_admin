@@ -4,7 +4,7 @@
 
 {{-- Sticky contents rail + scrolling body. Above lg the grid is a single column
      and the rail sits on top of the page as an ordinary block, so it flows as
-     two columns of links there instead of a twelve-item stack pushing the guide
+     two columns of links there instead of a sixteen-item stack pushing the guide
      itself off the screen. --}}
 <div class="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
 
@@ -65,6 +65,9 @@
             <ul class="grid grid-cols-2 gap-x-2 gap-y-0.5 lg:block lg:space-y-0.5">
                 @foreach ($sections as $id => $meta)
                     @php $anchor = 'doc-'.$id; @endphp
+                    @isset($meta['group'])
+                        <li class="col-span-2 px-2 pb-1 pt-2 text-xs font-semibold text-zinc-800 dark:text-zinc-100">{{ $meta['group'] }}</li>
+                    @endisset
                     <li>
                         <a href="#{{ $anchor }}"
                             :class="active === '{{ $anchor }}'
@@ -96,9 +99,8 @@
                 <div class="min-w-0">
                     <flux:heading size="xl" class="text-white!">Developer Guide</flux:heading>
                     <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-white/80">
-                        How this application is put together &mdash; how to build and use plugins and themes, how
-                        features and settings work, and how Pages, their inner content and the rest of the CMS
-                        fit together. Written against this codebase, not in the abstract.
+                        New here? Start with sections 1 to 4: how the project works, how to install it, where to
+                        do everyday tasks and how to fix common problems. The later sections are for developers.
                     </p>
                 </div>
             </div>
@@ -122,8 +124,10 @@
             </dl>
         </div>
 
-        {{-- 1. Plugins --}}
-    <x-admin-doc-section id="plugins" icon="puzzle-piece" title="1. Plugins"
+    @include('livewire.admin.partials._guide-start-here')
+
+        {{-- 5. Plugins --}}
+    <x-admin-doc-section id="plugins" icon="puzzle-piece" title="5. Plugins"
         description="app/Support/Plugins.php &middot; app/Providers/PluginServiceProvider.php &middot; plugins/">
         <p>
             A plugin is a self-contained folder under <span class="font-mono text-xs">plugins/</span>. It is
@@ -301,8 +305,8 @@ Plugins::delete('calendar');   // refuses for "default": true
         </div>
     </x-admin-doc-section>
 
-    {{-- 2. Themes --}}
-    <x-admin-doc-section id="themes" icon="swatch" title="2. Themes"
+    {{-- 6. Themes --}}
+    <x-admin-doc-section id="themes" icon="swatch" title="6. Themes"
         description="app/Support/Themes.php &middot; app/Support/ThemeSettings.php &middot; themes/">
         <p>
             A theme is a self-contained module in
@@ -581,8 +585,8 @@ public/                   everything the web serves, at /themes/{slug}/...
         </div>
     </x-admin-doc-section>
 
-    {{-- 3. Features --}}
-    <x-admin-doc-section id="features" icon="power" title="3. Features"
+    {{-- 7. Features --}}
+    <x-admin-doc-section id="features" icon="power" title="7. Features"
         description="app/Support/Features.php &middot; app/Models/Feature.php &middot; the features table">
         <p>
             Features are per-deployment on/off switches for whole modules. This panel is reused as a starting
@@ -694,8 +698,8 @@ public const SETTING_FEATURES = [
         </div>
     </x-admin-doc-section>
 
-    {{-- 4. Settings --}}
-    <x-admin-doc-section id="settings" icon="cog-6-tooth" title="4. Settings"
+    {{-- 8. Settings --}}
+    <x-admin-doc-section id="settings" icon="cog-6-tooth" title="8. Settings"
         description="app/Models/Setting.php &middot; app/Livewire/Admin/Settings/Index.php">
         <p>
             Settings are a flat key/value store (<span class="font-mono text-xs">key</span>,
@@ -1131,8 +1135,8 @@ curl -X POST "https://api.telegram.org/bot&lt;BOT_TOKEN&gt;/sendMessage" \
         </div>
     </x-admin-doc-section>
 
-    {{-- 5. Pages --}}
-    <x-admin-doc-section id="pages" icon="document-text" title="5. Pages"
+    {{-- 9. Pages --}}
+    <x-admin-doc-section id="pages" icon="document-text" title="9. Pages"
         description="app/Models/Page.php &middot; app/Livewire/Admin/Pages/">
         <p>
             A Page is more than a body of text. It is the single record that owns a URL, its SEO, its visual
@@ -1252,8 +1256,8 @@ $token = PuckEditor::token($user, "puck-builder-{$page->id}");   // scoped per p
         </p>
     </x-admin-doc-section>
 
-    {{-- 6. Page content --}}
-    <x-admin-doc-section id="page-content" icon="squares-2x2" title="6. What a page contains"
+    {{-- 10. Page content --}}
+    <x-admin-doc-section id="page-content" icon="squares-2x2" title="10. What a page contains"
         description="CmsSection (the cms table) &middot; Page constants &middot; PageBlocks">
         <p>
             There are three ways content gets inside a page, and they answer different questions.
@@ -1505,8 +1509,8 @@ public const ALL = [
         </x-admin-doc-code>
     </x-admin-doc-section>
 
-    {{-- 7. CMS content --}}
-    <x-admin-doc-section id="cms-content" icon="tag" title="7. CMS content"
+    {{-- 11. CMS content --}}
+    <x-admin-doc-section id="cms-content" icon="tag" title="11. CMS content"
         description="Posts &middot; shared taxonomy &middot; what pairs with a Page and what does not">
         <p>
             Everything below the page layer follows the same shape: the entity owns the content, a paired Page
@@ -1573,8 +1577,8 @@ PageCascade::deleteEntityFor($page);   // entity + its page, in the right order
         </p>
     </x-admin-doc-section>
 
-    {{-- 8. Menus --}}
-    <x-admin-doc-section id="menus" icon="bars-3" title="8. Menus"
+    {{-- 12. Menus --}}
+    <x-admin-doc-section id="menus" icon="bars-3" title="12. Menus"
         description="app/Models/MenuItem.php &middot; the menus and menu_items tables &middot; /admin/menu">
         <p>
             Menus are rows in <span class="font-mono text-xs">menu_items</span>, grouped by the
@@ -1680,8 +1684,8 @@ MenuItem::create([
         </x-admin-doc-code>
     </x-admin-doc-section>
 
-    {{-- 9. Media --}}
-    <x-admin-doc-section id="media" icon="photo" title="9. Media Library"
+    {{-- 13. Media --}}
+    <x-admin-doc-section id="media" icon="photo" title="13. Media Library"
         description="app/Models/MediaLibrary.php &middot; the media_library table">
         <p>
             A custom media library (not Spatie). Every asset gets a UUID on create, is stored on a named disk,
@@ -1717,8 +1721,8 @@ $media->formatted_size;               // human-readable
         </p>
     </x-admin-doc-section>
 
-    {{-- 10. Moderation --}}
-    <x-admin-doc-section id="moderation" icon="chat-bubble-left-right" title="10. Comments & Reviews"
+    {{-- 14. Moderation --}}
+    <x-admin-doc-section id="moderation" icon="chat-bubble-left-right" title="14. Comments & Reviews"
         description="Polymorphic, on posts, products and services">
         <p>
             Both are polymorphic (<span class="font-mono text-xs">commentable_*</span> /
@@ -1751,8 +1755,8 @@ $media->formatted_size;               // human-readable
         </ul>
     </x-admin-doc-section>
 
-    {{-- 11. API --}}
-    <x-admin-doc-section id="api" icon="globe-alt" title="11. REST API"
+    {{-- 15. API --}}
+    <x-admin-doc-section id="api" icon="globe-alt" title="15. REST API"
         description="/api/v1/ &middot; routes/api/v1.php">
         <p>
             Two tiers, both under the <span class="font-mono text-xs">/api/v1</span> prefix:
@@ -1802,8 +1806,8 @@ $media->formatted_size;               // human-readable
         </x-admin-doc-code>
     </x-admin-doc-section>
 
-    {{-- 12. Reference --}}
-    <x-admin-doc-section id="reference" title="12. Reference tables" icon="table-cells">
+    {{-- 16. Reference --}}
+    <x-admin-doc-section id="reference" title="16. Reference tables" icon="table-cells">
         <div>
             <p class="mb-2 font-semibold text-zinc-800 dark:text-zinc-100">Where things live</p>
             <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700">

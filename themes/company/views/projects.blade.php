@@ -6,13 +6,13 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @include('theme-company::partials._header')
 
-<main class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <h1 class="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">{{ $heading }}</h1>
+<main class="mx-auto max-w-[82rem] px-5 pb-20 pt-32 sm:px-8">
+    <h1 class="co-title">{{ $heading }}</h1>
 
     @if ($items->isNotEmpty())
         <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">

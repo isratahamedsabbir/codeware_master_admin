@@ -81,8 +81,10 @@
     {{-- ── Tabs ─────────────────────────────────────────────────────────────
          One job per tab, so the theme picker is not stacked above three
          unrelated site-wide features. The dot says a feature is on without
-         opening its tab. --}}
-    <div role="tablist" class="flex gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-800/40">
+         opening its tab. A left column on desktop, a scrolling row above the
+         content on small screens. --}}
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
+    <div role="tablist" aria-label="Theme Settings sections" class="flex gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 lg:sticky lg:top-20 lg:z-10 lg:w-56 lg:shrink-0 lg:flex-col dark:border-zinc-700 dark:bg-zinc-800/40">
         @foreach ([
             'themes' => ['Themes', 'swatch', null],
             'chat' => ['Live Chat', 'chat-bubble-left-right', 'chat_widget_enabled'],
@@ -90,17 +92,18 @@
             'popup' => ['Popup', 'megaphone', 'popup_enabled'],
         ] as $id => [$name, $icon, $switch])
             <button type="button" role="tab" x-on:click="tab = '{{ $id }}'" :aria-selected="(tab === '{{ $id }}').toString()"
-                class="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition"
+                class="flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition lg:w-full lg:flex-none lg:justify-start"
                 :class="tab === '{{ $id }}' ? 'bg-primary/10 text-primary' : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'">
                 <x-dynamic-component :component="'flux::icon.'.$icon" class="size-4" />
                 {{ $name }}
                 @if ($switch)
-                    <span class="size-1.5 rounded-full" :class="$wire.settings.{{ $switch }} ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'"></span>
+                    <span class="size-1.5 rounded-full lg:ml-auto" :class="$wire.settings.{{ $switch }} ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'"></span>
                 @endif
             </button>
         @endforeach
     </div>
 
+    <div class="min-w-0 flex-1">
     {{-- ── Themes ──────────────────────────────────────────────────────────── --}}
     <div x-show="tab === 'themes'" class="space-y-5">
         @error('themes')
@@ -542,6 +545,8 @@
             </div>
         </div>
     </x-admin-section-card>
+    </div>
+    </div>
     </div>
 
 

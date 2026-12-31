@@ -11,7 +11,7 @@
             <div><dt class="text-xs font-bold uppercase tracking-wider text-zinc-400">{{ $label }}</dt><dd class="mt-0.5 font-semibold text-zinc-900">{{ $value }}</dd></div>
         @endforeach
         @if (filled($item->project_url))
-            <a href="{{ $item->project_url }}" target="_blank" rel="noopener" class="ml-auto rounded-full px-5 py-2 text-sm font-semibold text-white" style="background: var(--co-accent)">{{ __('Visit live site') }} ↗</a>
+            <a href="{{ $item->project_url }}" target="_blank" rel="noopener" class="ml-auto rounded-full px-5 py-2 text-sm font-semibold text-white" style="background: var(--co-grad)">{{ __('Visit live site') }} ↗</a>
         @endif
     </dl>
 @endif

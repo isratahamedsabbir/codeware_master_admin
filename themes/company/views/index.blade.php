@@ -6,7 +6,7 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @php
@@ -36,26 +36,19 @@
         ? \App\Models\Post::published()->with('page')->whereHas('page')->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get()
         : collect();
 
+    $products = Profile::products();
+    $faqs = Profile::faqs();
+    $offices = Profile::offices();
+
     // Contact: the shared form block plus whatever company details are set.
     $contactBlock = \App\Support\PageBlocks::for('contact');
-    $contactDetails = collect([
-        ['label' => __('Email'), 'value' => trim((string) \App\Models\Setting::get('contact_email', '')), 'href' => null],
-        ['label' => __('Phone'), 'value' => trim((string) \App\Models\Setting::get('contact_phone', '')), 'href' => null],
-        ['label' => __('Address'), 'value' => trim((string) \App\Models\Setting::get('contact_address', '')), 'href' => null],
-    ])->filter(fn ($r) => $r['value'] !== '')->map(function ($r) {
-        $r['href'] = match ($r['label']) {
-            __('Email') => 'mailto:'.$r['value'],
-            __('Phone') => 'tel:'.preg_replace('/[^\d+]/', '', $r['value']),
-            default => null,
-        };
-
-        return $r;
-    })->values();
+    $contactDetails = Profile::contact();
 
     // Nav anchors only for sections that exist, so no link ever points at nothing.
     $nav = collect([
-        __('About') => ($about['title'] || $about['text'] || $highlights->isNotEmpty()) ? '#about' : null,
-        __('Services') => $services->isNotEmpty() ? '#services' : null,
+        __('About') => ($about['title'] || $about['text']) ? '#about' : null,
+        __('Products') => $products->isNotEmpty() ? '#products' : null,
+        __('Services') => ($services->isNotEmpty() || Profile::serviceGroups()->isNotEmpty()) ? '#services' : null,
         __('Work') => $projects->isNotEmpty() ? '#work' : null,
         __('Case studies') => $caseStudies->isNotEmpty() ? '#case-studies' : null,
         __('Team') => $team->isNotEmpty() ? '#team' : null,
@@ -66,17 +59,21 @@
 
 <main>
     @include('theme-company::partials._home-hero')
-    @include('theme-company::partials._home-clients')
     @include('theme-company::partials._home-about')
+    @include('theme-company::partials._home-products')
     @include('theme-company::partials._home-services')
     @include('theme-company::partials._home-work')
+    @include('theme-company::partials._home-testimonials')
+    @include('theme-company::partials._home-why')
+    @include('theme-company::partials._home-clients')
     @include('theme-company::partials._home-case-studies')
     @include('theme-company::partials._home-process')
     @include('theme-company::partials._home-team')
-    @include('theme-company::partials._home-testimonials')
+    @include('theme-company::partials._home-faq')
     @include('theme-company::partials._home-cta')
-    @include('theme-company::partials._home-contact')
     @include('theme-company::partials._home-news')
+    @include('theme-company::partials._home-contact')
+    @include('theme-company::partials._home-offices')
 </main>
 
 @include('theme-company::partials._footer')

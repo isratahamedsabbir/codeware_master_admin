@@ -6,16 +6,16 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @include('theme-company::partials._header')
 
 <main>
-    <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <article class="mx-auto max-w-4xl px-5 pb-16 pt-32 sm:px-6">
         <a href="{{ route('portfolio.projects') }}" class="text-sm text-zinc-500 hover:underline">← {{ __('All projects') }}</a>
-        @if (filled($item->category))<p class="mt-4 text-xs font-bold uppercase tracking-widest" style="color: var(--co-accent)">{{ $item->category }}</p>@endif
-        <h1 class="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-zinc-900 sm:text-5xl">{{ $item->title }}</h1>
+        @if (filled($item->category))<p class="mt-4 text-xs font-bold uppercase tracking-widest" style="color: var(--co-accent-ink)">{{ $item->category }}</p>@endif
+        <h1 class="mt-2 co-title">{{ $item->title }}</h1>
         @if (filled($item->summary))<p class="mt-4 text-lg text-zinc-600">{{ $item->summary }}</p>@endif
 
         @include('theme-company::partials._portfolio-meta')

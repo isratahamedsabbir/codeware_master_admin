@@ -132,20 +132,21 @@
                 </div>
             </div>
         @elseif ($slug === 'company')
-            {{-- Corporate site: headline beside a picture, then service cards. --}}
-            <div class="flex flex-1 items-center gap-3 rounded-md bg-slate-50 px-3">
-                <div class="flex flex-1 flex-col items-start gap-1.5">
-                    <span class="h-2 w-24 rounded-sm bg-slate-800"></span>
-                    <span class="h-2 w-16 rounded-sm {{ $preview['cta'] }}"></span>
-                    <span class="h-1 w-28 rounded bg-slate-300"></span>
-                    <span class="rounded {{ $preview['cta'] }} px-2 py-0.5 text-[7px] font-bold uppercase">Get a quote</span>
-                </div>
-                <span class="h-14 w-20 shrink-0 rounded-md bg-gradient-to-br {{ $preview['hero'] }}"></span>
+            {{-- Software company: floating nav pill, centred headline and circling logos on navy, then cards. --}}
+            <div class="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-md bg-[#020f31] px-3">
+                <span class="mb-1 h-2.5 w-3/5 rounded-full bg-[#26343b]"></span>
+                <span class="h-2 w-28 rounded-sm bg-[#f6941c]"></span>
+                <span class="h-2 w-20 rounded-sm bg-white"></span>
+                <span class="mt-0.5 flex items-end gap-1.5">
+                    @foreach ([-3, 0, 3, 0, -3] as $drop)
+                        <span class="size-2.5 rounded-full {{ $drop === 3 ? 'bg-[#f6941c]' : 'bg-white' }}" style="transform: translateY({{ $drop }}px)"></span>
+                    @endforeach
+                </span>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
                 @foreach (range(1, 3) as $service)
-                    <div class="flex flex-col items-center gap-1 rounded-md border border-slate-200 p-1.5">
-                        <span class="size-3 rounded-full bg-[#2563eb]/25 ring-1 ring-[#2563eb]"></span>
+                    <div class="flex flex-col gap-1 rounded-md border border-slate-200 p-1.5">
+                        <span class="size-3 rounded-full bg-[#f6941c]/30"></span>
                         <span class="h-1 w-10 rounded bg-slate-700"></span>
                         <span class="h-1 w-14 rounded bg-slate-200"></span>
                     </div>

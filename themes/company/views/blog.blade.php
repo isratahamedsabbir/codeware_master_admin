@@ -6,7 +6,7 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @include('theme-company::partials._header')
@@ -15,14 +15,14 @@
     $activeCategory = (string) request()->query('category', '');
 @endphp
 
-<main class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <h1 class="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">{{ __('News') }}</h1>
+<main class="mx-auto max-w-[82rem] px-5 pb-20 pt-32 sm:px-8">
+    <h1 class="co-title">{{ __('News') }}</h1>
 
     @if ($categories->isNotEmpty())
         <nav aria-label="{{ __('Blog categories') }}" class="mt-5 flex flex-wrap gap-2">
-            <a href="{{ route('blog') }}" class="rounded-full px-4 py-1.5 text-xs font-semibold {{ $activeCategory === '' ? 'text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" @if ($activeCategory === '') style="background: var(--co-accent)" @endif>{{ __('All') }}</a>
+            <a href="{{ route('blog') }}" class="rounded-full px-4 py-1.5 text-xs font-semibold {{ $activeCategory === '' ? 'text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" @if ($activeCategory === '') style="background: var(--co-grad)" @endif>{{ __('All') }}</a>
             @foreach ($categories as $category)
-                <a href="{{ route('blog', ['category' => $category->page->slug]) }}" class="rounded-full px-4 py-1.5 text-xs font-semibold {{ $activeCategory === $category->page->slug ? 'text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" @if ($activeCategory === $category->page->slug) style="background: var(--co-accent)" @endif>{{ $category->name }}</a>
+                <a href="{{ route('blog', ['category' => $category->page->slug]) }}" class="rounded-full px-4 py-1.5 text-xs font-semibold {{ $activeCategory === $category->page->slug ? 'text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" @if ($activeCategory === $category->page->slug) style="background: var(--co-grad)" @endif>{{ $category->name }}</a>
             @endforeach
         </nav>
     @endif

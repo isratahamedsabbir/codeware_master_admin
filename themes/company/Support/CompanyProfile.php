@@ -7,6 +7,7 @@ use App\Models\SocialLink;
 use App\Support\SiteEditor;
 use App\Support\ThemeSettings;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 
 /**
  * Read side of the company theme's one-pager. Everything comes from the theme's
@@ -81,6 +82,73 @@ class CompanyProfile
         return self::rows('theme_company_process', 'title');
     }
 
+    /** Logos circling in the hero. */
+    public static function tech(): Collection
+    {
+        return self::rows('theme_company_tech', 'name')->filter(fn ($r) => ($r['icon'] ?? '') !== '')->values();
+    }
+
+    /** Ready-made products, shown as tabs. `features` becomes a list of short labels. */
+    public static function products(): Collection
+    {
+        return self::rows('theme_company_products', 'name')
+            ->map(fn (array $r) => ['features' => self::split($r['features'] ?? '', '/[,\n]+/')] + $r);
+    }
+
+    /** Service groups ("Build", "Grow"). `items` holds one service per line, optionally "Name | link". */
+    public static function serviceGroups(): Collection
+    {
+        return self::rows('theme_company_service_groups', 'title')
+            ->map(fn (array $r) => ['items' => self::split($r['items'] ?? '', '/\n+/')->map(function (string $line) {
+                [$label, $url] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+
+                return ['label' => $label, 'url' => $url];
+            })] + $r);
+    }
+
+    public static function faqs(): Collection
+    {
+        return self::rows('theme_company_faqs', 'question')->filter(fn ($r) => ($r['answer'] ?? '') !== '')->values();
+    }
+
+    public static function offices(): Collection
+    {
+        return self::rows('theme_company_offices', 'country');
+    }
+
+    /** The site-wide contact details that are filled in. @return Collection<int, array{type: string, label: string, value: string, href: ?string}> */
+    public static function contact(): Collection
+    {
+        $email = trim((string) Setting::get('contact_email', ''));
+        $phone = trim((string) Setting::get('contact_phone', ''));
+        $address = trim((string) Setting::get('contact_address', ''));
+
+        return collect([
+            ['type' => 'email', 'label' => __('Email'), 'value' => $email, 'href' => 'mailto:'.$email],
+            ['type' => 'phone', 'label' => __('Phone'), 'value' => $phone, 'href' => 'tel:'.preg_replace('/[^\d+]/', '', $phone)],
+            ['type' => 'address', 'label' => __('Address'), 'value' => $address, 'href' => null],
+        ])->filter(fn (array $r) => $r['value'] !== '')->values();
+    }
+
+    /**
+     * A headline with its marked words styled: *words* take the accent gradient,
+     * [words] the gradient inside a highlight box. Everything else is escaped.
+     */
+    public static function headline(?string $text): HtmlString
+    {
+        $html = nl2br(e((string) $text), false);
+        $html = preg_replace('/\*([^*]+)\*/u', '<span class="co-grad-text">$1</span>', $html);
+        $html = preg_replace('/\[([^\]]+)\]/u', '<span class="co-mark"><span class="co-grad-text">$1</span></span>', $html);
+
+        return new HtmlString($html);
+    }
+
+    /** @return Collection<int, string> */
+    private static function split(string $value, string $pattern): Collection
+    {
+        return collect(preg_split($pattern, str_replace("\r", '', $value)))->map(fn ($v) => trim($v))->filter()->values();
+    }
+
     public static function team(): Collection
     {
         return self::rows('theme_company_team', 'name');
@@ -91,11 +159,11 @@ class CompanyProfile
         return self::rows('theme_company_testimonials', 'quote');
     }
 
-    /** Social platforms that have a URL, in display order. @return Collection<int, array{label: string, url: string}> */
+    /** Social platforms that have a URL, in display order. @return Collection<int, array{platform: string, label: string, url: string}> */
     public static function socials(): Collection
     {
         return collect(self::SOCIALS)
-            ->map(fn (string $label, string $platform) => ['label' => $label, 'url' => (string) SocialLink::url($platform)])
+            ->map(fn (string $label, string $platform) => ['platform' => $platform, 'label' => $label, 'url' => (string) SocialLink::url($platform)])
             ->filter(fn (array $s) => $s['url'] !== '')
             ->values();
     }

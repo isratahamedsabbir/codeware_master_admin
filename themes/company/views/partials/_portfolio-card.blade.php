@@ -2,7 +2,7 @@
 @php
     $url = $item->isCaseStudy() ? route('portfolio.case-study', $item->slug) : route('portfolio.project', $item->slug);
 @endphp
-<article class="group relative overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-lg">
+<article class="co-card group relative overflow-hidden">
     @include('partials._admin-record-edit-link', ['url' => $item->isCaseStudy() ? route('admin.portfolio.case-studies.edit', $item->id) : route('admin.portfolio.projects.edit', $item->id), 'label' => $item->isCaseStudy() ? 'Edit case study' : 'Edit project'])
     <div class="aspect-[16/10] overflow-hidden bg-zinc-100">
         @if (filled($item->featured_image))
@@ -11,11 +11,11 @@
             <div class="flex h-full items-center justify-center text-4xl font-bold text-zinc-300">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr((string) $item->title, 0, 1)) }}</div>
         @endif
     </div>
-    <div class="p-5">
+    <div class="p-6">
         @if (filled($item->category))
-            <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--co-accent)">{{ $item->category }}</p>
+            <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--co-accent-ink)">{{ $item->category }}</p>
         @endif
-        <h3 class="mt-1 text-lg font-semibold text-zinc-900"><a href="{{ $url }}" class="after:absolute after:inset-0 after:content-['']">{{ $item->title }}</a></h3>
+        <h3 class="mt-1 text-xl font-bold text-zinc-900"><a href="{{ $url }}" class="after:absolute after:inset-0 after:content-['']">{{ $item->title }}</a></h3>
         @if (filled($item->summary))
             <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-600">{{ $item->summary }}</p>
         @endif

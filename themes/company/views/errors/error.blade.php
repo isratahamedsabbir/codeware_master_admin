@@ -7,16 +7,16 @@
     @include('partials._custom-code-head')
     @include('theme-company::partials._theme-tokens')
 </head>
-<body class="bg-white text-zinc-800 antialiased">
+<body class="co-body antialiased">
 @include('partials._custom-code-body-open')
 
 @include('theme-company::partials._header')
 
-<main class="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-    <p class="text-7xl font-black" style="color: var(--co-accent)">{{ $code }}</p>
+<main class="mx-auto max-w-3xl px-5 pb-28 pt-44 text-center sm:px-6">
+    <p class="text-7xl font-black" style="color: var(--co-accent-ink)">{{ $code }}</p>
     <h1 class="mt-4 text-2xl font-bold text-zinc-900">{{ $title }}</h1>
     <p class="mt-3 text-zinc-600">{{ $message }}</p>
-    <a href="{{ url('/') }}" class="mt-8 inline-block rounded-full px-6 py-2.5 text-sm font-semibold text-white" style="background: var(--co-accent)">{{ __('Back to home') }}</a>
+    <a href="{{ url('/') }}" class="co-btn co-btn-main mt-8">{{ __('Back to home') }}</a>
 </main>
 
 @include('theme-company::partials._footer')

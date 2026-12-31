@@ -1,15 +1,16 @@
 @if ($latestPosts->isNotEmpty())
-    <section id="news" class="bg-zinc-50 px-4 py-16 sm:px-6 sm:py-24">
-        <div class="mx-auto max-w-6xl">
-            @include('theme-company::partials._heading', ['eyebrow' => __('News'), 'title' => __('Latest from the blog')])
+    <section id="news" class="co-section">
+        <div class="co-wrap">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                @include('theme-company::partials._heading', ['key' => 'news', 'eyebrow' => __('News'), 'title' => __('Latest from the blog')])
+                <a href="{{ route('blog') }}" class="co-btn co-btn-line">{{ __('All news') }} @include('theme-company::partials._arrow')</a>
+            </div>
 
-            <div class="mt-12 grid gap-6 md:grid-cols-3">
+            <div class="mt-12 grid gap-7 md:grid-cols-3">
                 @foreach ($latestPosts as $post)
                     @include('theme-company::partials._post-card', ['post' => $post])
                 @endforeach
             </div>
-
-            <p class="mt-10 text-center"><a href="{{ route('blog') }}" class="text-sm font-semibold hover:underline" style="color: var(--co-accent)">{{ __('All news') }} →</a></p>
         </div>
     </section>
 @endif

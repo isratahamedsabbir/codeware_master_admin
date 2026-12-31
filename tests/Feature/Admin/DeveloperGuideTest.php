@@ -68,10 +68,10 @@ it('shows a section number once, as the badge rather than in the heading too', f
         ->test(DeveloperGuide::class)
         ->html();
 
-    // Every top-level section is titled "4. Settings" at the call site, and the
+    // Every top-level section is titled "8. Settings" at the call site, and the
     // component lifts that number into the badge beside the icon. Printing the
-    // title unchanged as well put the number on screen twice — a "4" chip
-    // immediately followed by a heading still reading "4. Settings".
+    // title unchanged as well put the number on screen twice — an "8" chip
+    // immediately followed by a heading still reading "8. Settings".
     preg_match_all('/data-flux-heading>(.*?)<\/div>/s', $html, $headings);
 
     expect($headings[1])->not->toBeEmpty();
@@ -81,7 +81,7 @@ it('shows a section number once, as the badge rather than in the heading too', f
     }
 
     // And the number is still there — once, in the badge immediately before it.
-    expect($html)->toMatch('/>\s*4\s*<\/span>[\s\S]{0,400}?data-flux-heading>\s*Settings\s*<\/div>/');
+    expect($html)->toMatch('/>\s*8\s*<\/span>[\s\S]{0,400}?data-flux-heading>\s*Settings\s*<\/div>/');
 });
 
 it('highlights code and anchors every table-of-contents link to a real section', function () {
@@ -100,4 +100,16 @@ it('highlights code and anchors every table-of-contents link to a real section',
 
     // Syntax highlighting actually ran, rather than the blocks shipping plain.
     expect($html)->toContain('doc-c-emerald', 'doc-c-violet', 'doc-c-sky');
+});
+
+it('points everyday tasks at the sidebar the user sees', function () {
+    $this->seed(AdminMenuSeeder::class);
+
+    $guide = fn () => Livewire::actingAs(User::factory()->admin()->create())->test(DeveloperGuide::class);
+
+    $guide()->assertSeeHtml('href="'.route('admin.products').'"')->assertSee('Shop → Products');
+
+    MenuItem::where('route_name', 'admin.products')->firstOrFail()->update(['label' => 'Goods']);
+
+    $guide()->assertSee('Shop → Goods');
 });
