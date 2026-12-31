@@ -24,7 +24,7 @@ it('queues an export and lets only its owner download the file', function () {
 
     expect($transfer->status)->toBe('done')
         ->and($transfer->processed_rows)->toBe(1)
-        ->and($this->admin->notifications()->count())->toBe(1)
+        ->and($this->admin->notifications()->get()->pluck('data.title'))->toContain('Contacts export ready')
         ->and($this->get($transfer->downloadUrl())->assertOk()->streamedContent())->toContain("'=HYPERLINK");
 
     $this->actingAs(User::factory()->admin()->create())->get($transfer->downloadUrl())->assertNotFound();
