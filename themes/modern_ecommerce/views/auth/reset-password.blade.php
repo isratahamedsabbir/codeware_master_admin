@@ -66,6 +66,8 @@
                         @enderror
                     </div>
 
+                    <x-password-generator />
+
                     <button type="submit" data-test="reset-password-button"
                         class="rounded-full bg-sf-button px-4 py-2.5 text-sm font-semibold text-sf-button-text transition hover:opacity-90">
                         {{ __('Reset password') }}

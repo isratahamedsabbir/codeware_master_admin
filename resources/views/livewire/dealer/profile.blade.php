@@ -220,9 +220,9 @@
                     <flux:error name="password_confirmation" />
                 </flux:field>
 
-                <div class="flex items-center gap-3 pt-1">
-                    <flux:button size="sm" variant="primary" type="submit">Update Password</flux:button>
-                </div>
+                <x-password-generator>
+                        <flux:button size="sm" variant="primary" type="submit">Update Password</flux:button>
+                </x-password-generator>
             </form>
         </div>
 

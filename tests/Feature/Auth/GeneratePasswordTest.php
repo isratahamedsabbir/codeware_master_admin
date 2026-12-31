@@ -2,20 +2,17 @@
 
 use App\Livewire\Admin\Profile;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
-it('generates a password that can be saved as the new one', function () {
-    $user = User::factory()->create(['password' => 'old-Password-1!']);
+it('offers to generate a password beside the new password fields', function () {
+    Livewire::actingAs(User::factory()->create())
+        ->test(Profile::class)
+        ->assertSeeHtml('data-test="generate-password-button"')
+        ->assertSeeHtml('autocomplete="new-password"');
+});
 
-    $component = Livewire::actingAs($user)->test(Profile::class)->call('generatePassword');
-
-    $password = $component->get('password');
-
-    expect($password)->toHaveLength(16)
-        ->and($component->get('password_confirmation'))->toBe($password);
-
-    $component->set('current_password', 'old-Password-1!')->call('updatePassword')->assertHasNoErrors();
-
-    expect(Hash::check($password, $user->fresh()->password))->toBeTrue();
+it('puts the generator on every theme reset password page', function () {
+    foreach (glob(base_path('themes/*/views/auth/reset-password.blade.php')) as $view) {
+        expect(file_get_contents($view))->toContain('<x-password-generator />');
+    }
 });

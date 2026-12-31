@@ -101,23 +101,9 @@
                 <flux:error name="password_confirmation" />
             </flux:field>
 
-            <div x-data="{ generated: '', copied: false }" class="space-y-3 pt-1">
-                <div class="flex items-center justify-between gap-3">
-                    <flux:button size="sm" variant="primary" type="submit">Update Password</flux:button>
-                    <flux:button size="sm" type="button" icon="key"
-                        x-on:click="generated = await $wire.generatePassword(); copied = false">Generate Password</flux:button>
-                </div>
-
-                {{-- The fields are masked, so the new password is printed here to be saved somewhere. --}}
-                <div x-show="generated && $wire.password === generated" x-cloak
-                    class="flex items-center justify-between gap-3 rounded-[5px] border border-zinc-200 bg-zinc-50 px-3 py-2">
-                    <code class="text-sm text-zinc-900 break-all" x-text="generated"></code>
-                    <flux:button size="xs" type="button"
-                        x-on:click="navigator.clipboard.writeText(generated); copied = true">
-                        <span x-text="copied ? 'Copied' : 'Copy'"></span>
-                    </flux:button>
-                </div>
-            </div>
+            <x-password-generator class="pt-1">
+                <flux:button size="sm" variant="primary" type="submit">Update Password</flux:button>
+            </x-password-generator>
         </form>
     </div>
     </div>

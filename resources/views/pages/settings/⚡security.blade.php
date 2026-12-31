@@ -117,6 +117,8 @@ new #[Title('Security settings')] class extends Component {
                 viewable
             />
 
+            <x-password-generator />
+
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">
                     <flux:button size="sm" variant="primary" type="submit" class="w-full" data-test="update-password-button">

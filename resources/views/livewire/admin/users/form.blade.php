@@ -59,8 +59,9 @@
 
                 <flux:field>
                     <flux:label>Password {{ $userId ? '(leave blank to keep current)' : '' }} @if (!$userId) <span class="text-red-500 ml-0.5">*</span>@endif</flux:label>
-                    <flux:input wire:model="password" type="password" placeholder="Min 8 characters" />
+                    <flux:input wire:model="password" type="password" placeholder="Min 8 characters" autocomplete="new-password" viewable />
                     <flux:error name="password" />
+                    <x-password-generator class="mt-2" />
                 </flux:field>
             </div>
 

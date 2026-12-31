@@ -20,6 +20,8 @@
             class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-sf-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20">
     </div>
 
+    <x-password-generator />
+
     <div class="flex items-center gap-3 border-t border-zinc-100 pt-5">
         <button type="submit" class="inline-flex items-center justify-center rounded-full bg-sf-button px-6 py-2.5 text-sm font-semibold text-sf-button-text shadow-sm transition hover:opacity-90">
             {{ __('Update password') }}
