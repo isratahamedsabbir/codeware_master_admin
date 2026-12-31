@@ -206,6 +206,16 @@ class Page extends Model
         return $this->belongsTo(ProductCategory::class, 'category_id');
     }
 
+    /**
+     * Only a standalone page is deleted as a page. Every other type belongs to
+     * a product, post, service or category, and goes when that record is
+     * deleted from its own screen (see PageCascade).
+     */
+    public function isDeletable(): bool
+    {
+        return $this->type === 'page';
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'active');

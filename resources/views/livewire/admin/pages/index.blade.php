@@ -245,7 +245,7 @@
                                     ['href' => route('admin.pages.edit', $page->id), 'icon' => 'pencil', 'label' => 'Edit', 'color' => 'primary', 'disabled' => $bulkActive],
                                     ['wireClick' => 'openPuckEditor(' . $page->id . ')', 'icon' => 'squares', 'label' => 'Puck', 'color' => 'secondary', 'disabled' => $bulkActive],
                                     ['href' => route('admin.cms', ['pageId' => $page->id]), 'icon' => 'grid-cross', 'label' => 'CMS', 'color' => 'emerald-500', 'visible' => app()->environment('developer') && \App\Support\Features::enabled('cms'), 'disabled' => $bulkActive],
-                                    ['wireClick' => 'confirmDelete(' . $page->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive],
+                                    ['wireClick' => 'confirmDelete(' . $page->id . ')', 'icon' => 'trash', 'label' => 'Delete', 'color' => 'rose-500', 'disabled' => $bulkActive || ! $page->isDeletable()],
                                 ]" />
                             </td>
 
@@ -379,8 +379,7 @@
                 <p class="text-sm font-semibold text-red-700">This action cannot be undone.</p>
                 <p class="text-sm text-red-600">
                     The page will be <strong>permanently deleted</strong> — including its SEO fields and
-                    puck-builder content. If this page is linked to a product, post, or category, that record
-                    will be deleted (or trashed) with it too. There is no way to recover it afterwards.
+                    puck-builder content. There is no way to recover it afterwards.
                 </p>
             </div>
             <flux:field>
@@ -419,8 +418,8 @@
                 <p class="text-sm font-semibold text-red-700">This action cannot be undone.</p>
                 <p class="text-sm text-red-600">
                     The selected pages will be <strong>permanently deleted</strong> — including their SEO fields
-                    and puck-builder content. Any linked product, post, or category will be deleted (or trashed)
-                    with them too. There is no way to recover them afterwards.
+                    and puck-builder content. Pages belonging to a product, post, service, or category are
+                    skipped. There is no way to recover them afterwards.
                 </p>
             </div>
             <flux:field>

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
-use App\Support\PageCascade;
 use App\Support\Seo\SeoInput;
 use App\Support\Slug;
 use Illuminate\Http\JsonResponse;
@@ -125,7 +124,8 @@ class PageController extends Controller
     public function destroy(int $id): Response
     {
         $page = Page::findOrFail($id);
-        PageCascade::deleteEntityFor($page);
+        abort_unless($page->isDeletable(), 422, 'This page belongs to another record. Delete that record instead.');
+
         $page->delete();
 
         return response()->noContent();

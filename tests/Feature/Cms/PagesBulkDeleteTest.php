@@ -2,7 +2,6 @@
 
 use App\Livewire\Admin\Pages\Index as PagesIndex;
 use App\Models\Page;
-use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Livewire\Livewire;
@@ -92,25 +91,6 @@ it('refuses to bulk delete pages unless "delete" is typed into the confirmation 
         ->call('bulkDelete');
 
     expect(Page::whereIn('id', $toDelete->pluck('id'))->count())->toBe(2);
-});
-
-it('cascades a bulk delete to the linked product, same as a single delete', function () {
-    $product = Product::factory()->create();
-    $page = Page::create([
-        'type' => 'product',
-        'product_id' => $product->id,
-        'user_id' => $this->admin->id,
-        'title' => ['en' => 'Linked product page'],
-        'status' => 'active',
-    ]);
-
-    Livewire::test(PagesIndex::class)
-        ->set('selectedIds', [$page->id])
-        ->set('deleteConfirmation', 'delete')
-        ->call('bulkDelete');
-
-    expect(Page::find($page->id))->toBeNull()
-        ->and(Product::withTrashed()->find($product->id)->trashed())->toBeTrue();
 });
 
 it('disables the row actions dropdown trigger while a bulk selection is active', function () {

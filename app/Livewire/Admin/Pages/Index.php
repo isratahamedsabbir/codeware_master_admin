@@ -16,7 +16,6 @@ use App\Services\Import\CsvImporter;
 use App\Services\Import\PageCsvImporter;
 use App\Support\AdminActivity;
 use App\Support\EnvFile;
-use App\Support\PageCascade;
 use App\Support\PagesListing;
 use App\Support\PuckEditor;
 use Illuminate\Support\Facades\Artisan;
@@ -296,6 +295,12 @@ class Index extends Component
 
     public function confirmDelete(int $id): void
     {
+        if (! Page::findOrFail($id)->isDeletable()) {
+            $this->dispatch('notify', message: 'Delete this from its own screen — its page is removed with it.');
+
+            return;
+        }
+
         $this->deletingId = $id;
         $this->deleteConfirmation = '';
         $this->dispatch('open-modal', name: 'page-delete');
@@ -308,8 +313,11 @@ class Index extends Component
         }
 
         if ($this->deletingId) {
+            // Asked again here: both the method and $deletingId are reachable
+            // from the browser without going through confirmDelete().
             $page = Page::findOrFail($this->deletingId);
-            PageCascade::deleteEntityFor($page);
+            abort_unless($page->isDeletable(), 403);
+
             AdminActivity::log('deleted', "Page #{$page->id}: {$page->title}");
             $page->delete();
             $this->dispatch('notify', message: 'Page deleted successfully');
@@ -335,10 +343,10 @@ class Index extends Component
             return;
         }
 
-        $pages = Page::whereIn('id', $this->selectedIds)->get();
+        [$pages, $kept] = Page::whereIn('id', $this->selectedIds)->get()
+            ->partition(fn (Page $page) => $page->isDeletable());
 
         foreach ($pages as $page) {
-            PageCascade::deleteEntityFor($page);
             AdminActivity::log('deleted', "Page #{$page->id}: {$page->title}");
             $page->delete();
         }
@@ -347,7 +355,13 @@ class Index extends Component
         $this->selectedIds = [];
         $this->deleteConfirmation = '';
 
-        $this->dispatch('notify', message: "{$count} ".Str::plural('page', $count).' deleted successfully');
+        $message = "{$count} ".Str::plural('page', $count).' deleted successfully';
+
+        if ($kept->isNotEmpty()) {
+            $message .= ". {$kept->count()} skipped — delete those from their own screens.";
+        }
+
+        $this->dispatch('notify', message: $message);
         $this->dispatch('close-modal', name: 'page-bulk-delete');
     }
 

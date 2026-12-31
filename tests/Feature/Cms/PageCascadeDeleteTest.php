@@ -16,8 +16,8 @@ use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
 // Product, Post, ProductCategory, and PostCategory are each 1:1 paired with a
-// Page. Deleting either side of that pair must take the other with it — an
-// orphaned Page or an orphaned entity is never useful (see App\Support\PageCascade).
+// Page. Deleting the entity takes its Page with it; the Page cannot be deleted
+// on its own (see App\Support\PageCascade).
 // Page has no SoftDeletes trait, so every Page delete below is permanent.
 
 beforeEach(function () {
@@ -122,50 +122,34 @@ it('deleting a product category via the admin REST API permanently deletes its p
         ->and(Page::find($page->id))->toBeNull();
 });
 
-// --- Reverse direction: deleting the Page takes its entity with it ---
+// --- Reverse direction: a linked Page cannot be deleted on its own ---
 
-it('deleting a product-linked page via Livewire permanently deletes the page and soft-deletes the product', function () {
-    [$product, $page] = createPageCascadeTestPair('product');
-
-    Livewire::test(PagesIndex::class)->call('confirmDelete', $page->id)
-        ->set('deleteConfirmation', 'delete')
-        ->call('delete');
-
-    expect(Page::find($page->id))->toBeNull()
-        ->and(Product::withTrashed()->find($product->id)->trashed())->toBeTrue();
-});
-
-it('deleting a post-linked page via Livewire permanently deletes the page and soft-deletes the post', function () {
-    [$post, $page] = createPageCascadeTestPair('post');
+it('does not delete a linked page or its record from the Pages screen', function (string $type) {
+    [$entity, $page] = createPageCascadeTestPair($type);
 
     Livewire::test(PagesIndex::class)->call('confirmDelete', $page->id)
+        ->assertSet('deletingId', null)
+        ->set('deletingId', $page->id)
         ->set('deleteConfirmation', 'delete')
-        ->call('delete');
+        ->call('delete')
+        ->assertForbidden();
 
-    expect(Page::find($page->id))->toBeNull()
-        ->and(Post::withTrashed()->find($post->id)->trashed())->toBeTrue();
-});
+    expect(Page::find($page->id))->not->toBeNull()
+        ->and($entity::find($entity->id))->not->toBeNull();
+})->with(['product', 'post', 'product_category', 'post_category']);
 
-it('deleting a product-category-linked page via Livewire also permanently deletes the category', function () {
-    [$category, $page] = createPageCascadeTestPair('product_category');
+it('skips linked pages in a bulk delete', function () {
+    [$product, $linked] = createPageCascadeTestPair('product');
+    $standalone = Page::factory()->create(['type' => 'page']);
 
-    Livewire::test(PagesIndex::class)->call('confirmDelete', $page->id)
+    Livewire::test(PagesIndex::class)
+        ->set('selectedIds', [$linked->id, $standalone->id])
         ->set('deleteConfirmation', 'delete')
-        ->call('delete');
+        ->call('bulkDelete');
 
-    expect(Page::find($page->id))->toBeNull()
-        ->and(ProductCategory::find($category->id))->toBeNull();
-});
-
-it('deleting a post-category-linked page via Livewire also permanently deletes the category', function () {
-    [$category, $page] = createPageCascadeTestPair('post_category');
-
-    Livewire::test(PagesIndex::class)->call('confirmDelete', $page->id)
-        ->set('deleteConfirmation', 'delete')
-        ->call('delete');
-
-    expect(Page::find($page->id))->toBeNull()
-        ->and(PostCategory::find($category->id))->toBeNull();
+    expect(Page::find($standalone->id))->toBeNull()
+        ->and(Page::find($linked->id))->not->toBeNull()
+        ->and(Product::find($product->id))->not->toBeNull();
 });
 
 it('deleting a plain standalone page via Livewire does not error and touches no entity', function () {
@@ -178,25 +162,15 @@ it('deleting a plain standalone page via Livewire does not error and touches no 
     expect(Page::find($page->id))->toBeNull();
 });
 
-it('deleting a page via the admin REST API also soft-deletes its linked product', function () {
+it('does not delete a linked page via the admin REST API', function (string $type) {
     Sanctum::actingAs($this->admin);
-    [$product, $page] = createPageCascadeTestPair('product');
+    [$entity, $page] = createPageCascadeTestPair($type);
 
-    $this->deleteJson("/api/v1/admin/pages/{$page->id}")->assertNoContent();
+    $this->deleteJson("/api/v1/admin/pages/{$page->id}")->assertUnprocessable();
 
-    expect(Page::find($page->id))->toBeNull()
-        ->and(Product::withTrashed()->find($product->id)->trashed())->toBeTrue();
-});
-
-it('deleting a page via the admin REST API also soft-deletes its linked post', function () {
-    Sanctum::actingAs($this->admin);
-    [$post, $page] = createPageCascadeTestPair('post');
-
-    $this->deleteJson("/api/v1/admin/pages/{$page->id}")->assertNoContent();
-
-    expect(Page::find($page->id))->toBeNull()
-        ->and(Post::withTrashed()->find($post->id)->trashed())->toBeTrue();
-});
+    expect(Page::find($page->id))->not->toBeNull()
+        ->and($entity::find($entity->id))->not->toBeNull();
+})->with(['product', 'post']);
 
 it('deleting a standalone page via the admin REST API works with no linked entity', function () {
     Sanctum::actingAs($this->admin);

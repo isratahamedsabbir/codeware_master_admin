@@ -2,18 +2,15 @@
 
 namespace App\Support;
 
-use App\Models\Page;
-use App\Models\PostCategory;
-use App\Models\ProductCategory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Every Product/Post/ProductCategory/PostCategory is 1:1 paired with a Page
  * (see each model's page() relation, and Page's product()/post()/category()
  * relations). An orphaned Page (SEO/puck-builder content for an entity that
- * no longer exists) or an orphaned entity (missing its SEO/page-builder
- * record) is never useful, so deleting either side takes the other with it —
- * enforced here from both directions rather than duplicated per call site.
+ * no longer exists) is never useful, so deleting the entity takes its Page
+ * with it. It does not work the other way round: such a Page cannot be deleted
+ * on its own (see Page::isDeletable()).
  */
 class PageCascade
 {
@@ -26,26 +23,5 @@ class PageCascade
     public static function deletePageFor(Model $entity): void
     {
         $entity->page?->delete();
-    }
-
-    /**
-     * Call when deleting a Page. Resolves the paired entity from the Page's
-     * own type/foreign-key columns and deletes it the same way its own
-     * Livewire/API delete path would (Product/Post soft-delete; ProductCategory/
-     * PostCategory — sharing the `categories` table, distinguished by type —
-     * hard-delete since neither uses SoftDeletes).
-     */
-    public static function deleteEntityFor(Page $page): void
-    {
-        $entity = match ($page->type) {
-            'product' => $page->product,
-            'post' => $page->post,
-            'service' => $page->service,
-            'product_category' => ProductCategory::find($page->category_id),
-            'post_category' => PostCategory::find($page->category_id),
-            default => null,
-        };
-
-        $entity?->delete();
     }
 }
