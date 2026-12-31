@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\HasUniqueCode;
 use App\Jobs\SendOrderNotifications;
 use App\Support\Outbound;
+use App\Support\Stock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -66,6 +67,21 @@ class Order extends Model
 
     protected static function booted(): void
     {
+        // Cancelling puts the stock back; reopening a cancelled order takes it
+        // again, and is refused when the items have been sold meanwhile. An order
+        // from before stock was tracked has no movements and is left alone.
+        static::updating(function (Order $order) {
+            if (! $order->isDirty('status')) {
+                return;
+            }
+
+            if ($order->status === 'cancelled') {
+                Stock::giveBack($order);
+            } elseif ($order->getOriginal('status') === 'cancelled' && StockMovement::where('order_id', $order->id)->exists()) {
+                Stock::takeFor($order);
+            }
+        });
+
         // A confirmation to the customer and a notification to the admin —
         // both best-effort (see OrderEmailService), so a mail failure never
         // blocks the order itself from being created.

@@ -16,6 +16,7 @@ class ProductFactory extends Factory
             'featured_image' => null,
             'status' => 'inactive',
             'product_type' => 'physical',
+            'quantity' => 1000,
             'price' => fake()->randomFloat(2, 100, 5000),
             'is_featured' => false,
             'is_upcoming' => false,

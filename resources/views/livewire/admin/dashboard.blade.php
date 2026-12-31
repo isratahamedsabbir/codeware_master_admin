@@ -93,10 +93,10 @@
      }">
 
     {{-- Greeting hero --}}
-    <div class="admin-dashboard-hero flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-xl! px-5 py-4 mb-6">
+    <div class="admin-dashboard-hero flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-xl! px-6 py-6 mb-5">
         <div class="min-w-0">
             <div class="flex items-center gap-2">
-                <h1 class="text-xl font-extrabold tracking-tight text-zinc-900">Welcome back, {{ auth()->user()->name }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight">Welcome back, {{ auth()->user()->name }}</h1>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-500 font-medium">
                 <span class="inline-flex items-center gap-1.5">
@@ -106,20 +106,6 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3 lg:justify-end">
-            <div class="hidden lg:flex items-center -space-x-2">
-                <span class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center ring-2 ring-white">
-                    <flux:icon.sparkles class="size-4" />
-                </span>
-                <span class="size-9 rounded-full bg-secondary/10 text-secondary flex items-center justify-center ring-2 ring-white">
-                    <flux:icon.chart-pie class="size-4" />
-                </span>
-                <span class="size-9 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center ring-2 ring-white">
-                    <flux:icon.square-2-stack class="size-4" />
-                </span>
-            </div>
-
-        </div>
     </div>
 
     {{-- Stats --}}
@@ -128,14 +114,14 @@
         @foreach ($statCards as $cardId => $card)
             <a href="{{ route($card['route']) }}" wire:navigate.hover
                x-show="! isCardHidden('{{ $cardId }}')"
-               class="admin-card group block p-4 no-underline shadow-sm! border-0! transition duration-200 hover:-translate-y-0.5 hover:shadow-md!">
+               class="admin-card group block p-4 no-underline transition duration-200 hover:-translate-y-0.5">
                 <div class="flex items-center gap-3">
                     <span class="flex size-11 shrink-0 items-center justify-center rounded-xl {{ $dashboardCards[$cardId]['accent'] }}">
                         <x-dynamic-component :component="'flux::icon.'.$dashboardCards[$cardId]['icon']" class="size-5" />
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-xs font-semibold text-zinc-500">{{ $dashboardCards[$cardId]['label'] }}</p>
-                        <p class="mt-0.5 text-2xl font-extrabold leading-7 tracking-tight text-zinc-900 tabular-nums">{{ number_format($card['total']) }}</p>
+                        <p class="mt-0.5 text-[1.75rem] font-bold leading-8 tracking-tight text-zinc-900 tabular-nums">{{ number_format($card['total']) }}</p>
                     </div>
                     <flux:icon.chevron-right class="size-4 shrink-0 text-zinc-300 transition group-hover:translate-x-0.5 group-hover:text-primary" />
                 </div>
@@ -237,7 +223,7 @@
                 const axisTextColor = cssColor('--color-chart-axis-text');
                 const gridColor = cssColor('--color-chart-grid');
                 const categoryTextColor = cssColor('--color-chart-category-text');
-                const white = cssColor('--color-white');
+                const surface = cssColor('--color-surface-bg');
                 const charts = {};
 
                 const destroy = (id) => {
@@ -296,19 +282,20 @@
                     if (donutCanvas) {
                         destroy('donut');
                         charts.donut = new Chart(donutCanvas, {
-                            type: 'pie',
+                            type: 'doughnut',
                             data: {
                                 labels: JSON.parse(donutCanvas.dataset.labels),
                                 datasets: [{
                                     data: JSON.parse(donutCanvas.dataset.values),
                                     backgroundColor: pieColors,
-                                    borderColor: white,
+                                    borderColor: surface,
                                     borderWidth: 2,
                                 }],
                             },
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
+                                cutout: '72%',
                                 plugins: {
                                     legend: { display: false },
                                     tooltip: {
@@ -332,7 +319,7 @@
     @if ($productsEnabled)
         <div class="mb-6" x-show="! isCardHidden('low-stock')">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-xs font-bold text-zinc-800 uppercase tracking-widest inline-flex items-center gap-2">
+                <h2 class="text-sm font-bold text-zinc-800 inline-flex items-center gap-2">
                     <span class="size-6 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center ring-1 ring-amber-100">
                         <flux:icon.exclamation-triangle class="size-3.5" />
                     </span>

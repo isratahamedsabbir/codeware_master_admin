@@ -3,34 +3,40 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\ApiMfa;
 use App\Support\ApiToken;
 use App\Support\SocialAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 /**
  * Google/Facebook login for customer accounts (same `users` table as
  * Login/RegisterController — no admin role here). Stateless because the
- * Next.js frontend and this API sit on separate origins, so there's no shared
- * session to round-trip the OAuth state through; the provider's own `state`
- * param (which Socialite's stateless mode still generates and verifies via a
- * short-lived cookie) is enough CSRF protection for the redirect step.
+ * frontend and this API sit on separate origins, so there is no shared session
+ * to keep the OAuth state in, and Socialite's stateless mode checks none.
  *
- * Flow: frontend hits GET /redirect, gets the provider URL, sends the browser
- * there directly (not a fetch — it has to be a real navigation for the
- * provider's own login UI to show). The provider redirects back to /callback
- * on this API, which finishes the exchange and 302s the browser to
- * `{FRONTEND_URL}/auth/callback` with the Sanctum token in the query string
- * for the frontend to pick up and store.
+ * Flow: the frontend GETs /redirect, keeps the `state` it is given (e.g. in
+ * sessionStorage) and sends the browser to `url`. The provider returns to
+ * /callback here, which 302s to `{FRONTEND_URL}/auth/callback?code=…`. The
+ * frontend POSTs that code together with the state it kept to /auth/social/token
+ * and receives the Sanctum token in the response body.
  *
- * Or, when the account has a second factor and the API policy is on, with a
- * challenge instead of a token (see App\Support\ApiMfa) — the frontend shows the
+ * The state is what ties the sign-in to the browser that began it: somebody
+ * tricked into opening another person's callback link has no matching state, so
+ * the code is worthless there. And the token itself never appears in a URL,
+ * where history, logs and referrers would keep it. Codes work once, for a minute.
+ *
+ * When the account has a second factor and the policy is on, a challenge comes
+ * back instead of a code (see App\Support\ApiMfa) — the frontend shows the
  * second-factor screen and posts the answer to /auth/mfa/verify. The provider
- * only ever establishes who the person is; it has no way to establish the second
- * factor, so a social sign-in cannot be treated as having done so.
+ * only establishes who the person is, never the second factor.
  */
 class SocialAuthController extends Controller
 {
@@ -40,16 +46,26 @@ class SocialAuthController extends Controller
     {
         $this->ensureSupported($provider);
 
-        $url = Socialite::driver($provider)->stateless()->redirect()->getTargetUrl();
+        $state = Str::random(40);
+        Cache::put($this->stateKey($state), $provider, now()->addMinutes(10));
 
-        return response()->json(['data' => ['url' => $url]]);
+        $url = Socialite::driver($provider)->stateless()->with(['state' => $state])->redirect()->getTargetUrl();
+
+        return response()->json(['data' => ['url' => $url, 'state' => $state]]);
     }
 
-    public function callback(string $provider): RedirectResponse
+    public function callback(Request $request, string $provider): RedirectResponse
     {
         $this->ensureSupported($provider);
 
         $frontendCallback = rtrim(config('app.frontend_url'), '/').'/auth/callback';
+
+        $state = $request->query('state');
+
+        // Only a sign-in this API started, for this provider, and only once.
+        if (! is_string($state) || Cache::pull($this->stateKey($state)) !== $provider) {
+            return redirect()->away("{$frontendCallback}?error=oauth_failed");
+        }
 
         try {
             $socialUser = Socialite::driver($provider)->stateless()->user();
@@ -74,9 +90,7 @@ class SocialAuthController extends Controller
         // Api\V1\Auth\LoginController: with the API policy on and a factor
         // enrolled, no token is minted.
         //
-        // Handed to the frontend the same way the token itself is: in the query
-        // string of the callback redirect, which is the only channel this
-        // stateless OAuth hand-off has. The value is an encrypted blob whose
+        // Handed to the frontend in the query string of the callback redirect. The value is an encrypted blob whose
         // plaintext would be harmless to a third party, and it is short-lived.
         if (ApiMfa::isRequiredFor($user)) {
             $token = rawurlencode(ApiMfa::issue($user));
@@ -87,9 +101,40 @@ class SocialAuthController extends Controller
             );
         }
 
-        $token = ApiToken::issue($user);
+        $code = Str::random(64);
+        Cache::put($this->codeKey($code), ['user' => $user->id, 'state' => $state], now()->addMinute());
 
-        return redirect()->away("{$frontendCallback}?token={$token}");
+        return redirect()->away("{$frontendCallback}?code={$code}");
+    }
+
+    /** Swaps the one-time code from the callback for a token. */
+    public function token(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|max:100',
+            'state' => 'required|string|max:100',
+        ]);
+
+        $grant = Cache::pull($this->codeKey($validated['code']));
+        $user = is_array($grant) && hash_equals($grant['state'], $validated['state'])
+            ? User::find($grant['user'])
+            : null;
+
+        if (! $user || $user->is_blocked || $user->hasInactiveRole()) {
+            throw ValidationException::withMessages(['code' => ['This sign-in has expired. Please try again.']]);
+        }
+
+        return response()->json(['data' => ['token' => ApiToken::issue($user)]]);
+    }
+
+    private function stateKey(string $state): string
+    {
+        return 'social-login:state:'.hash('sha256', $state);
+    }
+
+    private function codeKey(string $code): string
+    {
+        return 'social-login:code:'.hash('sha256', $code);
     }
 
     private function ensureSupported(string $provider): void

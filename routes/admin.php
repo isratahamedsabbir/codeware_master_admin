@@ -96,7 +96,7 @@ Route::get('/mfa-required', MfaRequired::class)
 // has a second factor (App\Support\Mfa::audiencesFor). It sits outside the group
 // below because the enrolment screen it redirects to has to answer while
 // enforcement is on.
-Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission::class])->group(function () {
+Route::middleware(['auth', 'admin', 'activity-log', 'default-password', 'mfa', EnsureAdminPermission::class])->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
     // A finished export, or an import's failed rows. Owner only.

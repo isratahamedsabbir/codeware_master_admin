@@ -2,9 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -133,15 +135,21 @@ class Installer
     }
 
     /** Step 2. Seeds the accounts and essentials, then saves the admin domain. */
-    public static function finish(string $adminUrl): void
+    public static function finish(string $adminUrl, string $adminPassword): void
     {
         static::prepareRuntime();
 
-        DB::transaction(function () {
+        DB::transaction(function () use ($adminPassword) {
             // AdminSeeder first: admin@admin.com must be user #1, the permanent
             // primary admin, and PageSeeder credits its pages to an admin.
             foreach (['Database\Seeders\RolePermissionSeeder', 'Database\Seeders\AdminSeeder'] as $seeder) {
                 app()->call([app($seeder), 'run']);
+            }
+
+            // The person installing chose the admin password. Nobody was told the
+            // others, so those accounts open only once an admin sets one.
+            foreach (User::all() as $user) {
+                $user->update(['password' => $user->email === 'admin@admin.com' ? $adminPassword : Str::password(40)]);
             }
 
             foreach (self::SEEDERS as $seeder) {
@@ -230,6 +238,32 @@ class Installer
         EnvFile::set($values);
     }
 
+    /**
+     * Proves the visitor is the site's owner: only they can open this file on
+     * the server. Without it, whoever finds a fresh upload first could set it up
+     * against a database of their own.
+     */
+    public static function setupCode(): string
+    {
+        $path = static::setupCodePath();
+        $code = is_file($path) ? trim((string) file_get_contents($path)) : '';
+
+        if ($code === '') {
+            $code = Str::upper(Str::random(12));
+
+            if (@file_put_contents($path, $code) === false) {
+                throw new RuntimeException('Could not write to storage/app. Check the folder permissions.');
+            }
+        }
+
+        return $code;
+    }
+
+    private static function setupCodePath(): string
+    {
+        return static::$lockOverride !== null ? static::$lockOverride.'-code' : storage_path('app/setup-code.txt');
+    }
+
     private static function lockPath(): string
     {
         return static::$lockOverride ?? storage_path('app/installed');
@@ -238,5 +272,6 @@ class Installer
     private static function lock(): void
     {
         @file_put_contents(static::lockPath(), now()->toIso8601String());
+        @unlink(static::setupCodePath());
     }
 }

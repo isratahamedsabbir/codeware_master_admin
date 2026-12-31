@@ -499,7 +499,6 @@ class Index extends Component
             'topLevel' => $topLevel,
             'menus' => $menus,
             'activeMenu' => $activeMenu,
-            'totalItems' => $items->count(),
             'activeItemCount' => $this->activeGroup === MenuItem::GROUP_ADMIN_SIDEBAR ? 0 : $items->count(),
             'groups' => $groups,
             'brands' => $brands,

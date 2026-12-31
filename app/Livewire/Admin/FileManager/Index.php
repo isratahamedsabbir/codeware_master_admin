@@ -4,15 +4,12 @@ namespace App\Livewire\Admin\FileManager;
 
 use App\Support\AdminActivity;
 use App\Support\FileManagerPath;
-use FilesystemIterator;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Throwable;
 use ZipArchive;
 
@@ -534,7 +531,16 @@ class Index extends Component
             return;
         }
 
-        $absolute = $dir.DIRECTORY_SEPARATOR.$this->deleteTarget;
+        $absolute = $this->changeable($this->deleteTarget);
+
+        if ($absolute === null) {
+            $this->deleteTarget = null;
+            $this->dispatch('close-modal', name: 'file-manager-delete');
+            $this->dispatch('notify', message: 'This item is protected or no longer exists.');
+
+            return;
+        }
+
         $relative = $this->path === '' ? $this->deleteTarget : $this->path.'/'.$this->deleteTarget;
 
         if (is_dir($absolute)) {
@@ -582,7 +588,11 @@ class Index extends Component
         $count = 0;
 
         foreach ($this->checked as $name) {
-            $absolute = $dir.DIRECTORY_SEPARATOR.$name;
+            $absolute = $this->changeable($name);
+
+            if ($absolute === null) {
+                continue;
+            }
 
             if (is_dir($absolute)) {
                 File::deleteDirectory($absolute);
@@ -650,11 +660,11 @@ class Index extends Component
             return;
         }
 
-        $oldAbsolute = $dir.DIRECTORY_SEPARATOR.$this->renameTarget;
+        $oldAbsolute = $this->changeable($this->renameTarget);
         $newAbsolute = $dir.DIRECTORY_SEPARATOR.$newName;
 
-        if (! file_exists($oldAbsolute)) {
-            $this->addError('renameNewName', 'That item no longer exists.');
+        if ($oldAbsolute === null) {
+            $this->addError('renameNewName', 'This item is protected or no longer exists.');
 
             return;
         }
@@ -814,10 +824,10 @@ class Index extends Component
             return;
         }
 
-        $sourceAbsolute = $sourceDir.DIRECTORY_SEPARATOR.$this->transferTarget;
+        $sourceAbsolute = $this->changeable($this->transferTarget);
 
-        if (! file_exists($sourceAbsolute)) {
-            $this->addError('transferDestination', 'That item no longer exists.');
+        if ($sourceAbsolute === null) {
+            $this->addError('transferDestination', 'This item is protected or no longer exists.');
 
             return;
         }
@@ -935,9 +945,9 @@ class Index extends Component
         $skipped = 0;
 
         foreach ($this->checked as $name) {
-            $sourceAbsolute = $sourceDir.DIRECTORY_SEPARATOR.$name;
+            $sourceAbsolute = $this->changeable($name);
 
-            if (! file_exists($sourceAbsolute)) {
+            if ($sourceAbsolute === null) {
                 $skipped++;
 
                 continue;
@@ -1094,16 +1104,10 @@ class Index extends Component
         $count = 0;
 
         foreach ($this->checked as $name) {
-            $full = $dir.DIRECTORY_SEPARATOR.$name;
-
-            if (! file_exists($full)) {
+            try {
+                FileManagerPath::addToZip($zip, FileManagerPath::resolveEntry($this->path, $name), $name);
+            } catch (Throwable) {
                 continue;
-            }
-
-            if (is_dir($full)) {
-                $this->addDirectoryToZip($zip, $full, $name);
-            } else {
-                $zip->addFile($full, $name);
             }
 
             $count++;
@@ -1118,27 +1122,19 @@ class Index extends Component
         $this->dispatch('notify', message: "Created {$zipName}");
     }
 
-    private function addDirectoryToZip(ZipArchive $zip, string $absoluteDir, string $localPrefix): void
+    /**
+     * The absolute path of an item in the current folder that may be deleted,
+     * renamed, moved or copied, or null when it is missing or protected.
+     */
+    private function changeable(string $name): ?string
     {
-        $zip->addEmptyDir($localPrefix);
-
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($absoluteDir, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
-
-        foreach ($iterator as $item) {
-            $localPath = $localPrefix.'/'.ltrim(
-                str_replace('\\', '/', substr($item->getPathname(), strlen($absoluteDir))),
-                '/'
-            );
-
-            if ($item->isDir()) {
-                $zip->addEmptyDir($localPath);
-            } else {
-                $zip->addFile($item->getPathname(), $localPath);
-            }
+        try {
+            $absolute = FileManagerPath::resolveEntry($this->path, $name);
+        } catch (Throwable) {
+            return null;
         }
+
+        return is_dir($absolute) && FileManagerPath::containsDenied($absolute) ? null : $absolute;
     }
 
     public function extractZip(string $name): void
@@ -1153,7 +1149,11 @@ class Index extends Component
             return;
         }
 
-        $zipPath = $dir.DIRECTORY_SEPARATOR.$name;
+        try {
+            $zipPath = FileManagerPath::resolveEntry($this->path, $name);
+        } catch (Throwable) {
+            return;
+        }
 
         if (! is_file($zipPath) || strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'zip') {
             return;

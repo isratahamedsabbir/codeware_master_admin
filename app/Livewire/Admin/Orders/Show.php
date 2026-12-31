@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Support\AdminActivity;
 use App\Support\OrderLog;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -130,10 +131,16 @@ class Show extends Component
 
         $before = ['status' => $order->status, 'payment_status' => $order->payment_status];
 
-        $order->update([
-            'status' => $this->status,
-            'payment_status' => $this->paymentStatus,
-        ]);
+        try {
+            $order->update([
+                'status' => $this->status,
+                'payment_status' => $this->paymentStatus,
+            ]);
+        } catch (ValidationException $e) {
+            $this->addError('status', $e->validator->errors()->first());
+
+            return;
+        }
 
         if ($before['payment_status'] !== $this->paymentStatus) {
             OrderLog::payment('status_changed', $order, ['from' => $before['payment_status'], 'to' => $this->paymentStatus, 'by_admin' => auth()->id()]);

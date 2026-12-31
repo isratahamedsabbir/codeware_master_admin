@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use ZipArchive;
 
 /**
  * Resolves File Manager paths against the project root, guaranteeing every
@@ -46,6 +50,9 @@ class FileManagerPath
         'bootstrap',
         'storage/framework', 'storage/logs',
         'public/build',
+        // Copies of .env, database dumps, users' private documents and update staging.
+        'storage/app/env-backups', 'storage/app/db-backups', 'storage/app/backups',
+        'storage/app/private', 'storage/app/update-backups', 'storage/app/update-tmp',
     ];
 
     /**
@@ -82,6 +89,8 @@ class FileManagerPath
         'cgi', 'pl', 'py', 'rb', 'sh', 'bash', 'ksh', 'ps1', 'bat', 'cmd', 'com',
         'exe', 'dll', 'so', 'jsp', 'jspx', 'asp', 'aspx', 'ashx', 'cfm',
         'ini', 'user', 'htaccess', 'htpasswd',
+        // Secrets and data dumps, whatever they are called or wherever they sit.
+        'env', 'sql', 'sqlite',
     ];
 
     /**
@@ -196,7 +205,9 @@ class FileManagerPath
         // Reject traversal lexically first — cheap, and doesn't depend on
         // the filesystem being reachable the way realpath() does below.
         foreach (explode('/', $relative) as $segment) {
-            if ($segment === '' || $segment === '.' || $segment === '..') {
+            // Windows drops a trailing dot or space and reads "name:stream" as the
+            // file itself, so ".env." or ".env::$DATA" would slip past the checks above.
+            if ($segment === '' || rtrim($segment, '. ') !== $segment || str_contains($segment, ':')) {
                 throw new NotFoundHttpException('Invalid path.');
             }
         }
@@ -205,7 +216,9 @@ class FileManagerPath
         $real = realpath($candidate);
 
         if ($real !== false) {
-            if ($real === $root || str_starts_with($real, $root.DIRECTORY_SEPARATOR)) {
+            // Judged again by its real name: a link or a Windows short name
+            // (ENV~1) can point at something the typed path did not show.
+            if ($real === $root || (str_starts_with($real, $root.DIRECTORY_SEPARATOR) && ! self::isDenied(self::relative($real)))) {
                 return $real;
             }
 
@@ -223,6 +236,62 @@ class FileManagerPath
         }
 
         throw new NotFoundHttpException('Invalid path.');
+    }
+
+    /**
+     * Resolve one item picked inside a folder. The name comes from the browser,
+     * so it must be a single name: "/" or "../x" would reach somewhere else.
+     */
+    public static function resolveEntry(string $directory, string $name): string
+    {
+        if (trim($name) === '' || str_contains($name, '/') || str_contains($name, '\\')) {
+            throw new NotFoundHttpException('Invalid path.');
+        }
+
+        return self::resolve(trim($directory, '/').'/'.$name);
+    }
+
+    /**
+     * Whether a folder holds anything off limits. Such a folder cannot be
+     * deleted, renamed, moved or copied as a whole, since that would do to the
+     * protected files what may not be done to them one by one.
+     */
+    public static function containsDenied(string $absoluteDirectory): bool
+    {
+        $items = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($absoluteDirectory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($items as $item) {
+            if (self::isDenied(self::relative($item->getPathname()))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Add a file or folder to a zip, leaving out everything off limits. */
+    public static function addToZip(ZipArchive $zip, string $absolute, string $localName): void
+    {
+        if (self::isDenied(self::relative($absolute))) {
+            return;
+        }
+
+        if (! is_dir($absolute)) {
+            $zip->addFile($absolute, $localName);
+
+            return;
+        }
+
+        $zip->addEmptyDir($localName);
+
+        foreach (new FilesystemIterator($absolute, FilesystemIterator::SKIP_DOTS) as $item) {
+            if (! $item->isLink()) {
+                self::addToZip($zip, $item->getPathname(), $localName.'/'.$item->getFilename());
+            }
+        }
     }
 
     /**

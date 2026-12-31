@@ -370,7 +370,8 @@ class Checkout extends Component
             }
 
             foreach ($e->errors() as $field => $messages) {
-                $this->addError($field, $messages[0] ?? '');
+                // The page shows cart problems in one place, under 'cart'.
+                $this->addError($field === 'items' ? 'cart' : $field, $messages[0] ?? '');
             }
 
             return;

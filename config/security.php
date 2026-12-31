@@ -16,6 +16,16 @@ return [
     // default in every environment (set REQUIRE_ADMIN_MFA=false to opt out locally); EnsureMfaEnforced sends them to enrolment.
     'require_admin_mfa' => filter_var(env('REQUIRE_ADMIN_MFA', true), FILTER_VALIDATE_BOOLEAN),
 
+    // Whether the enrolment screen offers "Skip for now". Never in production,
+    // where skipping would make the requirement above optional.
+    'allow_mfa_skip' => filter_var(env('ALLOW_MFA_SKIP', env('APP_ENV', 'production') !== 'production'), FILTER_VALIDATE_BOOLEAN),
+
+    // Panel accounts still on a password this project ships (the seeders') are
+    // held at My Profile until they change it. On in production only, so local
+    // work with the seeded accounts is not interrupted.
+    'block_default_passwords' => filter_var(env('BLOCK_DEFAULT_PASSWORDS', env('APP_ENV', 'production') === 'production'), FILTER_VALIDATE_BOOLEAN),
+    'default_passwords' => ['12345678', 'password'],
+
     // APP_DEBUG can't be switched on from Admin -> Env in production (it exposes
     // stack traces and secrets). Set ALLOW_DEBUG_IN_PRODUCTION=true to lift it.
     'allow_debug_in_production' => filter_var(env('ALLOW_DEBUG_IN_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),

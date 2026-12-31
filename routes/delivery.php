@@ -33,7 +33,7 @@ Route::get('/mfa-required', MfaRequired::class)
 // 'mfa' last for the same reason as in the admin panel: it only ever sees a
 // request that already passed 'auth' and the delivery gate, which is how it
 // knows this account belongs to the delivery audience.
-Route::middleware(['auth', 'can:access-delivery-portal', 'mfa'])->group(function () {
+Route::middleware(['auth', 'can:access-delivery-portal', 'default-password', 'mfa'])->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
     Route::get('/profile', Profile::class)->name('profile');

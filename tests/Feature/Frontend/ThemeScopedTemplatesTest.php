@@ -40,6 +40,7 @@ afterEach(function () {
     // Never leave a folder these tests created on the real filesystem. Themes
     // caches its folder scan for a day, so the memo/cache has to go too.
     File::deleteDirectory(Themes::path().'/bare');
+    File::deleteDirectory(Themes::path().'/bare-nav');
     File::deleteDirectory(Themes::path().'/broken');
     Themes::forget();
 });
@@ -241,9 +242,10 @@ it('drops a nav link the active theme cannot render, and keeps it on a theme tha
 it('never renders a nav link into a page the active theme does not have', function () {
     // A theme whose home simply prints the nav labels, so the filter can be
     // asserted on a real response rather than only through the accessor.
-    installBareTheme('bare');
+    // A folder name of its own: Blade may still hold another test's compiled 'bare' home.
+    installBareTheme('bare-nav');
     File::put(
-        Themes::path().'/bare/views/index.blade.php',
+        Themes::path().'/bare-nav/views/index.blade.php',
         '@foreach (\App\Support\Frontend::menuItems() as $item)[{{ $item->label }}]@endforeach',
     );
 
@@ -252,7 +254,7 @@ it('never renders a nav link into a page the active theme does not have', functi
     MenuItem::create(['group' => 'frontend', 'label' => 'External', 'url' => 'https://example.com', 'sort_order' => 2, 'is_active' => true]);
     MenuItem::create(['group' => 'frontend', 'label' => 'Odd Path', 'url' => '/terms', 'sort_order' => 3, 'is_active' => true]);
 
-    Setting::set('site_theme', 'bare');
+    Setting::set('site_theme', 'bare-nav');
     Themes::forget();
 
     $this->get('/')

@@ -37,7 +37,7 @@ Route::get('/mfa-required', MfaRequired::class)
 // 'mfa' last for the same reason as in the admin panel: it only ever sees a
 // request that already passed 'auth' and the dealer gate, which is how it knows
 // this account belongs to the dealer audience (App\Support\Mfa::audiencesFor).
-Route::middleware(['auth', 'can:access-dealer-portal', 'mfa'])->group(function () {
+Route::middleware(['auth', 'can:access-dealer-portal', 'default-password', 'mfa'])->group(function () {
     Route::get('/', Dashboard::class)->name('dashboard');
 
     Route::get('/profile', Profile::class)->name('profile');

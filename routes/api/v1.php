@@ -73,6 +73,8 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])->name('email.verify');
 
+    Route::post('/social/token', [SocialAuthController::class, 'token'])
+        ->middleware('throttle:10,1')->name('social.token');
     Route::get('/{provider}/redirect', [SocialAuthController::class, 'redirect'])
         ->whereIn('provider', ['google', 'facebook'])->name('social.redirect');
     Route::get('/{provider}/callback', [SocialAuthController::class, 'callback'])
@@ -200,7 +202,7 @@ Route::middleware('feature:chat')->prefix('chat')->name('chat.')->group(function
 });
 
 // Admin endpoints — require Sanctum token AND admin role
-Route::middleware(['auth:sanctum', 'token-scope', 'can:access-admin', EnsureAdminPermission::class])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:sanctum', 'token-scope', 'can:access-admin', 'default-password', EnsureAdminPermission::class])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/posts', [AdminPostController::class, 'index'])->name('posts.index');
     Route::get('/posts/{id}', [AdminPostController::class, 'show'])->name('posts.show');

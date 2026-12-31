@@ -45,6 +45,18 @@ class ShippingMethod extends Model
         });
     }
 
+    /**
+     * Whether an order for these products must name a shipping method. Leaving it
+     * out would otherwise mean free delivery on a shop that charges for it.
+     *
+     * @param  iterable<Product>  $products
+     */
+    public static function requiredFor(iterable $products): bool
+    {
+        return collect($products)->contains(fn (Product $product) => ! $product->isDigital())
+            && static::active()->exists();
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');

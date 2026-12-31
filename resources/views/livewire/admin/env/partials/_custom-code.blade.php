@@ -1,6 +1,6 @@
 {{-- Custom Code tab of Developer Tools (moved from Settings). --}}
             <div class="max-w-[1600px] space-y-5">
-                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Header Code (Global)"
+                <x-admin-section-card collapsible collapsed header-border="border-zinc-100" icon="code-bracket" title="Header Code (Global)"
                     description="Injected into <head>, before it closes, on every page — meta tags, verification tags, analytics.">
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_head_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
@@ -8,7 +8,7 @@
                     @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('head-code')"])
                 </x-admin-section-card>
 
-                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Body Code (Global)"
+                <x-admin-section-card collapsible collapsed header-border="border-zinc-100" icon="code-bracket" title="Body Code (Global)"
                     description="Injected right after <body> opens, on every page — GTM noscript, pixel fallbacks, top banners.">
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_body_open_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
@@ -16,7 +16,7 @@
                     @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('body-code')"])
                 </x-admin-section-card>
 
-                <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Footer Code (Global)"
+                <x-admin-section-card collapsible collapsed header-border="border-zinc-100" icon="code-bracket" title="Footer Code (Global)"
                     description="Injected just before </body> closes, on every page — chat widgets, tracking pixels, deferred scripts.">
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_body_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />

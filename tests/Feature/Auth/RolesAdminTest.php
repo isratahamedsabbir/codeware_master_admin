@@ -133,7 +133,6 @@ it('does not touch sessions when a role is reactivated', function () {
 
 it('renders permissions index', function () {
     Livewire::test(PermissionsIndex::class)
-        ->set('search', 'reports')
         ->assertStatus(200)
         ->assertSee('view reports');
 });

@@ -10,6 +10,7 @@ beforeEach(function () {
 
 afterEach(function () {
     @unlink(Installer::$lockOverride);
+    @unlink(Installer::$lockOverride.'-code');
     Installer::$enabledInTests = false;
     Installer::$lockOverride = null;
 });
@@ -25,8 +26,22 @@ it('refuses a submission from another origin', function () {
 it('will not use the website domain as the admin domain', function () {
     config(['app.url' => 'http://site.test']);
 
-    $this->post('http://site.test/', ['domain' => 'site.test'])
+    $this->post('http://site.test/', ['domain' => 'site.test', 'setup_code' => Installer::setupCode()])
         ->assertStatus(422)->assertSee('must differ');
+
+    expect(User::count())->toBe(0);
+});
+
+it('does nothing without the setup code kept on the server', function () {
+    $this->post('/', ['domain' => 'admin.site.test', 'admin_password' => 'long-enough-1', 'admin_password_confirmation' => 'long-enough-1'])
+        ->assertStatus(422)->assertSee('setup code is not right');
+
+    expect(User::count())->toBe(0);
+});
+
+it('asks for an admin password of its own instead of a known one', function () {
+    $this->post('/', ['domain' => 'admin.site.test', 'setup_code' => Installer::setupCode(), 'admin_password' => '12345678', 'admin_password_confirmation' => '12345678'])
+        ->assertStatus(422)->assertSee('at least 12 characters')->assertDontSee('12345678');
 
     expect(User::count())->toBe(0);
 });

@@ -191,7 +191,7 @@ it('treats a malformed theme.json as if it were missing', function () {
 
 it('renders the selected theme settings panel on that theme\'s own screen', function () {
     Livewire::test(ThemeSettingsScreen::class)
-        ->assertSeeHtml('About Classic Ecommerce')
+        ->assertSee('Classic Ecommerce')
         ->assertDontSee('theme_classic_ecommerce_accent_color', false);
 
     Livewire::test(ThemeSettingsEdit::class, ['slug' => 'classic_ecommerce'])
@@ -506,9 +506,9 @@ it('navigates a theme\'s settings sections by menu beside the form, not a tab st
     $expectMenu('classic_ecommerce', 3);
 });
 
-it('picks the theme from the Site Design grid, open on arrival and on the live theme', function () {
+it('picks the theme from the Site Design grid, the tab shown on arrival', function () {
     // The switcher tab strip is gone — the Site Design cards are the one
-    // selector — so that card has to be open on arrival, and every installed
+    // selector — so their tab has to be the one shown first, and every installed
     // theme needs a radio bound to the setting the storefront reads. `default`
     // counts: a theme shipping no settings form of its own still has to be
     // reachable.
@@ -516,7 +516,7 @@ it('picks the theme from the Site Design grid, open on arrival and on the live t
 
     $html = Livewire::test(ThemeSettingsScreen::class)->html();
 
-    expect($html)->toContain('x-data="{ open: true }"');
+    expect($html)->toContain("tab: \$persist('themes')");
 
     foreach (['default', 'classic_ecommerce', 'portfolio'] as $slug) {
         expect($html)->toContain('value="'.$slug.'"');

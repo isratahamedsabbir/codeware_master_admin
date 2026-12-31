@@ -98,7 +98,11 @@ Every import and export is queued and tracked in `data_transfers` (`App\Models\D
 
 ### First-run installer
 
-While `storage/app/installed` is absent and there are no users, every page is the setup screen (`RunInstaller` global middleware + `App\Support\Installer`): an existing, empty MySQL database is migrated, then `AdminSeeder` (admin@admin.com / 12345678, shown on the screen) and the essential (non-demo) seeders run and the admin domain is saved (`Installer::SEEDERS` — add a new required seeder there too). The lock file is written on the first request of any site that already has users. It is off in tests unless `Installer::$enabledInTests`.
+While `storage/app/installed` is absent and there are no users, every page is the setup screen (`RunInstaller` global middleware + `App\Support\Installer`): an existing, empty MySQL database is migrated, then `AdminSeeder` and the essential (non-demo) seeders run and the admin domain is saved (`Installer::SEEDERS` — add a new required seeder there too). The lock file is written on the first request of any site that already has users. It is off in tests unless `Installer::$enabledInTests`. Both steps need the setup code from `storage/app/setup-code.txt` (written on the first visit, deleted when done), and step 2 asks for the admin@admin.com password; the other seeded accounts get a random one. Outside production `AdminSeeder` still uses 12345678; in production `BlockDefaultPassword` holds any panel account on a seeded password at its profile.
+
+### Order stock
+
+Every order takes stock when it is placed and is refused when an item is short (`Stock::takeFor()`, called in the placement transaction of both `OrderPlacement` and the API `OrderController`); cancelling gives it back and reopening takes it again (`Order::booted()`). The POS takes its own. Digital products have no stock. Coupons are counted only through `Coupon::redeem()`, which locks the row; never `increment('used_count')` directly.
 
 ### Demo data (seeders)
 

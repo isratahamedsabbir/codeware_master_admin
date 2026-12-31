@@ -77,9 +77,10 @@
             </div>
         </div>
 
-        {{-- â”€â”€ Sticky tab bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ --}}
-        <div class="sticky top-14 z-10 -mx-1 px-1">
-            {{-- One slim row of tabs; each summary is the tab's tooltip. --}}
+        {{-- Section menu: a left column on desktop, a wrapping row above the content on small screens. --}}
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <div class="sticky top-14 z-10 lg:top-20 lg:w-56 lg:shrink-0">
+            {{-- Each summary is the item's tooltip. --}}
             @php
                 $tabs = [
                     'general' => ['General', 'cog-6-tooth', 'App, maintenance, debug mode'],
@@ -91,14 +92,14 @@
                 ];
             @endphp
             <div role="tablist" aria-label="Developer Tools sections"
-                class="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                class="flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-1.5 lg:flex-col lg:flex-nowrap shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
                 @foreach ($tabs as $tabKey => [$tabLabel, $tabIcon, $tabSummary])
                     <button type="button" role="tab" title="{{ $tabSummary }}" x-on:click="setTab('{{ $tabKey }}')"
                         x-bind:aria-selected="activeTab === '{{ $tabKey }}'"
                         x-bind:class="activeTab === '{{ $tabKey }}'
                             ? 'bg-primary text-white shadow-sm'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'"
-                        class="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg! px-4 py-2 text-sm font-medium transition-colors">
+                        class="flex flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-lg! px-4 py-2 text-sm font-medium transition-colors lg:w-full lg:flex-none lg:justify-start lg:py-2.5">
                         <flux:icon :name="$tabIcon" variant="mini" class="size-4" />
                         {{ __($tabLabel) }}
                     </button>
@@ -106,6 +107,7 @@
             </div>
         </div>
 
+        <div class="min-w-0 flex-1">
         {{-- â”€â”€ General tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ --}}
         <div x-show="activeTab === 'general'" x-cloak class="space-y-5">
 
@@ -439,6 +441,8 @@
         </div>
         <div x-show="activeTab === 'constant'" x-cloak>
             @include('livewire.admin.env.partials._constants')
+        </div>
+        </div>
         </div>
     </div>
 

@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Support\ApiMfa;
 use App\Support\Mfa;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Fortify\Features;
 use Laravel\Passkeys\Actions\VerifyPasskey;
@@ -131,6 +132,16 @@ function mockSocialUser(string $email, string $providerId): void
     $driver->shouldReceive('user')->andReturn($socialUser);
 
     Socialite::shouldReceive('driver')->andReturn($driver);
+}
+
+const SOCIAL_STATE = 'state-from-the-redirect-step';
+
+/** The callback address of a sign-in this API started. */
+function socialCallback(): string
+{
+    Cache::put('social-login:state:'.hash('sha256', SOCIAL_STATE), 'google', 600);
+
+    return '/api/v1/auth/google/callback?state='.SOCIAL_STATE;
 }
 
 // ── The login that must not hand out a token ───────────────────────────────
@@ -487,7 +498,7 @@ it('challenges a social sign-in too, since the provider never asks for a factor'
 
     mockSocialUser($user->email, 'google-123');
 
-    $response = $this->get('/api/v1/auth/google/callback')->assertRedirectContains('error=mfa_required');
+    $response = $this->get(socialCallback())->assertRedirectContains('error=mfa_required');
 
     expect($response->getTargetUrl())->toContain('mfa_token=')
         ->and($response->getTargetUrl())->toContain('methods=totp')
@@ -501,12 +512,33 @@ it('still hands a social sign-in straight through when the policy is off', funct
 
     mockSocialUser($user->email, 'google-456');
 
-    $response = $this->get('/api/v1/auth/google/callback')
-        ->assertRedirectContains('token=');
+    $url = $this->get(socialCallback())->assertRedirectContains('code=')->getTargetUrl();
 
-    expect($response->getTargetUrl())->not->toContain('error=mfa_required');
+    expect($url)->not->toContain('error=mfa_required')->not->toContain('token=');
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+    $this->postJson('/api/v1/auth/social/token', ['code' => $query['code'], 'state' => SOCIAL_STATE])
+        ->assertOk()->assertJsonStructure(['data' => ['token']]);
+
+    // The code works once.
+    $this->postJson('/api/v1/auth/social/token', ['code' => $query['code'], 'state' => SOCIAL_STATE])
+        ->assertJsonValidationErrors('code');
 
     expect($user->tokens()->count())->toBe(1);
+});
+
+it('refuses a callback it did not start, and a code brought by another browser', function () {
+    $user = customerWithTotp();
+    Role::where('name', 'customer')->update(['mfa_enabled' => false]);
+    mockSocialUser($user->email, 'google-789');
+
+    $this->get('/api/v1/auth/google/callback?state=made-up')->assertRedirectContains('error=oauth_failed');
+
+    parse_str((string) parse_url($this->get(socialCallback())->getTargetUrl(), PHP_URL_QUERY), $query);
+    $this->postJson('/api/v1/auth/social/token', ['code' => $query['code'], 'state' => 'not-mine'])
+        ->assertJsonValidationErrors('code');
+
+    expect($user->tokens()->count())->toBe(0);
 });
 
 // ── The default itself ─────────────────────────────────────────────────────

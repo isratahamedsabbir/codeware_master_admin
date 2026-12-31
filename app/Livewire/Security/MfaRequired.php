@@ -28,7 +28,7 @@ class MfaRequired extends Component
     {
         $user = Auth::user();
 
-        abort_unless($user && Mfa::needsEnrolmentFor($user), 403);
+        abort_unless(config('security.allow_mfa_skip') && $user && Mfa::needsEnrolmentFor($user), 403);
 
         session()->put('mfa.enrolment_skipped.'.$this->audience(), $user->getAuthIdentifier());
 
@@ -78,7 +78,7 @@ class MfaRequired extends Component
             'hasFactor' => $user && Mfa::hasFactorFor($user),
             'continueUrl' => route($dashboard),
             'logoutRoute' => route($logout),
-            'skipAllowed' => $user && Mfa::needsEnrolmentFor($user),
+            'skipAllowed' => config('security.allow_mfa_skip') && $user && Mfa::needsEnrolmentFor($user),
             // Why the panel below is on screen at all, so the help line can say
             // "another administrator" to an admin and "your administrator" to a
             // dealer — there is nothing to point at on a portal where the person

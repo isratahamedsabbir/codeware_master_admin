@@ -131,7 +131,7 @@
                             $lowStock = (int) $product->quantity <= $minStockQuantity;
                         @endphp
                         <tr wire:key="product-{{ $product->id }}"
-                            class="group/row hover:bg-indigo-50/30 transition-colors cursor-grab active:cursor-grabbing {{ $isSelected ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : ($lowStock ? 'bg-rose-50/70' : '') }}"
+                            class="group/row hover:bg-indigo-50/30 transition-colors cursor-grab active:cursor-grabbing {{ $isSelected ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : '' }}"
                             data-product-id="{{ $product->id }}"
                             @contextmenu.prevent="$el.querySelector('[data-actions-trigger]')?.click()"
                             @click="if ($event.ctrlKey || $event.metaKey) { $event.preventDefault(); $wire.toggleSelect({{ $product->id }}) }">
@@ -308,7 +308,7 @@
 
                             {{-- Actions — disabled while a bulk selection is active, so the
                                  per-row actions can't conflict with the bulk toolbar above. --}}
-                            <td class="sticky right-0 z-10 {{ $lowStock ? 'bg-rose-50 group-hover/row:bg-rose-100' : 'bg-white group-hover/row:bg-indigo-100' }} border-l border-zinc-100 px-4 py-2">
+                            <td class="sticky right-0 z-10 bg-white group-hover/row:bg-zinc-50 border-l border-zinc-100 px-4 py-2">
                                 <x-admin-row-actions :actions="[
                                     ['href' => route('admin.products.show', $product->id), 'icon' => 'eye', 'label' => 'View', 'color' => 'secondary', 'disabled' => $bulkActive],
                                     $product->slug && ! $bulkActive

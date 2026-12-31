@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\BlockDefaultPassword;
 use App\Http\Middleware\CaptureReferral;
 use App\Http\Middleware\EnsureActiveTheme;
 use App\Http\Middleware\EnsureMfaEnforced;
@@ -25,6 +26,7 @@ use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
@@ -130,6 +132,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'theme' => EnsureActiveTheme::class,
             'referral' => CaptureReferral::class,
             'mfa' => EnsureMfaEnforced::class,
+            'default-password' => BlockDefaultPassword::class,
             'token-scope' => EnsureTokenScope::class,
         ]);
         // Settings → Env can flip the public site into maintenance mode (see
@@ -202,6 +205,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // point of having one: the exact moment it is needed is usually the
         // moment something is broken.
         $exceptions->render(function (Throwable $e, $request) {
+            // Not an error: it carries a finished response, such as the sign-up
+            // limiter's redirect back to the form with its message.
+            if ($e instanceof HttpResponseException) {
+                return $e->getResponse();
+            }
+
             // 404 is the one status the active theme may answer for itself, so a
             // portfolio site never serves the ecommerce shop's idea of "not
             // found". Themes::errorView() falls back to the shared

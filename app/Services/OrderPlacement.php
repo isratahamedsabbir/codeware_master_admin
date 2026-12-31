@@ -14,6 +14,7 @@ use App\Support\Cart;
 use App\Support\OrderLog;
 use App\Support\PaymentMethods;
 use App\Support\Referral;
+use App\Support\Stock;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -148,6 +149,12 @@ class OrderPlacement
         // A selected shipping method is resolved server-side — the client never
         // gets to name its price. Cost is snapshotted onto the order so a later
         // price change can't rewrite history.
+        if (! $onBehalfOfCustomer && $shippingMethodId === null && ShippingMethod::requiredFor($products)) {
+            throw ValidationException::withMessages([
+                'shipping_method_id' => 'Please choose a shipping method.',
+            ]);
+        }
+
         [$shippingMethod, $shippingCost] = $this->shippingSnapshot($shippingMethodId);
 
         $total = round($taxable + $vat + $shippingCost, 2);
@@ -172,6 +179,10 @@ class OrderPlacement
         $buyer = ['id' => $signedInId, 'created' => false, 'email' => null];
 
         $order = DB::transaction(function () use ($customer, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency, $signedInId, $referrerId, $source, &$buyer) {
+            if ($couponCode !== '') {
+                Coupon::redeem($couponCode, $subtotal, $customer['customer_email'] ?? null, $signedInId);
+            }
+
             $buyer = $this->resolveBuyer($customer, $signedInId);
 
             $order = Order::create([
@@ -197,8 +208,9 @@ class OrderPlacement
 
             $order->items()->createMany($lines->all());
 
-            if ($couponCode !== '') {
-                Coupon::where('code', $couponCode)->increment('used_count');
+            // The POS takes its own stock, once the sale is settled.
+            if ($source !== 'pos') {
+                Stock::takeFor($order);
             }
 
             Transaction::create([

@@ -26,12 +26,22 @@ class RunInstaller
 
         $step = Installer::migrated() ? 2 : 1;
 
+        try {
+            $code = Installer::setupCode();
+        } catch (RuntimeException $e) {
+            return $this->screen($request, $step, [$e->getMessage()]);
+        }
+
         if (! $request->isMethod('post')) {
             return $this->screen($request, $step);
         }
 
         $origin = $request->headers->get('origin');
         abort_if($origin !== null && parse_url($origin, PHP_URL_HOST) !== $request->getHost(), 403);
+
+        if (! hash_equals($code, strtoupper(trim((string) $request->input('setup_code'))))) {
+            return $this->screen($request, $step, ['The setup code is not right. Open storage/app/setup-code.txt on the server and copy it from there.']);
+        }
 
         return $step === 1 ? $this->database($request) : $this->admin($request);
     }
@@ -86,12 +96,20 @@ class RunInstaller
             }
         }
 
+        $password = (string) $request->input('admin_password');
+
+        if (mb_strlen($password) < 12 || mb_strlen($password) > 200) {
+            $errors[] = 'Choose an admin password of at least 12 characters.';
+        } elseif ($password !== (string) $request->input('admin_password_confirmation')) {
+            $errors[] = 'The two admin passwords do not match.';
+        }
+
         if ($errors !== []) {
             return $this->screen($request, 2, $errors);
         }
 
         try {
-            Installer::finish($url);
+            Installer::finish($url, $password);
         } catch (\Throwable $e) {
             report($e);
 
@@ -113,7 +131,7 @@ class RunInstaller
         return response()->view('install.index', [
             'step' => $step,
             'problems' => $errors,
-            'input' => $request->except('password'),
+            'input' => $request->except('password', 'admin_password', 'admin_password_confirmation'),
         ], $errors === [] ? 200 : 422, [
             'Cache-Control' => 'no-store',
             'X-Robots-Tag' => 'noindex, nofollow',

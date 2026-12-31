@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Validation\ValidationException;
 
 class Coupon extends Model
 {
@@ -107,6 +108,31 @@ class Coupon extends Model
             ->count();
 
         return $used >= $this->max_uses_per_user;
+    }
+
+    /**
+     * Counts one use, inside the order's transaction. The row is locked and the
+     * limits are checked again, so orders sent at the same moment cannot all
+     * pass on the count each of them read earlier. Call it before the order row
+     * is written, and before any other read in that transaction.
+     */
+    public static function redeem(string $code, float $orderAmount, ?string $email, ?int $userId): void
+    {
+        $coupon = static::where('code', $code)->lockForUpdate()->first();
+
+        if (! $coupon || ! $coupon->isValidFor($orderAmount)) {
+            throw ValidationException::withMessages([
+                'coupon_code' => 'The coupon code is invalid or no longer available.',
+            ]);
+        }
+
+        if ($coupon->exhaustedForCustomer($email, $userId)) {
+            throw ValidationException::withMessages([
+                'coupon_code' => 'You have already used this coupon the maximum number of times.',
+            ]);
+        }
+
+        $coupon->increment('used_count');
     }
 
     /**

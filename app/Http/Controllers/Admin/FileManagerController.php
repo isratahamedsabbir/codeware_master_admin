@@ -4,10 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\FileManagerPath;
-use FilesystemIterator;
 use Illuminate\Http\Request;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use ZipArchive;
@@ -49,10 +46,8 @@ class FileManagerController extends Controller
                 continue;
             }
 
-            $relative = $path === '' ? $name : $path.'/'.$name;
-
             try {
-                $entries[$name] = FileManagerPath::resolve($relative);
+                $entries[$name] = FileManagerPath::resolveEntry($path, $name);
             } catch (NotFoundHttpException) {
                 continue;
             }
@@ -75,38 +70,11 @@ class FileManagerController extends Controller
         $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
         foreach ($entries as $name => $absolute) {
-            if (is_dir($absolute)) {
-                $this->addDirectoryToZip($zip, $absolute, $name);
-            } else {
-                $zip->addFile($absolute, $name);
-            }
+            FileManagerPath::addToZip($zip, $absolute, $name);
         }
 
         $zip->close();
 
         return response()->download($zipPath, $zipName)->deleteFileAfterSend(true);
-    }
-
-    private function addDirectoryToZip(ZipArchive $zip, string $absoluteDir, string $localPrefix): void
-    {
-        $zip->addEmptyDir($localPrefix);
-
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($absoluteDir, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST
-        );
-
-        foreach ($iterator as $item) {
-            $localPath = $localPrefix.'/'.ltrim(
-                str_replace('\\', '/', substr($item->getPathname(), strlen($absoluteDir))),
-                '/'
-            );
-
-            if ($item->isDir()) {
-                $zip->addEmptyDir($localPath);
-            } else {
-                $zip->addFile($item->getPathname(), $localPath);
-            }
-        }
     }
 }

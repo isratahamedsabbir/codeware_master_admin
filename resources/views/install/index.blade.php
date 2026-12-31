@@ -13,6 +13,7 @@
         p { margin: .25rem 0 1.25rem; color: #52525b; }
         label { display: block; margin-bottom: .9rem; font-weight: 600; font-size: .875rem; }
         input { display: block; width: 100%; margin-top: .3rem; padding: .55rem .7rem; border: 1px solid #d4d4d8; border-radius: .5rem; font: inherit; font-weight: 400; }
+        small { display: block; margin-top: .3rem; color: #71717a; font-weight: 400; }
         button { width: 100%; margin-top: .5rem; padding: .65rem; border: 0; border-radius: .5rem; background: #18181b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
         button:disabled { opacity: .6; cursor: wait; }
         .errors { margin-bottom: 1rem; padding: .7rem .9rem; border-radius: .5rem; background: #fef2f2; color: #b91c1c; overflow-wrap: anywhere; }
@@ -42,9 +43,13 @@
     @endif
 
     <form method="post" action="/">
+        <label>Setup code
+            <input name="setup_code" value="{{ $input['setup_code'] ?? '' }}" required autofocus autocomplete="off" spellcheck="false">
+            <small>Open <code>storage/app/setup-code.txt</code> on the server and copy the code.</small>
+        </label>
         @if ($step === 1)
             <label>Database name
-                <input name="database" value="{{ $input['database'] ?? '' }}" required autofocus>
+                <input name="database" value="{{ $input['database'] ?? '' }}" required>
             </label>
             <label>Database username
                 <input name="username" value="{{ $input['username'] ?? 'root' }}" required>
@@ -63,13 +68,16 @@
             <button type="submit">Check and migrate</button>
         @else
             <label>Admin domain
-                <input name="domain" value="{{ $input['domain'] ?? '' }}" placeholder="admin.codeware.com" required autofocus autocomplete="off" spellcheck="false">
+                <input name="domain" value="{{ $input['domain'] ?? '' }}" placeholder="admin.codeware.com" required autocomplete="off" spellcheck="false">
+            </label>
+            <label>Admin password
+                <input type="password" name="admin_password" minlength="12" required autocomplete="new-password">
+            </label>
+            <label>Repeat the password
+                <input type="password" name="admin_password_confirmation" minlength="12" required autocomplete="new-password">
             </label>
             <div class="login">
-                Log in with:
-                <div>Email: <strong>admin@admin.com</strong></div>
-                <div>Password: <strong>12345678</strong></div>
-                Change this password after your first login.
+                You will log in as <strong>admin@admin.com</strong> with this password.
             </div>
             <button type="submit">Finish and open login</button>
         @endif

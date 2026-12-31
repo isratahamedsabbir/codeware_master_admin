@@ -71,7 +71,7 @@ class EnsureMfaEnforced
             default => Mfa::AUDIENCE_ADMIN,
         };
 
-        if ((string) $request->session()->get('mfa.enrolment_skipped.'.$audience) === (string) $user->getAuthIdentifier()) {
+        if (config('security.allow_mfa_skip') && (string) $request->session()->get('mfa.enrolment_skipped.'.$audience) === (string) $user->getAuthIdentifier()) {
             return $next($request);
         }
 

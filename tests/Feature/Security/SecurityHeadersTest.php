@@ -11,6 +11,12 @@ it('sets hardening headers and a report-only CSP on web responses', function () 
         ->toContain("frame-ancestors 'self'")->toContain("object-src 'none'")->toContain("'nonce-");
 });
 
+it('enforces the harmless part of the CSP even while the rest is report-only', function () {
+    expect($this->get('/login')->headers->get('Content-Security-Policy'))
+        ->toContain("object-src 'none'")->toContain("base-uri 'self'")->toContain("frame-ancestors 'self'")
+        ->not->toContain('script-src');
+});
+
 it('enforces the CSP when report-only is off', function () {
     config(['security.csp.report_only' => false]);
 

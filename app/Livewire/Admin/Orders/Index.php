@@ -64,7 +64,14 @@ class Index extends Component
         }
 
         $from = $order->{$field};
-        $order->update([$field => $value]);
+
+        try {
+            $order->update([$field => $value]);
+        } catch (ValidationException $e) {
+            $this->dispatch('notify', message: $e->validator->errors()->first(), type: 'error');
+
+            return;
+        }
 
         OrderLog::payment($field === 'status' ? 'order_status_changed' : 'status_changed', $order, ['from' => $from, 'to' => $value, 'by_admin' => auth()->id()]);
 

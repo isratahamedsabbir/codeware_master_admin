@@ -59,6 +59,13 @@ class SecurityHeaders
                 : 'Content-Security-Policy';
 
             $headers->set($name, $this->policy($nonce));
+
+            // The part no page or custom code depends on is always enforced, also
+            // while the script and style rules are only being reported.
+            if (config('security.csp.report_only')) {
+                $headers->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors "
+                    .implode(' ', array_unique(["'self'", ...$this->siteEditorOrigins()])));
+            }
         }
 
         return $response;

@@ -56,9 +56,6 @@
                 <flux:button size="xs" variant="ghost" icon="chevron-double-down" wire:click="expandAll">{{ __('Expand all') }}</flux:button>
                 <flux:button size="xs" variant="ghost" icon="chevron-double-up" wire:click="collapseAll">{{ __('Collapse all') }}</flux:button>
             @endif
-            <span class="text-xs text-zinc-400">
-                {{ trans_choice(':count item|:count items', $totalItems, ['count' => $totalItems]) }}
-            </span>
         </div>
     </div>
 

@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\Transaction;
 use App\Support\PaymentMethods;
+use App\Support\Stock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -87,7 +88,15 @@ class OrderController extends Controller
         $vat = Setting::vatFor($taxable);
         $vatRate = Setting::vatEnabled() ? Setting::vatRate() : null;
 
-        [$shippingMethod, $shippingCost] = $this->shippingSnapshot($validated['shipping_method_id'] ?? null);
+        $shippingMethodId = $validated['shipping_method_id'] ?? null;
+
+        if ($shippingMethodId === null && ShippingMethod::requiredFor($products)) {
+            throw ValidationException::withMessages([
+                'shipping_method_id' => 'Please choose a shipping method.',
+            ]);
+        }
+
+        [$shippingMethod, $shippingCost] = $this->shippingSnapshot($shippingMethodId);
         $total = round($taxable + $vat + $shippingCost, 2);
 
         $order = $this->persistOrder($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency);
@@ -175,6 +184,10 @@ class OrderController extends Controller
     private function persistOrder(array $validated, Collection $lines, float $subtotal, string $couponCode, float $discount, float $vat, ?float $vatRate, ?string $shippingMethod, float $shippingCost, float $total, string $currency): Order
     {
         return DB::transaction(function () use ($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency) {
+            if ($couponCode !== '') {
+                Coupon::redeem($couponCode, $subtotal, $validated['customer_email'], auth('sanctum')->id());
+            }
+
             $order = Order::create([
                 'user_id' => auth('sanctum')->id(),
                 'source' => 'api',
@@ -197,9 +210,7 @@ class OrderController extends Controller
 
             $order->items()->createMany($lines->all());
 
-            if ($couponCode !== '') {
-                Coupon::where('code', $couponCode)->increment('used_count');
-            }
+            Stock::takeFor($order);
 
             Transaction::create([
                 'order_id' => $order->id,

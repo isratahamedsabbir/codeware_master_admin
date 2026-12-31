@@ -3,16 +3,16 @@
     $all = \Illuminate\Support\Arr::except(\App\Support\Features::ALL, ['cms']);
     $parents = \App\Support\Features::PARENTS;
 
-    // Presentation only: which section each feature is listed under. A key that is
-    // not mapped here still shows up, under "Other", so a new feature is never lost.
-    $groups = [
-        'Content & Pages' => ['pages', 'blog', 'media-library', 'file-manager', 'menu', 'about'],
-        'Catalog & Commerce' => ['products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'payment-gateways', 'discounts', 'flash-deals', 'vouchers', 'advertisements'],
-        'Taxonomy' => ['types', 'categories', 'tags', 'groups'],
-        'Engagement & Communication' => ['contacts', 'comments', 'reviews', 'newsletter', 'chat', 'careers', 'email-templates'],
-        'Localization' => ['localization', 'location'],
-        'Advance Tools' => ['advance', 'password-generator', 'json-formatter', 'text-cleaner', 'calendar', 'image-editor'],
-        'System & Developer' => ['access-control', 'audit-log', 'plugins', 'env', 'theme-settings', 'developer-guide'],
+    // Presentation only: the order the cards are listed in, related ones together. A key
+    // that is not listed here still shows up, at the end, so a new feature is never lost.
+    $order = [
+        'pages', 'blog', 'media-library', 'file-manager', 'menu', 'about',
+        'products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'payment-gateways', 'discounts', 'flash-deals', 'vouchers', 'advertisements',
+        'types', 'categories', 'tags', 'groups',
+        'contacts', 'comments', 'reviews', 'newsletter', 'chat', 'careers', 'email-templates',
+        'localization', 'location',
+        'advance', 'password-generator', 'json-formatter', 'text-cleaner', 'calendar', 'image-editor',
+        'access-control', 'audit-log', 'plugins', 'env', 'theme-settings', 'developer-guide',
     ];
 
     // One plain-language line + an icon per feature, so the card says what switching it
@@ -62,12 +62,7 @@
         'developer-guide' => ['book-open', 'In-panel documentation and its help links.'],
     ];
 
-    $mapped = collect($groups)->flatten()->all();
-    $leftover = array_values(array_diff(array_keys($all), $mapped));
-
-    if ($leftover !== []) {
-        $groups['Other'] = $leftover;
-    }
+    $keys = array_values(array_filter(array_unique([...$order, ...array_keys($all)]), fn ($k) => isset($all[$k])));
 
     // Settings → General → Loader, same GIF as partials/_admin-loader-overlay.
     $loaderUrl = \App\Models\Setting::get('loader') ?: asset('default/loader.gif');
@@ -94,83 +89,62 @@
         </div>
     </div>
 
-    {{-- Sections --}}
-    <div class="space-y-8">
-        @foreach ($groups as $groupLabel => $keys)
+    {{-- One continuous grid, no group headings --}}
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        @foreach ($keys as $key)
             @php
-                $keys = array_values(array_filter($keys, fn ($k) => isset($all[$k])));
-                $groupOn = collect($keys)->filter(fn ($k) => $features[$k] ?? false)->count();
-                $haystack = collect($keys)->map(fn ($k) => strtolower($all[$k].' '.$k))->values()->all();
+                $label = $all[$key];
+                $parent = $parents[$key] ?? null;
+                $parentOff = $parent !== null && ! ($features[$parent] ?? true);
+                // "Blog (Posts)" -> title "Blog", hint "Posts"; a label without parentheses has no hint.
+                $title = trim(preg_replace('/\s*\(.*\)\s*$/', '', $label));
+                $hint = preg_match('/\((.*)\)\s*$/', $label, $m) ? $m[1] : null;
+                $isOn = (bool) ($features[$key] ?? false);
             @endphp
-            @continue($keys === [])
 
-            <section x-show="(! q || @js($haystack).some(t => t.includes(q.toLowerCase()))) && (f === 'all' || (f === 'on' && {{ $groupOn }} > 0) || (f === 'off' && {{ count($keys) - $groupOn }} > 0))">
-                <div class="mb-3 flex items-center gap-3">
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">{{ __($groupLabel) }}</h2>
-                    <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-zinc-700/50">
-                        {{ $groupOn }}/{{ count($keys) }}
+            <label wire:key="feature-{{ $key }}" data-feature
+                x-show="(! q || @js(strtolower($label.' '.$key.' '.($meta[$key][1] ?? ''))).includes(q.toLowerCase())) && (f === 'all' || f === '{{ $isOn ? 'on' : 'off' }}')"
+                class="group relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition
+                    {{ $isOn && ! $parentOff ? 'border-primary/30 ring-1 ring-primary/10' : 'border-zinc-200 dark:border-zinc-700' }}
+                    hover:border-primary/40 hover:shadow dark:bg-zinc-800/40
+                    {{ $parentOff ? 'opacity-60' : '' }}">
+                {{-- Covers only the card being saved; the click guard stops a
+                     second flip, since the whole card is the switch's label. --}}
+                <span wire:loading.flex wire:target="features.{{ $key }}" data-inline-loader x-on:click.prevent.stop
+                    class="absolute inset-0 z-10 hidden cursor-wait items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
+                    <img src="{{ $loaderUrl }}" alt="{{ __('Loading') }}" class="max-h-[70%] max-w-[120px] object-contain">
+                </span>
+
+                <span class="flex items-start gap-3">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {{ $isOn && ! $parentOff ? 'bg-primary/10 text-primary' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-700/50' }}">
+                        <flux:icon :name="$meta[$key][0] ?? 'puzzle-piece'" class="size-5" />
                     </span>
-                    <div class="h-px flex-1 bg-zinc-200 dark:bg-zinc-700"></div>
-                </div>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ __($title) }}</span>
+                        <span class="mt-0.5 block min-h-10 text-xs leading-relaxed text-zinc-500">
+                            {{ __($meta[$key][1] ?? ($hint ?? '')) }}
+                        </span>
+                    </span>
+                    <flux:switch wire:model.live="features.{{ $key }}" aria-label="{{ $title }}" class="mt-0.5 shrink-0" />
+                </span>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    @foreach ($keys as $key)
-                        @php
-                            $label = $all[$key];
-                            $parent = $parents[$key] ?? null;
-                            $parentOff = $parent !== null && ! ($features[$parent] ?? true);
-                            // "Blog (Posts)" -> title "Blog", hint "Posts"; a label without parentheses has no hint.
-                            $title = trim(preg_replace('/\s*\(.*\)\s*$/', '', $label));
-                            $hint = preg_match('/\((.*)\)\s*$/', $label, $m) ? $m[1] : null;
-                            $isOn = (bool) ($features[$key] ?? false);
-                        @endphp
+                <span class="mt-auto flex min-h-9 flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700/60">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $isOn && ! $parentOff ? 'text-emerald-600' : 'text-zinc-400' }}">
+                        <span class="size-1.5 rounded-full {{ $isOn && ! $parentOff ? 'bg-emerald-500' : 'bg-zinc-300' }}"></span>
+                        {{ $isOn ? __('On') : __('Off') }}
+                    </span>
 
-                        <label wire:key="feature-{{ $key }}" data-feature
-                            x-show="(! q || @js(strtolower($label.' '.$key.' '.($meta[$key][1] ?? ''))).includes(q.toLowerCase())) && (f === 'all' || f === '{{ $isOn ? 'on' : 'off' }}')"
-                            class="group relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition
-                                {{ $isOn && ! $parentOff ? 'border-primary/30 ring-1 ring-primary/10' : 'border-zinc-200 dark:border-zinc-700' }}
-                                hover:border-primary/40 hover:shadow dark:bg-zinc-800/40
-                                {{ $parentOff ? 'opacity-60' : '' }}">
-                            {{-- Covers only the card being saved; the click guard stops a
-                                 second flip, since the whole card is the switch's label. --}}
-                            <span wire:loading.flex wire:target="features.{{ $key }}" data-inline-loader x-on:click.prevent.stop
-                                class="absolute inset-0 z-10 hidden cursor-wait items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
-                                <img src="{{ $loaderUrl }}" alt="{{ __('Loading') }}" class="max-h-[70%] max-w-[120px] object-contain">
-                            </span>
-
-                            <span class="flex items-start gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {{ $isOn && ! $parentOff ? 'bg-primary/10 text-primary' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-700/50' }}">
-                                    <flux:icon :name="$meta[$key][0] ?? 'puzzle-piece'" class="size-5" />
-                                </span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ __($title) }}</span>
-                                    <span class="mt-0.5 block min-h-10 text-xs leading-relaxed text-zinc-500">
-                                        {{ __($meta[$key][1] ?? ($hint ?? '')) }}
-                                    </span>
-                                </span>
-                                <flux:switch wire:model.live="features.{{ $key }}" aria-label="{{ $title }}" class="mt-0.5 shrink-0" />
-                            </span>
-
-                            <span class="mt-auto flex min-h-9 flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700/60">
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $isOn && ! $parentOff ? 'text-emerald-600' : 'text-zinc-400' }}">
-                                    <span class="size-1.5 rounded-full {{ $isOn && ! $parentOff ? 'bg-emerald-500' : 'bg-zinc-300' }}"></span>
-                                    {{ $isOn ? __('On') : __('Off') }}
-                                </span>
-
-                                @if ($parent !== null)
-                                    <span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium
-                                        {{ $parentOff ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-700/50' }}">
-                                        <flux:icon.link class="size-3" />
-                                        {{ $parentOff
-                                            ? __('Turn on :parent first — hidden until then', ['parent' => __(trim(preg_replace('/\s*\(.*\)\s*$/', '', $all[$parent])))])
-                                            : __('Part of :parent', ['parent' => __(trim(preg_replace('/\s*\(.*\)\s*$/', '', $all[$parent])))]) }}
-                                    </span>
-                                @endif
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
-            </section>
+                    @if ($parent !== null)
+                        <span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium
+                            {{ $parentOff ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-700/50' }}">
+                            <flux:icon.link class="size-3" />
+                            {{ $parentOff
+                                ? __('Turn on :parent first — hidden until then', ['parent' => __(trim(preg_replace('/\s*\(.*\)\s*$/', '', $all[$parent])))])
+                                : __('Part of :parent', ['parent' => __(trim(preg_replace('/\s*\(.*\)\s*$/', '', $all[$parent])))]) }}
+                        </span>
+                    @endif
+                </span>
+            </label>
         @endforeach
     </div>
 </div>

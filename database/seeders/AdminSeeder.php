@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -19,12 +20,21 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::updateOrCreate(
+        // The well-known demo password is for development only. In production the
+        // accounts get a random one, printed once (the installer sets its own).
+        // An account that already exists keeps the password it has.
+        $password = app()->isProduction() ? Str::password(20) : '12345678';
+
+        if (app()->isProduction() && ! User::where('email', 'admin@admin.com')->exists()) {
+            $this->command?->warn("Password for the seeded panel accounts: {$password}");
+        }
+
+        $admin = User::firstOrCreate(
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Admin',
                 'email' => 'admin@admin.com',
-                'password' => '12345678',
+                'password' => $password,
                 'email_verified_at' => now(),
             ]
         );
@@ -39,36 +49,36 @@ class AdminSeeder extends Seeder
         Role::whereNull('created_by')->update(['created_by' => $admin->id]);
         Permission::whereNull('created_by')->update(['created_by' => $admin->id]);
 
-        $developer = User::updateOrCreate(
+        $developer = User::firstOrCreate(
             ['email' => 'developer@developer.com'],
             [
                 'name' => 'Developer',
                 'email' => 'developer@developer.com',
-                'password' => '12345678',
+                'password' => $password,
                 'email_verified_at' => now(),
             ]
         );
 
         $developer->assignRole('admin');
 
-        $staff = User::updateOrCreate(
+        $staff = User::firstOrCreate(
             ['email' => 'staff@admin.com'],
             [
                 'name' => 'Staff',
                 'email' => 'staff@admin.com',
-                'password' => '12345678',
+                'password' => $password,
                 'email_verified_at' => now(),
             ]
         );
 
         $staff->assignRole('staff');
 
-        $dealer = User::updateOrCreate(
+        $dealer = User::firstOrCreate(
             ['email' => 'dealer@admin.com'],
             [
                 'name' => 'Dealer',
                 'email' => 'dealer@admin.com',
-                'password' => '12345678',
+                'password' => $password,
                 'email_verified_at' => now(),
             ]
         );
