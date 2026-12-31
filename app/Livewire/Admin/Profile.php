@@ -96,6 +96,20 @@ class Profile extends Component
         $this->dispatch('notify', message: 'Photo removed');
     }
 
+    /** Fill the new password fields with a random one, and hand it back so the screen can show it. */
+    public function generatePassword(): string
+    {
+        // Str::password() does not promise both letter cases, which the password rules may ask for.
+        do {
+            $password = Str::password(16);
+        } while (! preg_match('/[a-z]/', $password) || ! preg_match('/[A-Z]/', $password));
+
+        $this->password = $this->password_confirmation = $password;
+        $this->resetValidation(['password', 'password_confirmation']);
+
+        return $password;
+    }
+
     public function updatePassword(): void
     {
         try {
