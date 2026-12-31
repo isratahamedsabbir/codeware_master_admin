@@ -5,6 +5,7 @@
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_head_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
                     </flux:field>
+                    @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('head-code')"])
                 </x-admin-section-card>
 
                 <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Body Code (Global)"
@@ -12,6 +13,7 @@
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_body_open_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
                     </flux:field>
+                    @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('body-code')"])
                 </x-admin-section-card>
 
                 <x-admin-section-card header-border="border-zinc-100" icon="code-bracket" title="Footer Code (Global)"
@@ -19,6 +21,7 @@
                     <flux:field>
                         <flux:textarea wire:model="settings.custom_body_code" class="h-40 w-full font-mono text-xs" placeholder="<script>...</script>" />
                     </flux:field>
+                    @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('footer-code')"])
                 </x-admin-section-card>
 
                 {{-- Page-specific code: each row picks the kind of page it applies to
@@ -73,6 +76,9 @@
                                         <flux:label>Footer code</flux:label>
                                         <flux:textarea wire:model="codeRules.{{ $i }}.body" class="h-[6.5rem] resize-none font-mono text-xs" placeholder="<script>...</script>" />
                                     </div>
+                                    @if ($codeOpen)
+                                        @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('snippets')"])
+                                    @endif
                                 </div>
                             </div>
                         @empty
@@ -85,5 +91,10 @@
                             </div>
                         @endforelse
                     </div>
+                    {{-- An open snippet carries the button in its own box. With none open it
+                         shows here only while a removed snippet is still waiting to be saved. --}}
+                    @if ($snippetRemoved && collect($codeRules)->pluck('id')->intersect($openCodeRules)->isEmpty())
+                        @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('snippets')"])
+                    @endif
                 </x-admin-section-card>
             </div>

@@ -24,6 +24,9 @@ class Index extends Component
 
     public array $env = [];
 
+    /** The .env card being saved (a key of envFields()), or null for all of them. */
+    public ?string $envGroup = null;
+
     public bool $maintenanceMode = false;
 
     public bool $debugMode = false;
@@ -152,8 +155,13 @@ class Index extends Component
         ];
     }
 
-    public function confirmSaveEnv(): void
+    /** Checks one card's fields (every card's without a group), then asks to confirm. */
+    public function confirmSaveEnv(?string $group = null): void
     {
+        abort_unless($group === null || array_key_exists($group, $this->envFields()), 404);
+
+        $this->envGroup = $group;
+
         $rules = [
             'env.APP_NAME' => 'required|string',
             'env.APP_URL' => 'required|url',
@@ -198,6 +206,13 @@ class Index extends Component
             foreach ($fields as $key => $field) {
                 $attributes["env.{$key}"] = $field['label'] ?? $key;
             }
+        }
+
+        if ($group !== null) {
+            $rules = array_intersect_key($rules, array_flip(array_map(
+                fn (string $key) => "env.{$key}",
+                array_keys($this->envFields()[$group]),
+            )));
         }
 
         $this->validate($rules, [], $attributes);
@@ -278,7 +293,12 @@ class Index extends Component
 
     public function saveEnv(): void
     {
-        if (($this->env['CACHE_STORE'] ?? null) === 'redis' && ! $this->redisReachable()) {
+        $group = $this->envGroup;
+        $values = $group === null
+            ? $this->env
+            : array_intersect_key($this->env, $this->envFields()[$group] ?? []);
+
+        if (($values['CACHE_STORE'] ?? null) === 'redis' && ! $this->redisReachable()) {
             $this->dispatch('close-modal', name: 'env-save-confirm');
             $this->dispatch('notify', message: 'Could not save: Redis is not reachable from this server. Choose "database" or "file" instead, or fix the Redis connection first.');
 
@@ -286,7 +306,7 @@ class Index extends Component
         }
 
         try {
-            EnvFile::set($this->env);
+            EnvFile::set($values);
         } catch (\RuntimeException $e) {
             $this->dispatch('close-modal', name: 'env-save-confirm');
             $this->dispatch('notify', message: 'Could not save environment settings: '.$e->getMessage());
@@ -305,6 +325,17 @@ class Index extends Component
         AdminActivity::log('updated', 'Environment settings updated');
 
         $this->dispatch('close-modal', name: 'env-save-confirm');
+
+        // One card: stay on the page, so what is typed in the other cards is kept.
+        // The refresh is a new request, which reads the config just written.
+        if ($group !== null) {
+            $this->envGroup = null;
+            $this->dispatch('notify', type: 'success', message: "{$group} settings saved.");
+            $this->js('$wire.$refresh()');
+
+            return;
+        }
+
         session()->flash('success', 'Environment settings saved. Configuration cache cleared.');
         $this->js('window.location.reload()');
     }
@@ -677,13 +708,80 @@ class Index extends Component
         }
     }
 
-    /** Saves the Custom Code and Constant tabs (DB settings, not .env). */
-    public function saveSiteData(): void
+    /**
+     * The `settings` keys each card of the DB-backed tabs owns. Snippets, constants
+     * and Telegram are not here: they are not plain settings rows.
+     *
+     * @return array<int, string>|null null for a card that does not exist
+     */
+    private function sectionKeys(string $section): ?array
     {
-        $this->validate([
+        return match ($section) {
+            'currency' => ['currency_code', 'currency_symbol', 'currency_position', 'decimal_places'],
+            'vat' => ['vat_enabled', 'vat_rate', 'vat_label'],
+            'localization', 'pagination', 'newsletter' => Setting::where('group', $section)->pluck('key')->all(),
+            'backend' => [...Setting::where('group', 'colors')->pluck('key')->all(), 'admin_font'],
+            'head-code' => ['custom_head_code'],
+            'body-code' => ['custom_body_open_code'],
+            'footer-code' => ['custom_body_code'],
+            default => null,
+        };
+    }
+
+    /** Saves one card of the Site Settings, Header & Footer and Constant tabs, and nothing else. */
+    public function saveSection(string $section): void
+    {
+        if ($section === 'telegram') {
+            $saved = $this->persistTelegram();
+
+            $this->dispatch('notify', type: $saved ? 'success' : 'error', message: $saved
+                ? 'Saved.'
+                : 'The Telegram details could not be written to .env.');
+
+            return;
+        }
+
+        if ($section === 'constants') {
+            $this->validate($this->constantRules());
+            $this->persistConstants();
+        } elseif ($section === 'snippets') {
+            $this->validate($this->codeRuleRules());
+            $this->persistCodeRules();
+        } else {
+            $keys = $this->sectionKeys($section);
+            abort_if($keys === null, 404);
+
+            $this->validate($this->customCodeRules());
+            $this->persistSettings($keys);
+        }
+
+        AdminActivity::log('updated', "Developer Tools \"{$section}\" settings updated");
+
+        // Colours, font and language are drawn by the layout: only a reload shows them.
+        if (in_array($section, ['backend', 'localization'], true)) {
+            session()->flash('success', 'Saved.');
+            $this->js("const url = new URL(location.href); url.searchParams.set('tab', 'site'); url.hash = ''; location.replace(url);");
+
+            return;
+        }
+
+        $this->dispatch('notify', type: 'success', message: 'Saved.');
+    }
+
+    /** @return array<string, mixed> */
+    private function customCodeRules(): array
+    {
+        return [
             'settings.custom_head_code' => 'nullable|string',
             'settings.custom_body_open_code' => 'nullable|string',
             'settings.custom_body_code' => 'nullable|string',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function constantRules(): array
+    {
+        return [
             'constants' => ['array', function (string $attribute, mixed $value, \Closure $fail) {
                 $keys = collect($value)->pluck('key')->filter()->map(fn ($key) => strtolower(trim($key)));
 
@@ -694,27 +792,51 @@ class Index extends Component
             'constants.*.key' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_]*$/'],
             'constants.*.type' => 'nullable|in:textarea,file',
             'constants.*.value' => 'nullable|string|max:1000',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function codeRuleRules(): array
+    {
+        return [
             'codeRules.*.name' => 'nullable|string|max:100',
             'codeRules.*.head' => 'nullable|string',
             'codeRules.*.body_open' => 'nullable|string',
             'codeRules.*.body' => 'nullable|string',
-        ]);
+        ];
+    }
 
+    /** @param  array<int, string>  $keys */
+    private function persistSettings(array $keys): void
+    {
         // Installs seeded before this box existed have no row; make it with the
         // right group, or it would show up among the generic settings.
-        Setting::firstOrCreate(
-            ['key' => 'custom_body_open_code'],
-            ['value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
-        );
-
-        foreach ($this->settings as $key => $value) {
-            // The panel typeface is validated against the fonts that exist now.
-            Setting::set($key, $key === 'admin_font' ? AdminFont::normalize($value) : $value);
+        if (in_array('custom_body_open_code', $keys, true)) {
+            Setting::firstOrCreate(
+                ['key' => 'custom_body_open_code'],
+                ['value' => '', 'type' => 'textarea', 'group' => 'custom-code', 'is_public' => true],
+            );
         }
 
+        foreach ($keys as $key) {
+            if (! array_key_exists($key, $this->settings)) {
+                continue;
+            }
+
+            // The panel typeface is validated against the fonts that exist now.
+            $value = $this->settings[$key];
+            Setting::set($key, $key === 'admin_font' ? AdminFont::normalize($value) : $value);
+        }
+    }
+
+    private function persistConstants(): void
+    {
         $constants = collect($this->constants)->filter(fn (array $pair) => filled($pair['key'] ?? null))->values()->all();
         Setting::set('constants', json_encode($constants));
+    }
 
+    private function persistCodeRules(): void
+    {
         // Rows with no code in any box are dropped rather than stored empty. The id is what pages
         // point at, so it is kept as-is across saves.
         $rules = collect($this->codeRules)
@@ -729,6 +851,16 @@ class Index extends Component
             ->values()
             ->all();
         Setting::set(CustomCode::SETTING, json_encode($rules));
+    }
+
+    /** Saves every card of the DB-backed tabs at once (the screen itself saves one card at a time). */
+    public function saveSiteData(): void
+    {
+        $this->validate([...$this->customCodeRules(), ...$this->constantRules(), ...$this->codeRuleRules()]);
+
+        $this->persistSettings(array_keys($this->settings));
+        $this->persistConstants();
+        $this->persistCodeRules();
 
         if (! $this->persistTelegram()) {
             $this->dispatch('notify', type: 'error', message: 'Saved, but the Telegram details could not be written to .env.');
@@ -746,6 +878,12 @@ class Index extends Component
             'groupedSettings' => Setting::whereIn('group', ['localization', 'pagination', 'newsletter'])->get()->groupBy('group'),
             'colorSettings' => Setting::where('group', 'colors')->get(),
             'adminFontOptions' => AdminFont::options(),
+            // Something saved is no longer on the screen: a removal still to be saved.
+            'snippetRemoved' => array_diff(array_column(CustomCode::rules(), 'id'), array_column($this->codeRules, 'id')) !== [],
+            'constantRemoved' => array_diff(
+                array_column(json_decode(Setting::get('constants', '[]') ?: '[]', true) ?: [], 'key'),
+                array_column($this->constants, 'key'),
+            ) !== [],
             'pendingJobs' => $this->rowCount((string) config('queue.connections.database.table', 'jobs')),
             'failedJobs' => $this->rowCount((string) config('queue.failed.table', 'failed_jobs')),
         ])->layout('layouts.admin', ['title' => 'Developer Tools']);

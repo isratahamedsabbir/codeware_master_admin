@@ -10,7 +10,7 @@ use Spatie\Translatable\HasTranslations;
 
 /**
  * A named group filed under a Type (Product / Post / Gallery …), managed from
- * Accessories → Groups the same way Categories are. The Media Library files
+ * Taxonomy → Groups the same way Categories are. The Media Library files
  * gallery images into the groups of the Gallery type.
  */
 class Group extends Model

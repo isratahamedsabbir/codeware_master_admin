@@ -208,7 +208,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
         Route::get('/seo', App\Livewire\Admin\Seo\Index::class)->name('seo');
         Route::get('/social', App\Livewire\Admin\Social\Index::class)->name('social');
         Route::get('/mobile-apps', App\Livewire\Admin\MobileApps\Index::class)->name('mobile-apps');
-        Route::get('/payment-gateways', App\Livewire\Admin\PaymentGateways\Index::class)->name('payment-gateways');
+        Route::middleware('feature:payment-gateways')->get('/payment-gateways', App\Livewire\Admin\PaymentGateways\Index::class)->name('payment-gateways');
         Route::get('/features', App\Livewire\Admin\Features\Index::class)->name('features');
 
         // Log viewer (every file in storage/logs — laravel, orders…). Not behind the
@@ -265,7 +265,7 @@ Route::middleware(['auth', 'admin', 'activity-log', 'mfa', EnsureAdminPermission
     });
 
     // Types — the product/post split that Categories, Tags and Brands each pick
-    // one of. Listed first in the Accessories group because the other three are
+    // one of. Listed first in the Taxonomy group because the other three are
     // meaningless without it, and behind its own toggle so a deployment that
     // has no taxonomy at all can drop the vocabulary along with it.
     Route::middleware('feature:types')->group(function () {

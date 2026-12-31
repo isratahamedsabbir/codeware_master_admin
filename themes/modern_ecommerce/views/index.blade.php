@@ -14,7 +14,6 @@
     // the sample slides below until there is one.
     $editing = \App\Support\SiteEditor::active(request());
     $heroKey = 'theme_modern_ecommerce_hero_slides';
-    $promoKey = 'theme_modern_ecommerce_promos';
     // The editor needs each row's real position in the saved list, so blank rows are
     // filtered out here (keeping their keys) instead of inside theme_rows().
     $heroSlides = collect(theme_rows('hero_slides'))
@@ -40,29 +39,7 @@
         ]);
     }
 
-    // Promo tiles: the rows from Page Settings → Home, else the home promo banner
-    // images from Settings (how this theme was fed before the editor existed).
-    $promos = collect(theme_rows('promos'))
-        ->map(fn (array $row) => \App\Support\SiteEditor::localizeRow($row))
-        ->filter(fn (array $row) => filled($row['image'] ?? null))
-        ->map(fn (array $row, int $k) => [
-            '_i' => $k,
-            'image' => $row['image'],
-            'alt' => $row['alt'] ?? '',
-            'link' => \App\Support\HeroSlides::safeUrl($row['link'] ?? '') ?: route('shop'),
-        ])
-        ->values()
-        ->all();
-
-    if ($promos === []) {
-        $promos = collect([
-            \App\Models\Setting::get('home_promo_banner_1'),
-            \App\Models\Setting::get('home_promo_banner_2'),
-            \App\Models\Setting::get('home_promo_banner_3'),
-        ])->filter()->map(fn ($image) => ['image' => $image, 'link' => route('shop'), '_i' => null])->values()->all();
-    }
-
-    // Editor markers for one field of a slide / promo that is a real saved row.
+    // Editor markers for one field of a slide that is a real saved row.
     $sf = fn (array $slide, string $field) => ($slide['_i'] ?? null) === null ? '' : \App\Support\SiteEditor::attr($heroKey, $slide['_i'], $field);
     $sample = 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2070&auto=format&fit=crop';
 
@@ -110,8 +87,6 @@
 
 <main>
     @include('theme-modern_ecommerce::partials._home-hero')
-
-    @include('theme-modern_ecommerce::partials._home-promos')
 
     @if ($productsEnabled)
         @include('theme-modern_ecommerce::partials._home-top-categories')

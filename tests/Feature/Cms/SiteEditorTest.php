@@ -240,14 +240,14 @@ it('edits the news theme tagline in place', function () {
     expect(ThemeSettings::text('news', 'theme_news_tagline'))->toBe('All the news');
 });
 
-it('lets the modern theme add, edit and remove hero slides and promo tiles from the page', function () {
+it('lets the modern theme add, edit and remove hero slides from the page', function () {
     Setting::set('site_theme', 'modern_ecommerce');
     Themes::forget();
 
     $this->get(siteEditorLink());
     $this->get('/')->assertOk()
         ->assertSee('data-edit-list="theme_modern_ecommerce_hero_slides"', false)
-        ->assertSee('data-edit-list="theme_modern_ecommerce_promos"', false);
+        ->assertDontSee('data-edit-list="theme_modern_ecommerce_promos"', false);
 
     $slides = 'theme_modern_ecommerce_hero_slides';
     $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => null, 'values' => ['title' => 'SUMMER', 'badge' => 'NEW']])->assertOk()
@@ -257,10 +257,6 @@ it('lets the modern theme add, edit and remove hero slides and promo tiles from 
     $this->get('/')->assertSee('data-edit="'.$slides.'|0|title"', false);
     $this->postJson('/_site-editor/save', ['key' => $slides, 'row' => 0, 'field' => 'title', 'value' => 'WINTER'])->assertOk();
     expect(ThemeSettings::rows('modern_ecommerce', $slides)[0]['title'])->toBe('WINTER');
-
-    $promos = 'theme_modern_ecommerce_promos';
-    $this->postJson('/_site-editor/row', ['key' => $promos, 'row' => null, 'values' => ['alt' => 'Sale', 'image' => '/storage/media/x.jpg']])->assertOk();
-    $this->get('/')->assertSee('data-edit-row="0"', false)->assertSee('/storage/media/x.jpg', false);
 
     $this->postJson('/_site-editor/row', ['key' => $slides, 'row' => 0, 'delete' => true])->assertOk();
     expect(ThemeSettings::rows('modern_ecommerce', $slides))->toBe([]);

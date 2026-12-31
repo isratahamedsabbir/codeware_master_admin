@@ -1,7 +1,7 @@
 {
     "sn": 5,
     "name": "Modern Ecommerce",
-    "description": "A clean, bold storefront with a sliding hero, promo tiles and product rows.",
+    "description": "A clean, bold storefront with a sliding hero and product rows.",
     "version": "1.0.0",
     "author": "Codeware",
     "tags": [
@@ -19,7 +19,6 @@
     "global": {
         "accent_color": "#e63946",
         "font": "",
-        "hero_slides": [],
-        "promos": []
+        "hero_slides": []
     }
 }

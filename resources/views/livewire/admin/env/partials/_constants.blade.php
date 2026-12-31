@@ -33,6 +33,11 @@
 
                     <flux:error name="constants" />
 
-                    <x-admin-constant-fields :items="$constants" :open-constants="$openConstants" model="constants" empty-hint="Add reusable key/value pairs for phone numbers, links, footer text and more." />
+                    <x-admin-constant-fields :items="$constants" :open-constants="$openConstants" model="constants" save-click="saveSection('constants')" empty-hint="Add reusable key/value pairs for phone numbers, links, footer text and more." />
+                    {{-- An open field carries the button in its own box. With none open it
+                         shows here only while a removed field is still waiting to be saved. --}}
+                    @if ($constantRemoved && array_intersect(array_keys($constants), $openConstants) === [])
+                        @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('constants')"])
+                    @endif
                 </x-admin-section-card>
             </div>

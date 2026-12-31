@@ -84,6 +84,7 @@ class MenuItem extends Model
     private const FEATURE_ROUTE_PREFIXES = [
         'admin.env' => 'env',
         'admin.domains' => 'domains',
+        'admin.payment-gateways' => 'payment-gateways',
         'admin.roles' => 'access-control',
         'admin.permissions' => 'access-control',
         'admin.users' => 'access-control',

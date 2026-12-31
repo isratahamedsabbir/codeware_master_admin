@@ -2,9 +2,11 @@
 
 use App\Livewire\Admin\DeveloperGuide;
 use App\Livewire\Admin\Env\Index as EnvIndex;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\EnvFile;
 use Database\Seeders\RolePermissionSeeder;
+use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Collection;
 use Livewire\Livewire;
 
@@ -265,7 +267,92 @@ it('opens on the General tab with no Overview tab', function () {
         ->assertSee("? new URLSearchParams(location.search).get('tab') : 'general'", false)
         ->assertDontSee('Integration status', false)
         ->assertDontSee("setTab('overview')", false)
-        ->assertSee('Save Environment Settings', false);
+        ->assertDontSee('Save Environment Settings', false);
+});
+
+it('gives every section its own save button', function () {
+    $this->seed(SettingsSeeder::class);
+
+    $html = Livewire::test(EnvIndex::class)->html();
+    $html = html_entity_decode($html, ENT_QUOTES);
+
+    foreach (array_keys((new EnvIndex)->envFields()) as $group) {
+        expect(substr_count($html, "wire:click=\"confirmSaveEnv('{$group}')\""))->toBe(1, $group);
+    }
+
+    foreach (['currency', 'vat', 'localization', 'backend', 'pagination', 'newsletter', 'telegram', 'head-code', 'body-code', 'footer-code'] as $section) {
+        expect(substr_count($html, "wire:click=\"saveSection('{$section}')\""))->toBe(1, $section);
+    }
+
+    expect($html)->not->toContain('wire:click="saveSiteData"');
+});
+
+it('moves the save button into the box of an open constant or snippet', function () {
+    $html = html_entity_decode(Livewire::test(EnvIndex::class)
+        ->call('addConstant')
+        ->call('addCodeRule')
+        ->html(), ENT_QUOTES);
+
+    foreach (['constants' => 'wire:model="constants.0.value"', 'snippets' => 'wire:model="codeRules.0.body"'] as $section => $field) {
+        $button = "wire:click=\"saveSection('{$section}')\"";
+
+        expect(substr_count($html, $button))->toBe(1)
+            ->and(strpos($html, $button))->toBeGreaterThan(strpos($html, $field));
+    }
+});
+
+it('shows no save button on an empty list, but one while a removal is unsaved', function () {
+    $button = "saveSection('constants')";
+    $has = fn ($component) => str_contains(html_entity_decode($component->html(), ENT_QUOTES), $button);
+
+    expect($has(Livewire::test(EnvIndex::class)))->toBeFalse();
+
+    Setting::set('constants', json_encode([['key' => 'support_email', 'type' => 'textarea', 'value' => 'a@b.test']]));
+
+    $component = Livewire::test(EnvIndex::class);
+    expect($has($component))->toBeFalse()
+        ->and($has($component->call('removeConstant', 0)))->toBeTrue()
+        ->and($has($component->call('saveSection', 'constants')))->toBeFalse()
+        ->and(Setting::get('constants'))->toBe('[]');
+});
+
+it('saves only the fields of the .env section whose button was pressed', function () {
+    Livewire::test(EnvIndex::class)
+        ->set('env.APP_NAME', 'Renamed App')
+        ->set('env.APP_URL', 'not-a-url') // another section: neither checked nor written
+        ->set('env.GOOGLE_CLIENT_ID', 'google-id')
+        ->call('confirmSaveEnv', 'Google Login')
+        ->assertHasNoErrors()
+        ->call('saveEnv')
+        ->assertSet('env.APP_NAME', 'Renamed App'); // still typed in, not lost
+
+    expect(EnvFile::get('GOOGLE_CLIENT_ID'))->toBe('google-id')
+        ->and(EnvFile::get('APP_NAME'))->not->toBe('Renamed App')
+        ->and(EnvFile::get('APP_URL'))->toBe('https://example.test');
+});
+
+it('saves only the settings of the section whose button was pressed', function () {
+    $this->seed(SettingsSeeder::class);
+
+    Livewire::test(EnvIndex::class)
+        ->set('settings.currency_code', 'USD')
+        ->set('settings.vat_label', 'GST')
+        ->set('constants', [['key' => 'support_email', 'type' => 'textarea', 'value' => 'a@b.test']])
+        ->call('saveSection', 'currency')
+        ->assertHasNoErrors();
+
+    expect(Setting::get('currency_code'))->toBe('USD')
+        ->and(Setting::get('vat_label'))->toBe('VAT')
+        ->and((string) Setting::get('constants', ''))->not->toContain('support_email');
+
+    Livewire::test(EnvIndex::class)
+        ->set('constants', [['key' => 'support_email', 'type' => 'textarea', 'value' => 'a@b.test']])
+        ->call('saveSection', 'constants')
+        ->assertHasNoErrors();
+
+    expect(Setting::get('constants'))->toContain('support_email');
+
+    Livewire::test(EnvIndex::class)->call('saveSection', 'site_theme')->assertNotFound();
 });
 
 it('leaves a line completely untouched, quoting style included, when its value did not change', function () {

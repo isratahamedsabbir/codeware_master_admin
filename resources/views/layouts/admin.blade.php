@@ -355,7 +355,7 @@
                     @php
                         $groupIcon = [
                             'Products' => 'shopping-cart',
-                            'Accessories' => 'puzzle-piece',
+                            'Taxonomy' => 'puzzle-piece',
                             'Service' => 'wrench-screwdriver',
                             'Vouchers' => 'gift',
                             'Sales' => 'shopping-bag',
@@ -369,7 +369,7 @@
                             'Access Control' => 'finger-print',
                             'Location' => 'globe-asia-australia',
                             'Advance' => 'adjustments-horizontal',
-                            // cube-transparent, not puzzle-piece: Accessories already
+                            // cube-transparent, not puzzle-piece: Taxonomy already
                             // took that one, and two sidebar groups wearing the same
                             // icon read as one. The outline cube says "a module you
                             // plug in" and stays clear of Products' solid cube.

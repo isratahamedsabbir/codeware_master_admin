@@ -6,6 +6,8 @@
     'valuePlaceholder' => 'e.g. support@example.com',
     'emptyTitle' => 'No constants yet',
     'emptyHint' => null,
+    // A Livewire call: puts a Save button inside each open field's box.
+    'saveClick' => null,
 ])
 
 <div class="space-y-3">
@@ -74,6 +76,10 @@
                         <flux:textarea wire:model="{{ $model }}.{{ $i }}.value" class="h-[6.5rem] resize-none" placeholder="{{ $valuePlaceholder }}" />
                         <flux:error name="{{ $model }}.{{ $i }}.value" />
                     </div>
+                @endif
+
+                @if ($saveClick && $constantOpen)
+                    @include('livewire.admin.env.partials._section-save', ['click' => $saveClick])
                 @endif
             </div>
         </div>

@@ -5,6 +5,8 @@
      with ['group' => ..., 'items' => ...]; inherits $settings from the
      parent view for the color-swatch preview.
 
+     Pass 'saveClick' (a Livewire call) to give the card its own Save button.
+
      Note: the 'images' group (Site Icon, White Icon, Favicon, Loader) is NOT
      rendered through this partial — each image gets its own section card,
      handled directly in index.blade.php. --}}
@@ -97,4 +99,7 @@
         </flux:field>
     @endforeach
     </div>
+    @isset($saveClick)
+        @include('livewire.admin.env.partials._section-save', ['click' => $saveClick])
+    @endisset
 </x-admin-section-card>

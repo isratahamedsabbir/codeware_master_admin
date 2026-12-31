@@ -131,6 +131,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('App')"])
             </x-admin-section-card>
         </div>
 
@@ -154,6 +155,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Google Login')"])
             </x-admin-section-card>
 
             {{-- Facebook Login --}}
@@ -172,6 +174,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Facebook Login')"])
             </x-admin-section-card>
 
 </div><div class="space-y-5">
@@ -199,6 +202,7 @@
                         Selected: <strong>{{ $captchaLabel }}</strong>, but its keys are missing below — no captcha is shown on logins yet.
                     @endif
                 </p>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Captcha')"])
             </x-admin-section-card>
 
             {{-- reCAPTCHA --}}
@@ -221,6 +225,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('reCAPTCHA')"])
             </x-admin-section-card>
 
             {{-- Cloudflare Turnstile --}}
@@ -243,6 +248,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Turnstile')"])
             </x-admin-section-card>
 </div></div>
         </div>
@@ -268,6 +274,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Google Tag Manager')"])
             </x-admin-section-card>
 
             {{-- Google Maps --}}
@@ -328,6 +335,7 @@
                         <span>{{ __('Save an API key above to preview the map here.') }}</span>
                     </div>
                 @endif
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Google Maps')"])
             </x-admin-section-card>
 
 </div><div class="space-y-5">
@@ -348,6 +356,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('AWS S3')"])
             </x-admin-section-card>
 
             {{-- Firebase --}}
@@ -382,6 +391,7 @@
                         <flux:error name="env.FIREBASE_CREDENTIALS_PATH" />
                     </flux:field>
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('Firebase')"])
             </x-admin-section-card>
 
             {{-- CMS Editor --}}
@@ -401,6 +411,7 @@
                         @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                     @endforeach
                 </div>
+                @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('CMS Editor')"])
             </x-admin-section-card>
 </div></div>
 
@@ -414,11 +425,12 @@
                             @include('livewire.admin.env.partials._env-field', ['key' => $key, 'meta' => $meta])
                         @endforeach
                     </div>
+                    @include('livewire.admin.env.partials._section-save', ['click' => "confirmSaveEnv('{$groupLabel}')"])
                 </x-admin-section-card>
             @endforeach
         </div>
 
-        {{-- â”€â”€ Sticky save bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ --}}
+        {{-- Site Settings, Header & Footer and Constant tabs: DB-backed, not .env --}}
         <div x-show="activeTab === 'site'" x-cloak>
             @include('livewire.admin.env.partials._site-settings')
         </div>
@@ -427,26 +439,6 @@
         </div>
         <div x-show="activeTab === 'constant'" x-cloak>
             @include('livewire.admin.env.partials._constants')
-        </div>
-
-        {{-- Save bar for the two DB-backed tabs (not .env) --}}
-        <div x-show="['site', 'custom-code', 'constant'].includes(activeTab)" x-cloak
-            class="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-[5px] border border-zinc-200 bg-white/95 px-5 py-3.5 shadow-[0_-4px_16px_-8px_rgba(0,0,0,0.15)] backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/90">
-            <p class="text-xs text-zinc-400">Saved to site settings, not the .env file.</p>
-            <flux:button variant="primary" wire:click="saveSiteData" wire:loading.attr="disabled" size="sm">Save</flux:button>
-        </div>
-
-        <div x-show="! ['site', 'custom-code', 'constant'].includes(activeTab)"
-            class="sticky bottom-0 z-10 flex flex-col gap-3 rounded-[5px] border border-zinc-200 bg-white/95 px-5 py-3.5 shadow-[0_-4px_16px_-8px_rgba(0,0,0,0.15)] backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/90 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-xs text-zinc-400">
-                Changes are written to the live <span class="font-mono text-xs">.env</span> file and the configuration cache is cleared once you save.
-            </p>
-            <div class="flex items-center gap-2.5 shrink-0">
-                <flux:button variant="primary" wire:click="confirmSaveEnv" wire:loading.attr="disabled" size="sm">
-                    <span wire:loading.remove>Save Environment Settings</span>
-                    <span wire:loading>Savingâ€¦</span>
-                </flux:button>
-            </div>
         </div>
     </div>
 

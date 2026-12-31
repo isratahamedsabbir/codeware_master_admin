@@ -39,10 +39,11 @@
                                 <flux:input type="number" wire:model="settings.decimal_places" min="0" max="4" />
                                 <flux:error name="settings.decimal_places" />
                             </flux:field>
+                            @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('currency')"])
                         </x-admin-section-card>
 @foreach (['localization'] as $siteGroup)
     @continue (! isset($groupedSettings[$siteGroup]))
-    @include('partials._admin-settings-group-card', ['group' => $siteGroup, 'items' => $groupedSettings[$siteGroup]])
+    @include('partials._admin-settings-group-card', ['group' => $siteGroup, 'items' => $groupedSettings[$siteGroup], 'saveClick' => "saveSection('{$siteGroup}')"])
 @endforeach
                         {{-- Backend (admin panel colors) — shared the old Theme tab with the
                              frontend Site Design picker, which moved to the dedicated Theme
@@ -81,6 +82,7 @@
                                     </flux:description>
                                 </flux:field>
                             </div>
+                            @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('backend')"])
                         </x-admin-section-card>
 </div>
 <div class="space-y-5">
@@ -112,10 +114,11 @@
                             <p class="text-xs text-zinc-400 dark:text-zinc-500">
                                 When enabled, the rate is applied to each order's discounted subtotal and added on top of the total.
                             </p>
+                            @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('vat')"])
                         </x-admin-section-card>
 @foreach (['pagination', 'newsletter'] as $siteGroup)
     @continue (! isset($groupedSettings[$siteGroup]))
-    @include('partials._admin-settings-group-card', ['group' => $siteGroup, 'items' => $groupedSettings[$siteGroup]])
+    @include('partials._admin-settings-group-card', ['group' => $siteGroup, 'items' => $groupedSettings[$siteGroup], 'saveClick' => "saveSection('{$siteGroup}')"])
 @endforeach
                         {{-- Telegram bot — sits under Backend in the right-hand stack like
                              every other settings card, rather than as a full-width strip. --}}
@@ -134,7 +137,7 @@
                                     <flux:input type="password" viewable wire:model="telegramBotToken"
                                         placeholder="123456789:AA…" autocomplete="off" class="font-mono" />
                                     <flux:description>
-                                        From @@BotFather. Treat it like a password. Saved to .env when you click Save Settings; Test uses what is typed here.
+                                        From @@BotFather. Treat it like a password. Saved to .env when you click Save; Test uses what is typed here.
                                     </flux:description>
                                 </flux:field>
 
@@ -146,6 +149,7 @@
                                     </flux:description>
                                 </flux:field>
                             </div>
+                            @include('livewire.admin.env.partials._section-save', ['click' => "saveSection('telegram')"])
                         </x-admin-section-card>
 </div>
 </div>

@@ -7,7 +7,7 @@
     // not mapped here still shows up, under "Other", so a new feature is never lost.
     $groups = [
         'Content & Pages' => ['pages', 'blog', 'media-library', 'file-manager', 'menu', 'about'],
-        'Catalog & Commerce' => ['products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'discounts', 'flash-deals', 'vouchers', 'advertisements'],
+        'Catalog & Commerce' => ['products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'payment-gateways', 'discounts', 'flash-deals', 'vouchers', 'advertisements'],
         'Taxonomy' => ['types', 'categories', 'tags', 'groups'],
         'Engagement & Communication' => ['contacts', 'comments', 'reviews', 'newsletter', 'chat', 'careers', 'email-templates'],
         'Localization' => ['localization', 'location'],
@@ -30,6 +30,7 @@
         'brands' => ['building-storefront', 'Group products by brand and show brand pages.'],
         'services' => ['wrench-screwdriver', 'List the services your company offers.'],
         'orders' => ['receipt-percent', 'Customer orders, invoices and sales reports.'],
+        'payment-gateways' => ['credit-card', 'The screen for payment methods and their keys. Checkout keeps its current methods when off.'],
         'discounts' => ['tag', 'Percentage or fixed price cuts on products.'],
         'flash-deals' => ['bolt', 'Time-limited sales with their own storefront page.'],
         'vouchers' => ['gift', 'Gift vouchers customers can buy or redeem.'],
@@ -68,11 +69,14 @@
         $groups['Other'] = $leftover;
     }
 
+    // Settings → General → Loader, same GIF as partials/_admin-loader-overlay.
+    $loaderUrl = \App\Models\Setting::get('loader') ?: asset('default/loader.gif');
+
 @endphp
 
 <div class="max-w-[1600px]" x-data="{ q: '', f: 'all' }">
     {{-- Filter + search --}}
-    <div class="mb-6 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 sm:p-5">
+    <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
                 @foreach (['all' => __('All'), 'on' => __('Enabled'), 'off' => __('Disabled')] as $fv => $fl)
@@ -123,24 +127,31 @@
 
                         <label wire:key="feature-{{ $key }}" data-feature
                             x-show="(! q || @js(strtolower($label.' '.$key.' '.($meta[$key][1] ?? ''))).includes(q.toLowerCase())) && (f === 'all' || f === '{{ $isOn ? 'on' : 'off' }}')"
-                            class="group flex cursor-pointer flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition
+                            class="group relative flex cursor-pointer flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition
                                 {{ $isOn && ! $parentOff ? 'border-primary/30 ring-1 ring-primary/10' : 'border-zinc-200 dark:border-zinc-700' }}
                                 hover:border-primary/40 hover:shadow dark:bg-zinc-800/40
                                 {{ $parentOff ? 'opacity-60' : '' }}">
+                            {{-- Covers only the card being saved; the click guard stops a
+                                 second flip, since the whole card is the switch's label. --}}
+                            <span wire:loading.flex wire:target="features.{{ $key }}" data-inline-loader x-on:click.prevent.stop
+                                class="absolute inset-0 z-10 hidden cursor-wait items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
+                                <img src="{{ $loaderUrl }}" alt="{{ __('Loading') }}" class="max-h-[70%] max-w-[120px] object-contain">
+                            </span>
+
                             <span class="flex items-start gap-3">
                                 <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {{ $isOn && ! $parentOff ? 'bg-primary/10 text-primary' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-700/50' }}">
                                     <flux:icon :name="$meta[$key][0] ?? 'puzzle-piece'" class="size-5" />
                                 </span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ __($title) }}</span>
-                                    <span class="mt-0.5 block text-xs leading-relaxed text-zinc-500">
+                                    <span class="mt-0.5 block min-h-10 text-xs leading-relaxed text-zinc-500">
                                         {{ __($meta[$key][1] ?? ($hint ?? '')) }}
                                     </span>
                                 </span>
                                 <flux:switch wire:model.live="features.{{ $key }}" aria-label="{{ $title }}" class="mt-0.5 shrink-0" />
                             </span>
 
-                            <span class="flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700/60">
+                            <span class="mt-auto flex min-h-9 flex-wrap items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-700/60">
                                 <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold {{ $isOn && ! $parentOff ? 'text-emerald-600' : 'text-zinc-400' }}">
                                     <span class="size-1.5 rounded-full {{ $isOn && ! $parentOff ? 'bg-emerald-500' : 'bg-zinc-300' }}"></span>
                                     {{ $isOn ? __('On') : __('Off') }}

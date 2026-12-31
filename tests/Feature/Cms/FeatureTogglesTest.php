@@ -705,6 +705,23 @@ it('starts the small Advance tools switched off on a fresh install', function ()
     }
 });
 
+it('starts Payment Gateways hidden on a fresh install, until its feature is switched on', function () {
+    $this->seed(FeatureSeeder::class);
+    $this->seed(AdminMenuSeeder::class);
+
+    $labels = fn () => MenuItem::menuForCurrentUser()->flatMap(fn ($item) => $item->children->pluck('label')->push($item->label));
+
+    expect(Features::enabled('payment-gateways'))->toBeFalse()
+        ->and($labels())->not->toContain('Payment Gateways');
+    $this->get(route('admin.payment-gateways'))->assertNotFound();
+
+    Feature::where('key', 'payment-gateways')->first()->update(['is_enabled' => true]);
+    Feature::flushEnabledMap();
+
+    expect($labels())->toContain('Payment Gateways');
+    $this->get(route('admin.payment-gateways'))->assertOk();
+});
+
 it('404s an Advance tool until it is switched on, without touching the rest of Advance', function () {
     $this->seed(FeatureSeeder::class);
 

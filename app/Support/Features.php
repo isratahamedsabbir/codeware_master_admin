@@ -31,6 +31,7 @@ class Features
         'bookings' => 'Bookings (service requests from the storefront)',
         'advertisements' => 'Advertisements',
         'orders' => 'Orders & Reports',
+        'payment-gateways' => 'Payment Gateways (settings screen)',
         'discounts' => 'Discounts (Products)',
         'flash-deals' => 'Flash Deals (time-limited sales, storefront page & API)',
         'vouchers' => 'Gift Vouchers',

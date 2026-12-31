@@ -48,7 +48,7 @@
                  only meaningful to change while creating (see Form::updatedTypeId()). --}}
             <div class="mt-4" wire:key="category-type-panel">
                 <flux:field>
-                    <flux:label>Type<span class="text-red-500 ml-0.5">*</span><x-field-hint text="Product categories show on the Product form, post categories on the Post form. Manage the list of types under Accessories → Types" /></flux:label>
+                    <flux:label>Type<span class="text-red-500 ml-0.5">*</span><x-field-hint text="Product categories show on the Product form, post categories on the Post form. Manage the list of types under Taxonomy → Types" /></flux:label>
                     <flux:select wire:model="typeId" placeholder="Select a type">
                         @foreach ($this->typeOptions as $typeOption)
                             <flux:select.option value="{{ $typeOption->id }}">{{ $typeOption->getTranslation('name', $this->primaryLocale, false) ?: $typeOption->getTranslation('name', 'en', false) }}</flux:select.option>

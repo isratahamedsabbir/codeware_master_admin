@@ -30,7 +30,7 @@
                 @endforeach
 
                 <flux:field>
-                    <flux:label>Type<span class="text-red-500 ml-0.5">*</span><x-field-hint text="Post tags show on the Post form, product tags on the Product form. Manage the list of types under Accessories → Types" /></flux:label>
+                    <flux:label>Type<span class="text-red-500 ml-0.5">*</span><x-field-hint text="Post tags show on the Post form, product tags on the Product form. Manage the list of types under Taxonomy → Types" /></flux:label>
                     <flux:select wire:model="typeId" placeholder="Select a type">
                         @foreach ($this->typeOptions as $type)
                             <flux:select.option value="{{ $type->id }}">{{ $type->getTranslation('name', $this->primaryLocale, false) ?: $type->getTranslation('name', 'en', false) }}</flux:select.option>

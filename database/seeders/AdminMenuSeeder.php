@@ -23,7 +23,7 @@ class AdminMenuSeeder extends Seeder
 
         $this->standalone('Chat', 'chat-bubble-left-right', 'admin.chat', 3);
 
-        // "Accessories" holds everything that shapes a product rather than being
+        // "Taxonomy" holds everything that shapes a product rather than being
         // one: the taxonomy quartet (Types, Categories, Tags, Brands) that
         // classifies it, the Advertisements that decide where it gets seen, and
         // the price levers (Coupons, Discounts) that change what it costs. All
@@ -38,7 +38,7 @@ class AdminMenuSeeder extends Seeder
         // on: a category, tag and brand all pick exactly one of the rows it
         // lists, so you can't make sense of the three below until you know what
         // the vocabulary is.
-        $this->group('Accessories', 4, [
+        $this->group('Taxonomy', 4, [
             ['Types', 'tag', 'admin.types'],
             ['Categories', 'queue-list', 'admin.categories'],
             ['Groups', 'rectangle-stack', 'admin.groups'],
@@ -51,7 +51,7 @@ class AdminMenuSeeder extends Seeder
         ]);
 
         // Posts, Products and Services are listed one after another, right after
-        // the Accessories group.
+        // the Taxonomy group.
         $this->standalone('Posts', 'document-text', 'admin.posts', 7);
 
         // Orders lives inside this group rather than beside it. An order is a
