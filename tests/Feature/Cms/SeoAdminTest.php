@@ -83,6 +83,7 @@ it('adds and removes canonical base links', function () {
     Livewire::test(SeoIndex::class)
         ->call('addCanonicalUrl')
         ->set('canonicalUrls.1', 'https://example.com')
+        ->call('saveCanonicalUrls')
         ->call('save')
         ->assertHasNoErrors();
 

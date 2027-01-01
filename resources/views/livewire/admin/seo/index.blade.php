@@ -131,6 +131,12 @@
                 </div>
             </div>
         </x-admin-locale-tabs>
+
+        <div class="mt-5">
+            <flux:button variant="primary" size="sm" wire:click="save" wire:loading.attr="disabled" wire:target="save">
+                {{ __('Save') }}
+            </flux:button>
+        </div>
     </x-admin-section-card>
 
     </div>
@@ -148,13 +154,13 @@
             @endforeach
         </div>
         <flux:button size="sm" variant="ghost" icon="plus" wire:click="addCanonicalUrl" square tooltip="Add Link" aria-label="Add Link" />
-    </x-admin-section-card>
 
-    <div>
-        <flux:button variant="primary" size="sm" wire:click="save" wire:loading.attr="disabled">
-            Save Settings
-        </flux:button>
-    </div>
+        <div class="mt-5">
+            <flux:button variant="primary" size="sm" wire:click="saveCanonicalUrls" wire:loading.attr="disabled" wire:target="saveCanonicalUrls">
+                {{ __('Save') }}
+            </flux:button>
+        </div>
+    </x-admin-section-card>
 
     <livewire:admin.media-library.picker-modal key="seo-picker-modal" />
 </div>

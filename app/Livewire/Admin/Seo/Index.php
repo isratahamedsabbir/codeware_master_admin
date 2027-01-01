@@ -53,21 +53,34 @@ class Index extends Component
         }
     }
 
+    /** The SEO card's own Save; the canonical links have theirs. */
     public function save(): void
     {
         foreach ($this->settings as $key => $value) {
+            // May sit in the same settings group, but belongs to the other card.
+            if ($key === 'seo_canonical_urls') {
+                continue;
+            }
+
             Setting::set(
                 $key,
                 Setting::isTranslatable($key) ? json_encode((object) $value) : $value
             );
         }
 
-        $urls = array_values(array_filter($this->canonicalUrls, fn ($url) => trim($url) !== ''));
-        Setting::set('seo_canonical_urls', json_encode($urls));
-
         AdminActivity::log('updated', 'SEO settings updated');
 
         $this->dispatch('notify', message: 'SEO settings saved.');
+    }
+
+    public function saveCanonicalUrls(): void
+    {
+        $urls = array_values(array_filter($this->canonicalUrls, fn ($url) => trim($url) !== ''));
+        Setting::set('seo_canonical_urls', json_encode($urls));
+
+        AdminActivity::log('updated', 'Canonical base links updated');
+
+        $this->dispatch('notify', message: 'Canonical links saved.');
     }
 
     public function render()
