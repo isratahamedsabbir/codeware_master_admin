@@ -143,22 +143,48 @@
 
     <x-admin-section-card icon="link" title="Canonical Base Links" icon-color="bg-emerald-500/10 text-emerald-600"
         description="Base URLs used to build canonical link tags. Add one for every domain your site is reachable on.">
-        <div class="space-y-3 max-w-2xl">
-            @foreach ($canonicalUrls as $index => $url)
-                <div class="flex items-center gap-2">
-                    <flux:input wire:model="canonicalUrls.{{ $index }}" placeholder="https://example.com"
-                        class="flex-1" />
-                    <flux:button size="sm" variant="subtle" square icon="trash"
-                        wire:click="removeCanonicalUrl({{ $index }})" aria-label="Remove link" />
+        {{-- One card per link, each with its own Save: same as Social Links. --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+            @foreach ($canonicalUrls as $index => $link)
+                @php($isNew = $link['saved'] === null)
+                <div wire:key="canonical-{{ $link['key'] }}"
+                    class="@if ($isNew) border-dashed @endif rounded-lg border border-zinc-300 overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-50 border-b border-zinc-300">
+                        <span class="min-w-0 flex-1 truncate text-sm font-medium text-zinc-700">
+                            {{ $isNew ? __('New link') : (parse_url($link['saved'], PHP_URL_HOST) ?: $link['saved']) }}
+                        </span>
+                        <button type="button" wire:click="removeCanonicalUrl({{ $index }})"
+                            @unless ($isNew) wire:confirm="{{ __('Remove this canonical link?') }}" @endunless
+                            title="{{ __('Remove this link') }}" aria-label="{{ __('Remove this link') }}"
+                            class="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-zinc-400 transition hover:bg-red-50 hover:text-red-600 cursor-pointer">
+                            <flux:icon.trash class="size-3.5" />
+                        </button>
+                    </div>
+
+                    <div class="px-3 py-3">
+                        <div class="flex items-center gap-2">
+                            <div class="flex min-w-0 flex-1 items-center rounded-md border border-zinc-300 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                                <span class="shrink-0 px-2.5 bg-zinc-50 border-r border-zinc-300 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">URL</span>
+                                <input type="text" wire:model="canonicalUrls.{{ $index }}.url" maxlength="255" inputmode="url"
+                                    wire:keydown.enter="saveCanonicalUrl({{ $index }})"
+                                    aria-label="{{ __('Canonical base link') }}" placeholder="https://example.com"
+                                    class="flex-1 min-w-0 border-0 px-2.5 py-1.5 text-sm text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-0" />
+                            </div>
+
+                            <flux:button variant="primary" size="sm" wire:click="saveCanonicalUrl({{ $index }})"
+                                wire:loading.attr="disabled" wire:target="saveCanonicalUrl({{ $index }})">{{ __('Save') }}</flux:button>
+                        </div>
+
+                        @error("canonicalUrls.{$index}.url")
+                            <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             @endforeach
         </div>
-        <flux:button size="sm" variant="ghost" icon="plus" wire:click="addCanonicalUrl" square tooltip="Add Link" aria-label="Add Link" />
 
         <div class="mt-5">
-            <flux:button variant="primary" size="sm" wire:click="saveCanonicalUrls" wire:loading.attr="disabled" wire:target="saveCanonicalUrls">
-                {{ __('Save') }}
-            </flux:button>
+            <flux:button size="sm" variant="outline" icon="plus" wire:click="addCanonicalUrl">{{ __('Add link') }}</flux:button>
         </div>
     </x-admin-section-card>
 

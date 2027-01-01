@@ -79,13 +79,41 @@ it('serves the global seo copy in the requested language, falling back to the pr
         ->and(Setting::translated('seo_meta_description', 'bn'))->toBe('Buy fresh produce online.');
 });
 
-it('adds and removes canonical base links', function () {
+it('saves, edits and removes each canonical base link on its own', function () {
+    $stored = fn () => json_decode(Setting::get('seo_canonical_urls'), true);
+
+    $screen = Livewire::test(SeoIndex::class)
+        ->call('addCanonicalUrl')
+        ->set('canonicalUrls.0.url', 'https://typed-only.com')
+        ->set('canonicalUrls.1.url', 'https://example.com')
+        ->call('saveCanonicalUrl', 1)
+        ->assertHasNoErrors()
+        ->assertSet('canonicalUrls.0.url', 'https://typed-only.com');
+
+    expect($stored())->toBe(['https://example.com']);
+
+    $screen->call('saveCanonicalUrl', 0)->set('canonicalUrls.1.url', 'https://example.org')->call('saveCanonicalUrl', 1);
+    expect($stored())->toBe(['https://example.org', 'https://typed-only.com']);
+
+    // The SEO card's Save leaves the links alone.
+    $screen->call('save');
+    expect($stored())->toBe(['https://example.org', 'https://typed-only.com']);
+
+    $screen->call('removeCanonicalUrl', 1);
+    expect($stored())->toBe(['https://typed-only.com']);
+});
+
+it('refuses a canonical base link that is not a full address or is already listed', function () {
+    Setting::set('seo_canonical_urls', json_encode(['https://example.com']));
+
     Livewire::test(SeoIndex::class)
         ->call('addCanonicalUrl')
-        ->set('canonicalUrls.1', 'https://example.com')
-        ->call('saveCanonicalUrls')
-        ->call('save')
-        ->assertHasNoErrors();
+        ->set('canonicalUrls.1.url', 'example')
+        ->call('saveCanonicalUrl', 1)
+        ->assertHasErrors('canonicalUrls.1.url')
+        ->set('canonicalUrls.1.url', 'https://example.com')
+        ->call('saveCanonicalUrl', 1)
+        ->assertHasErrors('canonicalUrls.1.url');
 
     expect(json_decode(Setting::get('seo_canonical_urls'), true))->toBe(['https://example.com']);
 });
