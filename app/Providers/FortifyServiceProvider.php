@@ -8,6 +8,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Controllers\Auth\PasswordResetOtpController;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\LoginIpLimit;
 use App\Support\Recaptcha as RecaptchaSupport;
 use App\Support\Themes;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -339,7 +340,12 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', function (Request $request) {
             // 3 wrong-password attempts locks the email+IP pair out for 5 minutes.
-            return Limit::perMinutes(5, self::LOGIN_MAX_ATTEMPTS)->by(self::loginThrottleKey($request));
+            // The second limit is per IP alone: it stops one password being tried
+            // across many accounts, where no single email ever reaches the first.
+            return [
+                Limit::perMinutes(5, self::LOGIN_MAX_ATTEMPTS)->by(self::loginThrottleKey($request)),
+                Limit::perMinutes(LoginIpLimit::MINUTES, LoginIpLimit::MAX_ATTEMPTS)->by('ip|'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('register', function (Request $request) {

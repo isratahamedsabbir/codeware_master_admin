@@ -65,14 +65,14 @@ class PasswordResetService
         $email = $this->normalize($email);
         $user = User::where('email', $email)->first();
 
-        if (! $user) {
-            return $this->spendQuota($email, $reason) ? OtpService::SENT : OtpService::RATE_LIMITED;
-        }
-
+        // With no account a code is still issued, only never sent to anyone. The
+        // cooldown, the quota and the answer to a wrong code are then the same.
         $status = $this->otp->issue(
             $email,
             self::PURPOSE,
-            fn (string $code) => Mail::to($user->email)->send(new PasswordResetOtpMail($code, $user->name, $reason)),
+            fn (string $code) => $user
+                ? Mail::to($user->email)->send(new PasswordResetOtpMail($code, $user->name, $reason))
+                : null,
         );
 
         if ($status === OtpService::FAILED) {
@@ -90,22 +90,6 @@ class PasswordResetService
         }
 
         return $status;
-    }
-
-    /**
-     * Counts a request that will not send anything against the address's hourly
-     * quota, and says whether it was inside it. The counterpart to
-     * OtpService::claimQuota for the branch where there is no account to mail.
-     */
-    private function spendQuota(string $email, string $reason): bool
-    {
-        if ($this->otp->claimQuota($email, self::PURPOSE)) {
-            return true;
-        }
-
-        $this->logRateLimited($email, $reason);
-
-        return false;
     }
 
     /**

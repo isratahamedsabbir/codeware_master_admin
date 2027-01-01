@@ -3,6 +3,7 @@
 namespace App\Livewire\Delivery\Auth;
 
 use App\Models\User;
+use App\Support\LoginIpLimit;
 use App\Support\Mfa;
 use App\Support\Recaptcha as RecaptchaSupport;
 use Illuminate\Support\Facades\Auth;
@@ -69,6 +70,7 @@ class Login extends Component
 
         if (! Auth::attempt($credentials, $this->remember)) {
             RateLimiter::hit($this->throttleKey());
+            LoginIpLimit::hit();
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -189,6 +191,7 @@ class Login extends Component
         }
 
         RateLimiter::hit($this->throttleKey());
+        LoginIpLimit::hit();
 
         $this->validate([
             'recaptchaToken' => ['required', RecaptchaSupport::rule()],
@@ -200,6 +203,8 @@ class Login extends Component
      */
     private function ensureIsNotRateLimited(): void
     {
+        LoginIpLimit::check();
+
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 3)) {
             return;
         }

@@ -1,6 +1,10 @@
+# Never list a folder's files (/storage/ above all). Kept outside any <IfModule>:
+# inside mod_negotiation's it was skipped on servers without that module.
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
+        Options -MultiViews
     </IfModule>
 
     RewriteEngine On

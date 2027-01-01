@@ -119,12 +119,6 @@ class OtpService
      * Counts one code against an address's hourly quota and says whether it was
      * allowed, incrementing either way.
      *
-     * Public because the caller has to spend it on the requests that send
-     * nothing as well — see PasswordResetService::requestCode, where an address
-     * with no account must spend the same quota a real send would, or the
-     * difference between the two cases would answer the question this whole
-     * service is built to keep unanswerable: who has an account here.
-     *
      * @return bool whether the request is still inside MAX_ISSUES_PER_HOUR
      */
     public function claimQuota(string $email, string $purpose): bool

@@ -49,9 +49,18 @@ class OrderController extends Controller
             'items.*.attributes.*' => 'required|string|max:190',
         ]);
 
+        $paymentMeta = $this->manualPaymentMeta($request, $validated['payment_method']);
+
         $products = Product::whereIn('id', collect($validated['items'])->pluck('product_id'))
             ->get()
             ->keyBy('id');
+
+        // The same rule as the storefront checkout.
+        if ($validated['payment_method'] === PaymentMethods::COD && $products->contains(fn (Product $product) => $product->isDigital())) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'Cash on Delivery is not available for digital products.',
+            ]);
+        }
 
         $lines = collect($validated['items'])->map(function (array $item) use ($products) {
             $product = $products->get($item['product_id']);
@@ -99,11 +108,39 @@ class OrderController extends Controller
         [$shippingMethod, $shippingCost] = $this->shippingSnapshot($shippingMethodId);
         $total = round($taxable + $vat + $shippingCost, 2);
 
-        $order = $this->persistOrder($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency);
+        $order = $this->persistOrder($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency, $paymentMeta);
 
         return response()->json([
             'data' => $this->formatOrder($order->load('items.product')),
         ], 201);
+    }
+
+    /**
+     * The proof a manual method (bKash, Nagad…) needs: the payer's number and a
+     * TrxID no other order has used. Null for every other method.
+     *
+     * @return array{trx_id: string, payer_number: string}|null
+     */
+    private function manualPaymentMeta(Request $request, string $method): ?array
+    {
+        if (! PaymentMethods::isManual($method)) {
+            return null;
+        }
+
+        $manual = $request->validate([
+            'payer_number' => 'required|string|max:30',
+            'trx_id' => ['required', 'string', 'min:6', 'max:40', 'regex:/^[A-Za-z0-9]+$/'],
+        ]);
+
+        $trxId = strtoupper($manual['trx_id']);
+
+        if (Transaction::where('meta->trx_id', $trxId)->exists()) {
+            throw ValidationException::withMessages([
+                'trx_id' => 'This TrxID has already been used on another order.',
+            ]);
+        }
+
+        return ['trx_id' => $trxId, 'payer_number' => $manual['payer_number']];
     }
 
     /**
@@ -180,10 +217,11 @@ class OrderController extends Controller
 
     /**
      * @param  array<string, mixed>  $validated
+     * @param  array{trx_id: string, payer_number: string}|null  $paymentMeta
      */
-    private function persistOrder(array $validated, Collection $lines, float $subtotal, string $couponCode, float $discount, float $vat, ?float $vatRate, ?string $shippingMethod, float $shippingCost, float $total, string $currency): Order
+    private function persistOrder(array $validated, Collection $lines, float $subtotal, string $couponCode, float $discount, float $vat, ?float $vatRate, ?string $shippingMethod, float $shippingCost, float $total, string $currency, ?array $paymentMeta): Order
     {
-        return DB::transaction(function () use ($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency) {
+        return DB::transaction(function () use ($validated, $lines, $subtotal, $couponCode, $discount, $vat, $vatRate, $shippingMethod, $shippingCost, $total, $currency, $paymentMeta) {
             if ($couponCode !== '') {
                 Coupon::redeem($couponCode, $subtotal, $validated['customer_email'], auth('sanctum')->id());
             }
@@ -217,6 +255,7 @@ class OrderController extends Controller
                 'payment_method' => $validated['payment_method'],
                 'amount' => $total,
                 'currency' => $currency,
+                'meta' => $paymentMeta,
             ]);
 
             return $order;
