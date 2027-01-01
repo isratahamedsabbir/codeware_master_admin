@@ -56,7 +56,7 @@
             <div class="split-form w-full max-w-sm">
                 <a href="{{ url('/') }}" class="mb-12 flex items-center gap-3">
                     @if ($showLogo)
-                        <img src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-10 w-auto">
+                        <img src="{{ versioned_asset($siteIcon) }}" alt="{{ $siteName }}" class="h-10 w-auto">
                     @endif
                     <span class="text-2xl font-extrabold text-white {{ $showName ? '' : 'sr-only' }}">{{ $siteName }}</span>
                 </a>

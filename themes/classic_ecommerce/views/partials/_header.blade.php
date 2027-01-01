@@ -60,7 +60,7 @@
 
                 <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2">
                     @if ($siteIcon && \App\Support\SiteEditor::toggleOn('classic_ecommerce', 'logo'))
-                        <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
+                        <img decoding="async" src="{{ versioned_asset($siteIcon) }}" alt="{{ $siteName }}" width="120" height="36" class="h-9 w-auto">
                     @endif
                     <span class="truncate text-lg font-bold text-sf-header-text {{ \App\Support\SiteEditor::toggleOn('classic_ecommerce', 'brand_text') ? '' : 'sr-only' }}" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}</span>
                 </a>

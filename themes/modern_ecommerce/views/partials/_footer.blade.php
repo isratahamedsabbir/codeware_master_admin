@@ -44,7 +44,7 @@
             <div>
                 <a href="{{ url('/') }}" class="mb-6 flex items-center gap-2">
                     @if ($siteIcon)
-                        <img loading="lazy" decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
+                        <img loading="lazy" decoding="async" src="{{ versioned_asset($siteIcon) }}" alt="{{ $siteName }}" class="h-10 w-auto object-contain">
                     @else
                         <span class="text-3xl font-black italic tracking-tighter text-gray-900" {!! $site('site_name') !!}>{{ $siteName }}<span style="color: var(--me-accent)">.</span></span>
                     @endif

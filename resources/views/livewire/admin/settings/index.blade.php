@@ -144,7 +144,7 @@
                 <div x-show="busy" x-cloak :style="box" data-inline-loader
                     class="absolute z-50 flex items-center justify-center rounded-[5px] bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
                     {{-- Settings → General → Loader, same GIF as partials/_admin-loader-overlay. --}}
-                    <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading"
+                    <img src="{{ versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif') }}" alt="Loading"
                         class="max-h-[70%] max-w-[120px] object-contain">
 
                 </div>

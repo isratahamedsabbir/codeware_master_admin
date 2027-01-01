@@ -36,7 +36,7 @@
                 @endfor
             </div>
             @if (filled($coreIcon))
-                <span class="co-core"><img src="{{ $coreIcon }}" alt="" class="max-h-12 max-w-14 object-contain" decoding="async"></span>
+                <span class="co-core"><img src="{{ versioned_asset($coreIcon) }}" alt="" class="max-h-12 max-w-14 object-contain" decoding="async"></span>
             @endif
             <p class="sr-only">{{ __('Technologies we use') }}: {{ $tech->pluck('name')->implode(', ') }}</p>
         </div>

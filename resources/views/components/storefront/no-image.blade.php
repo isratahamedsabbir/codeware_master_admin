@@ -5,7 +5,7 @@
 --}}
 @php $siteIcon = \App\Models\Setting::get('site_icon'); @endphp
 @if (filled($siteIcon))
-    <img src="{{ $siteIcon }}" alt="" loading="lazy" decoding="async" {{ $attributes->merge(['class' => 'object-contain']) }}>
+    <img src="{{ versioned_asset($siteIcon) }}" alt="" loading="lazy" decoding="async" {{ $attributes->merge(['class' => 'object-contain']) }}>
 @else
     <x-storefront.icon name="box" stroke="1.5" {{ $attributes }} />
 @endif

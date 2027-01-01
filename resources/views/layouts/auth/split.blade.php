@@ -333,7 +333,7 @@
                      switch applies here; other themes' switches are about their headers. --}}
                 @unless (($wide ?? false) || (\App\Support\Themes::active() === 'default' && ! \App\Support\SiteEditor::toggleOn('default', 'logo')))
                     <div class="auth-logo-wrap mb-6 flex justify-center">
-                        <img src="{{ $siteIcon ?: '/default/logo.png' }}" alt="{{ config('app.name') }}"
+                        <img src="{{ versioned_asset($siteIcon ?: '/default/logo.png') }}" alt="{{ config('app.name') }}"
                             class="max-w-[100px] block">
                     </div>
                 @endunless

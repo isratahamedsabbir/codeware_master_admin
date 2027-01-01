@@ -15,7 +15,7 @@
      bell, chat), async actions and row selection. A screen already showing its
      own loader marks it with [data-inline-loader]. --}}
 @php
-    $loaderUrl = \App\Models\Setting::get('loader') ?: asset('default/loader.gif');
+    $loaderUrl = versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif');
 @endphp
 <div id="admin-request-loader"
     class="fixed inset-0 z-[9999] hidden items-center justify-center bg-white/70 backdrop-blur-sm dark:bg-zinc-900/70">

@@ -53,7 +53,7 @@
                 <flux:switch wire:model.live="maintenanceMode" aria-label="Maintenance mode" title="Take the public site offline for every visitor" />
                 <div wire:loading.flex wire:target="maintenanceMode" data-inline-loader
                     class="absolute inset-0 z-50 hidden items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
-                    <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">
+                    <img src="{{ versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">
                 </div>
             </div>
 
@@ -72,7 +72,7 @@
                 <flux:switch wire:model.live="debugMode" :disabled="! $debugMode && $this->debugLocked()" aria-label="Debug mode" title="{{ ! $debugMode && $this->debugLocked() ? 'Disabled in production' : 'Show full error details to visitors' }}" />
                 <div wire:loading.flex wire:target="debugMode" data-inline-loader
                     class="absolute inset-0 z-50 hidden items-center justify-center rounded-xl bg-white/70 backdrop-blur-[1px] dark:bg-zinc-900/70">
-                    <img src="{{ \App\Models\Setting::get('loader') ?: asset('default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">
+                    <img src="{{ versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif') }}" alt="Loading" class="max-h-[70%] max-w-[120px] object-contain">
                 </div>
             </div>
         </div>

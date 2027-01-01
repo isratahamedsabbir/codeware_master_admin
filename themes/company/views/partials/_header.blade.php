@@ -38,7 +38,7 @@
     <div class="co-bar mx-auto flex h-14 max-w-[64rem] items-center gap-5 rounded-full pl-5 pr-1.5 text-white">
         <a href="{{ url('/') }}" class="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="{{ $siteName }}">
             @if ($siteIcon && \App\Support\SiteEditor::toggleOn('company', 'logo'))
-                <img decoding="async" src="{{ $siteIcon }}" alt="" class="h-8 w-auto max-w-36 object-contain">
+                <img decoding="async" src="{{ versioned_asset($siteIcon) }}" alt="" class="h-8 w-auto max-w-36 object-contain">
             @endif
             @if (\App\Support\SiteEditor::toggleOn('company', 'brand_text'))
                 <span class="max-w-40 truncate text-lg font-extrabold tracking-tight">{{ $siteName }}</span>

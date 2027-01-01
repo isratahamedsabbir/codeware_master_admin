@@ -22,7 +22,7 @@
     </div>
 
     @php
-        $defaultLogo = \App\Models\Setting::get('sidebar_logo') ?: (\App\Models\Setting::get('site_icon') ?: '/default/logo.png');
+        $defaultLogo = versioned_asset(\App\Models\Setting::get('sidebar_logo') ?: (\App\Models\Setting::get('site_icon') ?: '/default/logo.png'));
     @endphp
 
     {{-- App-like screen: the two panels share the viewport height and scroll on their own. --}}

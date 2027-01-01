@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -22,4 +23,12 @@ it('marks a local picture with its modified time and leaves other addresses alon
     expect(versioned_asset('/default/logo.png'))->toBe('/default/logo.png?v='.filemtime(public_path('default/logo.png')))
         ->and(versioned_asset('/default/missing.png'))->toBe('/default/missing.png')
         ->and(versioned_asset('https://cdn.example.com/logo.png'))->toBe('https://cdn.example.com/logo.png');
+});
+
+it('never prints the storefront site icon without its version', function () {
+    Setting::set('site_icon', '/default/logo.png');
+
+    $this->get('/')->assertOk()
+        ->assertSee('src="'.versioned_asset('/default/logo.png').'"', false)
+        ->assertDontSee('"/default/logo.png"', false);
 });

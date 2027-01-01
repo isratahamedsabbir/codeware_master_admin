@@ -10,7 +10,7 @@
      preventDefault on them), and the overlay is also cleared whenever the page
      is shown again, e.g. via the browser's back button. --}}
 @php
-    $loaderUrl = \App\Models\Setting::get('loader') ?: asset('default/loader.gif');
+    $loaderUrl = versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif');
 @endphp
 <div id="auth-loader-overlay"
     class="fixed inset-0 z-[9999] hidden items-center justify-center bg-white/70 backdrop-blur-sm">

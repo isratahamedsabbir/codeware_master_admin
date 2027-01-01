@@ -85,7 +85,7 @@
 </main>
 
 <div id="loader" role="status" hidden>
-    <img src="{{ asset('default/loader.gif') }}" alt="">
+    <img src="{{ versioned_asset('/default/loader.gif') }}" alt="">
     <div>{{ $step === 1 ? 'Creating database tables…' : 'Finishing setup…' }} Please do not close this page.</div>
 </div>
 

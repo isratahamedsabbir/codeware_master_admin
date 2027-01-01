@@ -38,7 +38,7 @@
             {{-- Logo + search, combined into one bordered row — matches the admin panel's sidebar header. --}}
             <div class="px-0 border-b border-gray-100 shrink-0 flex items-center gap-3 pt-1 pb-2">
                 <a href="{{ route('delivery.dashboard') }}" wire:navigate.hover title="{{ config('app.name') }}" class="shrink-0">
-                    <img src="{{ \App\Models\Setting::get('site_icon') ?: '/default/logo.png' }}" alt="{{ config('app.name') }}" class="w-10">
+                    <img src="{{ versioned_asset(\App\Models\Setting::get('site_icon') ?: '/default/logo.png') }}" alt="{{ config('app.name') }}" class="w-10">
                 </a>
 
                 <div class="relative flex-1 min-w-0">

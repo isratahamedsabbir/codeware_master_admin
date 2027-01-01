@@ -3,7 +3,7 @@
     {{-- Company header --}}
     <div class="rounded-[5px] bg-linear-to-br from-primary to-secondary p-8 text-white shadow-sm">
         <div class="flex items-center gap-5">
-            <img src="{{ \App\Models\Setting::get('site_icon') ?: '/default/logo.png' }}" alt="Codeware Limited"
+            <img src="{{ versioned_asset(\App\Models\Setting::get('site_icon') ?: '/default/logo.png') }}" alt="Codeware Limited"
                 class="size-16 rounded-lg bg-white/10 p-2 shrink-0 object-contain" />
             <div class="min-w-0">
                 <flux:heading size="xl" class="text-white!">Codeware Limited</flux:heading>

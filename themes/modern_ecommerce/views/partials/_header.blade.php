@@ -66,7 +66,7 @@
         {{-- Logo --}}
         <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-2">
             @if ($siteIcon && \App\Support\SiteEditor::toggleOn('modern_ecommerce', 'logo'))
-                <img decoding="async" src="{{ $siteIcon }}" alt="{{ $siteName }}" width="120" height="48"
+                <img decoding="async" src="{{ versioned_asset($siteIcon) }}" alt="{{ $siteName }}" width="120" height="48"
                     class="w-auto object-contain transition-all duration-300" :class="scrolled ? 'h-9' : 'h-11 sm:h-12'">
             @elseif (\App\Support\SiteEditor::toggleOn('modern_ecommerce', 'brand_text'))
                 <span class="truncate text-2xl font-black italic tracking-tighter text-[#1a1a1a] transition-all duration-300 sm:text-3xl" {!! \App\Support\SiteEditor::attr('site_name') !!}>{{ $siteName }}<span style="color: var(--me-accent)">.</span></span>

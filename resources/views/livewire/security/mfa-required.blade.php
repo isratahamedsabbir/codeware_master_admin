@@ -104,7 +104,7 @@
              layouts/auth/split.blade.php); this is the one, class and all, so it
              keeps the same glow. --}}
         <div class="auth-logo-wrap">
-            <img src="{{ \App\Models\Setting::get('site_icon') ?: '/default/logo.png' }}"
+            <img src="{{ versioned_asset(\App\Models\Setting::get('site_icon') ?: '/default/logo.png') }}"
                 alt="{{ config('app.name') }}" style="display: block; max-width: 100px;">
         </div>
 

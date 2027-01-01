@@ -65,7 +65,7 @@
     $keys = array_values(array_filter(array_unique([...$order, ...array_keys($all)]), fn ($k) => isset($all[$k])));
 
     // Settings → General → Loader, same GIF as partials/_admin-loader-overlay.
-    $loaderUrl = \App\Models\Setting::get('loader') ?: asset('default/loader.gif');
+    $loaderUrl = versioned_asset(\App\Models\Setting::get('loader') ?: '/default/loader.gif');
 
 @endphp
 
