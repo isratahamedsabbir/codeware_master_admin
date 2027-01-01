@@ -221,7 +221,7 @@ class ChatWidget extends Component
 
         $this->reset('messageBody', 'image');
 
-        broadcast(new MessageSent($message));
+        MessageSent::push($message);
 
         ChatWelcome::replyTo($message);
     }

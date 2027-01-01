@@ -134,8 +134,23 @@ class Index extends Component
         'header_button_text' => 'Header button text',
     ];
 
+    /** The Logo & Icons tab, saved the same way: as soon as a picture is picked or removed. */
+    public const IMAGE_KEYS = [
+        'site_icon' => 'Site icon',
+        'site_icon_white' => 'White icon',
+        'favicon' => 'Favicon',
+        'loader' => 'Loader',
+        'sidebar_logo' => 'Sidebar logo',
+    ];
+
     public function updatedSettings(mixed $value, ?string $key = null): void
     {
+        if ($key !== null && array_key_exists($key, self::IMAGE_KEYS)) {
+            $this->saveImage($key, (string) $value);
+
+            return;
+        }
+
         if ($key === null || ! array_key_exists($key, self::WIDGET_KEYS)) {
             return;
         }
@@ -158,6 +173,34 @@ class Index extends Component
         // Shown as a toast by layouts.admin once the reload lands.
         session()->flash('success', $message);
         $this->js('window.location.reload()');
+    }
+
+    /**
+     * No page reload here, unlike the widgets: it would throw away whatever is typed
+     * but not yet saved on the General tab. The sidebar logo and the tab icon belong
+     * to the layout, which Livewire does not redraw, so they are swapped by hand.
+     */
+    private function saveImage(string $key, string $url): void
+    {
+        // The picker reports one choice twice (entangled value, then $wire.set).
+        if ($url === (string) Setting::get($key)) {
+            return;
+        }
+
+        Setting::set($key, $url);
+
+        $label = __(self::IMAGE_KEYS[$key]);
+        $message = $url === ''
+            ? __(':image removed.', ['image' => $label])
+            : __(':image saved.', ['image' => $label]);
+
+        AdminActivity::log('updated', $message);
+        $this->dispatch('notify', message: $message);
+
+        $this->dispatch('site-images-changed',
+            logo: versioned_asset(Setting::get('sidebar_logo') ?: (Setting::get('site_icon') ?: '/default/logo.png')),
+            favicon: versioned_asset(Setting::get('favicon') ?: '/favicon/favicon.ico'),
+        );
     }
 
     /** Saved the moment the Widgets-tab switch flips; the sidebar changes, so reload. */
@@ -227,7 +270,7 @@ class Index extends Component
     public function render()
     {
         // Section order within the General tab — not the DB row order, which isn't
-        // guaranteed without an ORDER BY. General and Images render side by side (see
+        // guaranteed without an ORDER BY. Images has a tab of its own (see
         // the view), so their relative order here doesn't matter; anything not listed
         // falls to the end in whatever order it comes. Pagination gets its own card
         // (via its own 'pagination' group) rather than sharing General's.

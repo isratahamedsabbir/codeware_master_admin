@@ -166,7 +166,7 @@ class Index extends Component
 
         $this->reset('messageBody', 'image');
 
-        broadcast(new MessageSent($message));
+        MessageSent::push($message);
     }
 
     /**

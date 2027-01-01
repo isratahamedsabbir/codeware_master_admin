@@ -82,6 +82,20 @@ it('saves the site icon through the form', function () {
     expect(Setting::where('key', 'site_icon')->value('value'))->toBe('/storage/site-icon.png');
 });
 
+it('saves a logo or icon as soon as it is picked or removed', function () {
+    Setting::set('site_icon', '/storage/site.png');
+
+    Livewire::test(SettingsIndex::class)
+        ->set('settings.sidebar_logo', '/storage/side.png')
+        ->assertDispatched('notify', message: 'Sidebar logo saved.')
+        ->assertDispatched('site-images-changed', logo: '/storage/side.png')
+        ->tap(fn () => expect(Setting::get('sidebar_logo'))->toBe('/storage/side.png'))
+        ->set('settings.sidebar_logo', null)
+        ->assertDispatched('site-images-changed', logo: '/storage/site.png');
+
+    expect((string) Setting::get('sidebar_logo'))->toBe('');
+});
+
 it('saves the favicon through the form', function () {
     Livewire::test(SettingsIndex::class)
         ->set('settings.favicon', '/storage/favicon.png')
@@ -528,7 +542,6 @@ it('answers every question the constants modal used to answer, in the guide', fu
         ->toContain('unique')
         ->toContain('max:1000');
 });
-
 
 it('saves the Additional Data section toggles through the form', function () {
     Setting::factory()->create(['key' => 'additional_data_products_enabled', 'value' => '1', 'group' => 'other', 'type' => 'boolean']);

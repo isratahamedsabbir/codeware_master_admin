@@ -494,8 +494,7 @@
 /* ── Sticky Glassmorphic Header ── */
 
 .admin-header {
-    /* Above the Screen elements panel (z-index 45) so the tab trigger stays
-       clickable when the panel is open, while the panel still covers content. */
+    /* Above page content, so the menus that drop out of it cover the page. */
     z-index: 50;
     background: var(--color-header-bg) !important;
     backdrop-filter: blur(12px);

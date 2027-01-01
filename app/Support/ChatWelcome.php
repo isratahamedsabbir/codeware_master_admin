@@ -40,6 +40,6 @@ class ChatWelcome
 
         $conversation->update(['last_message_at' => $reply->created_at]);
 
-        broadcast(new MessageSent($reply));
+        MessageSent::push($reply);
     }
 }

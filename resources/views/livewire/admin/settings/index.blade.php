@@ -12,7 +12,7 @@
     <div x-data="{
         tab: new URLSearchParams(location.search).get('tab') || localStorage.getItem('admin-settings-tab') || 'general',
         init() {
-            const validTabs = ['general', 'widgets', 'options'];
+            const validTabs = ['general', 'images', 'widgets', 'options'];
             // Custom Code and Constant moved to Developer Tools — keep old links working.
             if (this.tab === 'custom-code' || this.tab === 'constant') {
                 location.replace('{{ route('admin.env') }}?tab=' + this.tab);
@@ -33,83 +33,77 @@
         }
     }">
 
-        {{-- Tab nav — a card of icon tabs, each with a one-line summary. --}}
+        {{-- Section list: a left column that stays in view on desktop, a scrolling row
+             above the content on small screens. Same as Theme Settings. --}}
         @php
             $settingsTabs = [
-                'general' => ['General', 'cog-6-tooth', 'Currency, VAT, site identity, images'],
+                'general' => ['General', 'cog-6-tooth', 'Site name, description and contact details'],
+                'images' => ['Logo & Icons', 'photo', 'Site icon, white icon, favicon, loader, sidebar logo'],
                 'widgets' => ['Widgets', 'squares-2x2', 'Header widgets, floating button'],
                 'options' => ['Options', 'adjustments-horizontal', 'CMS, table actions, header buttons'],
             ];
         @endphp
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div role="tablist" aria-label="Settings sections"
-            class="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1.5 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+            class="flex gap-1 overflow-x-auto rounded-xl border border-zinc-200 bg-white p-1 lg:sticky lg:top-20 lg:z-10 lg:w-56 lg:shrink-0 lg:flex-col dark:border-zinc-700 dark:bg-zinc-800/40">
             @foreach ($settingsTabs as $key => [$label, $icon, $summary])
-                <button type="button" role="tab" @click="tab = '{{ $key }}'"
-                    :aria-selected="tab === '{{ $key }}'"
+                <button type="button" role="tab" @click="tab = '{{ $key }}'" title="{{ $summary }}"
+                    :aria-selected="(tab === '{{ $key }}').toString()"
                     :class="tab === '{{ $key }}'
-                        ? 'bg-primary/10 text-primary ring-1 ring-primary/20'
-                        : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'"
-                    class="group flex min-w-44 flex-1 items-center gap-3 rounded-lg! px-3.5 py-2.5 text-left transition-colors">
-                    <span :class="tab === '{{ $key }}'
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400'"
-                        class="flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors">
-                        <flux:icon :name="$icon" variant="mini" class="size-4.5" />
-                    </span>
-                    <span class="min-w-0">
-                        <span class="block truncate text-sm font-semibold">{{ $label }}</span>
-                        <span class="block truncate text-[11px] font-normal text-zinc-400">{{ $summary }}</span>
-                    </span>
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'"
+                    class="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition lg:w-full lg:flex-none lg:justify-start">
+                    <x-dynamic-component :component="'flux::icon.'.$icon" class="size-4" />
+                    {{ $label }}
                 </button>
             @endforeach
         </div>
 
+        <div class="min-w-0 flex-1">
         {{-- General tab --}}
         <div x-show="tab === 'general'">
             <div class="max-w-[1600px] space-y-5">
                 {{-- General (site name, tagline, contact …) leads the tab. --}}
                 @if (isset($groupedSettings['general']))
-                    @include('partials._admin-settings-group-card', ['group' => 'general', 'items' => $groupedSettings['general']])
+                    @include('partials._admin-settings-group-card', ['group' => 'general', 'items' => $groupedSettings['general'], 'saveClick' => 'save'])
                 @endif
 
                 {{-- Currency, VAT / Tax, Localization, Pagination, Newsletter, Backend and
                      Telegram live on Developer Tools → Site Settings now. --}}
-                <div class="grid grid-cols-1 gap-5 items-start">
-                    <div class="space-y-5">
-                        {{-- Image uploads sit right under General so the space they
-                             would otherwise leave empty is put to use. --}}
-                        @foreach ($groupedSettings as $group => $items)
-                            @continue ($group !== 'images')
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
-                                @foreach ($items as $setting)
-                                    @continue (! in_array($setting->key, ['site_icon', 'site_icon_white', 'favicon', 'loader', 'sidebar_logo'], true))
-                                    @php
-$imageMeta = match ($setting->key) {
-                                            'favicon' => ['title' => 'Favicon', 'hint' => '32×32px, square', 'size' => '32 × 32', 'placeholder' => 'Choose a favicon from the library', 'mimes' => 'ico,png', 'maxSize' => 1],
-                                            'loader' => ['title' => 'Loader', 'hint' => '200×200px, square', 'size' => '200 × 200', 'placeholder' => 'Choose a loading animation from the library', 'mimes' => 'gif,png,jpg', 'maxSize' => 2],
-                                            'site_icon_white' => ['title' => 'White Icon', 'hint' => '512×512px, transparent', 'size' => '512 × 512', 'placeholder' => 'Choose a white icon from the library', 'mimes' => 'png,webp,avif', 'maxSize' => 2],
-                                            'sidebar_logo' => ['title' => 'Sidebar Logo', 'hint' => 'Admin panel sidebar brand image', 'size' => 'logo', 'placeholder' => 'Choose a logo from the library', 'mimes' => 'png,webp,avif,jpg,svg', 'maxSize' => 2],
-                                            default => ['title' => 'Site Icon', 'hint' => '512×512px, transparent', 'size' => '512 × 512', 'placeholder' => 'Choose a site icon from the library', 'mimes' => 'png,webp,avif', 'maxSize' => 2],
-                                        };
-                                    @endphp
-                                    <x-admin-section-card header-border="border-zinc-100" icon="photo" :title="$imageMeta['title']"
-                                        :description="$imageMeta['hint']">
-                                        <x-media-picker model="settings.{{ $setting->key }}" label="" :size-hint="$imageMeta['size']"
-                                            :placeholder="$imageMeta['placeholder']" :mimes="$imageMeta['mimes']"
-                                            :max-size-mb="$imageMeta['maxSize']" only-images dropzone />
-                                    </x-admin-section-card>
-                                @endforeach
-                            </div>
-                        @endforeach
-                    </div>
+                @foreach ($groupedSettings as $group => $items)
+                    @continue (in_array($group, ['general', 'localization', 'pagination', 'newsletter', 'images'], true))
+                    @include('partials._admin-settings-group-card', ['group' => $group, 'items' => $items, 'saveClick' => 'save'])
+                @endforeach
+            </div>
+        </div>
 
-                    @foreach ($groupedSettings as $group => $items)
-                        @continue (in_array($group, ['general', 'localization', 'pagination', 'newsletter', 'images'], true))
-                        <div class="lg:col-span-2">
-                            @include('partials._admin-settings-group-card', ['group' => $group, 'items' => $items])
-                        </div>
-                    @endforeach
-                </div>
+        {{-- Logo & Icons tab: every picture the site and the panel are branded with.
+             No Save button: a picture is saved when it is picked or removed. --}}
+        <div x-show="tab === 'images'" x-cloak
+            x-on:site-images-changed.window="
+                document.querySelectorAll('.admin-sidebar-logo img').forEach(img => img.src = $event.detail.logo);
+                document.querySelectorAll('link[rel=icon]').forEach((link, i) => i ? link.remove() : (link.removeAttribute('type'), link.href = $event.detail.favicon));
+            "
+            class="max-w-[1600px] space-y-5">
+            <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
+                @foreach ($groupedSettings['images'] ?? [] as $setting)
+                    @continue (! in_array($setting->key, ['site_icon', 'site_icon_white', 'favicon', 'loader', 'sidebar_logo'], true))
+                    @php
+                        $imageMeta = match ($setting->key) {
+                            'favicon' => ['title' => 'Favicon', 'hint' => '32×32px, square', 'size' => '32 × 32', 'placeholder' => 'Choose a favicon from the library', 'mimes' => 'ico,png', 'maxSize' => 1],
+                            'loader' => ['title' => 'Loader', 'hint' => '200×200px, square', 'size' => '200 × 200', 'placeholder' => 'Choose a loading animation from the library', 'mimes' => 'gif,png,jpg', 'maxSize' => 2],
+                            'site_icon_white' => ['title' => 'White Icon', 'hint' => '512×512px, transparent', 'size' => '512 × 512', 'placeholder' => 'Choose a white icon from the library', 'mimes' => 'png,webp,avif', 'maxSize' => 2],
+                            'sidebar_logo' => ['title' => 'Sidebar Logo', 'hint' => 'Admin panel sidebar brand image', 'size' => 'logo', 'placeholder' => 'Choose a logo from the library', 'mimes' => 'png,webp,avif,jpg,svg', 'maxSize' => 2],
+                            default => ['title' => 'Site Icon', 'hint' => '512×512px, transparent', 'size' => '512 × 512', 'placeholder' => 'Choose a site icon from the library', 'mimes' => 'png,webp,avif', 'maxSize' => 2],
+                        };
+                    @endphp
+                    <x-admin-section-card header-border="border-zinc-100" icon="photo" :title="$imageMeta['title']"
+                        :description="$imageMeta['hint']">
+                        <x-media-picker model="settings.{{ $setting->key }}" label="" :size-hint="$imageMeta['size']"
+                            :placeholder="$imageMeta['placeholder']" :mimes="$imageMeta['mimes']"
+                            :max-size-mb="$imageMeta['maxSize']" only-images dropzone contain />
+                    </x-admin-section-card>
+                @endforeach
             </div>
         </div>
 
@@ -358,12 +352,7 @@ $imageMeta = match ($setting->key) {
                 </div>
             </div>
         </div>
-
-        {{-- Widgets save on change (see updatedSettings()), so only General needs the button. --}}
-        <div class="mt-6" x-show="tab === 'general'">
-            <flux:button variant="primary" size="sm" wire:click="save" wire:loading.attr="disabled">
-                Save Settings
-            </flux:button>
+        </div>
         </div>
     </div>
 

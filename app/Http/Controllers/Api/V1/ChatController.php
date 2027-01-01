@@ -129,7 +129,7 @@ class ChatController extends Controller
 
         $conversation->update(['last_message_at' => $message->created_at]);
 
-        broadcast(new MessageSent($message));
+        MessageSent::push($message);
 
         ChatWelcome::replyTo($message);
 

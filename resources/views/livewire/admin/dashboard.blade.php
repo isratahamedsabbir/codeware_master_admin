@@ -423,7 +423,7 @@
         </flux:button>
     </div>
 
-    {{-- Hide/show toggles for the cards above, shown in the layout's Screen elements panel. --}}
+    {{-- Hide/show toggles for the cards above, shown in the header's Customize page menu. --}}
     @push('screen-options')
         <x-admin-screen-toggles scope="dashboard" :items="$dashboardCards" />
     @endpush

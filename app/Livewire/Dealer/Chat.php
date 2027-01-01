@@ -133,7 +133,15 @@ class Chat extends Component
 
         $this->messageBody = '';
 
-        broadcast(new MessageSent($message));
+        MessageSent::push($message);
+    }
+
+    /** Picks up new messages when the browser or the server has no live websocket. */
+    public function pollMessages(): void
+    {
+        if ($this->conversationId) {
+            $this->markConversationRead((int) $this->conversationId);
+        }
     }
 
     public function markConversationRead(int $conversationId): void

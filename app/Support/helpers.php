@@ -31,6 +31,24 @@ if (! function_exists('display_date_format')) {
     }
 }
 
+if (! function_exists('versioned_asset')) {
+    /**
+     * A file of this site with its modified time on the end, so a picture replaced
+     * under the same name (the logo, the favicon) is not served from a browser's
+     * cache. Addresses that are not a file in public/ come back as they are.
+     */
+    function versioned_asset(string $url): string
+    {
+        if (! str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '?')) {
+            return $url;
+        }
+
+        $time = @filemtime(public_path(rawurldecode($url)));
+
+        return $time ? $url.'?v='.$time : $url;
+    }
+}
+
 if (! function_exists('format_money')) {
     /**
      * Display amount in the site's configured currency — the symbol is the

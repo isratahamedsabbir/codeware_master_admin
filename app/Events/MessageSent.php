@@ -8,14 +8,38 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class MessageSent implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets;
 
+    private const DOWN_KEY = 'chat:push-down';
+
     public function __construct(public ChatMessage $message)
     {
         $this->message->loadMissing(['sender', 'conversation']);
+    }
+
+    /**
+     * Push a saved message to the recipient's open chat. The push is only a
+     * shortcut: the message is already stored and every chat screen polls, so a
+     * websocket server that is down must never fail the send. After a failure
+     * the next minute's messages skip the push, as each try waits for a timeout.
+     */
+    public static function push(ChatMessage $message): void
+    {
+        if (Cache::has(self::DOWN_KEY)) {
+            return;
+        }
+
+        try {
+            event(new self($message));
+        } catch (Throwable $e) {
+            Cache::put(self::DOWN_KEY, true, now()->addMinute());
+            report($e);
+        }
     }
 
     /**

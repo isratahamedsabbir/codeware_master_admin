@@ -1,6 +1,6 @@
 <div class="space-y-5">
 
-    {{-- Hide/show toggles live in the layout's Screen elements panel. --}}
+    {{-- Hide/show toggles live in the header's Customize page menu. --}}
     @push('screen-options')
         <x-admin-screen-toggles scope="reports" :items="[
             'summary' => ['label' => 'Summary cards', 'icon' => 'chart-bar'],

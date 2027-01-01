@@ -50,7 +50,7 @@
         $adminFontFaces = \App\Support\AdminFont::facesFor($adminFont);
     @endphp
     @if ($favicon)
-        <link rel="icon" href="{{ $favicon }}" type="{{ Str::endsWith($favicon, '.svg') ? 'image/svg+xml' : 'image/x-icon' }}" sizes="any">
+        <link rel="icon" href="{{ versioned_asset($favicon) }}" type="{{ Str::endsWith($favicon, '.svg') ? 'image/svg+xml' : 'image/x-icon' }}" sizes="any">
     @else
         <link rel="icon" href="/favicon/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon/favicon-32x32.png" type="image/png" sizes="32x32">
@@ -209,7 +209,7 @@
 
     <script>
         // Which screen elements (dashboard cards, report sections, ...) the admin
-        // has hidden, per scope. One store shared by the Screen elements panel in
+        // has hidden, per scope. One store shared by the Customize page menu in
         // this layout and the screens themselves; saved in localStorage, per device.
         (() => {
             const register = () => {
@@ -319,7 +319,7 @@
             <a href="{{ route('admin.dashboard') }}" wire:navigate.hover title="{{ config('app.name') }}"
                 class="flex items-center gap-3 admin-sidebar-logo shrink-0"> 
                 <div class="rounded">  
-                    <img src="{{ $sidebarLogo ?: ($siteIcon ?: '/default/logo.png') }}" alt="{{ config('app.name') }}" class="w-10">
+                    <img src="{{ versioned_asset($sidebarLogo ?: ($siteIcon ?: '/default/logo.png')) }}" alt="{{ config('app.name') }}" class="w-10">
                 </div>  
                 <!-- <div class="min-w-0">
                     <p class="truncate text-sm font-bold tracking-wide text-white">{{ config('app.name') }}</p>
@@ -435,55 +435,7 @@
     </flux:sidebar>
 
     {{-- Main content --}}
-    <flux:main class="admin-main" style="position: relative;"
-        x-data="{
-            screenOptionsOpen: false,
-            screenOptionsDragging: false,
-            screenOptionsHeight: 0,
-            screenOptionsFull: 105,
-            screenOptionsStartY: 0,
-            screenOptionsStartHeight: 0,
-            screenOptionsMoved: false,
-            screenOptionsSuppressClick: false,
-            beginScreenOptionsDrag(event) {
-                if (event.button !== 0) return;
-                this.screenOptionsDragging = true;
-                this.screenOptionsMoved = false;
-                this.screenOptionsStartY = event.clientY;
-                this.screenOptionsStartHeight = this.screenOptionsOpen ? this.screenOptionsFull : 0;
-            },
-            moveScreenOptionsDrag(event) {
-                if (!this.screenOptionsDragging) return;
-                const delta = event.clientY - this.screenOptionsStartY;
-                if (Math.abs(delta) > 6) this.screenOptionsMoved = true;
-                this.screenOptionsHeight = Math.max(0, Math.min(this.screenOptionsFull, this.screenOptionsStartHeight + delta));
-            },
-            endScreenOptionsDrag() {
-                if (!this.screenOptionsDragging) return;
-                this.screenOptionsDragging = false;
-                if (this.screenOptionsMoved) {
-                    this.screenOptionsOpen = this.screenOptionsHeight >= this.screenOptionsFull / 2;
-                    this.screenOptionsSuppressClick = true;
-                }
-                this.screenOptionsHeight = this.screenOptionsOpen ? this.screenOptionsFull : 0;
-            },
-            toggleScreenOptions() {
-                if (this.screenOptionsSuppressClick) { this.screenOptionsSuppressClick = false; return; }
-                this.screenOptionsOpen = !this.screenOptionsOpen;
-                this.screenOptionsHeight = this.screenOptionsOpen ? this.screenOptionsFull : 0;
-            }
-        }"
-        x-init="$nextTick(() => {
-            const el = $refs.screenOptionsContent;
-            if (! el || ! ('ResizeObserver' in window)) return;
-            new ResizeObserver(() => {
-                screenOptionsFull = Math.ceil(el.offsetHeight);
-                if (! screenOptionsDragging && screenOptionsOpen) screenOptionsHeight = screenOptionsFull;
-            }).observe(el);
-        })"
-        x-on:pointermove.window="moveScreenOptionsDrag($event)"
-        x-on:pointerup.window="endScreenOptionsDrag()"
-        x-on:pointercancel.window="endScreenOptionsDrag()">
+    <flux:main class="admin-main" style="position: relative;">
         {{-- Collapse / expand handle, centred on the sidebar's right edge at mid-screen height.
              A zero-height sticky strip at the top of <main> (main starts exactly where the
              sidebar ends) holds it, so it stays at the middle of the viewport while the page
@@ -594,41 +546,33 @@
                     <livewire:admin.notifications.bell />
                 @endif
 
-                <button type="button" aria-label="{{ __('Screen elements') }}" title="{{ __('Screen elements') }}" aria-controls="admin-screen-options-panel"
-                    x-bind:aria-expanded="screenOptionsOpen.toString()"
-                    x-on:pointerdown="beginScreenOptionsDrag($event)"
-                    x-on:click="toggleScreenOptions()"
-                    x-bind:style="'position: absolute; right: 0; bottom: -10px; z-index: 9999; transform: translateY(' + (screenOptionsDragging ? screenOptionsHeight : (screenOptionsOpen ? screenOptionsFull : 0)) + 'px);'"
-                    x-bind:class="[screenOptionsDragging ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', screenOptionsOpen ? 'text-primary' : 'text-zinc-500']"
-                    class="group inline-flex h-4 w-5 cursor-grab touch-none select-none items-center justify-center rounded-bl-lg border border-r-0 border-t-0 border-zinc-200 bg-white shadow-[0_4px_10px_-4px_rgba(15,23,42,0.25)] transition-[transform,color,background-color,border-color,box-shadow] hover:border-zinc-300 hover:bg-zinc-50 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 active:cursor-grabbing dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800">
-                    <flux:icon.adjustments-horizontal class="size-3" />
-                </button>
+                {{-- Show/hide the parts of this page. Only on screens that push a list
+                     (<x-admin-screen-toggles>), so it never opens onto nothing. --}}
+                @if (trim($screenOptions = $__env->yieldPushContent('screen-options')) !== '')
+                    <div class="relative" x-data="{ open: false, hidden: 0 }"
+                        x-on:screen-options-hidden="hidden = $event.detail"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape="if (open) { open = false; $refs.trigger.focus() }">
+                        <button type="button" x-ref="trigger" x-on:click="open = ! open"
+                            title="{{ __('Customize page') }}" aria-label="{{ __('Customize page') }}"
+                            aria-controls="admin-screen-options-panel" x-bind:aria-expanded="open.toString()"
+                            x-bind:class="open && 'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100'"
+                            class="relative inline-flex size-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 focus:outline-none focus:ring-2 focus:ring-primary/30 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100">
+                            <flux:icon.adjustments-horizontal class="size-5" />
+                            <span x-show="hidden > 0" x-cloak class="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-white dark:ring-zinc-900"></span>
+                        </button>
+                        <div id="admin-screen-options-panel" x-show="open" x-cloak x-transition.opacity.duration.150ms
+                            class="z-50 rounded-xl border border-zinc-200 bg-white shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-72 dark:border-zinc-700 dark:bg-zinc-800">
+                            {!! $screenOptions !!}
+                        </div>
+                    </div>
+                @endif
             </div> 
 
             <div class="w-px h-6 bg-zinc-200/80 mx-2 max-sm:hidden"></div>
 
             <x-admin-user-menu />
         </flux:header>
-
-        {{-- The arrow stays attached to the panel's lower edge and moves with it. --}}
-        <div
-            x-bind:style="'height: ' + (screenOptionsDragging ? screenOptionsHeight : (screenOptionsOpen ? screenOptionsFull : 0)) + 'px'"
-            x-bind:class="screenOptionsDragging ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'"
-            style="position: absolute; top: 56px; left: 0; right: 0; z-index: 45; height: 0;"
-            class="overflow-hidden transition-[height] will-change-[height]">
-            <div id="admin-screen-options-panel"
-                x-bind:style="'height: ' + (screenOptionsDragging ? screenOptionsHeight : (screenOptionsOpen ? screenOptionsFull : 0)) + 'px'"
-                x-bind:class="screenOptionsDragging ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'"
-                style="height: 0;"
-                class="overflow-hidden border-b border-zinc-200 bg-white shadow-[0_18px_36px_-18px_rgba(15,23,42,0.28)] transition-[height] will-change-[height] dark:border-zinc-700 dark:bg-zinc-900">
-                <div x-ref="screenOptionsContent" class="px-6 py-3">
-                    {{-- Screens add their own hide/show toggles here with @push('screen-options'). --}}
-                    <div class="empty:hidden">
-                        @stack('screen-options')
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <div class="flex-1 p-3 max-w-[1600px] w-full mx-auto">
             @unless ($hidePageHeading ?? false)

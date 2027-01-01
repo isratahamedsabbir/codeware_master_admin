@@ -14,6 +14,9 @@
     'onlyImages' => false,
     'mimes' => 'jpg,jpeg,png,gif,webp,avif',
     'maxSizeMb' => 2,
+    // A logo or icon: shown whole instead of cropped to fill the box, and a larger
+    // picture of the same shape is not reported as the wrong size.
+    'contain' => false,
 ])
 
 @php
@@ -42,6 +45,9 @@
     selectedTitle: null,
     selectedAlt: null,
     sizeMsg: null,
+    // A file replaced under the same name must not come back from the browser's cache.
+    opened: Date.now(),
+    fresh(url) { return url && url.startsWith('/') && ! url.includes('?') ? url + '?t=' + this.opened : url; },
     checkSize(url) {
         this.sizeMsg = null;
         const w = {{ $wantW }}, h = {{ $wantH }};
@@ -49,11 +55,12 @@
         const probe = new Image();
         probe.onload = () => {
             if (this.selectedUrl !== url) return;
-            if (probe.naturalWidth !== w || probe.naturalHeight !== h) {
+            const sameShape = {{ $contain ? 'true' : 'false' }} && probe.naturalWidth >= w && Math.abs(probe.naturalWidth / probe.naturalHeight - w / h) < 0.01;
+            if (! sameShape && (probe.naturalWidth !== w || probe.naturalHeight !== h)) {
                 this.sizeMsg = probe.naturalWidth + ' × ' + probe.naturalHeight;
             }
         };
-        probe.src = url;
+        probe.src = this.fresh(url);
     },
     init() {
         const self = this;
@@ -127,7 +134,7 @@
             <button type="button" @click="openPicker()"
                 class="relative flex {{ $dropHeightClass }} w-full shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-3 transition-colors hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
                 <template x-if="selectedUrl">
-                    <img :src="selectedUrl" alt="" class="absolute inset-0 h-full w-full object-cover" />
+                    <img :src="fresh(selectedUrl)" alt="" class="absolute inset-0 h-full w-full {{ $contain ? 'object-contain p-3' : 'object-cover' }}" />
                 </template>
                 <template x-if="!selectedUrl">
                     <div class="flex flex-col items-center gap-1">
@@ -171,7 +178,7 @@
             <button type="button" @click="openPicker()"
                 class="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 transition-colors hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400">
                 <template x-if="selectedUrl">
-                    <img :src="selectedUrl" alt="" class="h-full w-full object-cover" />
+                    <img :src="fresh(selectedUrl)" alt="" class="h-full w-full {{ $contain ? 'object-contain p-3' : 'object-cover' }}" />
                 </template>
                 <template x-if="!selectedUrl">
                     <div class="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400">
