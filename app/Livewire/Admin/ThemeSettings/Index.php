@@ -12,6 +12,7 @@ use App\Support\HeroSlides;
 use App\Support\PackageFolder;
 use App\Support\Popup;
 use App\Support\SafeUpload;
+use App\Support\ThemeBundle;
 use App\Support\ThemePages;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
@@ -1028,6 +1029,7 @@ class Index extends Component
 
         File::deleteDirectory($temp);
         ThemeSettings::setAsideSaved($slug);
+        $brought = ThemeBundle::restore($slug);
         Themes::forget();
         Themes::registerViews($slug);
 
@@ -1071,7 +1073,7 @@ class Index extends Component
             'manifest' => 'Theme "'.$slug.'" installed as '.$sn.'. It declares no settings of its own, so its '.ThemeSettings::FILE.' holds nothing but its name and serial number.',
             'failed' => 'Theme "'.$slug.'" installed, but its '.ThemeSettings::FILE.' could not be written (check that the theme folder is writable). Select it and use "Create '.ThemeSettings::FILE.'".',
             default => 'Theme "'.$slug.'" installed'.($sn > 0 ? ' as '.$sn : '').'.',
-        }.(Themes::needsBuild($slug) ? ' Run "npm run build" on the server so it gets its own design.' : ''));
+        }.ThemeBundle::describe($brought).(Themes::needsBuild($slug) ? ' Run "npm run build" on the server so it gets its own design.' : ''));
         $this->js('window.location.reload()');
     }
 
@@ -1087,7 +1089,7 @@ class Index extends Component
     public function downloadTheme(string $slug)
     {
         try {
-            $zipPath = Themes::toZip($slug);
+            $zipPath = Themes::toZip($slug, $leftOut);
         } catch (\RuntimeException $e) {
             $this->addError('themes', $e->getMessage());
 
@@ -1095,6 +1097,17 @@ class Index extends Component
         }
 
         AdminActivity::log('updated', "Theme \"{$slug}\" downloaded as a zip");
+
+        // The theme and its settings are all in the zip; say which pictures are not.
+        $notes = array_filter([
+            $leftOut['missing'] === [] ? '' : count($leftOut['missing']).' image(s) are not in this site\'s storage or cannot be shared',
+            $leftOut['skipped'] === [] ? '' : count($leftOut['skipped']).' file(s) did not fit in the '.(Themes::PACKAGE_MAX_BYTES / 1048576).' MB limit',
+        ]);
+
+        if ($notes !== []) {
+            $first = basename([...$leftOut['missing'], ...$leftOut['skipped']][0]);
+            $this->addError('themes', "Theme \"{$slug}\" was downloaded, but ".implode(' and ', $notes)." (for example {$first}), so they are not in the zip.");
+        }
 
         return response()->download($zipPath, "{$slug}.zip")->deleteFileAfterSend(true);
     }
@@ -1327,7 +1340,7 @@ class Index extends Component
         $totalSize = 0;
         $entryCount = $zip->numFiles;
 
-        if ($entryCount > 2000) {
+        if ($entryCount > Themes::PACKAGE_MAX_FILES) {
             throw new \RuntimeException('The zip contains too many files to be a theme (max 2000).');
         }
 
@@ -1346,7 +1359,7 @@ class Index extends Component
             $stat = $zip->statIndex($i);
             $totalSize += (int) $stat['size'];
 
-            if ($totalSize > 52428800) {
+            if ($totalSize > Themes::PACKAGE_MAX_BYTES) {
                 throw new \RuntimeException('The theme package is too large (max 50MB).');
             }
 

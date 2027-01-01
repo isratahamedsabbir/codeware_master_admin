@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\Storage;
  */
 class MediaLibraryUploader
 {
-    public static function store(string $diskPath, string $originalFilename, string $mimeType, int $fileSize, ?int $uploadedBy): MediaLibrary
+    public static function store(string $diskPath, string $originalFilename, string $mimeType, int $fileSize, ?int $uploadedBy, bool $watermark = true): MediaLibrary
     {
-        ImageWatermarker::applyIfEnabled('public', $diskPath, $mimeType);
+        if ($watermark) {
+            ImageWatermarker::applyIfEnabled('public', $diskPath, $mimeType);
+        }
 
         $fileType = self::resolveFileType($mimeType);
 

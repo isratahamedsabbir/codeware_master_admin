@@ -19,6 +19,11 @@ use Throwable;
 
 class Themes
 {
+    /** What one theme zip may hold: the installer's limits, which the download keeps to. */
+    public const PACKAGE_MAX_BYTES = 52428800;
+
+    public const PACKAGE_MAX_FILES = 2000;
+
     /**
      * Every storefront route name mapped to the template its page renders
      * through — the mirror image of the `$this->view('...')` call in each themed
@@ -1475,11 +1480,17 @@ class Themes
      * shape Theme Settings' install accepts, so a theme can be backed up before it
      * is hand-edited, or handed to someone else as a shareable file.
      *
+     * The pictures its settings point at, and the hero slider and promo banners of
+     * a theme that draws them, travel in {slug}/_bundle/ (see ThemeBundle). Those
+     * that could not be added are named in $leftOut.
+     *
      * Returns the temp path of the archive; the caller sends it and cleans it up.
+     *
+     * @param  array{missing: list<string>, skipped: list<string>}|null  $leftOut
      *
      * @throws \RuntimeException with a message safe to show the admin
      */
-    public static function toZip(string $slug): string
+    public static function toZip(string $slug, ?array &$leftOut = null): string
     {
         if (! static::isInstalled($slug)) {
             throw new \RuntimeException('That theme is not installed.');
@@ -1497,7 +1508,7 @@ class Themes
             throw new \RuntimeException('Could not create the zip file.');
         }
 
-        static::addToZip($zip, static::path().'/'.$slug, $slug);
+        $bytes = static::addToZip($zip, static::path().'/'.$slug, $slug) + strlen((string) $settings);
 
         // The owner's saved values live outside the folder; the archive carries them
         // inside its theme.json so it installs with the settings it left with.
@@ -1507,12 +1518,31 @@ class Themes
             $zip->addFromString($entry, $settings);
         }
 
+        $bundle = ThemeBundle::collect($slug, $settings, self::PACKAGE_MAX_BYTES - $bytes, self::PACKAGE_MAX_FILES - $zip->numFiles);
+        $leftOut = ['missing' => $bundle['missing'], 'skipped' => $bundle['skipped']];
+        $inBundle = $slug.'/'.ThemeBundle::DIR.'/';
+
+        foreach ($bundle['files'] as $name => $file) {
+            $zip->addFile($file, $inBundle.$name);
+        }
+
+        if ($bundle['json'] !== null) {
+            $zip->addFromString($inBundle.ThemeBundle::FILE, $bundle['json']);
+        }
+
         // close() is what writes the archive, so that is where a full disk or an
         // unreadable file shows up. The settings are then read back to be sure.
         $written = @$zip->close();
 
-        if ($written && $settings !== null) {
-            $written = $zip->open($path) === true && $zip->getFromName($entry) === $settings;
+        if ($written && ($settings !== null || $bundle['json'] !== null)) {
+            $written = $zip->open($path) === true
+                && ($settings === null || $zip->getFromName($entry) === $settings)
+                && ($bundle['json'] === null || $zip->getFromName($inBundle.ThemeBundle::FILE) === $bundle['json']);
+
+            foreach ($written ? $bundle['files'] : [] as $name => $file) {
+                $written = $written && ($zip->statName($inBundle.$name)['size'] ?? null) === filesize($file);
+            }
+
             @$zip->close();
         }
 
@@ -1534,10 +1564,14 @@ class Themes
      * would make the archive install into something that is missing half of
      * itself. Editor and OS droppings are the one exception — they are not part of
      * the theme, and a .DS_Store from a Mac is how an archive picks up a slug that
-     * the receiving side cannot use.
+     * the receiving side cannot use. A _bundle/ left by unpacking a zip by hand is
+     * the other: the download writes a fresh one.
+     *
+     * Returns the size of what was added, in bytes.
      */
-    private static function addToZip(\ZipArchive $zip, string $absoluteDir, string $localPrefix): void
+    private static function addToZip(\ZipArchive $zip, string $absoluteDir, string $localPrefix): int
     {
+        $bytes = 0;
         $zip->addEmptyDir($localPrefix);
 
         $iterator = new \RecursiveIteratorIterator(
@@ -1551,12 +1585,19 @@ class Themes
                 '/',
             );
 
+            if (str_starts_with($localPath.'/', $localPrefix.'/'.ThemeBundle::DIR.'/')) {
+                continue;
+            }
+
             if ($item->isDir()) {
                 $zip->addEmptyDir($localPath);
             } elseif (! static::isJunk($item->getFilename())) {
                 $zip->addFile($item->getPathname(), $localPath);
+                $bytes += (int) $item->getSize();
             }
         }
+
+        return $bytes;
     }
 
     /**
