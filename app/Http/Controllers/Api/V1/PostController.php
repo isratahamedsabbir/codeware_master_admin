@@ -30,7 +30,7 @@ class PostController extends Controller
             ->with(['category.page', 'user:id,name', 'tags', 'page.seo', 'page.seoSource.seo'])
             ->orderByDesc('published_at')
             ->when($request->query('category'), fn ($q, $slug) => $q->whereHas('category.page', fn ($c) => $c->where('slug', $slug)))
-            ->when($request->query('search'), fn ($q, $search) => $q->where("title->{$locale}", 'like', "%{$search}%"))
+            ->when($request->query('search'), fn ($q, $search) => Locale::whereAnyTranslation($q, 'title', $search, $locale))
             ->paginate($perPage);
 
         return response()->json([

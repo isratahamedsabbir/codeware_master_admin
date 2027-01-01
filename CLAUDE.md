@@ -194,6 +194,10 @@ On disk it is nested; in memory (`ThemeSettings::all()/get()/text()/merge()`, th
 
 **Gotchas:** theme seeders are not auto-discovered — add them to `DatabaseSeeder`. `ThemeServiceProvider::boot()` runs before migrations during `migrate:fresh`, which is why it try/catches around `Themes::all()`. Creating a theme (Admin → Theme Settings → New Theme, `Themes::create()`) does **not** activate it; activation is a separate save, which first runs the theme's own `database/migrations/` (`Themes::migrate()`) and leaves the old theme live if they fail.
 
+### Languages
+
+The site's language is the `app_locale` setting; a visitor's pick (`?lang=bn`) lives in their session, and a panel user's pick is a cookie of the panel's host (`Locale::PANEL_COOKIE`), so switching the admin never changes the site. Mail to customers uses `Locale::forRecipient()`. Translatable content with no value in the reader's language falls back to the primary language, then to any (`AppServiceProvider`): never read it with `getTranslation(..., 'en', false)` on the storefront. Every string a theme prints goes through `__()` and needs an entry in `lang/bn.json` (`LanguageTest` fails otherwise); Translations → Scan source copies new strings into the editor. Theme headers include `frontend.partials._language-switcher` or draw their own.
+
 ### Settings Cache
 
 `Setting::get($key)` is cached forever. Always use `Setting::set($key, $value)` (not direct `update()`) to write, as it busts the cache. If you update settings directly in migrations or seeders, manually call `Cache::forget("setting:{$key}")`.

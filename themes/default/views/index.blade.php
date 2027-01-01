@@ -25,5 +25,7 @@
         @include('theme-default::partials._home-intro')
 
         @include('theme-default::partials._home-panels')
+
+        <div class="text-white/80">@include('frontend.partials._language-switcher')</div>
     </div>
 </x-layouts::auth>

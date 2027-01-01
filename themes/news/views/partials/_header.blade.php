@@ -27,6 +27,7 @@
             @if ($tagline || \App\Support\SiteEditor::active(request()))
                 <span class="hidden truncate sm:block" {!! \App\Support\SiteEditor::attr('theme_news_tagline') !!}>{{ $tagline ?: __('Add a tagline') }}</span>
             @endif
+            @include('frontend.partials._language-switcher')
         </div>
     </div>
 
@@ -52,7 +53,7 @@
                 @endforeach
                 @foreach ($navPages as $navPage)
                     <a href="{{ route('page', $navPage->slug) }}"
-                        class="{{ $linkBase }} {{ ($currentSlug ?? null) === $navPage->slug ? 'text-zinc-900' : 'text-zinc-600 hover:text-zinc-900' }}">{{ $navPage->getTranslation('title', 'en', false) }}</a>
+                        class="{{ $linkBase }} {{ ($currentSlug ?? null) === $navPage->slug ? 'text-zinc-900' : 'text-zinc-600 hover:text-zinc-900' }}">{{ $navPage->title }}</a>
                 @endforeach
             </nav>
 
@@ -76,7 +77,7 @@
                 <a href="{{ route('blog', ['category' => $category->page->slug]) }}" class="block py-2 text-sm font-semibold text-zinc-700">{{ $category->name }}</a>
             @endforeach
             @foreach ($navPages as $navPage)
-                <a href="{{ route('page', $navPage->slug) }}" class="block py-2 text-sm font-semibold text-zinc-700">{{ $navPage->getTranslation('title', 'en', false) }}</a>
+                <a href="{{ route('page', $navPage->slug) }}" class="block py-2 text-sm font-semibold text-zinc-700">{{ $navPage->title }}</a>
             @endforeach
         </nav>
     </div>

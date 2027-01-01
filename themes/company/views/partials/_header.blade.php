@@ -84,9 +84,11 @@
             @endforeach
         </nav>
 
-        <a href="{{ $base }}#contact" class="co-btn co-btn-main ml-auto hidden py-2.5! text-[13px]! sm:inline-flex lg:ml-0">{{ $ctaText }} @include('theme-company::partials._arrow')</a>
+        <div class="ml-auto lg:ml-0">@include('frontend.partials._language-switcher')</div>
 
-        <button type="button" class="ml-auto flex size-11 items-center justify-center rounded-full hover:bg-white/10 sm:ml-0 lg:hidden" x-on:click="open = ! open" :aria-expanded="open" aria-label="{{ __('Menu') }}">
+        <a href="{{ $base }}#contact" class="co-btn co-btn-main hidden py-2.5! text-[13px]! sm:inline-flex">{{ $ctaText }} @include('theme-company::partials._arrow')</a>
+
+        <button type="button" class="flex size-11 items-center justify-center rounded-full hover:bg-white/10 lg:hidden" x-on:click="open = ! open" :aria-expanded="open" aria-label="{{ __('Menu') }}">
             <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current" stroke-width="2" aria-hidden="true"><path x-show="! open" d="M4 7h16M4 12h16M4 17h16"/><path x-show="open" x-cloak d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
     </div>

@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Mail\QueuedMail;
+use App\Support\Locale;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -16,6 +17,6 @@ class QueuedVerifyEmail extends VerifyEmail implements ShouldBeEncrypted, Should
     public function __construct()
     {
         $this->onQueue(QueuedMail::QUEUE);
-        $this->locale(app()->getLocale());
+        $this->locale(Locale::forRecipient());
     }
 }

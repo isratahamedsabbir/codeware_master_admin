@@ -92,7 +92,7 @@ trait RendersBlog
             'related' => $related,
             'sections' => $post->page ? CmsSection::cachedForPage($post->page->id) : collect(),
             'page' => $post->page,
-            'title' => $post->page?->seo_title ?: $post->getTranslation('title', 'en', false),
+            'title' => $post->page?->seo_title ?: $post->title,
             'currentSlug' => $post->page?->slug ?? 'blog',
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Support\Locale;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,7 +29,7 @@ abstract class QueuedMail extends Mailable implements ShouldBeEncrypted, ShouldQ
         $this->queue ??= self::QUEUE;
 
         // The worker has no idea which language the request was in.
-        $this->locale ??= app()->getLocale();
+        $this->locale ??= Locale::forRecipient();
 
         return parent::queue($queue);
     }

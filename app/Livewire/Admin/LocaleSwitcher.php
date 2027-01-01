@@ -2,8 +2,9 @@
 
 namespace App\Livewire\Admin;
 
-use App\Support\AdminActivity;
 use App\Support\Locale;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Component;
 
 class LocaleSwitcher extends Component
@@ -16,8 +17,8 @@ class LocaleSwitcher extends Component
     }
 
     /**
-     * Switching is global — the locale lives in the `app_locale` setting, so this changes
-     * the admin panel language for every user.
+     * Changes the panel's language for this user only. The site's language is set in
+     * Settings, or by making a language the default in Languages.
      */
     public function switchTo(string $code): void
     {
@@ -25,11 +26,10 @@ class LocaleSwitcher extends Component
             return;
         }
 
-        Locale::set($code);
+        Cookie::queue(Cookie::forever(Locale::PANEL_COOKIE, $code));
+        App::setLocale($code);
 
         $this->current = $code;
-
-        AdminActivity::log('updated', 'Locale switched to '.$code);
 
         // Full reload so every already-rendered label picks up the new locale.
         $this->redirect(request()->header('Referer') ?: route('admin.dashboard'));

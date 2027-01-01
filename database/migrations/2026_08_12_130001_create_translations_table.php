@@ -14,7 +14,8 @@ return new class extends Migration
             // group file, e.g. group 'auth' + key 'failed' backs __('auth.failed').
             $table->string('group', 100)->default('*');
             // 191 chars keeps (group, key, locale) inside MySQL's 3072-byte index limit.
-            $table->string('key', 191);
+            // Case-sensitive, as __() is: 'My Account' and 'My account' are two keys.
+            $table->string('key', 191)->collation('utf8mb4_bin');
             $table->string('locale', 10);
             $table->text('value')->nullable();
             $table->timestamps();

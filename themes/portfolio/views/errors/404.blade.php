@@ -62,7 +62,7 @@
                     {{ __('Error') }} &middot; {{ __('Not found') }}
                 </span>
                 <h2 class="pf-heading text-2xl font-bold sm:text-3xl">{{ __('Sorry, page not found') }}</h2>
-                <p class="mt-3 text-sm leading-relaxed text-(--pf-text-muted)">{{ __('This page does not exist. The sections below are all there is � try one of them.') }}</p>
+                <p class="mt-3 text-sm leading-relaxed text-(--pf-text-muted)">{{ __('This page does not exist. The sections below are all there is — try one of them.') }}</p>
 
                 <a href="{{ url('/') }}" class="pf-btn-solid pf-mono mt-8 px-7 py-3 text-xs tracking-wider uppercase">
                     {{ __('Back to homepage') }}

@@ -31,7 +31,7 @@ class ProductController extends Controller
             ->with(['categories.page', 'brand', 'tags', 'page.seo', 'page.seoSource.seo', 'flashDeals'])
             ->orderBy('sort_order')
             ->when($request->query('category'), fn ($q, $slug) => $q->whereHas('categories.page', fn ($c) => $c->where('slug', $slug)))
-            ->when($request->query('search'), fn ($q, $search) => $q->where("name->{$locale}", 'like', "%{$search}%"))
+            ->when($request->query('search'), fn ($q, $search) => Locale::whereAnyTranslation($q, 'name', $search, $locale))
             ->when($request->query('featured') === '1', fn ($q) => $q->where('is_featured', true))
             ->when($request->query('upcoming') === '1', fn ($q) => $q->where('is_upcoming', true));
 

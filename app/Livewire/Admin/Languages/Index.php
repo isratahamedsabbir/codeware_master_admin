@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin\Languages;
 
-use App\Concerns\HasPerPage;
 use App\Concerns\WithSearch;
 use App\Models\Language;
 use App\Models\Translation;
@@ -13,23 +12,11 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use HasPerPage, WithPagination, WithSearch;
+    use WithPagination, WithSearch;
 
     public string $statusFilter = '';
 
     public ?int $deletingId = null;
-
-    public ?int $viewingId = null;
-
-    public function viewDetails(int $id): void
-    {
-        $this->viewingId = $id;
-    }
-
-    public function closeDetails(): void
-    {
-        $this->viewingId = null;
-    }
 
     public function updatedStatusFilter(): void
     {
@@ -107,7 +94,7 @@ class Index extends Component
                 ->orWhere('code', 'like', "%{$this->search}%")))
             ->when($this->statusFilter !== '', fn ($q) => $q->where('is_active', $this->statusFilter === 'active'))
             ->ordered()
-            ->paginate($this->perPage);
+            ->paginate(24);
 
         // Counted once for the whole page rather than per row.
         $translated = Translation::query()
@@ -118,6 +105,7 @@ class Index extends Component
 
         return view('livewire.admin.languages.index', [
             'languages' => $languages,
+            'hasMany' => Language::count() > 6,
             'totalKeys' => Translation::distinct()->count('key'),
             'translated' => $translated,
         ])->layout('layouts.admin', ['title' => __('Languages')]);

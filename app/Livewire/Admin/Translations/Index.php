@@ -7,9 +7,13 @@ use App\Concerns\WithSearch;
 use App\Models\Language;
 use App\Models\Translation;
 use App\Support\AdminActivity;
+use App\Support\TranslationKeys;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Renderless;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -18,19 +22,17 @@ class Index extends Component
 {
     use HasPerPage, WithPagination, WithSearch;
 
-    public string $groupFilter = '';
-
-    public string $filter = 'all';
-
+    /** Which language is being translated into. */
+    #[Url(as: 'locale')]
     public string $localeFilter = '';
 
-    /**
-     * Edited cell values keyed by translation row id. Integer keys keep Livewire's dot
-     * binding happy — translation keys themselves contain spaces and punctuation.
-     *
-     * @var array<int, string|null>
-     */
-    public array $values = [];
+    /** all | untranslated | translated */
+    #[Url]
+    public string $filter = 'all';
+
+    /** Where the text is shown: '' (anywhere) | website | admin */
+    #[Url]
+    public string $area = '';
 
     public ?string $deletingKey = null;
 
@@ -41,70 +43,66 @@ class Index extends Component
 
     public string $newGroup = '*';
 
-    public function mount(): void
-    {
-        $this->localeFilter = Language::where('is_default', false)->active()->ordered()->value('code')
-            ?? Language::active()->ordered()->value('code')
-            ?? '';
-    }
-
-    public function updatedGroupFilter(): void
+    public function updatedFilter(): void
     {
         $this->resetPage();
     }
 
-    public function updatedFilter(): void
+    public function updatedArea(): void
     {
         $this->resetPage();
     }
 
     public function updatedLocaleFilter(): void
     {
+        $this->filter = 'all';
         $this->resetPage();
     }
 
     /**
-     * Persist every cell the admin has touched, across pages.
+     * Save one text as soon as its box is left. The list is not drawn again, so a text
+     * just finished does not jump out of the "Not translated" list under the cursor.
+     *
+     * @return array{value: string, translated: int, total: int, missing: array<int, string>}|null
      */
-    public function save(): void
+    #[Renderless]
+    public function saveValue(int $id, ?string $value): ?array
     {
-        if ($this->values === []) {
-            $this->dispatch('notify', message: __('Nothing to save'));
+        $row = Translation::find($id);
 
-            return;
+        if (! $row) {
+            return null;
         }
 
-        $rows = Translation::whereIn('id', array_keys($this->values))->get()->keyBy('id');
-        $changed = 0;
+        $value = trim((string) $value);
 
-        foreach ($this->values as $id => $value) {
-            $row = $rows->get((int) $id);
+        if ((string) $row->value !== $value) {
+            $row->update(['value' => $value === '' ? null : $value]);
 
-            if (! $row) {
-                continue;
-            }
-
-            $value = is_string($value) ? trim($value) : null;
-            $value = $value === '' ? null : $value;
-
-            if ($row->value === $value) {
-                continue;
-            }
-
-            $row->update(['value' => $value]);
-            $changed++;
+            AdminActivity::log('updated', 'Translation ('.$row->locale.'): '.Str::limit($row->key, 80));
         }
 
-        Translation::flushCache();
+        $stats = $this->stats(Language::where('code', $row->locale)->get())[$row->locale] ?? ['translated' => 0, 'total' => 0];
 
-        if ($changed === 0) {
-            $this->dispatch('notify', message: __('No changes to save'));
+        return [
+            'value' => $value,
+            'translated' => $stats['translated'],
+            'total' => $stats['total'],
+            'missing' => $value === '' ? [] : $this->missingPlaceholders($row->key, $value),
+        ];
+    }
 
-            return;
-        }
+    /**
+     * The :name style parts of a text that its translation left out. They are replaced
+     * with a real name or number, so without them the sentence has a hole in it.
+     *
+     * @return array<int, string>
+     */
+    protected function missingPlaceholders(string $key, string $value): array
+    {
+        preg_match_all('/:[a-zA-Z_]+/', $key, $matches);
 
-        AdminActivity::log('updated', "Translations: {$changed} string(s) updated");
-        $this->dispatch('notify', message: __(':count translation(s) saved', ['count' => $changed]));
+        return array_values(array_filter(array_unique($matches[0]), fn (string $part) => ! str_contains($value, $part)));
     }
 
     public function addKey(): void
@@ -171,23 +169,26 @@ class Index extends Component
      */
     public function scan(): void
     {
+        $before = Translation::distinct()->count('key');
+
         Artisan::call('translations:scan');
 
-        $output = trim(Artisan::output());
+        $added = Translation::distinct()->count('key') - $before;
 
         AdminActivity::log('updated', 'Translations: scanned source for new keys');
-        $this->dispatch('notify', message: __('Scan complete. New keys have been imported.'));
-
-        // Surface the command summary for anyone watching the browser console.
-        $this->dispatch('translations-scanned', output: $output);
+        $this->dispatch('notify', message: $added > 0
+            ? __(':count new texts added.', ['count' => $added])
+            : __('Nothing new: every text is already in the list.'));
     }
 
     public function render()
     {
         $locales = Language::active()->ordered()->get();
 
-        if ($this->localeFilter === '' && $locales->isNotEmpty()) {
-            $this->localeFilter = $locales->first()->code;
+        // No language in the address, or one that is gone: start with the first that
+        // needs translating.
+        if (! $locales->contains('code', $this->localeFilter)) {
+            $this->localeFilter = (string) ($locales->firstWhere('code', '!=', TranslationKeys::LANGUAGE) ?? $locales->first())?->code;
         }
 
         $rows = $this->baseQuery()
@@ -198,22 +199,12 @@ class Index extends Component
 
         $this->ensureRows($rows->getCollection(), $locales->pluck('code'));
 
-        $cells = $this->cellsFor($rows->getCollection());
-
-        // Hydrate any cell the admin has not edited yet, leaving existing edits intact.
-        foreach ($cells as $byLocale) {
-            foreach ($byLocale as $cell) {
-                if (! array_key_exists($cell->id, $this->values)) {
-                    $this->values[$cell->id] = $cell->value;
-                }
-            }
-        }
-
         return view('livewire.admin.translations.index', [
             'rows' => $rows,
-            'cells' => $cells,
+            'cells' => $this->cellsFor($rows->getCollection()),
             'locales' => $locales,
-            'groups' => Translation::distinct()->orderBy('group')->pluck('group'),
+            'current' => $locales->firstWhere('code', $this->localeFilter),
+            'primary' => $locales->firstWhere('is_default', true),
             'stats' => $this->stats($locales),
         ])->layout('layouts.admin', ['title' => __('Translations')]);
     }
@@ -221,7 +212,8 @@ class Index extends Component
     protected function baseQuery(): Builder
     {
         return Translation::query()
-            ->when($this->groupFilter !== '', fn (Builder $q) => $q->where('group', $this->groupFilter))
+            ->when($this->area === 'website', fn (Builder $q) => $q->whereIn('key', TranslationKeys::website()))
+            ->when($this->area === 'admin', fn (Builder $q) => $q->whereNotIn('key', TranslationKeys::website()))
             ->when($this->search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q
                 ->where('key', 'like', "%{$this->search}%")
                 ->orWhere('value', 'like', "%{$this->search}%")))
@@ -321,7 +313,7 @@ class Index extends Component
             $language->code => [
                 'translated' => (int) ($translated[$language->code] ?? 0),
                 'total' => $total,
-                'percent' => $total > 0 ? (int) round(((int) ($translated[$language->code] ?? 0)) / $total * 100) : 0,
+                'percent' => $total > 0 ? (int) floor(((int) ($translated[$language->code] ?? 0)) / $total * 100) : 0,
             ],
         ])->all();
     }

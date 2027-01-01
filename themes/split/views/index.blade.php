@@ -18,4 +18,6 @@
     </p>
 
     @include('theme-split::partials._home-panels')
+
+    <div class="mt-8 flex justify-center text-slate-400">@include('frontend.partials._language-switcher')</div>
 </x-layouts::auth>

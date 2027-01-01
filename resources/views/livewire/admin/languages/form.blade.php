@@ -7,7 +7,22 @@
     <div class="flex gap-5 items-start max-lg:flex-col max-lg:items-stretch">
 
         {{-- ── MAIN ── --}}
-        <x-admin-section-card variant="postbox" title="Language Details" :collapsible="false" class="flex-1 min-w-0 max-lg:w-full">
+        <x-admin-section-card variant="postbox" :title="__('Language details')" :collapsible="false" class="flex-1 min-w-0 max-lg:w-full">
+
+            @unless ($languageId)
+                <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                    <flux:field>
+                        <flux:label>{{ __('Pick a language') }}</flux:label>
+                        <flux:select wire:model.live="preset">
+                            <flux:select.option value="">{{ __('Another language: I will fill it in') }}</flux:select.option>
+                            @foreach ($presets as $presetCode => [$presetName, $presetNative])
+                                <flux:select.option value="{{ $presetCode }}">{{ $presetName }} ({{ $presetNative }})</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:description>{{ __('Everything below is filled in for you.') }}</flux:description>
+                    </flux:field>
+                </div>
+            @endunless
 
             <flux:field>
                 <flux:label>{{ __('Name') }} <span class="text-red-500 ml-0.5">*</span></flux:label>
@@ -82,9 +97,9 @@
             </x-admin-section-card>
 
             @unless ($languageId)
-                <div class="rounded-lg border border-indigo-100 bg-indigo-50/60 px-4 py-3">
-                    <p class="text-xs text-indigo-700 leading-relaxed">
-                        {{ __('Once saved, every existing translation key gets a blank entry for this language. Fill them in from the Translations screen.') }}
+                <div class="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
+                    <p class="text-xs text-zinc-700 leading-relaxed">
+                        {{ __('After saving, press Translate on the language’s card to write its texts. Until then visitors see those texts in the original language.') }}
                     </p>
                 </div>
             @endunless

@@ -28,7 +28,7 @@
                              career. --}}
                         @if ($experience->isNotEmpty())
                             <div data-pf-reveal>
-                        <h3 class="pf-mono mb-7 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Work experience</h3>
+                        <h3 class="pf-mono mb-7 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">{{ __('Work experience') }}</h3>
 
                         <div class="pf-timeline"{!! $editList('theme_portfolio_experiences', 'role', [$fT('role', 'Role'), $fT('company', 'Company'), $fT('period', 'Period'), $fT('description', 'Description', 'textarea')], 12, ['role' => 'New role', 'company' => 'Company name', 'period' => '2024 — Present', 'description' => 'What you owned, and what it changed.']) !!}>
                         @foreach ($experience as $index => $item)
@@ -67,7 +67,7 @@
                     <div class="space-y-12">
                         @if ($education->isNotEmpty())
                             <div data-pf-reveal>
-                                <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Education</h3>
+                                <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">{{ __('Education') }}</h3>
                                 <div class="space-y-3"{!! $editList('theme_portfolio_education', 'qualification', [$fT('title', 'Degree / Qualification'), $fT('period', 'Period'), $fT('description', 'Institution')], 8, ['title' => 'Degree / Qualification', 'period' => '2020 — 2024', 'description' => 'Institution name']) !!}>
                                     @foreach ($education as $item)
                                         <div class="pf-card rounded-xl p-5"{!! $editRow($item['_i']) !!}>
@@ -88,7 +88,7 @@
 
                         @if ($certifications->isNotEmpty())
                             <div data-pf-reveal>
-                                <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">Certifications</h3>
+                                <h3 class="pf-mono mb-6 text-[11px] font-semibold tracking-wider text-(--pf-text-muted) uppercase">{{ __('Certifications') }}</h3>
                                 <div class="space-y-3"{!! $editList('theme_portfolio_certifications', 'certification', [$fT('title', 'Certification'), $fT('period', 'Year'), $fT('description', 'Issuer')], 12, ['title' => 'Certification name', 'period' => '2024', 'description' => 'Issuer']) !!}>
                                     @foreach ($certifications as $item)
                                         <div class="pf-card rounded-xl p-5"{!! $editRow($item['_i']) !!}>

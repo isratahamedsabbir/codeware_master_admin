@@ -7,6 +7,7 @@ use App\Concerns\HasCreator;
 use App\Concerns\HasSeo;
 use App\Concerns\HasSlug;
 use App\Support\CustomCode;
+use App\Support\Locale;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -140,8 +141,11 @@ class Page extends Model
 
         $translations = $this->seoTranslations($key);
 
-        return $translations[$locale]
-            ?? ($useFallbackLocale ? ($translations[config('app.fallback_locale')] ?? null) : null);
+        if (filled($translations[$locale] ?? null) || ! $useFallbackLocale) {
+            return $translations[$locale] ?? null;
+        }
+
+        return $translations[Locale::primary()] ?? $translations[config('app.fallback_locale')] ?? null;
     }
 
     public function getTranslations(?string $key = null, ?array $allowedLocales = null): array

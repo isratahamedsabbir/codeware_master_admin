@@ -27,12 +27,12 @@
                         @if ($hasContactDetails)
                             <div data-pf-reveal class="pf-contact-info">
                                 @if ($contactEmail)
-                                    <p class="pf-contact-label">Email</p>
+                                    <p class="pf-contact-label">{{ __('Email') }}</p>
                                     <a href="mailto:{{ $contactEmail }}" class="pf-contact-email">{{ $contactEmail }}</a>
                                 @endif
 
                                 @if ($socials->isNotEmpty())
-                                    <p class="pf-contact-label">Elsewhere</p>
+                                    <p class="pf-contact-label">{{ __('Elsewhere') }}</p>
                                     @include('theme-portfolio::partials._social-links', ['variant' => 'row'])
                                 @endif
                             </div>

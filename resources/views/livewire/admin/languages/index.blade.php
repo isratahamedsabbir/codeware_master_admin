@@ -1,164 +1,106 @@
 @push('page-header-actions')
     <flux:button variant="ghost" size="sm" icon="language" href="{{ route('admin.translations') }}" wire:navigate>{{ __('Translations') }}</flux:button>
-    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.languages.create') }}" wire:navigate>{{ __('New language') }}</flux:button>
+    <flux:button variant="primary" size="sm" icon="plus" href="{{ route('admin.languages.create') }}" wire:navigate>{{ __('Add language') }}</flux:button>
 @endpush
 
-<div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
+<div class="space-y-5">
 
-    {{-- Toolbar --}}
-    <div class="flex items-center gap-3 p-4 flex-wrap">
-        <x-per-page-select :options="$this->perPageOptions()" />
-        <select wire:model.live="statusFilter"
-            class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
-            style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
-            <option value="">{{ __('All statuses') }}</option>
-            <option value="active">{{ __('Active') }}</option>
-            <option value="inactive">{{ __('Inactive') }}</option>
-        </select>
-        <div class="relative max-w-xs ml-auto">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search languages…') }}"
-                class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" />
+    {{-- Only worth the space once there is something to look through. --}}
+    @if ($hasMany || $search !== '' || $statusFilter !== '')
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="relative min-w-[220px] flex-1 sm:max-w-xs">
+                <flux:icon.magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search languages…') }}" aria-label="{{ __('Search languages…') }}"
+                    class="h-8 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            </div>
+            <select wire:model.live="statusFilter" aria-label="{{ __('Status') }}" class="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none focus:border-primary">
+                <option value="">{{ __('All statuses') }}</option>
+                <option value="active">{{ __('On the site') }}</option>
+                <option value="inactive">{{ __('Hidden') }}</option>
+            </select>
         </div>
-    </div>
+    @endif
 
-    {{-- Table --}}
-    <div class="overflow-x-auto">
-        <div class="border border-zinc-100 rounded-lg">
-            <table class="w-full divide-y divide-gray-200">
-                <colgroup>
-                    <col class="lg:hidden" style="width:5%">
-                    <col class="hidden lg:table-column" style="width:5%">
-                    <col style="width:28%">
-                    <col class="hidden lg:table-column" style="width:10%">
-                    <col class="hidden lg:table-column" style="width:17%">
-                    <col style="width:12%">
-                    <col style="width:23%">
-                </colgroup>
-                <thead>
-                    <tr class="bg-zinc-50">
-                        <th class="lg:hidden px-2 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-8"></th>
-                        <th class="hidden lg:table-cell px-2 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-8 admin-id-column">#</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">{{ __('Language') }}</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">{{ __('Code') }}</th>
-                        <th class="hidden lg:table-cell px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">{{ __('Translated') }}</th>
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">{{ __('Status') }}</th>
-                        <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider">{{ __('Actions') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse ($languages as $language)
-                        @php
-                            $done    = (int) ($translated[$language->code] ?? 0);
-                            $percent = $totalKeys > 0 ? (int) round(min($done, $totalKeys) / $totalKeys * 100) : 0;
-                        @endphp
-                        <tr wire:key="language-{{ $language->id }}" class="group/row hover:bg-indigo-50/30 transition-colors" @contextmenu.prevent="$el.querySelector('[data-actions-trigger]')?.click()">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        @foreach ($languages as $language)
+            @php
+                $done = min((int) ($translated[$language->code] ?? 0), $totalKeys);
+                $percent = $totalKeys > 0 ? (int) floor($done / $totalKeys * 100) : 0;
+                // English is what the texts are written in, so there is nothing to translate.
+                $isSource = $language->code === \App\Support\TranslationKeys::LANGUAGE;
+                $left = $isSource ? 0 : $totalKeys - $done;
+                $percent = $isSource ? 100 : $percent;
+            @endphp
+            <div wire:key="language-{{ $language->id }}" class="flex flex-col rounded-xl border bg-white shadow-sm {{ $language->is_default ? 'border-primary/40' : 'border-zinc-200' }}">
+                <div class="flex items-start gap-3 p-5 pb-4">
+                    <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xl {{ $language->is_active ? '' : 'opacity-50' }}" aria-hidden="true">{{ $language->flag ?: strtoupper(mb_substr($language->code, 0, 2)) }}</span>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="truncate text-base font-semibold text-zinc-900">{{ $language->native_name ?: $language->name }}</h3>
+                        <p class="truncate text-sm text-zinc-500">{{ $language->name }} · {{ $language->code }}@if ($language->direction === 'rtl') · {{ __('right to left') }}@endif</p>
+                    </div>
+                    @unless ($language->is_default)
+                        <flux:dropdown position="bottom" align="end">
+                            <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" square :aria-label="__('More actions')" />
+                            <flux:menu>
+                                <flux:menu.item icon="star" wire:click="makeDefault({{ $language->id }})" wire:confirm="{{ __('Make this the main language? Every visitor who has not picked a language will see the site in it.') }}">{{ __('Make main language') }}</flux:menu.item>
+                                <flux:menu.separator />
+                                <flux:menu.item icon="trash" variant="danger" wire:click="confirmDelete({{ $language->id }})">{{ __('Delete') }}</flux:menu.item>
+                            </flux:menu>
+                        </flux:dropdown>
+                    @endunless
+                </div>
 
-                            {{-- Expand toggle (small screens only, where columns are hidden) --}}
-                            <td class="lg:hidden px-2 py-2 text-center">
-                                <x-admin-row-expand-toggle class="lg:hidden" :expanded="$viewingId === $language->id"
-                                    wire:click="{{ $viewingId === $language->id ? 'closeDetails' : 'viewDetails('.$language->id.')' }}" />
-                            </td>
+                <div class="px-5 pb-5">
+                    <div class="mb-1.5 flex items-baseline justify-between gap-3 text-xs text-zinc-500">
+                        <span>{{ $left > 0 ? __(':count texts left to translate', ['count' => number_format($left)]) : ($isSource ? __('Original language of the site') : __('Fully translated')) }}</span>
+                        <span class="font-semibold tabular-nums text-zinc-700">{{ $percent }}%</span>
+                    </div>
+                    <div class="h-2 overflow-hidden rounded-full bg-zinc-100">
+                        <div class="h-full rounded-full {{ $percent >= 100 ? 'bg-emerald-500' : 'bg-primary' }}" style="width:{{ $percent }}%"></div>
+                    </div>
+                </div>
 
-                            {{-- Id --}}
-                            <td class="hidden lg:table-cell px-2 py-2 text-center text-xs text-zinc-500">
-                                <x-copy-text :text="$language->id" class="text-xs text-zinc-500">{{ $language->id }}</x-copy-text>
-                            </td>
+                <div class="mt-auto flex items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3">
+                    @if ($language->is_default)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary" title="{{ __('Shown to everyone who has not picked a language. It cannot be hidden or deleted.') }}">
+                            <flux:icon.star variant="micro" class="size-3.5" />{{ __('Main language') }}
+                        </span>
+                    @else
+                        <button type="button" role="switch" aria-checked="{{ $language->is_active ? 'true' : 'false' }}" wire:click="toggleActive({{ $language->id }})" wire:loading.attr="disabled" wire:target="toggleActive({{ $language->id }})"
+                            class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium {{ $language->is_active ? 'text-zinc-700' : 'text-zinc-500' }}">
+                            <span class="relative h-5 w-9 rounded-full transition {{ $language->is_active ? 'bg-primary' : 'bg-zinc-300' }}">
+                                <span class="absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition {{ $language->is_active ? 'translate-x-4' : '' }}"></span>
+                            </span>
+                            {{ $language->is_active ? __('On the site') : __('Hidden') }}
+                        </button>
+                    @endif
 
-                            {{-- Name --}}
-                            <td class="px-4 py-2">
-                                <div class="flex items-center gap-2">
-                                    <div class="min-w-0">
-                                        <div class="font-medium text-zinc-900 text-sm leading-snug truncate">
-                                            <x-truncate :text="$language->name" />
-                                            @if ($language->is_default)
-                                                <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-600 align-middle">
-                                                    {{ __('Default') }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                        @if ($language->native_name && $language->native_name !== $language->name)
-                                            <div class="text-xs text-zinc-600 mt-0.5 truncate"><x-truncate :text="$language->native_name" /></div>
-                                        @endif
-                                    </div>
-                                </div>
-                            </td>
-
-                            {{-- Code --}}
-                            <td class="hidden lg:table-cell px-4 py-2">
-                                <span class="font-mono text-xs text-zinc-600">{{ $language->code }}</span>
-                                @if ($language->direction === 'rtl')
-                                    <span class="block text-[10px] text-zinc-400 mt-0.5">RTL</span>
-                                @endif
-                            </td>
-
-                            {{-- Completion --}}
-                            <td class="hidden lg:table-cell px-4 py-2">
-                                <div class="flex items-center gap-2">
-                                    <div class="flex-1 h-1.5 rounded-full bg-zinc-100 overflow-hidden min-w-[60px]">
-                                        <div class="h-full rounded-full transition-all"
-                                            style="width:{{ $percent }}%;background:{{ $percent >= 100 ? 'var(--color-success)' : ($percent >= 50 ? 'var(--color-progress-mid)' : 'var(--color-progress-low)') }}"></div>
-                                    </div>
-                                    <span class="text-xs text-zinc-500 tabular-nums shrink-0">{{ $percent }}%</span>
-                                </div>
-                                <div class="text-[10px] text-zinc-400 mt-1">
-                                    {{ $done }} / {{ $totalKeys }}
-                                </div>
-                            </td>
-
-                            {{-- Status --}}
-                            <td class="px-4 py-2">
-                                @if ($language->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                                        {{ __('Active') }}
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                        {{ __('Inactive') }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            {{-- Actions --}}
-                            <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
-                                <x-admin-row-actions :actions="[
-                                    ['wireClick' => 'makeDefault(' . $language->id . ')', 'icon' => 'star', 'label' => __('Set as default'), 'color' => 'amber-500', 'visible' => ! $language->is_default],
-                                    ['wireClick' => 'toggleActive(' . $language->id . ')', 'icon' => $language->is_active ? 'eye-slash' : 'eye', 'label' => $language->is_active ? __('Deactivate') : __('Activate'), 'color' => 'zinc-500'],
-                                    ['href' => route('admin.languages.edit', $language->id), 'icon' => 'pencil', 'label' => __('Edit'), 'color' => 'primary'],
-                                    ['wireClick' => 'confirmDelete(' . $language->id . ')', 'icon' => 'trash', 'label' => __('Delete'), 'color' => 'rose-500', 'visible' => ! $language->is_default],
-                                ]" />
-                            </td>
-
-                        </tr>
-                        @if ($viewingId === $language->id)
-                            <x-admin-row-details colspan="7">
-                                <x-admin-row-details.item label="Code">{{ $language->code }}{{ $language->direction === 'rtl' ? ' (RTL)' : '' }}</x-admin-row-details.item>
-                                <x-admin-row-details.item label="Translated">{{ $done }} / {{ $totalKeys }} ({{ $percent }}%)</x-admin-row-details.item>
-                            </x-admin-row-details>
+                    <div class="flex items-center gap-1.5">
+                        <flux:button size="sm" variant="ghost" href="{{ route('admin.languages.edit', $language->id) }}" wire:navigate>{{ __('Edit') }}</flux:button>
+                        @if ($language->is_active)
+                            <flux:button size="sm" variant="{{ $left > 0 ? 'primary' : 'outline' }}" href="{{ route('admin.translations', array_filter(['locale' => $language->code, 'filter' => $left > 0 ? 'untranslated' : null])) }}" wire:navigate>{{ $isSource ? __('Change wording') : __('Translate') }}</flux:button>
                         @endif
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-16 text-center">
-                                <flux:icon.language class="w-10 h-10 text-zinc-200 mx-auto mb-3" />
-                                <p class="text-sm text-zinc-600">{{ __('No languages found.') }}</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        @if ($search === '' && $statusFilter === '')
+            <a href="{{ route('admin.languages.create') }}" wire:navigate
+                class="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 p-5 text-center text-sm font-medium text-zinc-500 transition hover:border-primary hover:text-primary">
+                <flux:icon.plus class="size-6" />
+                {{ __('Add language') }}
+            </a>
+        @endif
     </div>
 
-    {{-- Pagination --}}
-    <div class="px-6 py-3">
+    @if ($languages->isEmpty() && ($search !== '' || $statusFilter !== ''))
+        <p class="rounded-xl border border-zinc-200 bg-white px-6 py-12 text-center text-sm text-zinc-500">{{ __('No languages found.') }}</p>
+    @endif
+
+    @if ($languages->hasPages())
         {{ $languages->links() }}
-    </div>
+    @endif
 
     {{-- Delete Modal --}}
     <flux:modal name="language-delete" class="md:w-96"

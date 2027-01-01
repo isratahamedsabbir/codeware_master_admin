@@ -55,7 +55,7 @@
                     </span>
                     <span class="min-w-0">
                         <span class="pf-heading block truncate text-[13px] font-semibold">{{ $social['label'] }}</span>
-                        <span class="pf-mono block truncate text-[10px] text-(--pf-text-muted)">Visit profile</span>
+                        <span class="pf-mono block truncate text-[10px] text-(--pf-text-muted)">{{ __('Visit profile') }}</span>
                     </span>
                 </a>
             @endforeach

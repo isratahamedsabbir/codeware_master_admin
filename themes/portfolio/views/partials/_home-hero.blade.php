@@ -63,12 +63,12 @@
                             </a>
                         @endif
 
-                        <a href="#contact" class="pf-btn-outline px-7 py-3 text-sm">Contact Me</a>
+                        <a href="#contact" class="pf-btn-outline px-7 py-3 text-sm">{{ __('Contact Me') }}</a>
                     </div>
 
                     @if ($stack->isNotEmpty())
                         <div class="pf-stack pf-animate" style="animation-delay:440ms">
-                            <span class="pf-stack-label pf-mono">Core stack</span>
+                            <span class="pf-stack-label pf-mono">{{ __('Core stack') }}</span>
                             <ul{!! $editList('theme_portfolio_core_stack', 'stack item', [$fT('name', 'Name'), $fT('icon', 'Icon')], 10, ['name' => 'New item', 'icon' => '⭐']) !!}>
                                 @foreach ($stack as $skill)
                                     <li{!! $coreStack->isNotEmpty() ? $editRow($skill['_i']) : '' !!}>@if (filled($skill['icon'] ?? null))<span aria-hidden="true">{{ $skill['icon'] }}</span>@endif{{ $skill['name'] }}</li>

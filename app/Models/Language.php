@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Translatable\Translatable;
 
 class Language extends Model
 {
@@ -99,6 +100,8 @@ class Language extends Model
     {
         self::$activeRows = [];
         Cache::forget('languages:active');
+        // Holds the primary language as its fallback (AppServiceProvider).
+        app()->forgetInstance(Translatable::class);
         Translation::flushCache($this->code);
     }
 

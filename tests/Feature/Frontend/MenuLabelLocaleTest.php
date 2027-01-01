@@ -29,10 +29,10 @@ it('shows a menu link under its page title in another language', function () {
 it('leaves links to other sites and page sections alone', function () {
     MenuItem::query()->delete();
     MenuItem::create(['group' => 'frontend', 'label' => 'Partner', 'url' => 'https://example.com', 'is_active' => true]);
-    MenuItem::create(['group' => 'frontend', 'label' => 'Projects', 'url' => '#projects', 'is_active' => true]);
+    MenuItem::create(['group' => 'frontend', 'label' => 'Our journey', 'url' => '#projects', 'is_active' => true]);
     app()->setLocale('bn');
 
-    expect(Frontend::menuItems()->pluck('label')->all())->toBe(['Partner', 'Projects']);
+    expect(Frontend::menuItems()->pluck('label')->all())->toBe(['Partner', 'Our journey']);
 });
 
 it('keeps the typed label in the primary language', function () {

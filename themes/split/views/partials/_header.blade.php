@@ -28,12 +28,13 @@
             @foreach ($navPages ?? [] as $navPage)
                 <a href="{{ $navPage->slug === 'home' ? route('home') : route('page', $navPage->slug) }}"
                     class="text-sm font-medium {{ ($currentSlug ?? null) === $navPage->slug ? 'text-primary' : 'text-zinc-600 hover:text-zinc-900' }}">
-                    {{ $navPage->getTranslation('title', 'en', false) }}
+                    {{ $navPage->title }}
                 </a>
             @endforeach
         </nav>
 
         <div class="flex items-center gap-2">
+            @include('frontend.partials._language-switcher')
             @auth
                 @can('access-admin')
                     <a href="{{ config('app.admin_url') }}" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">

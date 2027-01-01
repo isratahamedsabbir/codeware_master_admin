@@ -15,7 +15,7 @@
         (string) \App\Support\ThemeSettings::text('split', 'theme_split_art_image'));
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction() }}" class="dark">
 <head>
     @include('partials._head')
     @if ($passkeys ?? false)

@@ -13,7 +13,31 @@ class Form extends Component
 {
     use StaysOnForm;
 
+    /** Ready-made answers for the common languages: code => [name, native name, direction, flag]. */
+    public const PRESETS = [
+        'ar' => ['Arabic', 'العربية', 'rtl', '🇸🇦'],
+        'bn' => ['Bengali', 'বাংলা', 'ltr', '🇧🇩'],
+        'zh' => ['Chinese', '中文', 'ltr', '🇨🇳'],
+        'en' => ['English', 'English', 'ltr', '🇬🇧'],
+        'fr' => ['French', 'Français', 'ltr', '🇫🇷'],
+        'de' => ['German', 'Deutsch', 'ltr', '🇩🇪'],
+        'hi' => ['Hindi', 'हिन्दी', 'ltr', '🇮🇳'],
+        'id' => ['Indonesian', 'Bahasa Indonesia', 'ltr', '🇮🇩'],
+        'it' => ['Italian', 'Italiano', 'ltr', '🇮🇹'],
+        'ja' => ['Japanese', '日本語', 'ltr', '🇯🇵'],
+        'ms' => ['Malay', 'Bahasa Melayu', 'ltr', '🇲🇾'],
+        'ne' => ['Nepali', 'नेपाली', 'ltr', '🇳🇵'],
+        'pt' => ['Portuguese', 'Português', 'ltr', '🇵🇹'],
+        'ru' => ['Russian', 'Русский', 'ltr', '🇷🇺'],
+        'es' => ['Spanish', 'Español', 'ltr', '🇪🇸'],
+        'tr' => ['Turkish', 'Türkçe', 'ltr', '🇹🇷'],
+        'ur' => ['Urdu', 'اردو', 'rtl', '🇵🇰'],
+    ];
+
     public ?int $languageId = null;
+
+    /** New language only: the preset picked to fill the form. */
+    public string $preset = '';
 
     #[Validate('required|string|max:10|regex:/^[a-zA-Z]{2,3}(?:[_-][a-zA-Z0-9]{2,4})?$/')]
     public string $code = '';
@@ -53,9 +77,23 @@ class Form extends Component
         }
     }
 
+    public function updatedPreset(string $code): void
+    {
+        if ($this->languageId !== null || ! isset(self::PRESETS[$code])) {
+            return;
+        }
+
+        $this->code = $code;
+        [$this->name, $this->native_name, $this->direction, $this->flag] = self::PRESETS[$code];
+        $this->resetErrorBag();
+    }
+
     public function save(): void
     {
-        $this->code = strtolower(str_replace('_', '-', trim($this->code)));
+        $existing = $this->languageId === null ? null : Language::findOrFail($this->languageId);
+
+        // Translations and content are stored against the code, so it never changes.
+        $this->code = $existing->code ?? strtolower(str_replace('_', '-', trim($this->code)));
 
         $rules = $this->getRules();
         $rules['code'] .= $this->languageId
@@ -65,7 +103,6 @@ class Form extends Component
         $this->validate($rules);
 
         $creating = $this->languageId === null;
-        $existing = $creating ? null : Language::findOrFail($this->languageId);
 
         $data = [
             'code' => $this->code,
@@ -131,7 +168,9 @@ class Form extends Component
 
     public function render()
     {
-        return view('livewire.admin.languages.form')
+        return view('livewire.admin.languages.form', [
+            'presets' => array_diff_key(self::PRESETS, array_flip(Language::pluck('code')->all())),
+        ])
             ->layout('layouts.admin', [
                 'title' => $this->languageId ? __('Edit Language') : __('New Language'),
             ]);

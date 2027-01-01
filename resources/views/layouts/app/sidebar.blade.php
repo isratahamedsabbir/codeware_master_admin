@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Support\Locale::direction() }}" class="dark">
     <head>
         {{-- The admin bundle: this is the panel's own chrome around admin
              Livewire screens, not a shopper page. --}}

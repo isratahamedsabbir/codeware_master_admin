@@ -36,7 +36,7 @@ class ServiceController extends Controller
 
         $services = Service::active()
             ->orderBy('sort_order')
-            ->when($request->query('search'), fn ($q, $search) => $q->where("name->{$locale}", 'like', "%{$search}%"))
+            ->when($request->query('search'), fn ($q, $search) => Locale::whereAnyTranslation($q, 'name', $search, $locale))
             ->paginate($perPage);
 
         return response()->json($this->listPayload($services, $locale));

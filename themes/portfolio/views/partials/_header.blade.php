@@ -80,7 +80,7 @@
                  utility: this theme's unlayered stylesheet outranks Tailwind's
                  layered utilities, which is how the hamburger used to leak onto
                  desktop. --}}
-            <nav class="pf-nav-desktop pf-pill" aria-label="Primary">
+            <nav class="pf-nav-desktop pf-pill" aria-label="{{ __('Primary') }}">
                 @foreach ($portfolioMenu as $item)
                     @php
                         $drop = match ($item['section']) {
@@ -124,12 +124,16 @@
         @endif
 
         <div class="flex shrink-0 items-center gap-2">
-            <div class="pf-lang-pill pf-mono text-[11px] font-semibold uppercase">
-                <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="{{ app()->getLocale() === 'en' ? 'is-active' : '' }}">EN</a>
-                <a href="{{ request()->fullUrlWithQuery(['lang' => 'bn']) }}" class="{{ app()->getLocale() === 'bn' ? 'is-active' : '' }}">BN</a>
-            </div>
+            @php $languages = \App\Support\Locale::active(); @endphp
+            @if ($languages->count() > 1 && (bool) \App\Models\Setting::get('language_switcher_enabled', true))
+                <div class="pf-lang-pill pf-mono text-[11px] font-semibold uppercase">
+                    @foreach ($languages as $language)
+                        <a href="{{ request()->fullUrlWithQuery(['lang' => $language->code]) }}" title="{{ $language->native_name ?: $language->name }}" class="{{ app()->getLocale() === $language->code ? 'is-active' : '' }}">{{ $language->code }}</a>
+                    @endforeach
+                </div>
+            @endif
 
-            <button type="button" data-pf-theme-toggle aria-label="Toggle light / dark theme" class="pf-icon-button">
+            <button type="button" data-pf-theme-toggle aria-label="{{ __('Toggle light / dark theme') }}" class="pf-icon-button">
                 <svg class="pf-icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="4" />
                     <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
@@ -141,7 +145,7 @@
 
             @if ($portfolioMenu->isNotEmpty())
                 <button type="button" x-on:click="open = !open" x-bind:aria-expanded="open ? 'true' : 'false'"
-                    aria-controls="pf-mobile-nav" aria-label="Menu" class="pf-icon-button pf-menu-toggle">
+                    aria-controls="pf-mobile-nav" aria-label="{{ __('Menu') }}" class="pf-icon-button pf-menu-toggle">
                     <svg x-show="! open" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="6" x2="21" y2="6" />
                         <line x1="3" y1="12" x2="21" y2="12" />

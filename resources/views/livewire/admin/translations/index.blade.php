@@ -1,207 +1,207 @@
-<div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
+@php
+    $stat = $stats[$current?->code] ?? ['translated' => 0, 'total' => 0, 'percent' => 0];
+    // English is what the texts are written in: a blank box there means "as it is".
+    $isSource = $current?->code === \App\Support\TranslationKeys::LANGUAGE;
+    $sourceLabel = $current?->is_default ? 'English' : ($primary?->name ?? 'English');
+@endphp
 
-    {{-- Completion summary --}}
-    @if ($locales->isNotEmpty())
-        <div class="flex gap-3 px-6 py-4 flex-wrap">
-            @foreach ($locales as $language)
-                @php $stat = $stats[$language->code] ?? ['translated' => 0, 'total' => 0, 'percent' => 0]; @endphp
-                <div class="flex-1 min-w-[180px] rounded-lg border border-zinc-100 px-4 py-3">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-sm font-medium text-zinc-700 flex items-center gap-1.5 min-w-0">
-                            <span class="truncate">{{ $language->native_name ?: $language->name }}</span>
-                        </span>
-                        <span class="text-xs font-semibold text-zinc-500 tabular-nums shrink-0">{{ $stat['percent'] }}%</span>
+@push('page-header-actions')
+    <flux:button variant="ghost" size="sm" icon="globe-alt" href="{{ route('admin.languages') }}" wire:navigate>{{ __('Languages') }}</flux:button>
+@endpush
+
+<div class="space-y-5"
+    x-data="{
+        translated: {{ $stat['translated'] }},
+        total: {{ $stat['total'] }},
+        get percent() { return this.total ? Math.floor(this.translated / this.total * 100) : 0 },
+    }"
+    wire:key="translations-{{ $current?->code }}-{{ $stat['translated'] }}-{{ $stat['total'] }}">
+
+    {{-- Language and progress --}}
+    <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <div class="min-w-0">
+                <p class="mb-2 text-xs font-medium text-zinc-500">{{ __('Translate into') }}</p>
+                {{-- A list, not a row of buttons: it stays this size with any number of languages. --}}
+                <flux:dropdown position="bottom" align="start">
+                    <button type="button" aria-label="{{ __('Translate into') }}: {{ $current?->name }}"
+                        class="flex h-8 w-60 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-900 transition hover:border-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                        @if ($current?->flag)<span class="text-base leading-none" aria-hidden="true">{{ $current->flag }}</span>@endif
+                        <span class="min-w-0 flex-1 truncate text-left">{{ $current?->native_name ?: $current?->name }}</span>
+                        <flux:icon.chevron-down class="size-4 shrink-0 text-zinc-400" />
+                    </button>
+                    <flux:menu class="max-h-80 w-72 overflow-y-auto">
+                        @foreach ($locales as $language)
+                            <flux:menu.item wire:key="locale-{{ $language->code }}" wire:click="$set('localeFilter', '{{ $language->code }}')">
+                                <span class="flex w-full min-w-0 items-center gap-2 {{ $language->code === $current?->code ? 'font-semibold text-primary' : '' }}">
+                                    @if ($language->flag)<span class="text-base leading-none" aria-hidden="true">{{ $language->flag }}</span>@endif
+                                    <span class="min-w-0 flex-1 truncate">{{ $language->native_name ?: $language->name }}@if ($language->native_name && $language->native_name !== $language->name) <span class="font-normal text-zinc-500">({{ $language->name }})</span>@endif</span>
+                                    <span class="shrink-0 text-xs tabular-nums text-zinc-500">{{ $language->code === \App\Support\TranslationKeys::LANGUAGE ? __('Original') : ($stats[$language->code]['percent'] ?? 0).'%' }}</span>
+                                </span>
+                            </flux:menu.item>
+                        @endforeach
+                    </flux:menu>
+                </flux:dropdown>
+            </div>
+
+            @if ($isSource)
+                <p class="min-w-[220px] flex-1 text-sm text-zinc-600">{{ __('The site is written in this language. Change any wording you like, or leave a box empty to keep the original.') }}</p>
+            @else
+            <div class="min-w-[220px] flex-1">
+                <div class="mb-2 flex items-baseline justify-between gap-3 text-sm">
+                    <span class="font-medium text-zinc-700">
+                        <span class="tabular-nums" x-text="translated.toLocaleString()">{{ number_format($stat['translated']) }}</span>
+                        {{ __('of') }}
+                        <span class="tabular-nums">{{ number_format($stat['total']) }}</span>
+                        {{ __('translated') }}
+                    </span>
+                    <span class="text-xs text-zinc-500" x-text="total - translated > 0 ? (total - translated).toLocaleString() + ' {{ __('left') }}' : '{{ __('All done') }}'"></span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-zinc-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percent">
+                    <div class="h-full rounded-full transition-all" :class="percent >= 100 ? 'bg-emerald-500' : 'bg-primary'" :style="`width:${percent}%`"></div>
+                </div>
+            </div>
+            @endif
+
+            <div class="flex items-center gap-2">
+                <flux:button size="sm" variant="outline" icon="arrow-path" wire:click="scan" wire:loading.attr="disabled" wire:target="scan"
+                    :tooltip="__('Looks through the site, themes and plugins for texts that are not in this list yet.')">{{ __('Find new texts') }}</flux:button>
+                <flux:modal.trigger name="translation-add">
+                    <flux:button size="sm" variant="outline" icon="plus">{{ __('Add') }}</flux:button>
+                </flux:modal.trigger>
+            </div>
+        </div>
+    </div>
+
+    {{-- Texts --}}
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center gap-3 border-b border-zinc-200 px-5 py-4">
+            @unless ($isSource)
+            <div class="inline-flex h-8 rounded-lg bg-zinc-100 p-0.5" role="group" aria-label="{{ __('Show') }}">
+                @foreach (['all' => __('All'), 'untranslated' => __('Not translated'), 'translated' => __('Translated')] as $value => $label)
+                    <button type="button" wire:key="filter-{{ $value }}" wire:click="$set('filter', '{{ $value }}')" aria-pressed="{{ $filter === $value ? 'true' : 'false' }}"
+                        class="h-7 rounded-md px-3 text-sm font-medium transition {{ $filter === $value ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-800' }}">{{ $label }}</button>
+                @endforeach
+            </div>
+            @endunless
+
+            <select wire:model.live="area" aria-label="{{ __('Where the text is shown') }}"
+                class="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none focus:border-primary">
+                <option value="">{{ __('Website and admin panel') }}</option>
+                <option value="website">{{ __('Website only') }}</option>
+                <option value="admin">{{ __('Admin panel only') }}</option>
+            </select>
+
+            <div class="relative min-w-[220px] flex-1 sm:ml-auto sm:max-w-xs">
+                <flux:icon.magnifying-glass class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+                <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ __('Search any text…') }}" aria-label="{{ __('Search any text…') }}"
+                    class="h-8 w-full rounded-lg border border-zinc-200 pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            </div>
+        </div>
+
+        <div class="hidden grid-cols-2 gap-6 border-b border-zinc-200 bg-zinc-50 px-5 py-2.5 text-xs font-semibold text-zinc-500 md:grid">
+            <span>{{ __('Original text') }} ({{ $sourceLabel }})</span>
+            <span class="flex items-center justify-between gap-3">
+                {{ $current?->native_name ?: $current?->name }}
+                <span class="font-normal">{{ __('Saved by itself when you leave the box') }}</span>
+            </span>
+        </div>
+
+        <div class="divide-y divide-zinc-100" wire:loading.class="opacity-50" wire:target="search, filter, area, localeFilter, perPage, scan, gotoPage, nextPage, previousPage">
+            @forelse ($rows as $row)
+                @php
+                    $byLocale = $cells["{$row->group}|{$row->key}"] ?? collect();
+                    $cell = $byLocale->get($current?->code);
+                    // The wording the site's main language really shows, when it was reworded.
+                    $original = $current?->is_default ? $row->key : ($byLocale->get($primary?->code)?->value ?: $row->key);
+                @endphp
+                @continue(! $cell)
+                <div wire:key="text-{{ $cell->id }}" class="group grid gap-x-6 gap-y-2 px-5 py-3.5 md:grid-cols-2"
+                    x-data="{
+                        saved: @js((string) $cell->value),
+                        value: @js((string) $cell->value),
+                        state: '',
+                        missing: [],
+                        async save() {
+                            if (this.value.trim() === this.saved) { this.value = this.saved; return }
+                            this.state = 'saving';
+                            try {
+                                const done = await $wire.saveValue({{ $cell->id }}, this.value);
+                                if (! done) throw new Error();
+                                this.saved = this.value = done.value;
+                                this.missing = done.missing;
+                                translated = done.translated; total = done.total;
+                                this.state = 'saved';
+                                setTimeout(() => { if (this.state === 'saved') this.state = '' }, 2000);
+                            } catch (e) { this.state = 'failed' }
+                        },
+                    }">
+                    <div class="flex min-w-0 items-start gap-2 md:pt-1">
+                        @unless ($isSource)<span class="mt-1.5 size-2 shrink-0 rounded-full" :class="saved ? 'bg-emerald-500' : 'bg-amber-400'" :title="saved ? '{{ __('Translated') }}' : '{{ __('Not translated') }}'"></span>@endunless
+                        <div class="min-w-0 flex-1">
+                            <p class="whitespace-pre-line break-words text-sm leading-relaxed text-zinc-800">{{ $original }}</p>
+                            @if ($row->group !== '*')
+                                <span class="mt-1 inline-flex rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500">{{ $row->group }}</span>
+                            @endif
+                        </div>
+                        <button type="button" wire:click="confirmDelete({{ \Illuminate\Support\Js::from($row->group) }}, {{ \Illuminate\Support\Js::from($row->key) }})"
+                            title="{{ __('Delete this text') }}" aria-label="{{ __('Delete this text') }}"
+                            class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition hover:bg-red-50 hover:text-red-600 focus:opacity-100 md:opacity-0 md:group-hover:opacity-100">
+                            <flux:icon.trash class="size-4" />
+                        </button>
                     </div>
-                    <div class="h-1.5 rounded-full bg-zinc-100 overflow-hidden">
-                        <div class="h-full rounded-full transition-all"
-                            style="width:{{ $stat['percent'] }}%;background:{{ $stat['percent'] >= 100 ? 'var(--color-success)' : ($stat['percent'] >= 50 ? 'var(--color-progress-mid)' : 'var(--color-progress-low)') }}"></div>
-                    </div>
-                    <div class="text-[10px] text-zinc-400 mt-1.5 tabular-nums">
-                        {{ $stat['translated'] }} / {{ $stat['total'] }} {{ __('keys') }}
+
+                    <div class="min-w-0">
+                        <textarea rows="1" x-model="value" x-on:change="save()" x-on:keydown.ctrl.enter.prevent="$el.blur()" x-on:input="state = ''"
+                            dir="{{ $current->direction }}" lang="{{ $current->code }}" aria-label="{{ $current->name }}: {{ $original }}"
+                            placeholder="{{ $current->is_default ? $row->key : __('Write the translation…') }}"
+                            class="block min-h-8 w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-[5px] text-sm leading-5 text-zinc-900 outline-none transition [field-sizing:content] hover:border-zinc-300 focus:border-primary focus:ring-2 focus:ring-primary/20">{{ $cell->value }}</textarea>
+                        <p class="mt-1 text-xs" x-show="state || missing.length" x-cloak aria-live="polite">
+                            <span x-show="state === 'saving'" class="text-zinc-500">{{ __('Saving...') }}</span>
+                            <span x-show="state === 'saved'" class="font-medium text-emerald-600">✓ {{ __('Saved') }}</span>
+                            <span x-show="state === 'failed'" class="font-medium text-red-600">{{ __('Could not save. Check your connection and try again.') }} <button type="button" class="underline" x-on:click="save()">{{ __('Try again') }}</button></span>
+                            <span x-show="missing.length" class="text-amber-700">{{ __('Left out:') }} <b x-text="missing.join(', ')"></b>. {{ __('The site puts a name or number there, so keep it in the text.') }}</span>
+                        </p>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="px-6 py-16 text-center">
+                    @if ($filter === 'untranslated' && $search === '')
+                        <flux:icon.check-circle class="mx-auto mb-3 size-10 text-emerald-500" />
+                        <p class="text-sm font-medium text-zinc-700">{{ __('Everything here is translated.') }}</p>
+                    @else
+                        <flux:icon.language class="mx-auto mb-3 size-10 text-zinc-300" />
+                        <p class="text-sm font-medium text-zinc-700">{{ __('No texts found.') }}</p>
+                        <p class="mt-1 text-sm text-zinc-500">{{ $search !== '' ? __('Try another word, or show all texts.') : __('Press “Find new texts” to fill this list.') }}</p>
+                    @endif
+                </div>
+            @endforelse
         </div>
-    @endif
 
-    {{-- Actions --}}
-    <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-zinc-100 flex-wrap">
-        <p class="text-sm text-zinc-500">
-            {{ __('Edit the wording used across the admin panel. Blank entries fall back to the default language.') }}
-        </p>
-        <div class="flex items-center gap-3 flex-wrap">
-            <flux:button size="sm" variant="outline" icon="arrow-path" wire:click="scan" wire:loading.attr="disabled" wire:target="scan">
-                {{ __('Scan source') }}
-            </flux:button>
-
-            <flux:modal.trigger name="translation-add">
-                <flux:button size="sm" variant="outline" icon="plus">
-                    {{ __('Add key') }}
-                </flux:button>
-            </flux:modal.trigger>
-
-            <flux:button size="sm" variant="primary" class="admin-btn-save" icon="check" wire:click="save" wire:loading.attr="disabled" wire:target="save">
-                {{ __('Save changes') }}
-            </flux:button>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 px-5 py-3">
+            <x-per-page-select :options="$this->perPageOptions()" />
+            <div class="min-w-0 flex-1">{{ $rows->links() }}</div>
         </div>
-    </div>
-
-    {{-- Filters --}}
-    <div class="flex items-center gap-3 p-4 flex-wrap">
-        <x-per-page-select :options="$this->perPageOptions()" />
-
-        <select wire:model.live="filter"
-            class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[160px] transition-all"
-            style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
-            <option value="all">{{ __('All keys') }}</option>
-            <option value="untranslated">{{ __('Untranslated only') }}</option>
-            <option value="translated">{{ __('Translated only') }}</option>
-        </select>
-
-        @if ($filter !== 'all')
-            <select wire:model.live="localeFilter"
-                class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
-                style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
-                @foreach ($locales as $language)
-                    <option value="{{ $language->code }}">{{ $language->name }}</option>
-                @endforeach
-            </select>
-        @endif
-
-        @if ($groups->count() > 1)
-            <select wire:model.live="groupFilter"
-                class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
-                style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
-                <option value="">{{ __('All groups') }}</option>
-                @foreach ($groups as $group)
-                    <option value="{{ $group }}">{{ $group === '*' ? __('UI strings') : $group }}</option>
-                @endforeach
-            </select>
-        @endif
-
-        <div class="relative max-w-xs ml-auto">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input wire:model.live.debounce.300ms="search" type="text" placeholder="{{ __('Search keys or translations…') }}"
-                class="w-full pl-9 pr-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all" />
-        </div>
-    </div>
-
-    {{-- Table --}}
-    <div class="overflow-x-auto">
-        <div class="border border-zinc-100 rounded-lg">
-            <table class="w-full divide-y divide-gray-200">
-                <thead>
-                    <tr class="bg-zinc-50">
-                        <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider min-w-[220px]">
-                            {{ __('Key') }}
-                        </th>
-                        @foreach ($locales as $language)
-                            <th class="px-4 py-2.5 text-left text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider min-w-[220px]">
-                                <span class="flex items-center gap-1.5">
-                                    {{ $language->name }}
-                                    @if ($language->is_default)
-                                        <span class="text-[9px] font-semibold text-indigo-500 normal-case">({{ __('default') }})</span>
-                                    @endif
-                                </span>
-                            </th>
-                        @endforeach
-                        <th class="sticky right-0 z-10 bg-zinc-50 border-l border-zinc-100 px-4 py-2.5 text-center text-[10.5px] font-semibold text-zinc-600 uppercase tracking-wider w-16">
-                            {{ __('Actions') }}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse ($rows as $row)
-                        @php $cellsForRow = $cells["{$row->group}|{$row->key}"] ?? collect(); @endphp
-                        <tr class="group/row hover:bg-indigo-50/20 transition-colors align-top">
-
-                            {{-- Key --}}
-                            <td class="px-4 py-2">
-                                <div class="font-mono text-xs text-zinc-700 break-words leading-relaxed">{{ $row->key }}</div>
-                                @if ($row->group !== '*')
-                                    <span class="inline-flex items-center px-1.5 py-0.5 mt-1 rounded text-[10px] font-medium bg-zinc-100 text-zinc-500">
-                                        {{ $row->group }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            {{-- One editable cell per language --}}
-                            @foreach ($locales as $language)
-                                @php $cell = $cellsForRow->get($language->code); @endphp
-                                <td class="px-4 py-2">
-                                    @if ($cell)
-                                        <textarea wire:model="values.{{ $cell->id }}" rows="1"
-                                            dir="{{ $language->direction }}"
-                                            placeholder="{{ $language->is_default ? $row->key : __('Not translated') }}"
-                                            class="w-full px-2.5 py-1.5 text-sm border rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all resize-y min-h-[38px] {{ blank($cell->value) ? 'border-amber-200 bg-amber-50/40' : 'border-zinc-200' }}">{{ $values[$cell->id] ?? $cell->value }}</textarea>
-                                    @else
-                                        <span class="text-xs text-zinc-400">—</span>
-                                    @endif
-                                </td>
-                            @endforeach
-
-                            {{-- Actions --}}
-                            <td class="sticky right-0 z-10 bg-white group-hover/row:bg-indigo-100 border-l border-zinc-100 px-4 py-2">
-                                <x-admin-row-actions :actions="[
-                                    [
-                                        'wireClick' => 'confirmDelete(' . \Illuminate\Support\Js::from($row->group) . ', ' . \Illuminate\Support\Js::from($row->key) . ')',
-                                        'icon' => 'trash',
-                                        'label' => __('Delete key'),
-                                        'color' => 'rose-500',
-                                    ],
-                                ]" />
-                            </td>
-
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="{{ $locales->count() + 2 }}" class="px-6 py-16 text-center">
-                                <flux:icon.language class="w-10 h-10 text-zinc-200 mx-auto mb-3" />
-                                <p class="text-sm text-zinc-600">{{ __('No translation keys found.') }}</p>
-                                <p class="text-xs text-zinc-400 mt-1">
-                                    {{ __('Use “Scan source” to pull translatable strings out of the codebase.') }}
-                                </p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    {{-- Pagination --}}
-    <div class="px-6 py-3">
-        {{ $rows->links() }}
     </div>
 
     {{-- Add Key Modal --}}
     <flux:modal name="translation-add" class="md:w-96">
         <div class="space-y-4">
-            <flux:heading>{{ __('Add translation key') }}</flux:heading>
+            <flux:heading>{{ __('Add a text by hand') }}</flux:heading>
             <flux:text class="text-sm text-zinc-500">
-                {{ __('Add a key you reference with __() in code but that has not been scanned yet.') }}
+                {{ __('For a text of your own, such as a menu label. Type it exactly as the site shows it.') }}
             </flux:text>
 
             <flux:field>
-                <flux:label>{{ __('Key') }}</flux:label>
+                <flux:label>{{ __('Text') }}</flux:label>
                 <flux:input wire:model="newKey" placeholder="{{ __('e.g. Save changes') }}" />
                 <flux:error name="newKey" />
-            </flux:field>
-
-            <flux:field>
-                <flux:label>{{ __('Group') }}</flux:label>
-                <flux:input wire:model="newGroup" placeholder="*" class="font-mono" />
-                <flux:description>{{ __('Leave as * for plain __("string") keys.') }}</flux:description>
             </flux:field>
 
             <div class="flex gap-2 pt-1">
                 <button wire:click="addKey" wire:loading.attr="disabled" wire:target="addKey"
                     class="admin-btn-save inline-flex items-center gap-2 px-4 h-8 text-sm font-medium rounded-lg text-white disabled:opacity-60 transition-colors border-none cursor-pointer">
-                    {{ __('Add key') }}
+                    {{ __('Add') }}
                 </button>
                 <flux:modal.close>
                     <flux:button size="sm" variant="ghost">{{ __('Cancel') }}</flux:button>
@@ -223,13 +223,13 @@
                         <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                     </svg>
                 </div>
-                <flux:heading>{{ __('Delete this key?') }}</flux:heading>
+                <flux:heading>{{ __('Delete this text?') }}</flux:heading>
             </div>
             <flux:text class="text-sm text-zinc-500">
-                {{ __('Its translations in every language will be removed. The key reappears on the next scan if it is still used in code.') }}
+                {{ __('Its translation in every language is removed. It comes back with “Find new texts” if the site still uses it.') }}
             </flux:text>
             @if ($deletingKey)
-                <p class="font-mono text-xs text-zinc-600 bg-zinc-50 border border-zinc-100 rounded px-3 py-2 break-words">
+                <p class="text-sm text-zinc-600 bg-zinc-50 border border-zinc-100 rounded px-3 py-2 break-words">
                     {{ $deletingKey }}
                 </p>
             @endif
@@ -244,8 +244,5 @@
             </div>
         </div>
     </flux:modal>
-
-    {{-- Surface the scan summary for debugging --}}
-    <div x-data x-on:translations-scanned.window="console.log($event.detail.output)"></div>
 
 </div>

@@ -11,6 +11,7 @@ use App\Support\DatabaseTranslationLoader;
 use App\Support\Domains;
 use App\Support\Favorites;
 use App\Support\GoogleDriveBackup;
+use App\Support\Locale;
 use App\Support\WindowsSafeFilesystem;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -37,6 +38,7 @@ use Illuminate\View\DynamicComponent;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Translatable\Translatable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -90,6 +92,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->extend(
             'translation.loader',
             fn (Loader $loader) => new DatabaseTranslationLoader($loader),
+        );
+
+        // Content missing in the reader's language shows in the primary one, else in
+        // whichever it was written in: never as a blank name. Resolved on the first
+        // translatable read, so the languages table is only asked when it is needed.
+        $this->app->extend(
+            Translatable::class,
+            fn (Translatable $translatable) => tap($translatable, fn () => $translatable->fallback(
+                fallbackLocale: Locale::primary(),
+                fallbackAny: true,
+            )),
         );
     }
 

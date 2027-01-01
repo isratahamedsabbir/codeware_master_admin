@@ -27,7 +27,7 @@ trait RendersStandalonePage
         return $this->view('page', [
             'page' => $page,
             'sections' => CmsSection::cachedForPage($page->id),
-            'title' => $page->seo_title ?: $page->getTranslation('title', 'en', false),
+            'title' => $page->seo_title ?: $page->title,
             'currentSlug' => $slug,
         ]);
     }

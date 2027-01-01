@@ -31,6 +31,7 @@
         @endif
 
         <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            @include('frontend.partials._language-switcher')
             @auth
                 @can('access-admin')
                     <a href="{{ config('app.admin_url') }}" class="hidden text-xs font-semibold text-zinc-500 hover:text-zinc-900 lg:block">{{ __('Admin Dashboard') }}</a>

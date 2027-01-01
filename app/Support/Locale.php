@@ -4,13 +4,18 @@ namespace App\Support;
 
 use App\Models\Language;
 use App\Models\Setting;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Throwable;
 
 /**
- * The active locale is a global setting (like Theme) — one admin switching the language
- * switches it for everyone.
+ * Which language a request is shown in.
+ *
+ * The site's language is the `app_locale` setting; a visitor's own pick (?lang=) is kept
+ * in their session. The admin, dealer and delivery panels are separate: a user's pick
+ * there is a cookie of that panel's host, so it never changes what visitors see.
  */
 class Locale
 {
@@ -48,7 +53,45 @@ class Locale
     }
 
     /**
-     * Switch the application locale for every user.
+     * Match a search against a translatable column in any active language: a name that
+     * was never translated is shown in its own language, so it is searched in it too.
+     */
+    public static function whereAnyTranslation(Builder $query, string $column, string $search, ?string $locale = null): Builder
+    {
+        $codes = array_unique(array_filter([$locale, static::primary(), ...static::codes()]));
+
+        return $query->where(function (Builder $query) use ($codes, $column, $search) {
+            foreach ($codes as $code) {
+                $query->orWhere("{$column}->{$code}", 'like', "%{$search}%");
+            }
+        });
+    }
+
+    /** Cookie holding the language a panel user picked for the panel itself. */
+    public const PANEL_COOKIE = 'panel_locale';
+
+    /** Is this a request to the admin, dealer or delivery panel (each has its own host)? */
+    public static function isPanel(?Request $request = null): bool
+    {
+        $panels = array_filter(array_map(
+            fn (string $key) => config('app.'.$key),
+            ['admin_host', 'dealer_host', 'delivery_host'],
+        ));
+
+        return in_array(($request ?? request())->getHost(), $panels, true);
+    }
+
+    /**
+     * The language for something sent to a customer: a visitor's own, but never the
+     * language a staff member happens to read the panel in.
+     */
+    public static function forRecipient(): string
+    {
+        return ! app()->runningInConsole() && static::isPanel() ? static::default() : static::current();
+    }
+
+    /**
+     * Change the site's language: what every visitor without a pick of their own sees.
      */
     public static function set(string $code): void
     {

@@ -4,9 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Language;
 use App\Models\Translation;
+use App\Support\TranslationKeys;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Symfony\Component\Finder\Finder;
 
 class ScanTranslations extends Command
 {
@@ -15,13 +15,6 @@ class ScanTranslations extends Command
                             {--dry-run : Report what would change without writing}';
 
     protected $description = 'Scan the codebase for __() strings and add any missing keys to the translations table';
-
-    /**
-     * Matches __('key'), __("key"), @lang('key') and trans('key') — first argument only.
-     * Keys containing an unescaped matching quote are not supported (and never occur in
-     * practice for UI strings).
-     */
-    protected const PATTERN = '/(?:__|trans|@lang)\(\s*([\'"])((?:\\\\.|(?!\1).)+)\1/s';
 
     public function handle(): int
     {
@@ -36,7 +29,7 @@ class ScanTranslations extends Command
         $default = Language::where('is_default', true)->value('code') ?? $locales[0];
         $dryRun = (bool) $this->option('dry-run');
 
-        $found = $this->scan();
+        $found = TranslationKeys::all();
 
         if ($found === []) {
             $this->components->warn('No translatable strings found.');
@@ -50,8 +43,17 @@ class ScanTranslations extends Command
             count($locales),
         ));
 
-        $created = 0;
         $skipped = 0;
+        $filled = 0;
+        $rows = [];
+        $stored = $shipped = [];
+
+        foreach ($locales as $locale) {
+            $stored[$locale] = Translation::where(['group' => '*', 'locale' => $locale])->pluck('value', 'key')->all();
+            $shipped[$locale] = File::exists($file = lang_path("{$locale}.json"))
+                ? (array) json_decode(File::get($file), true)
+                : [];
+        }
 
         foreach ($found as $key) {
             // The unique index is on a 191-char column; anything longer cannot be stored.
@@ -63,27 +65,40 @@ class ScanTranslations extends Command
             }
 
             foreach ($locales as $locale) {
-                $exists = Translation::where('group', '*')
-                    ->where('key', $key)
-                    ->where('locale', $locale)
-                    ->exists();
+                if (array_key_exists($key, $stored[$locale])) {
+                    // A blank cell whose translation ships in lang/ gets it, so the
+                    // editor shows what the site really prints.
+                    if (blank($stored[$locale][$key]) && filled($shipped[$locale][$key] ?? null)) {
+                        $filled++;
 
-                if ($exists) {
+                        if (! $dryRun) {
+                            Translation::where(['group' => '*', 'locale' => $locale])
+                                ->whereRaw('BINARY `key` = ?', [$key])
+                                ->update(['value' => $shipped[$locale][$key]]);
+                        }
+                    }
+
                     continue;
                 }
 
-                $created++;
+                $rows[] = [
+                    'group' => '*',
+                    'key' => $key,
+                    'locale' => $locale,
+                    // The shipped translation, else the key itself for the default
+                    // locale; the rest start blank and show up as untranslated.
+                    'value' => $shipped[$locale][$key] ?? ($locale === $default ? $key : null),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+        }
 
-                if (! $dryRun) {
-                    Translation::create([
-                        'group' => '*',
-                        'key' => $key,
-                        'locale' => $locale,
-                        // The default locale reads naturally from the key itself; other
-                        // locales start blank so they show up as untranslated.
-                        'value' => $locale === $default ? $key : null,
-                    ]);
-                }
+        $created = count($rows);
+
+        if (! $dryRun) {
+            foreach (array_chunk($rows, 500) as $chunk) {
+                Translation::insertOrIgnore($chunk);
             }
         }
 
@@ -91,10 +106,12 @@ class ScanTranslations extends Command
 
         if (! $dryRun) {
             Translation::flushCache();
+            TranslationKeys::flush();
         }
 
         $this->newLine();
         $this->components->twoColumnDetail('Rows added', (string) $created);
+        $this->components->twoColumnDetail('Blank rows filled from lang/', (string) $filled);
 
         if ($this->option('prune')) {
             $this->components->twoColumnDetail('Rows pruned', (string) $pruned);
@@ -109,42 +126,6 @@ class ScanTranslations extends Command
         }
 
         return self::SUCCESS;
-    }
-
-    /**
-     * All distinct translation keys referenced in views, Livewire components and app code.
-     *
-     * @return array<int, string>
-     */
-    protected function scan(): array
-    {
-        $paths = array_filter([
-            resource_path('views'),
-            app_path(),
-            base_path('routes'),
-        ], fn (string $path) => File::isDirectory($path));
-
-        $finder = Finder::create()->files()->in($paths)->name('*.php');
-
-        $keys = [];
-
-        foreach ($finder as $file) {
-            if (preg_match_all(self::PATTERN, $file->getContents(), $matches)) {
-                foreach ($matches[2] as $index => $raw) {
-                    $key = $this->unescape($raw, $matches[1][$index]);
-
-                    // Skip config-style / dotted group keys and interpolated keys — those
-                    // are file-based or dynamic, not admin-editable UI strings.
-                    if ($key === '' || str_contains($key, '$') || preg_match('/^[a-z0-9_-]+(\.[a-z0-9_.-]+)+$/i', $key)) {
-                        continue;
-                    }
-
-                    $keys[$key] = true;
-                }
-            }
-        }
-
-        return array_keys($keys);
     }
 
     /**
@@ -174,11 +155,6 @@ class ScanTranslations extends Command
         }
 
         return $count;
-    }
-
-    protected function unescape(string $raw, string $quote): string
-    {
-        return str_replace(['\\'.$quote, '\\\\'], [$quote, '\\'], $raw);
     }
 
     protected function preview(string $key): string
