@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Support\Plugins;
+use Closure;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -45,8 +47,26 @@ class PluginServiceProvider extends ServiceProvider
                     ->domain(config('app.admin_host'))
                     ->prefix("plugins/{$slug}")
                     ->name("admin.plugins.{$slug}.")
-                    ->group($plugin['path'].'/routes.php');
+                    ->group(fn (Router $router) => $this->loadRoutes($router, $slug, $plugin['path'].'/routes.php'));
             }
+        }
+    }
+
+    /**
+     * A broken routes.php is reported and skipped: this runs while the app starts,
+     * so anything it threw would take down the whole site, the admin panel included.
+     */
+    private function loadRoutes(Router $router, string $slug, string $file): void
+    {
+        $groups = $router->getGroupStack();
+
+        try {
+            require $file;
+        } catch (\Throwable $e) {
+            // A group the file left open would prefix every route registered after it.
+            Closure::bind(fn () => $this->groupStack = $groups, $router, Router::class)();
+
+            report(new \RuntimeException("The \"{$slug}\" plugin's routes could not be loaded: ".$e->getMessage(), 0, $e));
         }
     }
 }

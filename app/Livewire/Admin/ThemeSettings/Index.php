@@ -451,6 +451,14 @@ class Index extends Component
             return;
         }
 
+        try {
+            Themes::migrate($slug);
+        } catch (\RuntimeException $e) {
+            $this->addError('themes', $e->getMessage());
+
+            return;
+        }
+
         Setting::set('site_theme', $slug);
         ThemePages::sync($slug);
 
@@ -475,6 +483,20 @@ class Index extends Component
             $this->dispatch('validation-failed');
 
             throw $e;
+        }
+
+        // A theme picked here goes live with this save: its tables come first, and
+        // nothing is saved if they cannot be created.
+        $picked = (string) ($this->settings['site_theme'] ?? '');
+
+        if ($picked !== Themes::active() && Themes::isInstalled($picked)) {
+            try {
+                Themes::migrate($picked);
+            } catch (\RuntimeException $e) {
+                $this->addError('themes', $e->getMessage());
+
+                return;
+            }
         }
 
         // Page Settings card: page titles, section content, home banners.

@@ -185,7 +185,13 @@ class Index extends Component
             return;
         }
 
-        Plugins::setActive($slug, ! $plugin['active']);
+        try {
+            Plugins::setActive($slug, ! $plugin['active']);
+        } catch (\RuntimeException $e) {
+            $this->addError('plugins', $e->getMessage());
+
+            return;
+        }
 
         AdminActivity::log('updated', "Plugin \"{$slug}\" ".($plugin['active'] ? 'deactivated' : 'activated'));
     }

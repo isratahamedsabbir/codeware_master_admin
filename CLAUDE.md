@@ -118,7 +118,7 @@ Every order takes stock when it is placed and is refused when an item is short (
 
 ### Plugins
 
-Modular plugins live in `plugins/{slug}/` (registry: `App\Support\Plugins`, wiring: `PluginServiceProvider`). Each needs `plugin.json` (name, version, description, author, icon, `default`) and `index.blade.php` (its management screen, rendered at `admin.plugins.show` inside the admin layout with `$plugin` in scope). Optional: `routes.php` (mounted at `/plugins/{slug}/…`, names `admin.plugins.{slug}.*`), `migrations/`, extra views (`plugin-{slug}::name`). Install/activate/remove at Plugins → Plugin Settings (`admin.plugin-settings`); active slugs are stored in the `plugins_active` setting. `"default": true` plugins are always on and undeletable. The sidebar "Plugins" dropdown is built at runtime by `Plugins::extendMenu()` (not stored in `menu_items`).
+Modular plugins live in `plugins/{slug}/` (registry: `App\Support\Plugins`, wiring: `PluginServiceProvider`). Each needs `plugin.json` (name, version, description, author, icon, `default`) and `index.blade.php` (its management screen, rendered at `admin.plugins.show` inside the admin layout with `$plugin` in scope). Optional: `routes.php` (mounted at `/plugins/{slug}/…`, names `admin.plugins.{slug}.*`), `migrations/`, extra views (`plugin-{slug}::name`). Install/activate/remove at Plugins → Plugin Settings (`admin.plugin-settings`); active slugs are stored in the `plugins_active` setting. Activating runs the plugin's own `migrations/` (it stays off if they fail) and clears the route cache; a broken `routes.php` or `header.blade.php` is logged and skipped. `Plugins::toZip()` puts the saved settings in the zip's `plugin.json`, and an installed package always starts inactive with its `default` flag dropped. `"default": true` plugins are always on and undeletable. The sidebar "Plugins" dropdown is built at runtime by `Plugins::extendMenu()` (not stored in `menu_items`).
 
 ### Themes
 
@@ -192,7 +192,7 @@ On disk it is nested; in memory (`ThemeSettings::all()/get()/text()/merge()`, th
 
 **A delete cannot undo a theme's migrations** — they ran on activation and have no down path in the folder, which is what the modal warns about. Both actions take a slug off the wire, and `themeToDelete` is a public property settable without the modal, so both go through `Themes::isInstalled()` first: `themes/../storage` is a real directory, and a well-formed-slug check alone would let it through to `File::deleteDirectory()` or a zip walk.
 
-**Gotchas:** theme seeders are not auto-discovered — add them to `DatabaseSeeder`. `ThemeServiceProvider::boot()` runs before migrations during `migrate:fresh`, which is why it try/catches around `Themes::all()`. Creating a theme (Admin → Theme Settings → New Theme, `Themes::create()`) does **not** activate it; activation is a separate save.
+**Gotchas:** theme seeders are not auto-discovered — add them to `DatabaseSeeder`. `ThemeServiceProvider::boot()` runs before migrations during `migrate:fresh`, which is why it try/catches around `Themes::all()`. Creating a theme (Admin → Theme Settings → New Theme, `Themes::create()`) does **not** activate it; activation is a separate save, which first runs the theme's own `database/migrations/` (`Themes::migrate()`) and leaves the old theme live if they fail.
 
 ### Settings Cache
 

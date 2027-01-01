@@ -143,7 +143,7 @@ plugin.json        required - manifest (name, version, description, author, icon
 index.blade.php    required - the plugin's own management screen
 header.blade.php   optional - an icon in the admin top bar
 routes.php         optional - admin routes, mounted at /plugins/{slug}/… (admin.plugins.{slug}.*)
-migrations/        optional - loaded while the plugin is active
+migrations/        optional - run when the plugin is activated
 *.blade.php        optional - any other blade at the plugin root, reachable as plugin-{slug}::name
         </x-admin-doc-code>
 
@@ -257,7 +257,9 @@ Plugins::delete('calendar');   // refuses for "default": true
             <span class="font-mono">routes.php</span> &mdash; which the admin then edits by hand before
             activating it. The download button on a plugin's row packs the folder back into that same
             one-folder zip (<span class="font-mono">Plugins::toZip()</span>), so a backup taken before editing
-            installs again as-is.
+            installs again as-is. The settings saved on the plugin's screen travel in the zip's
+            <span class="font-mono">plugin.json</span>. An installed package always starts inactive, whatever its
+            <span class="font-mono">default</span> says.
         </p>
 
         <div>

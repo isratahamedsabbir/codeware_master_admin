@@ -187,6 +187,16 @@ class Themes
     }
 
     /**
+     * Creates a theme's own tables; called before it is made live.
+     *
+     * @throws \RuntimeException with a message safe to show the admin
+     */
+    public static function migrate(string $slug): void
+    {
+        PackageFolder::migrate(static::databasePath($slug).'/migrations', static::manifest($slug)['name']);
+    }
+
+    /**
      * The stylesheet a theme ships — themes/{slug}/public/css/theme.css — or null
      * when it ships none.
      */
@@ -702,10 +712,16 @@ class Themes
         Cache::forget('themes:all');
 
         static::forgetManifest();
+        static::forgetRoutes();
+    }
 
-        // A cached route table lists the themes that were installed when it was
-        // built: a new theme's pages would be missing from it, and a deleted
-        // theme's would point at classes that are gone.
+    /**
+     * A cached route table lists the themes and active plugins there were when it
+     * was built: a new one's pages would be missing from it, and a deleted one's
+     * would point at code that is gone. The scheduler builds it again (cache:warm).
+     */
+    public static function forgetRoutes(): void
+    {
         if (app()->routesAreCached()) {
             Artisan::call('route:clear');
             app()->forgetInstance('routes.cached');
@@ -1436,7 +1452,7 @@ class Themes
      * the screen is bypassed and the method called directly.
      *
      * What it cannot undo is the theme's database migrations, which ran when the
-     * theme was activated or installed and have no down path in a theme folder.
+     * theme was activated and have no down path in a theme folder.
      * That is what the confirmation modal is for.
      *
      * A deploy that cached the route table cached this theme's controllers with
@@ -1603,7 +1619,7 @@ class Themes
     /**
      * Whether a filename is an editor or OS artefact rather than part of the theme.
      */
-    private static function isJunk(string $name): bool
+    public static function isJunk(string $name): bool
     {
         return $name === '.DS_Store'
             || $name === 'Thumbs.db'

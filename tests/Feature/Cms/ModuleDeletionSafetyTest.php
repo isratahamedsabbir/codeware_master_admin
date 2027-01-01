@@ -272,9 +272,11 @@ it('leaves no trace of a deleted plugin in settings', function () {
 it('reinstalling a deleted plugin does not inherit its old settings', function () {
     installDoomedPlugin();
     Plugins::setActive('doomed-plugin', true);
-    Plugins::saveSettings('doomed-plugin', ['enabled' => false]);
 
+    // Packed before the change: a zip carries the settings of its own moment, and
+    // what was saved after it must not come back from the database.
     $zip = Plugins::toZip('doomed-plugin');
+    Plugins::saveSettings('doomed-plugin', ['enabled' => false]);
     Plugins::delete('doomed-plugin');
 
     expect(Plugins::installFromZip($zip))->toBe('doomed-plugin');
@@ -282,7 +284,7 @@ it('reinstalling a deleted plugin does not inherit its old settings', function (
     @unlink($zip);
     Plugins::flush();
 
-    // Back to the manifest's own default, not the deleted install's value.
+    // What the zip holds, not the deleted install's value.
     expect(Plugins::settings('doomed-plugin'))->toBe(['enabled' => true]);
 
     $this->get(route('admin.plugin-settings'))->assertOk();

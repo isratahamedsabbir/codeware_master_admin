@@ -512,7 +512,7 @@
 
                 {{-- Header widgets contributed by active plugins (plugins/{slug}/header.blade.php) --}}
                 @foreach (\App\Support\Plugins::headerViews() as $pluginHeaderView)
-                    @include($pluginHeaderView)
+                    {!! \App\Support\Plugins::renderHeader($pluginHeaderView, \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path'])) !!}
                 @endforeach
 
                 <button type="button" x-data="{ dark: document.documentElement.classList.contains('dark') }"

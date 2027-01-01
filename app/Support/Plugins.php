@@ -4,10 +4,12 @@ namespace App\Support;
 
 use App\Models\MenuItem;
 use App\Models\Setting;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
+use Throwable;
 
 /**
  * The plugin registry — a plugin is a self-contained folder under /plugins:
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\View;
  *     plugin.json        required — name, version, description, author, icon, default
  *     index.blade.php    required — the plugin's own management screen
  *     routes.php         optional — extra admin routes, mounted at /plugins/{slug}/…
- *     migrations/        optional — loaded while the plugin is active
+ *     migrations/        optional — run when the plugin is activated
  *     …any other views   optional — reachable as plugin-{slug}::name
  *
  * The folder name is the slug. "Installed" means the folder exists and holds the
@@ -186,6 +188,39 @@ class Plugins
     }
 
     /**
+     * One plugin's header widget, or '' when it fails: the header is on every
+     * admin page, Plugin Settings included, so a broken one must not lock the admin
+     * out of the screen that switches it off. The error goes to the log.
+     *
+     * A failed render empties the view factory's state (open sections, components)
+     * in the middle of the layout that asked for it, so that is put back.
+     */
+    public static function renderHeader(string $view, array $data = []): string
+    {
+        $factory = View::getFacadeRoot();
+        $state = Closure::bind(fn () => get_object_vars($this), $factory, $factory::class)();
+        $level = ob_get_level();
+
+        try {
+            return $factory->make($view, $data)->render();
+        } catch (Throwable $e) {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+
+            Closure::bind(function () use ($state) {
+                foreach ($state as $property => $value) {
+                    $this->{$property} = $value;
+                }
+            }, $factory, $factory::class)();
+
+            report(new \RuntimeException("The plugin header \"{$view}\" could not be shown: ".$e->getMessage(), 0, $e));
+
+            return '';
+        }
+    }
+
+    /**
      * The settings row one plugin's saved values live in. Named here because
      * three things have to agree on it — reading it, writing it, and dropping it
      * when the plugin is deleted.
@@ -218,12 +253,22 @@ class Plugins
         Setting::set(self::settingsKey($slug), json_encode(array_intersect_key($values, array_flip($allowed))));
     }
 
+    /**
+     * Switching a plugin on runs its migrations first, so it is never active
+     * without its tables; if they fail it stays off.
+     *
+     * @throws \RuntimeException with a message safe to show the admin
+     */
     public static function setActive(string $slug, bool $active): void
     {
         $plugin = self::find($slug);
 
         if ($plugin === null || $plugin['default']) {
             return;
+        }
+
+        if ($active) {
+            PackageFolder::migrate($plugin['path'].'/migrations', $plugin['name']);
         }
 
         $slugs = array_diff(self::activeSlugs(), [$slug]);
@@ -234,6 +279,23 @@ class Plugins
 
         Setting::set(self::SETTING, json_encode(array_values($slugs)));
         self::flush();
+        Themes::forgetRoutes();
+    }
+
+    /**
+     * Drops what an earlier plugin of this name left in the settings table when its
+     * folder was removed by hand: a new one starts inactive, on its own defaults.
+     */
+    private static function forgetSaved(string $slug): void
+    {
+        Setting::forget(self::settingsKey($slug));
+
+        if (in_array($slug, self::activeSlugs(), true)) {
+            Setting::set(self::SETTING, json_encode(array_values(array_diff(self::activeSlugs(), [$slug]))));
+        }
+
+        self::flush();
+        Themes::forgetRoutes();
     }
 
     /**
@@ -380,7 +442,7 @@ class Plugins
         File::put(self::path().'/'.$slug.'/'.self::INDEX, self::starterIndex());
         File::put(self::path().'/'.$slug.'/routes.php', self::starterRoutes());
 
-        self::flush();
+        self::forgetSaved($slug);
 
         return $slug;
     }
@@ -445,7 +507,8 @@ class Plugins
     /**
      * Packs an installed plugin back into a zip holding that one folder — the
      * same shape installFromZip() accepts, so a plugin can be backed up before it
-     * is hand-edited, or handed to someone else as a shareable file. Returns the
+     * is hand-edited, or handed to someone else as a shareable file. Its saved
+     * settings travel as the "settings" of the zip's plugin.json. Returns the
      * temp path of the archive; the caller sends it and cleans it up.
      *
      * @throws \RuntimeException with a message safe to show the admin
@@ -458,6 +521,7 @@ class Plugins
             throw new \RuntimeException("Plugin \"{$slug}\" is not installed.");
         }
 
+        $manifest = self::exportManifest($plugin);
         $path = tempnam(sys_get_temp_dir(), 'plugin-export-');
         @unlink($path);
 
@@ -468,9 +532,73 @@ class Plugins
         }
 
         self::addToZip($zip, $plugin['path'], $slug);
-        $zip->close();
+        $zip->addFromString($slug.'/'.self::MANIFEST, $manifest);
+
+        // close() is what writes the archive, so that is where a full disk or an
+        // unreadable file shows up.
+        $written = @$zip->close();
+
+        if ($written) {
+            $written = $zip->open($path) === true && $zip->getFromName($slug.'/'.self::MANIFEST) === $manifest;
+            @$zip->close();
+        }
+
+        if (! $written) {
+            File::delete($path);
+
+            throw new \RuntimeException('The zip could not be written completely, so it was not downloaded. Check the disk space and try again.');
+        }
 
         return $path;
+    }
+
+    /**
+     * plugin.json with the saved settings in place of its defaults; the file as it
+     * is when nothing was saved.
+     *
+     * @throws \RuntimeException when the saved settings cannot be read
+     */
+    private static function exportManifest(array $plugin): string
+    {
+        $contents = (string) file_get_contents($plugin['path'].'/'.self::MANIFEST);
+        $raw = Setting::get(self::settingsKey($plugin['slug']));
+
+        if (is_string($raw) && trim($raw) !== '' && ! is_array(json_decode($raw, true))) {
+            throw new \RuntimeException("The saved settings of \"{$plugin['name']}\" are damaged, so it was not downloaded. Save its settings again first.");
+        }
+
+        $manifest = json_decode($contents);
+
+        if (blank($raw) || ! is_object($manifest->settings ?? null)) {
+            return $contents;
+        }
+
+        $manifest->settings = (object) self::settings($plugin['slug']);
+
+        return self::encodeManifest($manifest);
+    }
+
+    private static function encodeManifest(object $manifest): string
+    {
+        return json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * "default": true means "came with the app": always on, cannot be removed. A
+     * package does not get to claim that, or it could not be switched off again.
+     */
+    private static function dropDefaultFlag(string $dir): void
+    {
+        $file = $dir.'/'.self::MANIFEST;
+        $manifest = json_decode((string) file_get_contents($file));
+
+        if (! empty($manifest->default)) {
+            $manifest->default = false;
+
+            if (File::put($file, self::encodeManifest($manifest)) === false) {
+                throw new \RuntimeException('The package could not be prepared. Check the disk space and try again.');
+            }
+        }
     }
 
     private static function addToZip(\ZipArchive $zip, string $absoluteDir, string $localPrefix): void
@@ -488,7 +616,11 @@ class Plugins
                 '/',
             );
 
-            $item->isDir() ? $zip->addEmptyDir($localPath) : $zip->addFile($item->getPathname(), $localPath);
+            if ($item->isDir()) {
+                $zip->addEmptyDir($localPath);
+            } elseif (! Themes::isJunk($item->getFilename())) {
+                $zip->addFile($item->getPathname(), $localPath);
+            }
         }
     }
 
@@ -526,8 +658,9 @@ class Plugins
                 throw new \RuntimeException("A plugin named \"{$slug}\" is already installed.");
             }
 
+            self::dropDefaultFlag($source);
             PackageFolder::place($source, self::path().'/'.$slug);
-            self::flush();
+            self::forgetSaved($slug);
 
             return $slug;
         } finally {
