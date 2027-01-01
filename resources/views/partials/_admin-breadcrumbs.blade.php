@@ -33,6 +33,7 @@
         'settings'           => ['Library & Settings', 'admin.settings'],
         'seo'                => ['Library & Settings', 'admin.seo'],
         'social'             => ['Library & Settings', 'admin.social'],
+        'mobile-apps'        => ['Library & Settings', 'admin.mobile-apps'],
         'features'           => ['Library & Settings', 'admin.features'],
         'email-templates'    => ['Library & Settings', 'admin.email-templates'],
         'file-manager'       => ['Library & Settings', 'admin.file-manager'],
