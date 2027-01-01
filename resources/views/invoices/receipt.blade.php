@@ -25,12 +25,17 @@
 @php
     $cur = $order->currency;
     $money = fn ($v) => number_format((float) $v, 2);
+    // Cash handed over, passed by the POS right after the sale; it is not kept on the order.
+    $received = is_numeric(request('received')) ? round((float) request('received'), 2) : null;
+    $cashPart = collect($order->paymentParts())->where('method', 'cod')->sum('amount');
+    $shop = array_filter([\App\Models\Setting::get('contact_address'), \App\Models\Setting::get('contact_phone')]);
     $label = fn ($m) => $m === 'cod' ? 'Cash' : \App\Support\PaymentMethods::label($m);
 @endphp
     <div class="actions no-print"><button onclick="window.print()">Print</button></div>
 
     <div class="receipt">
         <div class="c shop">{{ \App\Models\Setting::get('site_name', 'Codeware') }}</div>
+        @foreach ($shop as $detail)<div class="c sub">{{ $detail }}</div>@endforeach
         <div class="c sub">{{ $order->created_at->toDisplay() }}</div>
         <div class="c sub">Receipt {{ $order->order_number }}</div>
         @if ($order->cashier)<div class="c sub">Cashier: {{ $order->cashier->name }}</div>@endif
@@ -55,6 +60,10 @@
             @foreach ($order->paymentParts() as $part)
                 <tr><td>{{ $label($part['method']) }}</td><td class="r">{{ $order->payment_status === 'paid' ? $money($part['amount']) : 'Due' }}</td></tr>
             @endforeach
+            @if ($received !== null && $cashPart > 0 && $received >= $cashPart)
+                <tr><td>Cash received</td><td class="r">{{ $money($received) }}</td></tr>
+                <tr><td>Change</td><td class="r">{{ $money($received - $cashPart) }}</td></tr>
+            @endif
             @if ($order->refundedTotal() > 0)<tr><td>Refunded</td><td class="r">- {{ $money($order->refundedTotal()) }}</td></tr>@endif
         </table>
         <hr>

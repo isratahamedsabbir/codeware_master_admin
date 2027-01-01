@@ -231,7 +231,8 @@ class OrderPlacement
         if ($buyer['created'] && $buyer['email'] !== null) {
             // Queued: the SMTP round-trip can take seconds, and the shopper should
             // not wait on it to see their confirmation page.
-            SendGuestAccountClaimEmail::dispatch($buyer['email']);
+            // afterCommit: the POS places its sale inside a transaction of its own.
+            SendGuestAccountClaimEmail::dispatch($buyer['email'])->afterCommit();
         }
 
         // The link has done its job. A second order placed in the same session

@@ -90,6 +90,11 @@ class Coupon extends Model
     /** Whether this customer (account or email) has already used the coupon as often as allowed. */
     public function exhaustedForCustomer(?string $email, ?int $userId = null): bool
     {
+        // Every POS walk-in carries the same placeholder address: nobody to count by.
+        if (str_ends_with((string) $email, '.invalid')) {
+            $email = null;
+        }
+
         if ($this->max_uses_per_user === null || ($email === null && $userId === null)) {
             return false;
         }

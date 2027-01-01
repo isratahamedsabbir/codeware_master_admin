@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 /**
@@ -29,6 +30,9 @@ use Livewire\Component;
  * cart, take the customer's details (optional — walk-in by default) and a
  * payment (one method or split over several), and the sale becomes an order
  * through the same OrderPlacement pipeline as checkout, with source "pos".
+ *
+ * The sale being built is kept in the session, so a refresh or a wrong click away
+ * from the page does not lose it.
  *
  * Around the sale: parked carts (hold / resume), a cash-register shift with a
  * Z-report, returns with restocking, and stock that actually goes down.
@@ -44,21 +48,26 @@ class Pos extends Component
     public int $limit = 48;
 
     /** @var array<int, array{key: string, product_id: int, attributes: array<string, string>, quantity: int, discount: string}> */
+    #[Session]
     public array $cart = [];
 
     /** Product whose option combinations are being picked (null = none open). */
     public ?int $pickingProductId = null;
 
+    #[Session]
     public string $customerName = '';
 
+    #[Session]
     public string $customerPhone = '';
 
+    #[Session]
     public string $customerEmail = '';
 
     /** Typed into the customer panel to find someone who has bought before. */
     public string $customerLookup = '';
 
     /** The customer ID (USR-…) of the account the fields were filled from; informational. */
+    #[Session]
     public string $customerCode = '';
 
     public string $paymentMethod = '';
@@ -76,17 +85,22 @@ class Pos extends Component
     /** Which payment the Send Money modal is asking about: 'single', or a split row number. Null = closed. */
     public ?string $manualTarget = null;
 
+    #[Session]
     public string $coupon = '';
 
+    #[Session]
     public string $discount = '';
 
     /** 'amount' or 'percent' — what the Discount box means. */
+    #[Session]
     public string $discountType = 'amount';
 
+    #[Session]
     public string $extraCharge = '';
 
     public string $received = '';
 
+    #[Session]
     public string $notes = '';
 
     public ?int $lastOrderId = null;
@@ -128,10 +142,17 @@ class Pos extends Component
 
     public bool $restock = true;
 
+    // ── Recent sales ──
+    public bool $showRecent = false;
+
     public function mount(): void
     {
         $this->paymentMethod = array_key_first(PaymentMethods::available()) ?? PaymentMethods::COD;
         $this->refundMethod = $this->paymentMethod;
+
+        // A product taken off sale since the cart was kept cannot be rung up.
+        $sellable = $this->sellable()->whereKey(array_column($this->cart, 'product_id'))->pluck('id')->all();
+        $this->cart = array_values(array_filter($this->cart, fn ($line) => in_array($line['product_id'], $sellable, true)));
     }
 
     /** Picking a Send Money method asks for the sender number + TrxID in a modal. */
@@ -246,7 +267,7 @@ class Pos extends Component
                     $attributes = array_map('strval', $row['attributes'] ?? []);
 
                     if (! $product->variationInStock($attributes)) {
-                        $this->dispatch('notify', message: 'This option is out of stock');
+                        $this->dispatch('notify', message: 'This option is out of stock', type: 'error');
                     } else {
                         $this->pushLine($product->id, $attributes);
                     }
@@ -267,6 +288,9 @@ class Pos extends Component
 
         if ($matches->count() === 1) {
             $this->addProduct($matches->first()->id);
+            $this->search = '';
+        } elseif ($matches->isEmpty()) {
+            $this->dispatch('notify', message: "Nothing found for \"{$term}\"", type: 'error');
             $this->search = '';
         }
     }
@@ -296,7 +320,7 @@ class Pos extends Component
         }
 
         if (! $product->inStock()) {
-            $this->dispatch('notify', message: 'This product is out of stock');
+            $this->dispatch('notify', message: 'This product is out of stock', type: 'error');
 
             return;
         }
@@ -316,7 +340,7 @@ class Pos extends Component
         $attributes = array_map('strval', $row['attributes'] ?? []);
 
         if (! $product->variationInStock($attributes)) {
-            $this->dispatch('notify', message: 'This option is out of stock');
+            $this->dispatch('notify', message: 'This option is out of stock', type: 'error');
 
             return;
         }
@@ -350,7 +374,7 @@ class Pos extends Component
         foreach ($this->cart as $i => $line) {
             if ($line['key'] === $key) {
                 if ($stock !== null && $line['quantity'] >= $stock) {
-                    $this->dispatch('notify', message: "Only {$stock} in stock");
+                    $this->dispatch('notify', message: "Only {$stock} in stock", type: 'error');
 
                     return;
                 }
@@ -372,7 +396,7 @@ class Pos extends Component
                 $stock = $product ? $this->available($product, $line['attributes']) : null;
 
                 if ($stock !== null && $line['quantity'] >= $stock) {
-                    $this->dispatch('notify', message: "Only {$stock} in stock");
+                    $this->dispatch('notify', message: "Only {$stock} in stock", type: 'error');
 
                     return;
                 }
@@ -380,6 +404,33 @@ class Pos extends Component
                 $this->cart[$i]['quantity'] = min(1000, $line['quantity'] + 1);
             }
         }
+    }
+
+    /** A typed quantity; returns what the line ended up with, for the box to show. */
+    public function setQuantity(string $key, mixed $quantity): int
+    {
+        foreach ($this->cart as $i => $line) {
+            if ($line['key'] !== $key) {
+                continue;
+            }
+
+            $wanted = (int) $quantity;
+
+            if ($wanted < 1) {
+                return $line['quantity'];
+            }
+
+            $product = Product::find($line['product_id']);
+            $stock = $product ? $this->available($product, $line['attributes']) : null;
+
+            if ($stock !== null && $wanted > $stock) {
+                $this->dispatch('notify', message: "Only {$stock} in stock", type: 'error');
+            }
+
+            return $this->cart[$i]['quantity'] = max(1, min(1000, $wanted, $stock ?? 1000));
+        }
+
+        return 0;
     }
 
     public function decrement(string $key): void
@@ -540,6 +591,12 @@ class Pos extends Component
         $this->splits[$index]['amount'] = (string) max(0, round($this->totals($this->lines())['total'] - $paid, 2));
     }
 
+    /** Esc: whichever panel is open goes away. */
+    public function closePanels(): void
+    {
+        $this->reset('showHeld', 'showShift', 'showReturn', 'showRecent', 'manualTarget', 'pickingProductId');
+    }
+
     // ───────────────────────── Held sales ─────────────────────────
 
     public function holdSale(): void
@@ -568,7 +625,7 @@ class Pos extends Component
     public function resumeHeld(int $id): void
     {
         if ($this->cart !== []) {
-            $this->dispatch('notify', message: 'Hold or clear the current sale first');
+            $this->dispatch('notify', message: 'Hold or clear the current sale first', type: 'error');
 
             return;
         }
@@ -663,6 +720,13 @@ class Pos extends Component
             return;
         }
 
+        if ($order->status === 'cancelled') {
+            $this->returnOrderId = null;
+            $this->addError('returnSearch', 'This order was cancelled, so its items are already back in stock.');
+
+            return;
+        }
+
         if ($order->payment_status !== 'paid') {
             $this->returnOrderId = null;
             $this->addError('returnSearch', 'Only a paid order can be returned ('.ucfirst($order->payment_status).').');
@@ -673,6 +737,15 @@ class Pos extends Component
         $this->returnOrderId = $order->id;
         $this->returnQty = $order->items->mapWithKeys(fn ($i) => [$i->id => 0])->all();
         $this->refundMethod = $order->paymentParts()[0]['method'];
+    }
+
+    /** "Return" on a recent sale: the return panel, with that order already found. */
+    public function returnSale(string $orderNumber): void
+    {
+        $this->showRecent = false;
+        $this->showReturn = true;
+        $this->returnSearch = $orderNumber;
+        $this->findReturnOrder();
     }
 
     /** What has already come back per order item. @return array<int, int> */
@@ -690,53 +763,39 @@ class Pos extends Component
     }
 
     /**
-     * Money back per unit: the line's price less its share of the order's discount.
+     * Money back per unit: the line's price less its share of the order's
+     * discount, plus the VAT that was paid on it.
      */
     private function unitRefund(Order $order, $item): float
     {
         $unit = (float) $item->line_total / max(1, $item->quantity);
-        $share = (float) $order->subtotal > 0 ? max(0, ((float) $order->subtotal - (float) $order->discount) / (float) $order->subtotal) : 1;
+        $share = (float) $order->subtotal > 0 ? max(0, ((float) $order->subtotal - (float) $order->discount + (float) $order->vat_amount) / (float) $order->subtotal) : 1;
 
         return round($unit * $share, 2);
     }
 
     public function submitReturn(): void
     {
-        $order = $this->returnOrderId ? Order::with('items', 'refunds')->find($this->returnOrderId) : null;
-
-        if (! $order) {
-            return;
-        }
-
         $this->validate([
             'refundMethod' => ['required', Rule::in(array_keys(PaymentMethods::available()))],
             'refundReason' => 'nullable|string|max:500',
         ]);
 
-        $returned = $this->returnedQty($order);
-        $rows = [];
-        $amount = 0.0;
+        // The order is locked first, so two tills cannot refund the same item.
+        $result = DB::transaction(function (): ?array {
+            $order = $this->returnOrderId ? Order::lockForUpdate()->find($this->returnOrderId) : null;
 
-        foreach ($order->items as $item) {
-            $qty = max(0, (int) ($this->returnQty[$item->id] ?? 0));
-            $qty = min($qty, $item->quantity - ($returned[$item->id] ?? 0));
-
-            if ($qty > 0) {
-                $line = round($this->unitRefund($order, $item) * $qty, 2);
-                $amount += $line;
-                $rows[] = ['order_item_id' => $item->id, 'product_id' => $item->product_id, 'name' => $item->item_name, 'variations' => $item->variations, 'quantity' => $qty, 'amount' => $line];
+            if (! $order || $order->payment_status !== 'paid' || $order->status === 'cancelled') {
+                return null;
             }
-        }
 
-        if ($rows === []) {
-            $this->addError('returnSearch', 'Choose at least one item to return.');
+            $order->load('items', 'refunds');
+            [$rows, $amount] = $this->returnRows($order);
 
-            return;
-        }
+            if ($rows === []) {
+                return null;
+            }
 
-        $amount = min(round($amount, 2), round((float) $order->total - $order->refundedTotal(), 2));
-
-        DB::transaction(function () use ($order, $rows, $amount) {
             OrderRefund::create([
                 'order_id' => $order->id, 'user_id' => auth()->id(), 'amount' => $amount, 'method' => $this->refundMethod,
                 'reason' => trim($this->refundReason) ?: null, 'items' => $rows, 'restocked' => $this->restock,
@@ -756,13 +815,55 @@ class Pos extends Component
                 $order->update(['payment_status' => 'refunded']);
                 $order->transactions()->where('status', 'success')->update(['status' => 'refunded']);
             }
+
+            return [$order, $amount];
         });
+
+        if ($result === null) {
+            $this->addError('returnSearch', 'Choose at least one item to return.');
+
+            return;
+        }
+
+        [$order, $amount] = $result;
 
         AdminActivity::log('updated', "POS return: {$amount} refunded on order #{$order->order_number}");
 
         $this->dispatch('notify', message: 'Refunded '.number_format($amount, 2));
         $this->reset('showReturn', 'returnSearch', 'returnOrderId', 'returnQty', 'refundReason');
         $this->restock = true;
+    }
+
+    /**
+     * The chosen items that can still come back, and the money for them. Whatever
+     * is returned last gets what is left of the order, so no odd cent stays behind
+     * from rounding each unit.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: float}
+     */
+    private function returnRows(Order $order): array
+    {
+        $returned = $this->returnedQty($order);
+        $rows = [];
+        $amount = 0.0;
+        $all = true;
+
+        foreach ($order->items as $item) {
+            $left = $item->quantity - ($returned[$item->id] ?? 0);
+            $qty = min(max(0, (int) ($this->returnQty[$item->id] ?? 0)), $left);
+            $all = $all && $qty === $left;
+
+            if ($qty > 0) {
+                $line = round($this->unitRefund($order, $item) * $qty, 2);
+                $amount += $line;
+                $rows[] = ['order_item_id' => $item->id, 'product_id' => $item->product_id, 'name' => $item->item_name, 'variations' => $item->variations, 'quantity' => $qty, 'amount' => $line];
+            }
+        }
+
+        // An extra charge (delivery, wrapping) is not refunded with the goods.
+        $refundable = round((float) $order->total - (float) $order->extra_charge - (float) $order->shipping_cost - $order->refundedTotal(), 2);
+
+        return [$rows, $rows === [] ? 0.0 : max(0.0, $all ? $refundable : min(round($amount, 2), $refundable))];
     }
 
     // ───────────────────────── Sale ─────────────────────────
@@ -792,7 +893,7 @@ class Pos extends Component
 
             return $line + [
                 'index' => $index,
-                'name' => $product->getTranslation('name', 'en', false),
+                'name' => $product->getTranslation('name', 'en', false) ?: $product->getTranslation('name', 'bn', false),
                 'image' => $product->featured_image,
                 'unit' => $unit,
                 'price' => $price,
@@ -804,8 +905,62 @@ class Pos extends Component
         })->filter()->values();
     }
 
+    /** The address the sale is placed under; the reserved .invalid one stands for "no email". */
+    private function saleEmail(): string
+    {
+        return trim($this->customerEmail) ?: 'walk-in@pos.invalid';
+    }
+
     /**
-     * @return array{subtotal: float, line_discount: float, discount: float, charge: float, total: float, change: float, cash_due: float}
+     * What the typed coupon takes off this cart, checked by the rules the order
+     * itself is placed with. A reason it does not apply goes in `error`.
+     *
+     * @return array{amount: float, error: ?string}
+     */
+    private function couponPreview(Collection $lines, float $subtotal): array
+    {
+        if (trim($this->coupon) === '' || $lines->isEmpty()) {
+            return ['amount' => 0.0, 'error' => null];
+        }
+
+        try {
+            [, $amount] = app(OrderPlacement::class)->applyCoupon(
+                $this->coupon,
+                $subtotal,
+                $lines->map(fn (array $l) => ['product_id' => $l['product_id'], 'is_discounted' => $l['discounted']]),
+                $this->saleEmail(),
+            );
+
+            return ['amount' => round((float) $amount, 2), 'error' => null];
+        } catch (ValidationException $e) {
+            return ['amount' => 0.0, 'error' => collect($e->errors())->flatten()->first()];
+        }
+    }
+
+    /**
+     * The one place a sale is added up, for the screen and for the order: VAT is
+     * charged on what is left after every discount; an extra charge carries none.
+     *
+     * @return array{discount: float, vat: float, total: float}
+     */
+    private function settle(float $subtotal, float $coupon, float $manual, float $charge): array
+    {
+        $discount = round($coupon + min($manual, max(0, $subtotal - $coupon)), 2);
+        $vat = Setting::vatFor(round($subtotal - $discount, 2));
+
+        return ['discount' => $discount, 'vat' => $vat, 'total' => round($subtotal - $discount + $vat + $charge, 2)];
+    }
+
+    /** Whether any of this sale is paid in cash, so there is money to count and change to give. */
+    private function takesCash(): bool
+    {
+        return $this->markPaid && ($this->splits === []
+            ? $this->paymentMethod === PaymentMethods::COD
+            : collect($this->splits)->contains('method', PaymentMethods::COD));
+    }
+
+    /**
+     * @return array{subtotal: float, line_discount: float, manual: float, coupon: float, coupon_error: ?string, discount: float, vat: float, charge: float, total: float, change: float, cash_due: float}
      */
     private function totals(Collection $lines): array
     {
@@ -813,24 +968,32 @@ class Pos extends Component
         $lineDiscount = round($lines->sum('line_discount'), 2);
         $afterLines = $subtotal - $lineDiscount;
         $entered = max(0, (float) $this->discount);
-        $manual = $this->discountType === 'percent'
+        $saleDiscount = $this->discountType === 'percent'
             ? round($afterLines * min(100, $entered) / 100, 2)
             : min($afterLines, round($entered, 2));
-        $discount = round($lineDiscount + $manual, 2);
-        $charge = max(0, round((float) $this->extraCharge, 2));
-        $total = round($subtotal - $discount + $charge, 2);
+        $manual = round($lineDiscount + $saleDiscount, 2);
+        $charge = $lines->isEmpty() ? 0.0 : max(0, round((float) $this->extraCharge, 2));
+        $coupon = $this->couponPreview($lines, $subtotal);
+        $settled = $this->settle($subtotal, $coupon['amount'], $manual, $charge);
 
         // The cash the customer hands over covers the whole sale, or just the
         // cash part of a split payment.
-        $cashDue = $total;
+        $cashDue = $settled['total'];
 
         if ($this->splits !== [] && $this->markPaid) {
             $cashDue = round(collect($this->splits)->where('method', PaymentMethods::COD)->sum(fn ($s) => (float) ($s['amount'] ?: 0)), 2);
         }
 
-        $change = $this->received !== '' ? round((float) $this->received - $cashDue, 2) : 0.0;
-
-        return compact('subtotal', 'discount', 'charge', 'total', 'change') + ['line_discount' => $lineDiscount, 'cash_due' => $cashDue];
+        return $settled + [
+            'subtotal' => $subtotal,
+            'line_discount' => $lineDiscount,
+            'manual' => $manual,
+            'coupon' => $coupon['amount'],
+            'coupon_error' => $coupon['error'],
+            'charge' => $charge,
+            'cash_due' => $cashDue,
+            'change' => $this->received !== '' ? round((float) $this->received - $cashDue, 2) : 0.0,
+        ];
     }
 
     public function placeOrder(OrderPlacement $placement): void
@@ -866,6 +1029,25 @@ class Pos extends Component
 
         $totals = $this->totals($lines);
 
+        if ($totals['coupon_error'] !== null) {
+            $this->addError('cart', $totals['coupon_error']);
+
+            return;
+        }
+
+        if ($this->takesCash() && $this->received !== '' && $totals['change'] < 0) {
+            $this->addError('cart', 'The cash received is '.number_format(abs($totals['change']), 2).' short.');
+
+            return;
+        }
+
+        // A sale on credit needs someone to collect it from.
+        if (! $this->markPaid && (trim($this->customerName) === '' || trim($this->customerPhone) === '')) {
+            $this->addError('cart', 'Add the customer\'s name and phone for a sale that is not paid yet.');
+
+            return;
+        }
+
         // Split payment: the parts must add up to the sale.
         $parts = [];
 
@@ -894,27 +1076,72 @@ class Pos extends Component
             }
         }
 
+        // All of it or none: a sale that turns out short of stock leaves no order behind.
         try {
-            $order = $placement->placeProducts(
-                collect($this->cart)->map(fn (array $l) => ['product_id' => $l['product_id'], 'quantity' => $l['quantity'], 'attributes' => $l['attributes']])->all(),
-                [
-                    // With an email the sale creates (or finds) that customer's account,
-                    // so a blank name falls back to the part before the @.
-                    'customer_name' => trim($this->customerName) ?: (trim($this->customerEmail) !== '' ? Str::before(trim($this->customerEmail), '@') : 'Walk-in customer'),
-                    // A walk-in has no address on file: the reserved .invalid
-                    // domain is skipped by OrderPlacement, so no account or mail.
-                    'customer_email' => trim($this->customerEmail) ?: 'walk-in@pos.invalid',
-                    'customer_phone' => trim($this->customerPhone) ?: 'N/A',
-                    'shipping_address' => 'In-store sale (POS)',
-                    'payment_method' => $parts[0]['method'] ?? $this->paymentMethod,
-                    'notes' => $this->notes ?: null,
-                    'payment_meta' => $parts !== [] ? ($parts[0]['meta'] ?? null) : ($paymentMeta['single'] ?? null),
-                ],
-                $this->coupon ?: null,
-                null,
-                onBehalfOfCustomer: true,
-                source: 'pos',
-            );
+            $order = DB::transaction(function () use ($placement, $parts, $paymentMeta, $totals) {
+                $order = $placement->placeProducts(
+                    collect($this->cart)->map(fn (array $l) => ['product_id' => $l['product_id'], 'quantity' => $l['quantity'], 'attributes' => $l['attributes']])->all(),
+                    [
+                        // With an email the sale creates (or finds) that customer's account,
+                        // so a blank name falls back to the part before the @.
+                        'customer_name' => trim($this->customerName) ?: (trim($this->customerEmail) !== '' ? Str::before(trim($this->customerEmail), '@') : 'Walk-in customer'),
+                        // A walk-in has no address on file: the reserved .invalid
+                        // domain is skipped by OrderPlacement, so no account or mail.
+                        'customer_email' => $this->saleEmail(),
+                        'customer_phone' => trim($this->customerPhone) ?: 'N/A',
+                        'shipping_address' => 'In-store sale (POS)',
+                        'payment_method' => $parts[0]['method'] ?? $this->paymentMethod,
+                        'notes' => $this->notes ?: null,
+                        'payment_meta' => $parts !== [] ? ($parts[0]['meta'] ?? null) : ($paymentMeta['single'] ?? null),
+                    ],
+                    $this->coupon ?: null,
+                    null,
+                    onBehalfOfCustomer: true,
+                    source: 'pos',
+                );
+
+                // The cashier's own discounts and charge go on top of the coupon.
+                // The customer was told this total, so an order that comes to
+                // anything else (a price changed a moment ago) is not placed.
+                $settled = $this->settle((float) $order->subtotal, (float) $order->discount, $totals['manual'], $totals['charge']);
+
+                if (abs($settled['total'] - $totals['total']) > 0.01) {
+                    throw ValidationException::withMessages(['cart' => 'A price has just changed. Check the new total and place the sale again.']);
+                }
+
+                $order->update([
+                    'discount' => $settled['discount'],
+                    'vat_amount' => $settled['vat'],
+                    'extra_charge' => $totals['charge'],
+                    'total' => $settled['total'],
+                    'status' => 'delivered',
+                    'delivered_at' => now(),
+                    'payment_status' => $this->markPaid ? 'paid' : 'pending',
+                    'cashier_id' => auth()->id(),
+                    'payment_breakdown' => $parts !== [] ? array_map(fn (array $p) => ['method' => $p['method'], 'amount' => $p['amount']], $parts) : null,
+                ]);
+
+                $transaction = $order->transactions()->latest()->first();
+
+                if ($parts !== []) {
+                    foreach ($parts as $i => $part) {
+                        $data = ['order_id' => $order->id, 'payment_method' => $part['method'], 'amount' => $part['amount'], 'currency' => $order->currency, 'status' => 'success', 'paid_at' => now(), 'meta' => $part['meta'] ?? null];
+
+                        $i === 0 && $transaction ? $transaction->update($data) : Transaction::create($data);
+                    }
+                } else {
+                    $transaction?->update(array_filter([
+                        'amount' => $settled['total'],
+                        'status' => $this->markPaid ? 'success' : null,
+                        'paid_at' => $this->markPaid ? now() : null,
+                    ], fn ($v) => $v !== null));
+                }
+
+                // Locks the products and refuses the sale when another till took the last one.
+                Stock::takeFor($order);
+
+                return $order;
+            });
         } catch (ValidationException $e) {
             foreach ($e->errors() as $messages) {
                 $this->addError('cart', $messages[0] ?? 'The order could not be placed.');
@@ -923,66 +1150,13 @@ class Pos extends Component
             return;
         }
 
-        // Manual discount (line + sale-wide) and surcharge on top of the coupon, then the total.
-        $couponDiscount = round((float) $order->discount, 2);
-        $subtotalAfterCoupon = (float) $order->subtotal - $couponDiscount;
-        $manualDiscount = min($totals['discount'], max(0, $subtotalAfterCoupon));
-        $discount = round($couponDiscount + $manualDiscount, 2);
-        $charge = $totals['charge'];
-        $total = round((float) $order->subtotal - $discount + (float) $order->vat_amount + (float) $order->shipping_cost + $charge, 2);
-
-        // VAT or a coupon can move the total off what the cashier saw: the
-        // last split part absorbs the difference so the parts still add up.
-        if ($parts !== []) {
-            $diff = round($total - array_sum(array_column($parts, 'amount')), 2);
-            $parts[count($parts) - 1]['amount'] = round($parts[count($parts) - 1]['amount'] + $diff, 2);
-        }
-
-        DB::transaction(function () use ($order, $discount, $charge, $total, $parts) {
-            $order->update([
-                'discount' => $discount,
-                'extra_charge' => $charge,
-                'total' => $total,
-                'status' => 'delivered',
-                'delivered_at' => now(),
-                'payment_status' => $this->markPaid ? 'paid' : 'pending',
-                'cashier_id' => auth()->id(),
-                'payment_breakdown' => $parts !== [] ? array_map(fn (array $p) => ['method' => $p['method'], 'amount' => $p['amount']], $parts) : null,
-            ]);
-
-            $transaction = $order->transactions()->latest()->first();
-
-            if ($parts !== []) {
-                foreach ($parts as $i => $part) {
-                    $data = ['order_id' => $order->id, 'payment_method' => $part['method'], 'amount' => $part['amount'], 'currency' => $order->currency, 'status' => 'success', 'paid_at' => now(), 'meta' => $part['meta'] ?? null];
-
-                    $i === 0 && $transaction ? $transaction->update($data) : Transaction::create($data);
-                }
-            } else {
-                $transaction?->update(array_filter([
-                    'amount' => $total,
-                    'status' => $this->markPaid ? 'success' : null,
-                    'paid_at' => $this->markPaid ? now() : null,
-                ], fn ($v) => $v !== null));
-            }
-
-            // Stock goes down with the sale.
-            foreach ($order->items as $item) {
-                $product = $item->product;
-
-                if ($product && ! $product->isDigital()) {
-                    Stock::adjust($product, -$item->quantity, 'sale', $item->variations ?? [], "POS sale {$order->order_number}", null, $order->id);
-                }
-            }
-        });
-
         AdminActivity::log('created', "POS sale: order #{$order->order_number}");
 
         $this->lastOrderId = $order->id;
-        $this->lastTendered = $this->received !== '' ? round((float) $this->received, 2) : null;
+        $this->lastTendered = $this->takesCash() && $this->received !== '' ? round((float) $this->received, 2) : null;
         $this->lastChange = $this->lastTendered !== null ? round($this->lastTendered - $totals['cash_due'], 2) : null;
         $this->cart = [];
-        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerCode', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits', 'payerNumber', 'trxId');
+        $this->reset('customerName', 'customerPhone', 'customerEmail', 'customerCode', 'customerLookup', 'coupon', 'discount', 'extraCharge', 'received', 'notes', 'splits', 'payerNumber', 'trxId', 'markPaid');
         $this->discountType = 'amount';
         $this->dispatch('notify', message: "Order {$order->order_number} placed");
     }
@@ -1099,15 +1273,7 @@ class Pos extends Component
 
         $returnOrder = $this->showReturn && $this->returnOrderId ? Order::with('items', 'refunds')->find($this->returnOrderId) : null;
         $returned = $returnOrder ? $this->returnedQty($returnOrder) : [];
-        $refundDue = 0.0;
-
-        if ($returnOrder) {
-            foreach ($returnOrder->items as $item) {
-                $refundDue += $this->unitRefund($returnOrder, $item) * min(max(0, (int) ($this->returnQty[$item->id] ?? 0)), $item->quantity - ($returned[$item->id] ?? 0));
-            }
-
-            $refundDue = min(round($refundDue, 2), round((float) $returnOrder->total - $returnOrder->refundedTotal(), 2));
-        }
+        $refundDue = $returnOrder ? $this->returnRows($returnOrder)[1] : 0.0;
 
         return view('livewire.admin.orders.pos', [
             'products' => $products->take($this->limit),
@@ -1133,6 +1299,8 @@ class Pos extends Component
             'returnOrder' => $returnOrder,
             'returnedQty' => $returned,
             'refundDue' => $refundDue,
+            'takesCash' => $this->takesCash(),
+            'recentSales' => $this->showRecent ? Order::with('cashier', 'refunds')->withSum('items', 'quantity')->where('source', 'pos')->latest('id')->limit(20)->get() : collect(),
             'minStock' => Setting::productMinStockQuantity(),
         ])->layout('layouts.admin', ['title' => 'POS', 'hidePageHeading' => true]);
     }
