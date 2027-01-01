@@ -4,6 +4,7 @@
     "description": "A classic storefront: a hero slider with promo tiles, product rows, and the shop, cart and account pages.",
     "version": "1.0.0",
     "author": "Codeware",
+    "own_font": true,
     "tags": [
         "Ecommerce",
         "Classic",

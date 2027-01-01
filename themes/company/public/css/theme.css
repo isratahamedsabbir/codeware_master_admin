@@ -3,8 +3,7 @@
    file: '../../views' is the theme's templates. Everything coloured derives from
    --co-accent (partials/_theme-tokens). */
 
-@import '../../../../resources/css/base.css';
-@import '../../../../resources/css/storefront-shared.css';
+@import '../../../../resources/css/theme-shared.css';
 
 @source '../../views';
 

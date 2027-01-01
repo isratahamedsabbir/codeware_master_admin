@@ -1,0 +1,36 @@
+/* What a theme's own stylesheet imports: the tokens and base layer, the shared
+   storefront markup, and the few Flux components that markup really uses.
+
+   Flux's stub folder holds the classes of every component it has, and scanning
+   all of it put about 330 KB of admin controls into each theme's sheet (450 KB
+   instead of 120 KB). The chat form's fields and three icons are all a visitor
+   ever sees, so only those stubs are read back in.
+
+   A theme template that uses another flux: component adds its stub to its own
+   theme.css, for example:
+       @source '../../../../vendor/livewire/flux/stubs/resources/views/flux/modal';
+
+   The sign-in card and the dealer and delivery panels are not here: they load
+   bundles of their own (partials/_head). A theme that draws its home page on the
+   sign-in card imports base.css and storefront-shared.css instead. */
+
+@import './base.css';
+
+@source '../views/frontend/partials';
+@source '../views/livewire/frontend';
+@source '../views/components/storefront';
+@source '../views/components/errors';
+@source '../views/components/{password-generator,copy-text,truncate,auth-session-status}.blade.php';
+@source '../views/partials';
+@source not '../views/partials/_admin-*';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@source not '../../vendor/livewire/flux/stubs';
+@source '../../vendor/livewire/flux/stubs/resources/views/flux/{field,label,description,error,with-field}.blade.php';
+@source '../../vendor/livewire/flux/stubs/resources/views/flux/input/index.blade.php';
+@source '../../vendor/livewire/flux/stubs/resources/views/flux/icon/{index,check,chevron-left,chevron-right}.blade.php';
+
+/* A system font stack, so it costs no request. Set on <body> by the shop themes. */
+@utility font-storefront {
+    font-family: 'Trebuchet MS', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}

@@ -222,6 +222,7 @@ npm install
 npm run build
 php artisan migrate --force
 php artisan optimize:clear
+php artisan optimize
 php artisan queue:restart
         </x-admin-doc-code>
         <x-admin-doc-note tone="warning" title="New columns are not added to existing tables">

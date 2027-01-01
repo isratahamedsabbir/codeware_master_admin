@@ -1,10 +1,9 @@
 /* ── The "modern_ecommerce" theme stylesheet ──
    Its own Vite entry (see Themes::storefrontEntry()). The shared half comes from
-   storefront-shared.css; the theme's look is Tailwind utilities in its templates.
+   theme-shared.css; the theme's look is Tailwind utilities in its templates.
    @source is relative to this file: '../../views' is the theme's templates. */
 
-@import '../../../../resources/css/base.css';
-@import '../../../../resources/css/storefront-shared.css';
+@import '../../../../resources/css/theme-shared.css';
 
 @source '../../views';
 

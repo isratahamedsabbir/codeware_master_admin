@@ -56,21 +56,17 @@
     // Preloaded, and only for the themes that actually render it. A preload is
     // a promise the browser keeps whether or not the file is used, so sending
     // ~27 KB to a page that never draws a glyph of it is a real cost on a
-    // phone. Two themes opt out for two different reasons: ecommerce's
-    // storefront font stack is a system font (Trebuchet MS), and portfolio
-    // has its own self-hosted Instrument Sans, preloaded separately by that
-    // theme's own layout. Known opt-out themes are listed here; anything
-    // else, including a theme installed later as a zip, gets the preload —
-    // because being wrong in that direction costs one duplicate request, while
-    // being wrong the other way costs a font that arrives after the text.
+    // phone. A theme with a body font of its own says so with "own_font": true in
+    // its theme.json; any other theme gets the preload, because being wrong in
+    // that direction costs one request, while being wrong the other way costs a
+    // font that arrives after the text.
     //
     // Superseded the moment a theme picks a font of its own: this preload is for
     // the font a theme renders by default, so a theme that has chosen one gets
     // that file preloaded instead — two preloads would mean two requests for two
     // files where only one is ever drawn.
-    $otherFontThemes = ['classic_ecommerce', 'portfolio', 'company'];
     $preloadStorefrontFont = $storefrontFontStack === null
-        && ! in_array(theme_slug(), $otherFontThemes, true);
+        && ! \App\Support\Themes::manifest($storefrontTheme)['own_font'];
 @endphp
 @if ($storefrontFontPreload)
     {{-- Whichever face the active theme selected. The latin subset only: the
@@ -84,11 +80,10 @@
 @endif
 
 @php
-    // Which bundle to load. Defaults to the storefront one, which is what every
-    // theme template and the dealer/delivery panels want. layouts/app/sidebar
-    // passes 'admin': it is the admin panel's own chrome, it renders admin
-    // Livewire screens, and it has no business pulling a shopper's stylesheet
-    // into the console.
+    // Which bundle to load. Defaults to the active theme's, which is what every
+    // theme template wants. The panels (admin, dealer, delivery) pass 'admin' and
+    // the shared sign-in card passes 'shared', so neither depends on which theme is
+    // live and a theme's sheet does not have to carry their styles.
     //
     // 'storefront' resolves per theme: a theme with its own stylesheet is served
     // that, so its page pays only for the utility classes its own templates use
@@ -98,6 +93,8 @@
 @endphp
 @if ($assetBundle === 'admin')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+@elseif ($assetBundle === 'shared')
+    @vite(['resources/css/storefront.css'])
 @else
     @vite([\App\Support\Themes::storefrontEntry()])
 @endif

@@ -4,6 +4,7 @@
     "description": "A one-page personal portfolio for a developer, designer or freelancer: hero with photo, services, projects, experience, skills and testimonials, contact form and writing. For a company or agency site, use Company Portfolio.",
     "version": "1.0.0",
     "author": "Codeware",
+    "own_font": true,
     "tags": [
         "Portfolio",
         "One-page",

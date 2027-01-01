@@ -1,7 +1,7 @@
 /* ── The "portfolio" theme stylesheet ──
    Its own entry, so a one-pager downloads the classes its own three templates
    use and not the ecommerce theme's shop and checkout. The shared half comes
-   from storefront-shared.css, which is why this file has no rules of its own
+   from theme-shared.css, which is why this file has no rules of its own
    below.
 
    A theme with a stylesheet here is served this instead of the catch-all
@@ -16,7 +16,6 @@
    *utility* classes — the antialiased, grid and spacing utilities in its
    templates — which is what the @source line below collects. */
 
-@import '../../../../resources/css/base.css';
-@import '../../../../resources/css/storefront-shared.css';
+@import '../../../../resources/css/theme-shared.css';
 
 @source '../../views';

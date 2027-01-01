@@ -2,7 +2,9 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
-    @include('partials._head')
+    {{-- A theme's home page drawn on this card (:custom-code) brings its own classes;
+         every other screen here is shared, whichever theme is live. --}}
+    @include('partials._head', ['assetBundle' => ($customCode ?? false) ? 'storefront' : 'shared'])
     {{--
         Opt-in WebAuthn client, for the two screens on this layout that run a
         passkey ceremony: the two-factor challenge and the forced-enrolment

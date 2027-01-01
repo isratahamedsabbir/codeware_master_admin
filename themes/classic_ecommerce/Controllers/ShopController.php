@@ -4,6 +4,8 @@ namespace Themes\ClassicEcommerce\Controllers;
 
 use App\Http\Controllers\Themes\Concerns\RendersCatalog;
 use App\Http\Controllers\Themes\ThemeController;
+use App\Models\ProductCategory;
+use App\Support\Slug;
 
 /**
  * The "classic_ecommerce" theme's catalog: the shop listing and the category, brand and
@@ -18,4 +20,24 @@ use App\Http\Controllers\Themes\ThemeController;
 class ShopController extends ThemeController
 {
     use RendersCatalog;
+
+    /** This theme has one listing page: a category address opens the shop filtered to it. */
+    public function category(string $slug)
+    {
+        $category = ProductCategory::active()
+            ->whereHas('page', fn ($query) => $query->whereIn('slug', array_unique([Slug::lower($slug), Slug::make($slug)])))
+            ->first();
+
+        abort_unless($category, 404, 'Unknown category.');
+
+        return redirect()->route('shop', ['category' => $category->slug], 301);
+    }
+
+    /** Same for a brand address. */
+    public function brand(string $slug)
+    {
+        abort_unless($this->resolveBrand($slug), 404, 'Unknown brand.');
+
+        return redirect()->route('shop', ['brand' => Slug::lower(trim($slug))], 301);
+    }
 }

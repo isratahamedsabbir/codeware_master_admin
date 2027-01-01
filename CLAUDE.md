@@ -147,6 +147,7 @@ The folder name **is** the slug (`^[A-Za-z0-9_-]+$`), and `Themes::all()` is a `
 
 **Hard rules (each one is a test in `tests/Feature/Frontend/ThemeScopedRoutesTest.php`):**
 
+- **A theme runs only its own code.** Themes share addresses and Laravel keeps one route per method + URI, so `Themes::registerRoutes()` records every theme's action per address (`themes` in the route's action) and `Themes::useActiveThemeRoute()` puts the active theme's controller and middleware back on `RouteMatched`. A theme that ships a template but no route for it is served by the neutral `SharedThemeController`; any other address the active theme never registered is a 404. A theme with a broken route file is reported and skipped. Never write `Themes::active() === '…'` in a shared controller: override the method in that theme's own controller. Tests: `ThemeIsolationTest`.
 - **No template fallback between themes.** `Themes::view()` never falls back — a page the active theme has no template for does not exist on that site. `MenuItem::isRenderableByCurrentTheme()` applies the same rule, so nav links to such pages are dropped. Always render through `Themes::viewOrFail()` / `ThemeController::view()`; never hand-build a view name.
 - **`Themes::ROUTE_TEMPLATES` is a hand-maintained mirror** of the route names across the theme route files: 17 entries (`home` → `views/index.blade.php`, `page`, `shop`, `products.show`, `shop.category`, `shop.brand`, `shop.tag`, `favorites`, `blog`, `blog.post`, `cart`, `checkout`, `checkout.confirmation`, `account.*`). A new route name absent from it is invisible to the guard and always kept in the nav. Every theme must register `home`.
 - **All themes' route files are registered on purpose** — a theme's file is the whole description of that theme's site, but switching theme must not require rebuilding the route table, and `route('shop')` in shared code has to resolve. Don't "tidy" that loop into an active-theme-only load.
@@ -156,6 +157,8 @@ The folder name **is** the slug (`^[A-Za-z0-9_-]+$`), and `Themes::all()` is a `
 **Shared base classes stay in `app/Http/Controllers/Themes/`** — `ThemeController` (plus the `Renders*` concerns: `RendersHomePage`, `RendersStandalonePage`, `RendersCatalog`, `RendersProduct`, `RendersCart`, `RendersAccount`, `RendersBlog`). A theme's controllers extend `ThemeController` and `use` the concern they need. Not theme-prefixed — the traits belong to no one theme.
 
 **CSS:** `vite.config.js` scans `themes/*/public/css/theme.css` and registers each as a Vite input named `theme-{slug}` (the slug is in the name because every file is called `theme.css` and same-basename inputs collapse into one entry). `Themes::storefrontEntry()` returns the active theme's own entry when it has one, else the catch-all `storefront.css`. `resources/css/base.css` imports Tailwind with `source(none)`, so **every `theme.css` must declare its own `@source`** — otherwise its templates render unstyled. The entry lives inside `public/`, so its `@source` is relative to `themes/{slug}/public/css/`: `'../../views'` is the templates folder (`'../..'` the theme folder) and `'../../../../resources/css/…'` the project root. Getting that one level wrong silently scans *every* theme, and Vite then collapses the three identical bundles into one shared chunk. Nothing needs a `npm run build` config edit when a theme is added — but a theme moved or added does need a rebuild, or `@vite` 404s on the stale manifest key.
+
+**What a theme.css imports:** `resources/css/theme-shared.css` (tokens, shared storefront markup, and only the Flux stubs the storefront uses: ~110-160 KB per theme). `storefront-shared.css` adds all of Flux and the sign-in screens (~450 KB); only the catch-all and `split`, which draws the sign-in screens itself, use it. A theme template that uses another `flux:` component must `@source` its stub. The dealer and delivery panels load the admin bundle and the shared sign-in card loads `storefront.css` (`$assetBundle` in `partials/_head`), so no panel depends on the live theme. A theme with a body font of its own sets `"own_font": true` in `theme.json`.
 
 **Assets:** `ThemeAssetController` serves `themes/{slug}/public/{path}` at `/themes/{slug}/{path}` — unknown theme → 404, `realpath()` must still sit under that theme's `public/` (traversal blocked), and the MIME type comes from a fixed allow-list. Don't symlink a theme's `public/` into the app's; the route is the only supported path. `css/theme.css` is the one file it refuses: it's a Tailwind *source* full of `@import`/`@source`, so served raw it does nothing — the compiled sheet is what reaches the page.
 
@@ -190,6 +193,12 @@ On disk it is nested; in memory (`ThemeSettings::all()/get()/text()/merge()`, th
 ### Settings Cache
 
 `Setting::get($key)` is cached forever. Always use `Setting::set($key, $value)` (not direct `update()`) to write, as it busts the cache. If you update settings directly in migrations or seeders, manually call `Cache::forget("setting:{$key}")`.
+
+**Config and route caches:** on production the scheduler's `cache:warm` rebuilds them whenever they are missing or older than `.env`, `config/`, or a route file. `Themes::forget()` clears the route cache, so call it after anything that adds or removes a theme folder.
+
+### Default logo
+
+`public/default/logo.svg` is the master (hexagon C with a `>`); `logo.png`, `logo.ico`, `logo.gif`, `loader.gif`, `public/favicon/*`, `public/codeware_logo.png` and `components/app-logo-icon` are the same mark. A site's own logo is set in Settings and wins over these.
 
 ### Migrations
 

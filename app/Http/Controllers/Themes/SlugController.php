@@ -12,8 +12,6 @@ use App\Support\Slug;
 use App\Support\Themes;
 use App\Support\UrlStructure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
 
 /**
  * The bare `/{slug}` address. Every slug lives in the one `slugs` table and is
@@ -66,7 +64,7 @@ class SlugController
         abort_if($feature !== null && ! Features::enabled($feature), 404);
         abort_unless(Themes::activeThemeCanRender($name), 404);
 
-        [$class, $method] = $this->activeThemeAction($name) ?? abort(404);
+        [$class, $method] = Themes::activeRouteAction($name) ?? abort(404);
 
         return app()->call([app($class), $method], ['slug' => $record->slug]);
     }
@@ -87,28 +85,5 @@ class SlugController
         }
 
         return null;
-    }
-
-    /**
-     * The active theme's controller class and method for a route name. Themes
-     * register the same URIs under the same names and Laravel keeps only the last
-     * registration of a URI, so the route table can't be asked "which one is the
-     * active theme's". A shared name means the same method everywhere, and each
-     * theme names its controllers alike, so the route supplies the method and
-     * class basename and the active theme's namespace the rest.
-     *
-     * @return array{0: class-string, 1: string}|null
-     */
-    private function activeThemeAction(string $name): ?array
-    {
-        $route = Route::getRoutes()->getByName($name);
-
-        if (! $route || ! $route->getControllerClass()) {
-            return null;
-        }
-
-        $class = 'Themes\\'.Str::studly(Themes::active()).'\\Controllers\\'.class_basename($route->getControllerClass());
-
-        return class_exists($class) ? [$class, $route->getActionMethod()] : null;
     }
 }

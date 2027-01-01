@@ -9,7 +9,6 @@ use App\Support\Features;
 use App\Support\Locale;
 use App\Support\ProductCatalog;
 use App\Support\Slug;
-use App\Support\Themes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -111,16 +110,6 @@ trait RendersCatalog
     {
         $categorySlugs = array_unique([Slug::lower($slug), Slug::make($slug)]);
 
-        if (Themes::active() === 'classic_ecommerce') {
-            $category = ProductCategory::active()
-                ->whereHas('page', fn ($query) => $query->whereIn('slug', $categorySlugs))
-                ->first();
-
-            abort_unless($category, 404, 'Unknown category.');
-
-            return redirect()->route('shop', ['category' => $category->slug], 301);
-        }
-
         $category = ProductCategory::active()
             ->whereHas('page', fn ($q) => $q->whereIn('slug', $categorySlugs))
             ->with(['page', 'parent'])
@@ -157,14 +146,6 @@ trait RendersCatalog
      */
     public function brand(string $slug)
     {
-        if (Themes::active() === 'classic_ecommerce') {
-            $brand = $this->resolveBrand($slug);
-
-            abort_unless($brand, 404, 'Unknown brand.');
-
-            return redirect()->route('shop', ['brand' => Slug::lower(trim($slug))], 301);
-        }
-
         $brand = $this->resolveBrand($slug);
 
         abort_unless($brand, 404, 'Unknown brand.');

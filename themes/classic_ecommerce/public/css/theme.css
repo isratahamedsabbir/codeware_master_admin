@@ -1,7 +1,7 @@
 /* ── The "classic_ecommerce" theme stylesheet ──
    Its own entry, so a product page downloads the classes its own ~45 shop,
    cart, checkout and account templates use and not the portfolio theme's
-   one-pager. The shared half comes from storefront-shared.css, which is why
+   one-pager. The shared half comes from theme-shared.css, which is why
    this file has no rules of its own below.
 
    A theme with a stylesheet here is served this instead of the catch-all
@@ -14,7 +14,6 @@
    its rules are Tailwind utilities, so there is no hand-written sheet for it
    the way the portfolio theme has one. */
 
-@import '../../../../resources/css/base.css';
-@import '../../../../resources/css/storefront-shared.css';
+@import '../../../../resources/css/theme-shared.css';
 
 @source '../../views';

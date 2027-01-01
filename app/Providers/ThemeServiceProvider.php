@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Http\Controllers\ThemeAssetController;
 use App\Support\Themes;
+use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +34,9 @@ class ThemeServiceProvider extends ServiceProvider
         if (! is_dir(Themes::path())) {
             return;
         }
+
+        // Each theme is served by its own controllers, never by another theme's.
+        Event::listen(RouteMatched::class, fn (RouteMatched $event) => Themes::useActiveThemeRoute($event->route));
 
         try {
             $slugs = array_keys(Themes::all());

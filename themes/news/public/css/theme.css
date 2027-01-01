@@ -1,11 +1,10 @@
 /* ── The "news" theme stylesheet ──
    Its own Vite entry (see Themes::storefrontEntry()). The shared half comes from
-   storefront-shared.css; the look is Tailwind utilities in the templates plus the
+   theme-shared.css; the look is Tailwind utilities in the templates plus the
    few rules below. @source is relative to this file: '../../views' is the
    theme's templates. */
 
-@import '../../../../resources/css/base.css';
-@import '../../../../resources/css/storefront-shared.css';
+@import '../../../../resources/css/theme-shared.css';
 
 @source '../../views';
 

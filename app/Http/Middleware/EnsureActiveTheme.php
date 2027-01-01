@@ -38,6 +38,9 @@ class EnsureActiveTheme
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // The address belongs to another theme (Themes::useActiveThemeRoute()).
+        abort_if((bool) $request->route()?->getAction('foreign'), 404, 'This page is not part of the active theme.');
+
         $name = $request->route()?->getName();
 
         abort_if(

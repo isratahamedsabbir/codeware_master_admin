@@ -4,6 +4,7 @@
     "description": "A one-page site for a software company or agency: dark hero with circling technology logos, product tabs, service groups, testimonials, client logos, process, FAQ, contact form, offices and a full footer. Every section is edited under Theme Settings → Page Settings → Home and hides itself when empty.",
     "version": "2.0.0",
     "author": "Codeware",
+    "own_font": true,
     "tags": [
         "Company",
         "Agency",

@@ -304,9 +304,10 @@ Route::get('/storage/{path}', function (string $path) {
 // it back (App\Services\OrderPlacement); on a theme with no cart it just sits
 // in the session. It has to be part of this group, not a per-theme addition,
 // because the loop is what already decides which theme owns the request.
-foreach (Themes::allRouteFiles() as $slug => $file) {
-    Route::middleware(['theme', 'referral'])->group($file);
-}
+//
+// Themes share addresses, so registerRoutes() also records each theme's own
+// controller per address and the active theme's is the one that runs.
+Themes::registerRoutes();
 
 // The bare /{slug} address: any page, product, category, post, brand, tag or job
 // post answers at /its-slug, because every slug is unique across the one `slugs`

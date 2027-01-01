@@ -72,9 +72,15 @@ class ThemeAssetController extends Controller
         // Only known static types go out; an unlisted extension is not an asset.
         abort_if($type === null, 404);
 
-        return response()->file($file, [
+        $response = response()->file($file, [
             'Content-Type' => $type,
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
+            // Fixed file names, so a day; after that the old copy is shown while the
+            // browser checks, and an unchanged file answers 304 with no body.
+            'Cache-Control' => 'public, max-age=86400, stale-while-revalidate=604800',
+        ])->setAutoEtag();
+
+        $response->isNotModified($request);
+
+        return $response;
     }
 }

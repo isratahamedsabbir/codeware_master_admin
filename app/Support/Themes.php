@@ -2,14 +2,17 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\Themes\SharedThemeController;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Laravel\SerializableClosure\SerializableClosure;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -322,6 +325,141 @@ class Themes
     }
 
     /**
+     * Registers every theme's route file (called by routes/web.php) and notes, on
+     * each route, which controller every theme gave for that address.
+     *
+     * Themes share addresses (/, /blog, /shop) and Laravel keeps one route per
+     * method + URI, so the last theme registered would otherwise answer for all of
+     * them: the company home page used to run the video theme's controller. The
+     * notes let useActiveThemeRoute() put the active theme's own action back.
+     *
+     * A theme whose route file is broken is reported and skipped, so it cannot take
+     * the other themes' sites, or the admin panel, down with it.
+     */
+    public static function registerRoutes(): void
+    {
+        $known = [];
+        $owners = [];
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            $known[spl_object_id($route)] = $route;
+        }
+
+        foreach (static::allRouteFiles() as $slug => $file) {
+            Route::middleware(['theme', 'referral'])->group(function () use ($file, $slug) {
+                try {
+                    require $file;
+                } catch (Throwable $e) {
+                    report(new \RuntimeException("The \"{$slug}\" theme's routes could not be loaded: ".$e->getMessage(), 0, $e));
+                }
+            });
+
+            foreach (Route::getRoutes()->getRoutes() as $route) {
+                if (isset($known[spl_object_id($route)])) {
+                    continue;
+                }
+
+                // Kept referenced, so a replaced route's object id is never reused.
+                $known[spl_object_id($route)] = $route;
+                $action = $route->getAction();
+
+                // The same form route:cache gives a closure; a raw one can't be cached.
+                if ($action['uses'] instanceof \Closure) {
+                    $action['uses'] = serialize(SerializableClosure::unsigned($action['uses']));
+                }
+
+                $owners[static::routeKey($route)][$slug] = $action;
+            }
+        }
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (isset($owners[static::routeKey($route)])) {
+                $route->setAction($route->getAction() + ['themes' => $owners[static::routeKey($route)]]);
+            }
+        }
+    }
+
+    private static function routeKey(RoutingRoute $route): string
+    {
+        return implode('|', $route->methods()).' '.$route->getDomain().$route->uri();
+    }
+
+    /**
+     * Points a matched storefront route at the active theme's own controller and
+     * middleware. A theme with a template for the page but no route of its own gets
+     * the shared controller; any other address the active theme never registered
+     * belongs to another theme's site, so here it does not exist. Runs on
+     * RouteMatched, before the route's middleware is gathered (see
+     * ThemeServiceProvider).
+     */
+    public static function useActiveThemeRoute(RoutingRoute $route): void
+    {
+        $themes = $route->getAction('themes');
+
+        if (! is_array($themes)) {
+            return;
+        }
+
+        $action = $themes[static::active()] ?? static::sharedAction($route, $themes);
+
+        if ($action === null) {
+            // Refused by the 'theme' guard rather than here, so the 404 passes
+            // through the web middleware (locale, session) like any other page.
+            $route->setAction(['foreign' => true] + $route->getAction());
+
+            return;
+        }
+
+        $route->flushController();
+        $route->computedMiddleware = null;
+        $route->setAction($action + ['themes' => $themes]);
+    }
+
+    /**
+     * The route's action with the shared controller in place of a theme's, or null
+     * when the active theme has no template for the page.
+     *
+     * @param  array<string, array<string, mixed>>  $themes
+     * @return array<string, mixed>|null
+     */
+    private static function sharedAction(RoutingRoute $route, array $themes): ?array
+    {
+        $action = (array) reset($themes);
+        $method = Str::after((string) ($action['controller'] ?? ''), '@');
+        $template = static::templateForRoute((string) ($action['as'] ?? '')) ?? ($method === 'home' ? 'index' : null);
+
+        if ($template === null
+            || ! static::hasTemplateFor(static::active(), $template)
+            || ! method_exists(SharedThemeController::class, $method)) {
+            return null;
+        }
+
+        $uses = SharedThemeController::class.'@'.$method;
+
+        return ['uses' => $uses, 'controller' => $uses] + $action;
+    }
+
+    /**
+     * The controller and method that serve a route name on the active theme, or
+     * null when it has no such page.
+     *
+     * @return array{0: class-string, 1: string}|null
+     */
+    public static function activeRouteAction(string $name): ?array
+    {
+        $route = Route::getRoutes()->getByName($name);
+        $themes = $route?->getAction('themes');
+
+        if (! is_array($themes)) {
+            return null;
+        }
+
+        $controller = ($themes[static::active()] ?? static::sharedAction($route, $themes))['controller'] ?? null;
+
+        return is_string($controller) && str_contains($controller, '@') ? explode('@', $controller) : null;
+    }
+
+    /**
      * Every theme folder under themes/, as slug => label.
      *
      * The folder list is a filesystem scan (scandir + is_dir per entry), so it's
@@ -527,6 +665,14 @@ class Themes
         Cache::forget('themes:all');
 
         static::forgetManifest();
+
+        // A cached route table lists the themes that were installed when it was
+        // built: a new theme's pages would be missing from it, and a deleted
+        // theme's would point at classes that are gone.
+        if (app()->routesAreCached()) {
+            Artisan::call('route:clear');
+            app()->forgetInstance('routes.cached');
+        }
     }
 
     /**
@@ -583,6 +729,9 @@ class Themes
             'tags' => [],
             'no_index' => false,
             'default' => false,
+            // The theme brings its own body font, so the shared Plus Jakarta Sans
+            // file is not preloaded for it (partials/_head).
+            'own_font' => false,
             'sn' => 0,
             // The slugs of the pages this theme has, in the order Page Settings lists
             // them; null when the theme does not say (every page its templates can
@@ -636,6 +785,7 @@ class Themes
                 // system, so a typo has to fail towards "not default" rather than
                 // leave a bundled theme quietly deletable.
                 'default' => ($data['default'] ?? null) === true,
+                'own_font' => ($data['own_font'] ?? null) === true,
                 'sn' => static::readSn($data['sn'] ?? null),
                 'pages' => is_array($data['pages'] ?? null) && array_is_list($data['pages'])
                     ? collect($data['pages'])->filter(fn ($page) => is_string($page) && $page !== '')->values()->all()
@@ -1267,11 +1417,6 @@ class Themes
         ThemeSettings::deleteSaved($slug);
         static::forget();
 
-        if (app()->routesAreCached()) {
-            Artisan::call('route:clear');
-            app()->forgetInstance('routes.cached');
-        }
-
         return true;
     }
 
@@ -1563,7 +1708,7 @@ class Themes
                theme downloads the utility classes its own templates use and not
                every other theme's. See Themes::storefrontEntry().
 
-               The shared half (base.css and storefront-shared.css) is imported
+               The shared half (theme-shared.css) is imported
                rather than copied, exactly as the bundled themes do it. The
                @source lines collect the utility classes from this theme's own
                templates; delete them and none of the classes below are generated.
@@ -1572,8 +1717,7 @@ class Themes
                two levels up is the theme folder and four are the project root, so
                the @source below collects the theme's views/ folder (and nothing
                else — settings.blade.php is admin markup, not a storefront page). */
-            @import '../../../../resources/css/base.css';
-            @import '../../../../resources/css/storefront-shared.css';
+            @import '../../../../resources/css/theme-shared.css';
 
             @source '../../views';
 
