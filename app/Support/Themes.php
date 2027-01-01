@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Http\Controllers\Themes\SharedThemeController;
 use App\Models\Setting;
+use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Artisan;
@@ -295,6 +296,37 @@ class Themes
         return static::hasStylesheet($theme)
             ? 'themes/'.$theme.'/public/css/theme.css'
             : 'resources/css/storefront.css';
+    }
+
+    /**
+     * storefrontEntry(), unless that theme's stylesheet is not in the current
+     * build: @vite throws on an entry it cannot find, which would take the whole
+     * site down, so the catch-all bundle stands in until `npm run build` is run.
+     */
+    public static function builtStorefrontEntry(?string $theme = null): string
+    {
+        $theme ??= static::active();
+
+        return static::needsBuild($theme) ? 'resources/css/storefront.css' : static::storefrontEntry($theme);
+    }
+
+    /** Whether a theme ships a stylesheet that the current Vite build does not have. */
+    public static function needsBuild(string $theme): bool
+    {
+        if (! static::hasStylesheet($theme) || app(Vite::class)->isRunningHot()) {
+            return false;
+        }
+
+        $manifest = public_path('build/manifest.json');
+
+        // No build at all is not this theme's problem; @vite reports that itself.
+        if (! is_file($manifest)) {
+            return false;
+        }
+
+        $entries = json_decode((string) file_get_contents($manifest), true);
+
+        return is_array($entries) && ! array_key_exists(static::storefrontEntry($theme), $entries);
     }
 
     /**
@@ -1453,6 +1485,9 @@ class Themes
             throw new \RuntimeException('That theme is not installed.');
         }
 
+        // Worked out first: it throws when the settings cannot all be read.
+        $settings = ThemeSettings::hasData($slug) ? ThemeSettings::export($slug) : null;
+
         $path = tempnam(sys_get_temp_dir(), 'theme-export-');
         @unlink($path);
 
@@ -1466,11 +1501,26 @@ class Themes
 
         // The owner's saved values live outside the folder; the archive carries them
         // inside its theme.json so it installs with the settings it left with.
-        if (ThemeSettings::exists($slug)) {
-            $zip->addFromString($slug.'/'.ThemeSettings::FILE, ThemeSettings::export($slug));
+        $entry = $slug.'/'.ThemeSettings::FILE;
+
+        if ($settings !== null) {
+            $zip->addFromString($entry, $settings);
         }
 
-        $zip->close();
+        // close() is what writes the archive, so that is where a full disk or an
+        // unreadable file shows up. The settings are then read back to be sure.
+        $written = @$zip->close();
+
+        if ($written && $settings !== null) {
+            $written = $zip->open($path) === true && $zip->getFromName($entry) === $settings;
+            @$zip->close();
+        }
+
+        if (! $written) {
+            File::delete($path);
+
+            throw new \RuntimeException('The zip could not be written completely, so it was not downloaded. Check the disk space and try again.');
+        }
 
         return $path;
     }

@@ -9,6 +9,7 @@ use App\Support\AdminActivity;
 use App\Support\CodeInstall;
 use App\Support\ContactButtons;
 use App\Support\HeroSlides;
+use App\Support\PackageFolder;
 use App\Support\Popup;
 use App\Support\SafeUpload;
 use App\Support\ThemePages;
@@ -1017,15 +1018,16 @@ class Index extends Component
         }
 
         try {
-            File::moveDirectory($temp.'/'.$root, $themesPath.'/'.$slug);
-        } catch (\Throwable $e) {
+            PackageFolder::place($temp.'/'.$root, $themesPath.'/'.$slug);
+        } catch (\RuntimeException $e) {
             File::deleteDirectory($temp);
-            $this->addError('themeZip', 'Could not move the theme into place: '.$e->getMessage());
+            $this->addError('themeZip', $e->getMessage());
 
             return;
         }
 
         File::deleteDirectory($temp);
+        ThemeSettings::setAsideSaved($slug);
         Themes::forget();
         Themes::registerViews($slug);
 
@@ -1069,7 +1071,7 @@ class Index extends Component
             'manifest' => 'Theme "'.$slug.'" installed as '.$sn.'. It declares no settings of its own, so its '.ThemeSettings::FILE.' holds nothing but its name and serial number.',
             'failed' => 'Theme "'.$slug.'" installed, but its '.ThemeSettings::FILE.' could not be written (check that the theme folder is writable). Select it and use "Create '.ThemeSettings::FILE.'".',
             default => 'Theme "'.$slug.'" installed'.($sn > 0 ? ' as '.$sn : '').'.',
-        });
+        }.(Themes::needsBuild($slug) ? ' Run "npm run build" on the server so it gets its own design.' : ''));
         $this->js('window.location.reload()');
     }
 
@@ -1433,6 +1435,7 @@ class Index extends Component
                     // a theme without one is reported as the path to create rather
                     // than as null — beside its own templates, which is where a
                     // theme created or installed from here keeps it.
+                    'needsBuild' => Themes::needsBuild($slug),
                     'hasRoutes' => Themes::routeFileExists($slug),
                     'routeFile' => Themes::routeFile($slug) ?? Themes::path().'/'.$slug.'/routes/web.php',
                 ]];

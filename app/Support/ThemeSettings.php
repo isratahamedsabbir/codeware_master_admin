@@ -138,6 +138,14 @@ class ThemeSettings
         return $file !== null && is_file($file);
     }
 
+    /** Whether there is anything to export: a theme.json, or values saved without one. */
+    public static function hasData(string $slug): bool
+    {
+        $saved = static::overlayFile($slug);
+
+        return static::exists($slug) || ($saved !== null && is_file($saved));
+    }
+
     /**
      * Every value a theme has stored, as key => value. An absent, empty or
      * unparseable file reads as no values at all rather than as an error: a
@@ -392,10 +400,67 @@ class ThemeSettings
     /**
      * The whole theme as one theme.json — defaults and saved values merged — for
      * the zip a downloaded theme is packed into, so it installs with its settings.
+     *
+     * Everywhere else a broken file reads as "no settings", which keeps the site up.
+     * Here that would hand the owner a zip quietly missing their data, so it throws.
+     *
+     * @throws \RuntimeException with a message safe to show the admin
      */
     public static function export(string $slug): string
     {
-        return (string) json_encode((object) static::nest($slug, static::all($slug)), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
+        static::assertReadable(static::file($slug), 'themes/'.$slug.'/'.self::FILE, emptyIsFine: true);
+        static::assertReadable(static::overlayFile($slug), 'storage/themes/'.$slug.'.json');
+        static::forget($slug);
+
+        $values = static::all($slug);
+        $json = json_encode((object) static::nest($slug, $values), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        $missing = $json === false
+            ? array_keys($values)
+            : array_keys(array_diff_key($values, static::flatten($slug, (array) json_decode($json, true))));
+
+        if ($missing !== []) {
+            throw new \RuntimeException('The theme was not downloaded: these settings could not be written to its '.self::FILE.': '.implode(', ', array_slice($missing, 0, 5)).'.');
+        }
+
+        return $json."\n";
+    }
+
+    /** @throws \RuntimeException when a settings file is there but its data cannot be read */
+    private static function assertReadable(?string $file, string $label, bool $emptyIsFine = false): void
+    {
+        if ($file === null || ! is_file($file)) {
+            return;
+        }
+
+        $contents = is_readable($file) ? (string) file_get_contents($file) : null;
+
+        if ($emptyIsFine && $contents !== null && trim($contents) === '') {
+            return;
+        }
+
+        $decoded = $contents === null ? null : json_decode($contents, true);
+
+        if (! is_array($decoded) || ($decoded !== [] && array_is_list($decoded))) {
+            throw new \RuntimeException("The theme was not downloaded: {$label} is damaged or cannot be read, so its settings would be missing from the zip.");
+        }
+    }
+
+    /**
+     * Before a package is installed: saved values left behind by an earlier theme
+     * of the same slug would win over the ones in the package, so they are renamed
+     * out of the way. Kept when the package brings no settings of its own.
+     */
+    public static function setAsideSaved(string $slug): void
+    {
+        $file = static::overlayFile($slug);
+
+        if ($file === null || ! is_file($file) || array_diff_key(static::readDefaults($slug), array_flip(self::MANIFEST_KEYS)) === []) {
+            return;
+        }
+
+        File::move($file, $file.'.old-'.now()->format('YmdHis'));
+        static::forget($slug);
     }
 
     /**

@@ -153,6 +153,11 @@
                             This theme ships no route file (themes/{{ $slug }}/routes/web.php), so the site has no pages.
                         </p>
                     @endif
+                    @if ($card['needsBuild'])
+                        <p class="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+                            This theme's own design is not built yet, so the site uses the general stylesheet. Run "npm run build" on the server.
+                        </p>
+                    @endif
 
                     <div class="flex flex-wrap items-center gap-2">
                         @can('access-admin-system')
@@ -204,6 +209,12 @@
                                         <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
                                             title="This theme ships no route file, so it has no pages of its own — put one at themes/{{ $slug }}/routes/web.php. Selecting it will 404 the whole site.">
                                             <flux:icon.exclamation-triangle class="size-3" />
+                                        </span>
+                                    @endif
+                                    @if ($card['needsBuild'])
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
+                                            title="This theme's own design is not built yet. Run &quot;npm run build&quot; on the server, or it shows with the general stylesheet.">
+                                            <flux:icon.wrench class="size-3" />
                                         </span>
                                     @endif
                                 </div>

@@ -526,7 +526,7 @@ class Plugins
                 throw new \RuntimeException("A plugin named \"{$slug}\" is already installed.");
             }
 
-            File::moveDirectory($source, self::path().'/'.$slug);
+            PackageFolder::place($source, self::path().'/'.$slug);
             self::flush();
 
             return $slug;

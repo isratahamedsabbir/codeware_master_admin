@@ -88,7 +88,7 @@
     // 'storefront' resolves per theme: a theme with its own stylesheet is served
     // that, so its page pays only for the utility classes its own templates use
     // rather than for every theme's. A theme that ships none gets the catch-all
-    // storefront bundle, which scans them all. See Themes::storefrontEntry().
+    // storefront bundle, which scans them all. See Themes::builtStorefrontEntry().
     $assetBundle = $assetBundle ?? 'storefront';
 @endphp
 @if ($assetBundle === 'admin')
@@ -96,7 +96,7 @@
 @elseif ($assetBundle === 'shared')
     @vite(['resources/css/storefront.css'])
 @else
-    @vite([\App\Support\Themes::storefrontEntry()])
+    @vite([\App\Support\Themes::builtStorefrontEntry()])
 @endif
 @fluxAppearance
 <style>[x-cloak]{display:none!important}</style>
