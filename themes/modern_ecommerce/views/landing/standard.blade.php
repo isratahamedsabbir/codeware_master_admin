@@ -202,11 +202,12 @@
 </main>
 
 <div>
-    @include('theme-modern_ecommerce::partials._footer', ['withoutPopup' => true, 'flushTop' => true])
+    @include('theme-modern_ecommerce::partials._footer', ['withoutCartDrawer' => true, 'flushTop' => true])
 </div>
 
 @include('theme-modern_ecommerce::partials._landing-call')
-@include('frontend.partials._chat-widget')
+{{-- An ad click shouldn't land behind a popup. --}}
+@include('frontend.partials._chat-widget', ['withoutPopup' => true])
 @include('partials._custom-code-body')
 </body>
 </html>

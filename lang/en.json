@@ -48,5 +48,19 @@
     "Not found": "Not found",
     "Browse the shop": "Browse the shop",
     "The page you requested could not be found. It may have been moved, renamed, or no longer in stock.": "The page you requested could not be found. It may have been moved, renamed, or no longer in stock.",
-    "This page does not exist. The one-pager below is all there is — try one of its sections.": "This page does not exist. The one-pager below is all there is — try one of its sections."
+    "This page does not exist. The one-pager below is all there is — try one of its sections.": "This page does not exist. The one-pager below is all there is — try one of its sections.",
+    ":amount off": ":amount off",
+    "On orders over :amount": "On orders over :amount",
+    "Days": "Days",
+    "Hours": "Hours",
+    "Min": "Min",
+    "Sec": "Sec",
+    "Copy": "Copy",
+    "Copied": "Copied",
+    "Close": "Close",
+    "Your email address": "Your email address",
+    "Subscribe": "Subscribe",
+    "Thanks for subscribing!": "Thanks for subscribing!",
+    "You're already subscribed!": "You're already subscribed!",
+    "Something went wrong. Please refresh the page and try again.": "Something went wrong. Please refresh the page and try again."
 }

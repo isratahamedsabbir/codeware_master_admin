@@ -189,10 +189,12 @@
     </div>
 </footer>
 
-{{-- Campaign landing pages pass `withoutPopup` — an ad click shouldn't land behind a modal. --}}
-@unless ($withoutPopup ?? false)
-    <livewire:frontend.announce-popup />
+{{-- The header menus run on the Alpine that comes with Livewire, which a page with no
+     Livewire component on it (products and newsletter switched off) would not load. --}}
+@php(\Livewire\Livewire::forceAssetInjection())
 
+{{-- Campaign landing pages pass `withoutCartDrawer`: they have an order form of their own. --}}
+@unless ($withoutCartDrawer ?? false)
     {{-- Floating cart + slide-in panel. Left off the cart and checkout pages,
          which are the cart already, and off landing pages (see above). --}}
     @if (\App\Support\Features::enabled('products') && ! request()->routeIs('cart', 'checkout', 'checkout.confirmation'))

@@ -140,5 +140,19 @@
     "Scan to view online": "অনলাইনে দেখতে স্ক্যান করুন",
     "All rights reserved.": "সর্বস্বত্ব সংরক্ষিত।",
     "Print": "প্রিন্ট",
-    "Download PDF": "পিডিএফ ডাউনলোড"
+    "Download PDF": "পিডিএফ ডাউনলোড",
+    ":amount off": ":amount ছাড়",
+    "On orders over :amount": ":amount এর বেশি অর্ডারে",
+    "Days": "দিন",
+    "Hours": "ঘণ্টা",
+    "Min": "মিনিট",
+    "Sec": "সেকেন্ড",
+    "Copy": "কপি",
+    "Copied": "কপি হয়েছে",
+    "Close": "বন্ধ করুন",
+    "Your email address": "আপনার ইমেইল",
+    "Subscribe": "সাবস্ক্রাইব",
+    "Thanks for subscribing!": "সাবস্ক্রাইব করার জন্য ধন্যবাদ!",
+    "You're already subscribed!": "আপনি আগেই সাবস্ক্রাইব করেছেন!",
+    "Something went wrong. Please refresh the page and try again.": "কিছু একটা সমস্যা হয়েছে। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।"
 }

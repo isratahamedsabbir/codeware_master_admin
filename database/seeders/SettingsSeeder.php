@@ -226,14 +226,15 @@ class SettingsSeeder extends Seeder
             // Blank = follow the site's primary color.
             ['key' => 'chat_widget_color',        'value' => '', 'type' => 'color', 'group' => 'frontend', 'is_public' => true],
 
-            // ── Announcement popup ── a one-time popup shown to visitors on
-            // their first visit and hidden forever once dismissed (browser
-            // localStorage). Managed from Theme Settings → Popup. Ships enabled
-            // with demo content so the storefront shows it out of the box.
+            // ── Popup ── managed from Theme Settings → Popup (App\Support\Popup,
+            // which also holds the default of every popup setting not listed here).
+            // Ships enabled with the seeded WELCOME10 coupon as demo content.
             ['key' => 'popup_enabled',        'value' => '1', 'type' => 'boolean', 'group' => 'frontend', 'is_public' => true],
+            ['key' => 'popup_type',           'value' => 'coupon', 'type' => 'string', 'group' => 'frontend', 'is_public' => false],
+            ['key' => 'popup_coupon',         'value' => 'WELCOME10', 'type' => 'string', 'group' => 'frontend', 'is_public' => false],
             ['key' => 'popup_image',          'value' => '/default/popup-bg.svg', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
             ['key' => 'popup_title',          'value' => 'Welcome to our store!', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
-            ['key' => 'popup_description',    'value' => 'Get 10% off your first order — use code WELCOME10 at checkout.', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
+            ['key' => 'popup_description',    'value' => 'Enjoy a discount on your first order. Use this code at checkout.', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
             ['key' => 'popup_button_label',   'value' => 'Shop Now', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
             ['key' => 'popup_button_url',     'value' => '/shop', 'type' => 'string', 'group' => 'frontend', 'is_public' => true],
 

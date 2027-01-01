@@ -507,44 +507,7 @@
 
     {{-- ── Popup (announcement) ────────────────────────────────────────────── --}}
     <div x-show="tab === 'popup'" x-cloak>
-    <x-admin-section-card plain header-border="border-zinc-100" icon="megaphone" title="Popup"
-        description="A one-time announcement popup for visitors: it appears on their first visit and, once closed, never bothers them again."
-        :collapsible="false">
-
-        <x-slot:actions>
-            <flux:switch wire:model.live="settings.popup_enabled" aria-label="Show Announcement Popup" title="Show Announcement Popup" />
-        </x-slot:actions>
-
-        <div class="space-y-7">
-
-            <div>
-                <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Content</p>
-                <div class="grid grid-cols-1 gap-5">
-                    <x-media-picker model="settings.popup_image" label="Background Image" size-hint="Recommended 800 × 600" preview dropzone drop-height="h-44"
-                        only-images mimes="jpg,jpeg,png,gif,webp,avif" :max-size-mb="4" placeholder="Choose from the library" />
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div class="sm:col-span-2">
-                            <flux:label>Title</flux:label>
-                            <flux:input wire:model.live.blur="settings.popup_title" placeholder="e.g. Welcome to our store" />
-                        </div>
-                        <div class="sm:col-span-2">
-                            <flux:label>Description</flux:label>
-                            <flux:textarea wire:model.live.blur="settings.popup_description" class="h-24 resize-none"
-                                placeholder="e.g. Get 10% off your first order with code WELCOME10" />
-                        </div>
-                        <div>
-                            <flux:label>Button Label</flux:label>
-                            <flux:input wire:model.live.blur="settings.popup_button_label" placeholder="e.g. Shop Now" />
-                        </div>
-                        <div>
-                            <flux:label>Button Link</flux:label>
-                            <flux:input wire:model.live.blur="settings.popup_button_url" placeholder="e.g. /shop or https://..." />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </x-admin-section-card>
+        @include('livewire.admin.theme-settings.partials._popup')
     </div>
     </div>
     </div>

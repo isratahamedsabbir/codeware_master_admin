@@ -3,11 +3,13 @@
 namespace App\Livewire\Admin\ThemeSettings;
 
 use App\Livewire\Admin\ThemeSettings\Concerns\ManagesPageSettings;
+use App\Models\Coupon;
 use App\Models\Setting;
 use App\Support\AdminActivity;
 use App\Support\CodeInstall;
 use App\Support\ContactButtons;
 use App\Support\HeroSlides;
+use App\Support\Popup;
 use App\Support\SafeUpload;
 use App\Support\ThemePages;
 use App\Support\Themes;
@@ -155,19 +157,13 @@ class Index extends Component
     private const UPLOAD_DIR = 'theme-uploads';
 
     /** Site-wide on/off switches on this screen. */
-    private const BOOLEAN_KEYS = ['chat_widget_enabled', 'popup_enabled', ContactButtons::ENABLED];
+    private const BOOLEAN_KEYS = ['chat_widget_enabled', ...Popup::BOOLEANS, ContactButtons::ENABLED];
 
-    /** Live Chat and Popup fields, written as soon as they change (see updatedSettings()). */
+    /** Live Chat and Chat Buttons fields (Popup::keys() are too), written as soon as they change (see updatedSettings()). */
     private const AUTO_SAVE_KEYS = [
         'chat_widget_enabled',
         'chat_widget_color',
         'chat_welcome_message',
-        'popup_enabled',
-        'popup_image',
-        'popup_title',
-        'popup_description',
-        'popup_button_label',
-        'popup_button_url',
         ...ContactButtons::KEYS,
     ];
 
@@ -184,7 +180,7 @@ class Index extends Component
             // a "0" string would otherwise read as truthy and show the switch on.
             $this->settings[$key] = ($row?->type === 'boolean' || in_array($key, self::BOOLEAN_KEYS, true))
                 ? filter_var($value, FILTER_VALIDATE_BOOLEAN)
-                : (string) $value;
+                : (Popup::owns($key) ? Popup::normalise($key, $value) : (string) $value);
         }
 
         $this->loadThemeValues();
@@ -372,6 +368,12 @@ class Index extends Component
      */
     public function updatedSettings(mixed $value, string $key): void
     {
+        if (Popup::owns($key)) {
+            $this->savePopup($key);
+
+            return;
+        }
+
         if (! in_array($key, self::AUTO_SAVE_KEYS, true)) {
             return;
         }
@@ -399,6 +401,34 @@ class Index extends Component
         Setting::set($key, in_array($key, self::BOOLEAN_KEYS, true)
             ? ($this->settings[$key] ? '1' : '0')
             : (string) ($this->settings[$key] ?? ''));
+
+        AdminActivity::log('updated', "Setting \"{$key}\" updated");
+
+        $this->dispatch('notify', message: 'Saved.', type: 'success');
+    }
+
+    private function savePopup(string $key): void
+    {
+        $boolean = in_array($key, Popup::BOOLEANS, true);
+
+        if (! $boolean) {
+            $this->settings[$key] = trim((string) ($this->settings[$key] ?? ''));
+        }
+
+        $this->validate(["settings.{$key}" => Popup::rules($key)], Popup::messages(), ["settings.{$key}" => 'value']);
+
+        $starts = $this->settings['popup_starts_at'] ?? '';
+        $ends = $this->settings['popup_ends_at'] ?? '';
+
+        if (in_array($key, ['popup_starts_at', 'popup_ends_at'], true) && $starts !== '' && $ends !== '' && strtotime($ends) <= strtotime($starts)) {
+            throw ValidationException::withMessages(['settings.popup_ends_at' => 'The end must be after the start.']);
+        }
+
+        // Both dates: one refused while the other was wrong is saved once they agree.
+        foreach (in_array($key, ['popup_starts_at', 'popup_ends_at'], true) ? ['popup_starts_at', 'popup_ends_at'] : [$key] as $field) {
+            Setting::set($field, $boolean ? ($this->settings[$field] ? '1' : '0') : $this->settings[$field]);
+            $this->resetErrorBag("settings.{$field}");
+        }
 
         AdminActivity::log('updated', "Setting \"{$key}\" updated");
 
@@ -456,7 +486,8 @@ class Index extends Component
         $skipped = $this->saveThemeValues();
 
         foreach ($this->keys() as $key) {
-            if (array_key_exists($key, $this->settings)) {
+            // The popup saves itself, field by field, so a value it refused stays unsaved.
+            if (array_key_exists($key, $this->settings) && ! Popup::owns($key)) {
                 // Stored as '1'/'0': a raw false can be written as an empty string.
                 Setting::set($key, in_array($key, self::BOOLEAN_KEYS, true)
                     ? ($this->settings[$key] ? '1' : '0')
@@ -1411,6 +1442,11 @@ class Index extends Component
         return $this->pageSettingsData() + [
             'themes' => $themes,
             'themeCards' => $themeCards,
+            'popupStatus' => Popup::status(),
+            'popupCard' => Popup::card(),
+            'popupCoupons' => Coupon::active()->orderBy('code')->get(),
+            'popupLinkBroken' => Popup::value('popup_button_url') !== '' && ! Popup::buttonWorks(),
+            'popupPreviewUrl' => rtrim((string) config('app.url'), '/').'/?popup_preview=1',
             'activeTheme' => Themes::active(),
             'selectedSlug' => $selectedSlug,
             'selectedHasSettings' => Themes::hasSettings($selectedSlug),
@@ -1445,12 +1481,7 @@ class Index extends Component
             'chat_widget_color',
             'chat_welcome_message',
             'site_tagline',
-            'popup_enabled',
-            'popup_image',
-            'popup_title',
-            'popup_description',
-            'popup_button_label',
-            'popup_button_url',
+            ...Popup::keys(),
             ...ContactButtons::KEYS,
         ];
     }

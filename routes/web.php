@@ -20,6 +20,7 @@ use App\Http\Controllers\Auth\TwoFactorPasskeyController;
 use App\Http\Controllers\ChatWidgetFragmentController;
 use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PopupSubscribeController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Themes\SlugController;
@@ -136,6 +137,9 @@ Route::get('/admin/{path?}', fn (?string $path = null) => $path
 // after the admin switches the site from one to another. See
 // App\Http\Controllers\ChatWidgetFragmentController for why it exists at all.
 Route::get('/chat-widget', ChatWidgetFragmentController::class)->name('chat-widget.fragment');
+
+// The email-signup popup's form (Theme Settings → Popup), in every theme.
+Route::post('/popup/subscribe', PopupSubscribeController::class)->middleware('throttle:10,1')->name('popup.subscribe');
 
 /*
  * Answering the two-factor challenge with a passkey instead of a 6-digit code.

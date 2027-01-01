@@ -4,6 +4,7 @@
 --}}
 {{-- The contact shortcuts live beside the chat bubble and have their own switch. --}}
 @include('frontend.partials._contact-buttons')
+@include('frontend.partials._popup')
 
 @if ((bool) \App\Models\Setting::get('chat_widget_enabled', true))
     @php

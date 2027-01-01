@@ -389,12 +389,13 @@
 {{-- The footer sits flush under the last section (no white gap), and on a phone
      the wrapper leaves room so the sticky order bar never covers its last line. --}}
 <div>
-    @include('theme-modern_ecommerce::partials._footer', ['withoutPopup' => true, 'flushTop' => true])
+    @include('theme-modern_ecommerce::partials._footer', ['withoutCartDrawer' => true, 'flushTop' => true])
     <div class="h-20 bg-sf-footer md:hidden"></div>
 </div>
 
 @include('theme-modern_ecommerce::partials._landing-call', ['lifted' => true])
-@include('frontend.partials._chat-widget')
+{{-- An ad click shouldn't land behind a popup. --}}
+@include('frontend.partials._chat-widget', ['withoutPopup' => true])
 @include('partials._custom-code-body')
 </body>
 </html>
