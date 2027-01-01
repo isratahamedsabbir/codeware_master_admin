@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SocialPlatforms;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -54,9 +55,10 @@ class SocialLink extends Model
         return collect(self::$urls[$key])->pluck('url', 'platform')->filter();
     }
 
+    /** The platform's link, ready for an href (a WhatsApp number becomes wa.me); null when it has none. */
     public static function url(string $platform): ?string
     {
-        return static::urlsCached()->get($platform);
+        return SocialPlatforms::href($platform, static::urlsCached()->get($platform));
     }
 
     /**

@@ -4,16 +4,14 @@ namespace App\Livewire\Admin\Social;
 
 use App\Models\SocialLink;
 use App\Support\AdminActivity;
+use App\Support\SocialPlatforms;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 class Index extends Component
 {
-    /** @var array<int, array{id: int|null, platform: string, label: string, url: string}> */
+    /** @var array<int, array{id: int|null, platform: string, label: string, url: string, key?: string}> */
     public array $links = [];
-
-    /** @var array<int, int> */
-    public array $removedIds = [];
 
     public function mount(): void
     {
@@ -26,78 +24,86 @@ class Index extends Component
                 'url' => $link->url ?? '',
             ])
             ->all();
-
-        $this->removedIds = [];
     }
 
     public function addLink(): void
     {
-        $this->links[] = ['id' => null, 'platform' => '', 'label' => '', 'url' => ''];
+        // `key` keeps each new card its own while others are added or removed.
+        $this->links[] = ['id' => null, 'key' => Str::random(8), 'platform' => '', 'label' => '', 'url' => ''];
     }
 
+    /** A stored link is deleted at once (the button asks first); a new card just goes away. */
     public function removeLink(int $index): void
     {
         if (! isset($this->links[$index])) {
             return;
         }
 
-        if ($this->links[$index]['id'] !== null) {
-            $this->removedIds[] = $this->links[$index]['id'];
+        $link = $this->links[$index];
+
+        if ($link['id'] !== null) {
+            SocialLink::whereKey($link['id'])->delete();
+            SocialLink::flushCache();
+
+            AdminActivity::log('deleted', "Social link \"{$link['label']}\" removed");
+            $this->dispatch('notify', message: __('Social link removed.'));
         }
 
         unset($this->links[$index]);
         $this->links = array_values($this->links);
+        $this->resetErrorBag();
     }
 
-    public function save(): void
+    /** Saves one card; what is typed in the others stays as it is, unsaved. */
+    public function saveLink(int $index): void
     {
-        if (! empty($this->removedIds)) {
-            SocialLink::whereIn('id', $this->removedIds)->delete();
+        if (! isset($this->links[$index])) {
+            return;
         }
 
-        $sort = 0;
-        foreach ($this->links as $link) {
-            $platform = Str::slug((string) ($link['platform'] ?? ''));
-            $label = trim((string) ($link['label'] ?? ''));
-            $url = trim((string) ($link['url'] ?? ''));
+        $this->resetErrorBag(["links.{$index}.platform", "links.{$index}.url"]);
 
-            // Blank new rows are skipped entirely; nothing is persisted for them.
-            if ($platform === '' && $label === '') {
-                continue;
-            }
+        $link = $this->links[$index];
+        $id = $link['id'] ?? null;
+        $name = trim((string) ($link['platform'] ?? ''));
+        $platform = $id !== null ? $name : SocialPlatforms::keyFor($name);
+        $url = SocialPlatforms::clean($platform, (string) ($link['url'] ?? ''));
 
-            if ($platform === '') {
-                $platform = Str::slug($label);
-            }
-
-            if (($link['id'] ?? null) !== null) {
-                // A mass update via the query builder (whereKey()->update()) never fires
-                // Eloquent's `saved` event, so SocialLink::booted()'s cache-bust hook
-                // wouldn't run — bust it explicitly below instead.
-                SocialLink::whereKey($link['id'])->update([
-                    'label' => $label !== '' ? $label : $link['label'],
-                    'url' => $url,
-                    'sort_order' => $sort,
-                ]);
-            } else {
-                // updateOrCreate collapses a re-added platform (e.g. deleted above
-                // this loop) into a single row instead of tripping the unique key.
-                SocialLink::updateOrCreate(
-                    ['platform' => $platform],
-                    ['label' => $label !== '' ? $label : ucfirst($platform), 'url' => $url, 'sort_order' => $sort],
-                );
-            }
-
-            $sort++;
+        if ($platform === '' || mb_strlen($name) > 50) {
+            $this->addError("links.{$index}.platform", __('Enter the platform name, like Discord.'));
+        } elseif ($id === null && SocialLink::where('platform', $platform)->exists()) {
+            $this->addError("links.{$index}.platform", __('This platform is already in the list.'));
         }
 
-        $this->removedIds = [];
+        if ($url !== '' && (strlen($url) > 255 || SocialPlatforms::href($platform, $url) === null)) {
+            $this->addError("links.{$index}.url", $platform === 'whatsapp'
+                ? __('Enter the number with the country code, like +8801712345678.')
+                : __('Enter the full link, like https://example.com/your-page.'));
+        }
+
+        if ($this->getErrorBag()->hasAny(["links.{$index}.platform", "links.{$index}.url"])) {
+            return;
+        }
+
+        if ($id !== null) {
+            // A query-builder update never fires Eloquent's `saved` event, so the
+            // cache is dropped explicitly below.
+            SocialLink::whereKey($id)->update(['url' => $url]);
+        } else {
+            $link['label'] = SocialPlatforms::ALL[$platform]['label'] ?? Str::ucfirst($name);
+            $id = SocialLink::create([
+                'platform' => $platform,
+                'label' => $link['label'],
+                'url' => $url,
+                'sort_order' => (int) SocialLink::max('sort_order') + 1,
+            ])->id;
+        }
+
         SocialLink::flushCache();
+        $this->links[$index] = ['id' => $id, 'platform' => $platform, 'label' => $link['label'], 'url' => $url];
 
-        AdminActivity::log('updated', 'Social links updated');
-
-        $this->mount();
-        $this->dispatch('notify', message: 'Social links saved.');
+        AdminActivity::log('updated', "Social link \"{$link['label']}\" updated");
+        $this->dispatch('notify', message: __(':name saved.', ['name' => $link['label']]));
     }
 
     public function render()
