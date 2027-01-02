@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Orders;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use App\Support\OrderLog;
 use Illuminate\Validation\ValidationException;
@@ -123,6 +124,12 @@ class Show extends Component
 
         $order = Order::findOrFail($this->orderId);
 
+        if ($this->paymentStatus === 'refunded' && $order->payment_status !== 'refunded' && ! AdminAccess::refunds()) {
+            $this->addError('paymentStatus', 'Your role may not refund orders.');
+
+            return;
+        }
+
         if ($this->status === 'cancelled' && $order->status !== 'cancelled' && ! $order->canBeCancelled()) {
             $this->addError('status', "This order can no longer be cancelled — it has already reached \"{$order->status}\".");
 
@@ -204,6 +211,8 @@ class Show extends Component
 
         return view('livewire.admin.orders.show', [
             'order' => $order,
+            'mayUpdate' => AdminAccess::allows(auth()->user(), ['orders'], 'update'),
+            'mayRefund' => AdminAccess::refunds(),
             'deliveryBoys' => User::deliveryBoys()->orderBy('name')->get(['id', 'name', 'email']),
         ])->layout('layouts.admin', ['title' => "Order {$order->order_number}"]);
     }

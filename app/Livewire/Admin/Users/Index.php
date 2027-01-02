@@ -2,18 +2,20 @@
 
 namespace App\Livewire\Admin\Users;
 
+use App\Concerns\ConfirmsPassword;
 use App\Concerns\HasPerPage;
 use App\Concerns\WithSearch;
 use App\Models\User;
 use App\Support\AdminActivity;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Spatie\Permission\Models\Role;
 
 class Index extends Component
 {
-    use HasPerPage, WithPagination, WithSearch;
+    use ConfirmsPassword, HasPerPage, WithPagination, WithSearch;
 
     public string $roleFilter = '';
 
@@ -49,6 +51,12 @@ class Index extends Component
      */
     public function delete(): void
     {
+        if ($this->deletingId && ! $this->passwordConfirmed('delete')) {
+            $this->dispatch('close-modal', name: 'user-delete');
+
+            return;
+        }
+
         if ($this->deletingId) {
             $user = User::findOrFail($this->deletingId);
 
@@ -99,16 +107,21 @@ class Index extends Component
 
     public function render()
     {
+        // "View customers" opens this screen without the staff, dealer and rider accounts.
+        $isAdmin = Gate::allows('access-admin-system');
+
         return view('livewire.admin.users.index', [
             'users' => User::query()
                 ->with('roles')
-                ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
+                ->when(! $isAdmin, fn ($q) => $q->customers())
+                ->when($this->search, fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$this->search}%")
                     ->orWhere('email', 'like', "%{$this->search}%")
-                    ->orWhere('code', 'like', "%{$this->search}%"))
+                    ->orWhere('code', 'like', "%{$this->search}%")))
                 ->when($this->roleFilter, fn ($q) => $q->role($this->roleFilter))
                 ->orderBy('id')
                 ->paginate($this->perPage),
-            'roles' => Role::orderBy('name')->get(),
-        ])->layout('layouts.admin', ['title' => 'Users']);
+            'roles' => $isAdmin ? Role::orderBy('name')->get() : collect(),
+            'isAdmin' => $isAdmin,
+        ])->layout('layouts.admin', ['title' => $isAdmin ? 'Users' : 'Customers']);
     }
 }

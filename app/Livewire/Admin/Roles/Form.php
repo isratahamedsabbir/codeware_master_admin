@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Roles;
 
+use App\Concerns\ConfirmsPassword;
 use App\Concerns\StaysOnForm;
 use App\Models\User;
 use App\Support\AdminAccess;
@@ -14,7 +15,7 @@ use Spatie\Permission\Models\Role;
 
 class Form extends Component
 {
-    use StaysOnForm;
+    use ConfirmsPassword, StaysOnForm;
 
     public ?int $roleId = null;
 
@@ -68,6 +69,10 @@ class Form extends Component
     {
         $this->validate();
 
+        if (! $this->passwordConfirmed('save')) {
+            return;
+        }
+
         $name = Str::slug($this->name);
 
         $creating = $this->roleId === null;
@@ -83,6 +88,13 @@ class Form extends Component
 
         if ($this->roleId) {
             $role = Role::findOrFail($this->roleId);
+            $before = $role->permissions->pluck('name')->all();
+
+            // The code knows these by name ("delivery_boy" must not become "delivery-boy").
+            if (in_array($role->name, ['staff', 'dealer', 'delivery_boy', 'customer'], true)) {
+                $name = $role->name;
+            }
+
             if ($role->name !== 'admin') {
                 $role->update(['name' => $name, 'guard_name' => 'web'] + $requirements);
             } else {
@@ -91,6 +103,7 @@ class Form extends Component
             $role->syncPermissions($this->selectedPermissions);
             $this->dispatch('notify', message: 'Role updated successfully');
         } else {
+            $before = [];
             $role = Role::create(['name' => $name, 'guard_name' => 'web', 'status' => 'active'] + $requirements);
             $role->syncPermissions($this->selectedPermissions);
             $this->dispatch('notify', message: 'Role created successfully');
@@ -98,7 +111,7 @@ class Form extends Component
 
         AdminActivity::log(
             $creating ? 'created' : 'updated',
-            "Role: {$name}",
+            "Role: {$role->name}".AdminActivity::diff($before, $role->fresh()->permissions->pluck('name')),
         );
 
         $this->stayOnForm($creating, 'admin.roles.edit', $role->id);
@@ -132,7 +145,7 @@ class Form extends Component
     private function matrix(): array
     {
         // Modules whose permissions are actually enforced; the rest are admin-only screens.
-        $enforced = [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager'];
+        $enforced = AdminAccess::enforcedNouns();
 
         $rows = [];
         $columns = array_fill_keys(AdminAccess::VERBS, []);

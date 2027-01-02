@@ -1,5 +1,7 @@
 @push('page-header-actions')
-    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.users.create') }}" wire:navigate>New user</flux:button>
+    @if ($isAdmin)
+        <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.users.create') }}" wire:navigate>New user</flux:button>
+    @endif
 @endpush
 
 <div class="bg-white rounded-[5px] shadow-sm overflow-hidden">
@@ -9,6 +11,7 @@
         <x-per-page-select :options="$this->perPageOptions()" />
 
         {{-- Role filter --}}
+        @if ($isAdmin)
         <select wire:model.live="roleFilter"
             class="px-3 py-2 text-sm border border-zinc-200 rounded-lg outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 bg-white appearance-none pr-8 min-w-[140px] transition-all"
             style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center">
@@ -17,6 +20,7 @@
                 <option value="{{ $role->name }}">{{ $role->name }}</option>
             @endforeach
         </select>
+        @endif
 
         {{-- Search --}}
         <div class="relative max-w-xs ml-auto">
@@ -113,7 +117,9 @@
 
                             {{-- Status --}}
                             <td class="px-4 py-2">
-                                @if ($user->id === auth()->id())
+                                @if (! $isAdmin && $user->is_blocked)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200">Blocked</span>
+                                @elseif (! $isAdmin || $user->id === auth()->id())
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                                         Active
@@ -149,12 +155,14 @@
                                         'icon' => 'pencil',
                                         'label' => $user->id === 1 ? 'Edit from profile' : 'Edit',
                                         'color' => 'primary',
+                                        'visible' => $isAdmin,
                                     ],
                                     [
                                         'wireClick' => 'confirmDelete(' . $user->id . ')',
                                         'icon' => 'trash',
                                         'label' => 'Delete',
                                         'color' => 'rose-500',
+                                        'visible' => $isAdmin,
                                         'disabled' => $user->id === 1 || $user->id === auth()->id(),
                                     ],
                                 ]" />
@@ -220,4 +228,5 @@
         </div>
     </flux:modal>
 
+    @include('partials._admin-confirm-password')
 </div>

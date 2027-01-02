@@ -143,7 +143,7 @@ class Crm
     public static function query(string $resource): Builder
     {
         return match ($resource) {
-            'customer' => User::query()->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', '!=', 'customer')),
+            'customer' => User::customers(),
             'product' => Product::withTrashed(),
             'order' => Order::withTrashed(),
         };

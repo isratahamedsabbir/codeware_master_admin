@@ -43,10 +43,17 @@ npm run lint    # ESLint
 ### Authentication & Authorization
 
 - Auth is handled by **Laravel Fortify** (login/register/2FA)
-- Admin access is gated by Spatie roles (`admin`, `staff`) on the `User` model — there is no separate super-admin flag
+- Admin access is gated by Spatie roles on the `User` model (`admin`, or any role with `access admin panel`) — there is no separate super-admin flag
 - Gate `access-admin` is defined in `AppServiceProvider` — used by both `AdminMiddleware` (web) and `can:access-admin` (API)
 - After login, admins redirect to `admin.dashboard`; regular users go to `dashboard`
 - API admin endpoints require `auth:sanctum` + `can:access-admin`
+
+**Permissions** (`App\Support\AdminAccess`): deny by default. A screen outside `SECTIONS` (or `SCREENS`, for one that differs from the rest of its section, e.g. `orders.pos`) is admin-only; a listed one opens with "{verb} {noun}". `EnsureAdminPermission` checks routes and the admin API, `AdminLivewireGuard` every Livewire action (the method name decides the verb), the sidebar and dashboard ask `allowsRoute()`.
+- A new shop screen = an entry in `SECTIONS` + its permissions in `RolePermissionSeeder` + a migration for existing sites. Do not put its route in the `can:access-admin-system` group or its prefix in `MenuItem::SYSTEM_ROUTE_PREFIXES`; both mean admin only. A form component also needs its id property in `AdminLivewireGuard::ID_PROPERTIES` (else saving counts as "create"). An `updated…()` hook that writes a setting is not covered by the guard: call `Gate::authorize()` in it.
+- Checks that are not a screen: `AdminAccess::refunds()` (`refund orders`: POS returns, marking an order refunded), `seesCosts()` (`view cost prices`), `changesStock()` (`update inventory`, also in the product form and CSV import). Every new place that prints or writes a cost must ask `seesCosts()`.
+- `view customers` opens Users limited to `User::customers()`; the user form, card and block switch stay admin-only.
+- `RolePermissionSeeder` is safe on a live site: it adds what is missing and never changes a role that exists. The shop roles (`SHOP_ROLES`: manager, cashier, order-staff, inventory-staff, accountant) arrive switched off.
+- Whatever grants access asks for the admin's password first: `use ConfirmsPassword`, `if (! $this->passwordConfirmed('save')) return;`, and include `partials._admin-confirm-password`. Log role and permission changes with `AdminActivity::diff()`.
 
 ### Admin Panel (Livewire)
 

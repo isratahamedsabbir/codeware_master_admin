@@ -7,6 +7,7 @@ use App\Concerns\WithSearch;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\StockMovement;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use App\Support\Stock;
 use Illuminate\Support\Facades\DB;
@@ -146,7 +147,7 @@ class Index extends Component
         $movement = Stock::adjust(
             $product, $change, $this->mode === 'set' ? 'adjustment' : $this->type, $attributes,
             trim($this->note) ?: null, trim($this->supplier) ?: null, null, auth()->id(),
-            $this->mode === 'in' && $this->unitCost !== '' ? (float) $this->unitCost : null,
+            $this->mode === 'in' && $this->unitCost !== '' && AdminAccess::seesCosts() ? (float) $this->unitCost : null,
         );
 
         AdminActivity::log('updated', "Stock of {$product->getTranslation('name', 'en', false)} changed by {$change} (now {$movement->balance})");
@@ -220,7 +221,7 @@ class Index extends Component
             'units' => (int) $this->physical()->sum('quantity'),
             'out' => $this->physical()->where('stock_status', 'out')->count(),
             'low' => $this->physical()->where('stock_status', 'low')->count(),
-            ...$this->stockValue(),
+            ...(AdminAccess::seesCosts() ? $this->stockValue() : []),
         ];
 
         return view('livewire.admin.inventory.index', [
@@ -228,6 +229,8 @@ class Index extends Component
             'movements' => $movements,
             'min' => $min,
             'stats' => $stats,
+            'seesCosts' => AdminAccess::seesCosts(),
+            'changesStock' => AdminAccess::changesStock(),
             'adjusting' => $this->adjustingId ? Product::find($this->adjustingId) : null,
         ])->layout('layouts.admin', ['title' => 'Inventory', 'hidePageHeading' => true]);
     }

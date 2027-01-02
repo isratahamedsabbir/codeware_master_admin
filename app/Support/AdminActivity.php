@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\AdminActivityLog;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Request;
 
 class AdminActivity
@@ -31,7 +33,27 @@ class AdminActivity
     }
 
     /**
-     * Whether the given user should be tracked in the admin activity log.
+     * What was added and what was taken away, for the description: " (added:
+     * manager; removed: staff)". Empty when nothing changed.
+     *
+     * @param  iterable<string>  $before
+     * @param  iterable<string>  $after
+     */
+    public static function diff(iterable $before, iterable $after): string
+    {
+        $before = collect($before);
+        $after = collect($after);
+
+        $parts = collect(['added' => $after->diff($before), 'removed' => $before->diff($after)])
+            ->filter->isNotEmpty()
+            ->map(fn ($names, string $label) => $label.': '.$names->sort()->implode(', '));
+
+        return $parts->isEmpty() ? '' : ' ('.$parts->implode('; ').')';
+    }
+
+    /**
+     * Whether the given user should be tracked in the admin activity log:
+     * everyone who can open the admin panel, not only the admin role.
      */
     public static function isTracked(?object $user): bool
     {
@@ -39,6 +61,6 @@ class AdminActivity
             return false;
         }
 
-        return method_exists($user, 'hasRole') && $user->hasRole('admin');
+        return $user instanceof User && ($user->hasRole('admin') || Gate::forUser($user)->allows('access-admin'));
     }
 }

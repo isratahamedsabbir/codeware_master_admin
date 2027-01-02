@@ -139,6 +139,15 @@ class User extends Authenticatable implements PasskeyUser
             && ! $this->hasAnyRole(self::DELIVERY_INELIGIBLE_ROLES);
     }
 
+    /**
+     * Shoppers only: no role, or none but "customer". Staff, dealer and rider
+     * accounts are never in here.
+     */
+    public function scopeCustomers(Builder $query): void
+    {
+        $query->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', '!=', 'customer'));
+    }
+
     /** The dealer role always opens the Dealer Portal; other roles when ticked on the role form. */
     public function mayUseDealerPortal(): bool
     {

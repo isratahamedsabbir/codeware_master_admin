@@ -19,9 +19,11 @@
         <div class="flex items-center gap-3 shrink-0">
             {{-- Opens the modal below, which holds the on/off switch for
                  emailing new contacts. --}}
-            <flux:modal.trigger name="contact-email-settings">
-                <flux:button variant="outline" size="sm" icon="bell">Notifications</flux:button>
-            </flux:modal.trigger>
+            @can('access-admin-system')
+                <flux:modal.trigger name="contact-email-settings">
+                    <flux:button variant="outline" size="sm" icon="bell">Notifications</flux:button>
+                </flux:modal.trigger>
+            @endcan
 
 
         </div>

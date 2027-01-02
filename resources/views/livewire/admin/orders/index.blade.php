@@ -22,12 +22,16 @@
                  look as every other admin index page's header buttons
                  (see resources/css/app.css). --}}
             <div class="page-header-actions flex items-center gap-2 shrink-0">
-                <flux:button variant="ghost" size="sm" icon="chart-bar" href="{{ route('admin.reports.orders') }}" wire:navigate square title="Orders report" aria-label="Orders report"></flux:button>
+                @if (\App\Support\AdminAccess::allowsRoute(auth()->user(), 'admin.reports.orders'))
+                    <flux:button variant="ghost" size="sm" icon="chart-bar" href="{{ route('admin.reports.orders') }}" wire:navigate square title="Orders report" aria-label="Orders report"></flux:button>
+                @endif
                 @can('access-admin-system')
                     <flux:button variant="ghost" size="sm" icon="cog-6-tooth" x-on:click="$dispatch('open-modal', { name: 'cancellation-rule-settings' })" square title="Cancellation Rule" aria-label="Cancellation Rule"></flux:button>
                     <flux:button variant="ghost" size="sm" icon="bell" x-on:click="$dispatch('open-modal', { name: 'order-notification-settings' })" square title="Notifications" aria-label="Notifications"></flux:button>
                 @endcan
-                <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.orders.pos') }}" wire:navigate square title="New sale (POS)" aria-label="New sale (POS)"></flux:button>
+                @if (\App\Support\AdminAccess::allowsRoute(auth()->user(), 'admin.orders.pos'))
+                    <flux:button variant="ghost" size="sm" icon="plus" href="{{ route('admin.orders.pos') }}" wire:navigate square title="New sale (POS)" aria-label="New sale (POS)"></flux:button>
+                @endif
             </div>
         </div>
     </div>
@@ -174,16 +178,16 @@
                                 };
                             @endphp
                             <td class="px-4 py-3">
-                                    <select wire:key="pay-{{ $order->id }}-{{ $order->payment_status }}" title="Change payment status"
+                                    <select wire:key="pay-{{ $order->id }}-{{ $order->payment_status }}" title="Change payment status" @disabled(! $mayUpdate)
                                         wire:change="setOrderField({{ $order->id }}, 'payment_status', $event.target.value)"
                                         class="rounded-full border-0 pl-3 pr-7 py-1 text-xs font-semibold cursor-pointer ring-1 ring-inset ring-black/5 focus:ring-2 focus:ring-indigo-300 {{ $payTone }}">
                                         @foreach (\App\Models\Order::PAYMENT_STATUSES as $opt)
-                                            <option value="{{ $opt }}" @selected($opt === $order->payment_status)>{{ ucfirst($opt) }}</option>
+                                            <option value="{{ $opt }}" @selected($opt === $order->payment_status) @disabled($opt === 'refunded' && $opt !== $order->payment_status && ! $mayRefund)>{{ ucfirst($opt) }}</option>
                                         @endforeach
                                     </select>
                             </td>
                             <td class="px-4 py-3">
-                                    <select wire:key="st-{{ $order->id }}-{{ $order->status }}" title="Change order status"
+                                    <select wire:key="st-{{ $order->id }}-{{ $order->status }}" title="Change order status" @disabled(! $mayUpdate)
                                         wire:change="setOrderField({{ $order->id }}, 'status', $event.target.value)"
                                         class="rounded-full border-0 pl-3 pr-7 py-1 text-xs font-semibold cursor-pointer ring-1 ring-inset ring-black/5 focus:ring-2 focus:ring-indigo-300 {{ $stTone }}">
                                         @foreach (\App\Models\Order::STATUSES as $opt)
@@ -226,6 +230,7 @@
                                          horizontally-scrolling, sticky-column table, where a plain
                                          `position: absolute` popover gets clipped/misplaced by the
                                          scroll container. Flux's dropdown positions itself past that. --}}
+                                    @if ($mayUpdate)
                                     <flux:dropdown position="bottom" align="end">
                                         <button type="button" aria-label="Resend email"
                                             @disabled(count($selectedIds) > 0)
@@ -241,6 +246,7 @@
                                             <flux:menu.item wire:click="openCustomEmailFor({{ $order->id }})">Send Email</flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

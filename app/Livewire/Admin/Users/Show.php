@@ -12,9 +12,11 @@ use App\Models\Review;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\VoucherPurchase;
+use App\Support\AdminAccess;
 use App\Support\Features;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -35,6 +37,9 @@ class Show extends Component
 
     public function mount(User $user): void
     {
+        // "View customers" does not reach staff, dealer or rider accounts.
+        abort_unless(Gate::allows('access-admin-system') || User::customers()->whereKey($user->id)->exists(), 404);
+
         $this->user = $user;
     }
 
@@ -67,7 +72,7 @@ class Show extends Component
             'orderCount' => $counts['orders'],
             'purchaseTotal' => (float) (clone $purchases)->sum('total'),
             'lastOrder' => (clone $purchases)->latest()->first(),
-            'ordersEnabled' => Features::enabled('orders'),
+            'ordersEnabled' => Features::enabled('orders') && AdminAccess::allowsRoute(auth()->user(), 'admin.orders.show'),
         ])->layout('layouts.admin', ['title' => 'User history']);
     }
 

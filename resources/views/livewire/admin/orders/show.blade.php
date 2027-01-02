@@ -210,7 +210,7 @@
                                 </td>
                                 <td class="px-6 py-3 text-xs text-zinc-500">{{ $transaction->paid_at?->toDisplay() ?? '—' }}</td>
                                 <td class="px-6 py-3 text-right whitespace-nowrap">
-                                    @if (\App\Support\PaymentMethods::isManual($transaction->payment_method) && $transaction->status === 'pending')
+                                    @if ($mayUpdate && \App\Support\PaymentMethods::isManual($transaction->payment_method) && $transaction->status === 'pending')
                                         <flux:button size="xs" variant="primary" wire:click="approveTransaction({{ $transaction->id }})" wire:confirm="Mark this payment as received?">Approve</flux:button>
                                         <flux:button size="xs" variant="danger" wire:click="rejectTransaction({{ $transaction->id }})" wire:confirm="Reject this payment?">Reject</flux:button>
                                     @endif
@@ -227,6 +227,7 @@
         </div>
 
         {{-- Sidebar: status update --}}
+        @if ($mayUpdate)
         <div class="w-full lg:w-[320px] shrink-0 space-y-4">
             <x-admin-section-card icon="pencil-square" title="Update Order" icon-color="bg-indigo-500/10 text-indigo-600">
                 <flux:field>
@@ -249,7 +250,7 @@
                     <flux:label>Payment Status</flux:label>
                     <flux:select wire:model="paymentStatus">
                         @foreach (\App\Models\Order::PAYMENT_STATUSES as $s)
-                            <flux:select.option value="{{ $s }}">{{ ucfirst($s) }}</flux:select.option>
+                            <flux:select.option value="{{ $s }}" :disabled="$s === 'refunded' && $order->payment_status !== 'refunded' && ! $mayRefund">{{ ucfirst($s) }}</flux:select.option>
                         @endforeach
                     </flux:select>
                     <flux:error name="paymentStatus" />
@@ -323,6 +324,7 @@
                 @endif
             </x-admin-section-card>
         </div>
+        @endif
 
     </div>
 </div>

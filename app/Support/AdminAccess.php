@@ -26,7 +26,7 @@ class AdminAccess
         'pages' => ['pages'],
         'cms' => ['pages'],
         'products' => ['products'],
-        'inventory' => ['products'],
+        'inventory' => ['inventory'],
         'product-attributes' => ['product attributes'],
         'product-dealers' => ['products'],
         'product-brands' => ['brands'],
@@ -41,12 +41,74 @@ class AdminAccess
         'media-library' => ['media'],
         'media' => ['media'],
         'developer-guide' => ['developer guide'],
+        'orders' => ['orders'],
+        'reports' => ['reports'],
+        'coupons' => ['coupons'],
+        'shipping-methods' => ['shipping methods'],
+        'discounts' => ['discounts'],
+        'flash-deals' => ['flash deals'],
+        'vouchers' => ['vouchers'],
+        'voucher-purchases' => ['vouchers'],
+        'contacts' => ['contacts'],
+        'comments' => ['comments'],
+        'reviews' => ['reviews'],
+        'subscribers' => ['subscribers'],
+        // The Users screen, cut down to customer accounts (see Users\Index and Show).
+        'users' => ['customers'],
     ];
+
+    /** Screens that differ from the rest of their section. An empty list = admin only. */
+    public const SCREENS = [
+        'orders.pos' => ['pos'],
+        'orders.receipt' => ['orders', 'pos'],
+        'users.create' => [],
+        'users.edit' => [],
+        'users.store' => [],
+        'users.update' => [],
+        'users.destroy' => [],
+        'users.password' => [],
+        'users.card' => [],
+    ];
+
+    /** Enforced by a check in the code rather than by opening a screen. */
+    private const IN_CODE = ['file manager', 'cost prices'];
 
     /** Sections every panel user may open. The file manager has its own gate. */
     private const OPEN = ['dashboard', 'profile', 'about', 'chat', 'mfa', 'file-manager', 'data-transfers'];
 
     public const VERBS = ['view', 'create', 'update', 'delete'];
+
+    /**
+     * Every noun whose permissions do something. A permission outside this list
+     * belongs to an admin-only screen and ticking it changes nothing.
+     *
+     * @return list<string>
+     */
+    public static function enforcedNouns(): array
+    {
+        return array_values(array_unique([
+            ...array_merge(...array_values(self::SECTIONS)),
+            ...array_merge(...array_values(self::SCREENS)),
+            ...self::IN_CODE,
+        ]));
+    }
+
+    /** What things cost the shop: products, inventory, CSV files. */
+    public static function seesCosts(?User $user = null): bool
+    {
+        return self::allows($user ?? auth()->user(), ['cost prices'], 'view');
+    }
+
+    public static function changesStock(?User $user = null): bool
+    {
+        return self::allows($user ?? auth()->user(), ['inventory'], 'update');
+    }
+
+    /** Giving money back: a POS return, or marking an order refunded. */
+    public static function refunds(?User $user = null): bool
+    {
+        return self::allows($user ?? auth()->user(), ['orders'], 'refund');
+    }
 
     /**
      * Whether the user holds "{verb} {noun}" for any of the nouns. Admins always do.
@@ -98,7 +160,7 @@ class AdminAccess
             return true;
         }
 
-        $nouns = self::SECTIONS[$section] ?? null;
+        $nouns = self::nounsFor($parts);
 
         if ($nouns === null) {
             return false;
@@ -114,9 +176,32 @@ class AdminAccess
         return self::allows($user, $nouns, $verb);
     }
 
-    /** Media has no "create"/"update" permissions — both are "upload media". */
+    /**
+     * The closest entry wins: orders.pos.shift is POS, orders.show is Orders.
+     *
+     * @param  list<string>  $parts  the route name without its "admin." prefix
+     * @return list<string>|null
+     */
+    private static function nounsFor(array $parts): ?array
+    {
+        for ($length = count($parts); $length > 1; $length--) {
+            $screen = implode('.', array_slice($parts, 0, $length));
+
+            if (isset(self::SCREENS[$screen])) {
+                return self::SCREENS[$screen];
+            }
+        }
+
+        return self::SECTIONS[$parts[0]] ?? null;
+    }
+
+    /** Media has no "create"/"update" permissions — both are "upload media"; the till is one "use pos". */
     private static function permission(string $verb, string $noun): string
     {
+        if ($noun === 'pos') {
+            return 'use pos';
+        }
+
         if ($noun === 'media' && in_array($verb, ['create', 'update'], true)) {
             $verb = 'upload';
         }

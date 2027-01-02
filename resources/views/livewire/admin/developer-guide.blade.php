@@ -1623,7 +1623,8 @@ is_short_menu    also appears in the top bar's quick-access dropdown
         <ul class="list-disc space-y-1.5 pl-5 marker:text-zinc-400">
             <li>
                 <span class="font-mono text-xs">SYSTEM_ROUTE_PREFIXES</span> &mdash; needs the
-                <span class="font-mono text-xs">access-admin-system</span> gate, so Staff never sees a link
+                <span class="font-mono text-xs">access-admin-system</span> gate (the admin role). Every other link needs its own
+                permission (<span class="font-mono text-xs">AdminAccess::SECTIONS</span>), so nobody sees a link
                 that would 403.
             </li>
             <li>

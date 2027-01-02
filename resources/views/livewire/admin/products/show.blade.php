@@ -77,6 +77,7 @@
         </div>
     </div>
 
+    @if ($seesOrders)
     {{-- Orders --}}
     <div class="bg-white rounded-[5px] border border-zinc-100 shadow-sm overflow-hidden">
         <div class="flex items-center justify-between gap-3 p-4 flex-wrap border-b border-zinc-100">
@@ -150,5 +151,6 @@
             {{ $orders->links() }}
         </div>
     </div>
+    @endif
 
 </div>

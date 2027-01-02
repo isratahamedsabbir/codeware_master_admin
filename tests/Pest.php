@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\Users\Form as UserForm;
 use App\Models\DataTransfer;
 use App\Models\Page;
 use App\Models\User;
@@ -7,10 +8,12 @@ use App\Support\SiteEditor;
 use App\Support\Themes;
 use App\Support\ThemeSettings;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Auth\Events\Authenticated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -53,6 +56,10 @@ pest()->extend(TestCase::class)
         config(['services.recaptcha.site_key' => null, 'services.recaptcha.secret_key' => null, 'services.turnstile.site_key' => null, 'services.turnstile.secret_key' => null]);
         // Admin 2FA is on by default; tests that are not about it must not be redirected to enrolment.
         config(['security.require_admin_mfa' => false]);
+        // The "type your password" prompt is answered for whoever signs in; AccessControlTest tests it.
+        Event::listen(Authenticated::class, fn (Authenticated $event) => session()->put(
+            UserForm::confirmationKey(), ['user' => $event->user->getAuthIdentifier(), 'at' => now()->getTimestamp()],
+        ));
         // The owner's saved theme values live in storage/themes; tests write to a
         // throwaway folder instead, emptied around every test.
         $saved = sys_get_temp_dir().DIRECTORY_SEPARATOR.'theme-saved-'.getmypid();

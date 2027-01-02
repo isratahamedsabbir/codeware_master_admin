@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Services\OrderEmailService;
 use App\Services\OrderPlacement;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use App\Support\OrderLog;
 use App\Support\PaymentMethods;
@@ -54,6 +55,12 @@ class Index extends Component
         $order = Order::findOrFail($orderId);
 
         if ($order->{$field} === $value) {
+            return;
+        }
+
+        if ($value === 'refunded' && ! AdminAccess::refunds()) {
+            $this->dispatch('notify', message: 'Your role may not refund orders.', type: 'error');
+
             return;
         }
 
@@ -250,7 +257,7 @@ class Index extends Component
             'newPhone' => 'required|string|max:30',
             'newAddress' => 'required|string|max:2000',
             'newPaymentMethod' => ['required', Rule::in(array_keys(PaymentMethods::available()))],
-            'newPaymentStatus' => ['required', Rule::in(Order::PAYMENT_STATUSES)],
+            'newPaymentStatus' => ['required', Rule::in(AdminAccess::refunds() ? Order::PAYMENT_STATUSES : array_diff(Order::PAYMENT_STATUSES, ['refunded']))],
             'newStatus' => ['required', Rule::in(Order::STATUSES)],
             'newShippingMethodId' => ['nullable', 'integer', Rule::exists('shipping_methods', 'id')->where('status', 'active')],
             'newCoupon' => 'nullable|string|max:50',
@@ -413,6 +420,8 @@ class Index extends Component
     public function render()
     {
         return view('livewire.admin.orders.index', [
+            'mayUpdate' => AdminAccess::allows(auth()->user(), ['orders'], 'update'),
+            'mayRefund' => AdminAccess::refunds(),
             'orders' => $this->filteredQuery()
                 ->withCount('items')
                 // One extra query for the whole page beats a lazy load per row —

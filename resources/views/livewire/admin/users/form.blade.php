@@ -59,7 +59,7 @@
 
                 <flux:field>
                     <flux:label>Password {{ $userId ? '(leave blank to keep current)' : '' }} @if (!$userId) <span class="text-red-500 ml-0.5">*</span>@endif</flux:label>
-                    <flux:input wire:model="password" type="password" placeholder="Min 8 characters" autocomplete="new-password" viewable />
+                    <flux:input wire:model="password" type="password" placeholder="{{ app()->environment('local', 'testing') ? 'Min 8 characters' : 'Min 12: upper, lower, number, symbol' }}" autocomplete="new-password" viewable />
                     <flux:error name="password" />
                     <x-password-generator class="mt-2" />
                 </flux:field>
@@ -77,6 +77,9 @@
                             <div class="min-w-0">
                                 <div class="text-sm text-zinc-800 group-hover:text-zinc-900 font-medium leading-snug">
                                     {{ $role->name }}
+                                    @if ($role->status !== 'active')
+                                        <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600" title="This role is switched off, so the account cannot sign in. Untick it to take the role away.">Switched off</span>
+                                    @endif
                                 </div>
                                 <div class="text-xs text-zinc-500">
                                     {{ $role->permissions_count }} permissions
@@ -300,4 +303,6 @@
         </div>
 
     </div>
+
+    @include('partials._admin-confirm-password')
 </div>

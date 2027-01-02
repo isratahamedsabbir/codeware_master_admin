@@ -124,17 +124,19 @@
                                     @endif
                                 </x-slot:trailing>
                             </flux:label>
-                            <flux:input type="number" wire:model.live.debounce.400ms="quantity" min="0" step="1" placeholder="0" />
+                            <flux:input type="number" wire:model.live.debounce.400ms="quantity" min="0" step="1" placeholder="0" :disabled="! $changesStock" />
                             <flux:error name="quantity" />
                         </flux:field>
                     </div>
 
                     <div class="mt-4 grid grid-cols-2 gap-3">
+                        @if ($seesCosts)
                         <flux:field>
                             <flux:label>Cost price<x-field-hint text="What one unit costs you. Used for stock value and never shown to customers." /></flux:label>
                             <flux:input type="number" wire:model="cost_price" min="0" step="0.01" placeholder="None" />
                             <flux:error name="cost_price" />
                         </flux:field>
+                        @endif
                         <flux:field>
                             <flux:label>Reorder level<x-field-hint text="You are alerted when stock falls to this number. Blank uses the one in Products → Stock Settings." /></flux:label>
                             <flux:input type="number" wire:model="reorder_level" min="0" step="1" placeholder="{{ \App\Models\Setting::productMinStockQuantity() }}" />
@@ -318,15 +320,17 @@
                             <flux:field>
                                 <flux:label class="text-[11px] text-zinc-500">Qty</flux:label>
                                 <flux:input type="number" step="1" min="0" size="sm"
-                                    wire:model="variations.{{ $i }}.quantity" placeholder="0" />
+                                    wire:model="variations.{{ $i }}.quantity" placeholder="0" :disabled="! $changesStock" />
                                 <flux:error name="variations.{{ $i }}.quantity" />
                             </flux:field>
+                            @if ($seesCosts)
                             <flux:field>
                                 <flux:label class="text-[11px] text-zinc-500">Cost</flux:label>
                                 <flux:input type="number" step="0.01" min="0" size="sm"
                                     wire:model="variations.{{ $i }}.cost_price" placeholder="Base" />
                                 <flux:error name="variations.{{ $i }}.cost_price" />
                             </flux:field>
+                            @endif
                             <flux:field class="col-span-2">
                                 <flux:label class="text-[11px] text-zinc-500">Reorder level</flux:label>
                                 <flux:input type="number" step="1" min="0" size="sm"

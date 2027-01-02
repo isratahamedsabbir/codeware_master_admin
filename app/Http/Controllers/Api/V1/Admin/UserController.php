@@ -67,7 +67,7 @@ class UserController extends Controller
 
         $user->syncRoles($validated['roles'] ?? []);
 
-        AdminActivity::log('created', "User: {$user->email}");
+        AdminActivity::log('created', "User: {$user->email}".AdminActivity::diff([], $validated['roles'] ?? []));
 
         return response()->json(['data' => $this->formatUser($user->load('roles:id,name'))], 201);
     }
@@ -97,11 +97,15 @@ class UserController extends Controller
 
         $user->update(collect($validated)->only(['name', 'email'])->all());
 
+        $before = $user->roles->pluck('name')->all();
+
         if (array_key_exists('roles', $validated)) {
-            $user->syncRoles($validated['roles']);
+            // A switched-off role the user holds keeps the account locked. It cannot be
+            // sent here, so leaving it out must not be read as taking it away.
+            $user->syncRoles([...$validated['roles'], ...$user->roles->where('status', 'inactive')->pluck('name')]);
         }
 
-        AdminActivity::log('updated', "User: {$user->email}");
+        AdminActivity::log('updated', "User: {$user->email}".AdminActivity::diff($before, $user->fresh('roles')->roles->pluck('name')));
 
         return response()->json(['data' => $this->formatUser($user->fresh('roles'))]);
     }

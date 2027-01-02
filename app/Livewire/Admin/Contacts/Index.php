@@ -10,6 +10,7 @@ use App\Models\Contact;
 use App\Models\Setting;
 use App\Support\AdminActivity;
 use App\Support\Telegram;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -41,6 +42,8 @@ class Index extends Component
 
     public function updatedTelegramEnabled(): void
     {
+        Gate::authorize('access-admin-system');
+
         Setting::set('contact_telegram_enabled', $this->telegramEnabled ? '1' : '0');
 
         AdminActivity::log('updated', 'Contact Telegram notifications turned '.($this->telegramEnabled ? 'on' : 'off'));
@@ -58,6 +61,8 @@ class Index extends Component
 
     public function updatedEmailEnabled(): void
     {
+        Gate::authorize('access-admin-system');
+
         Setting::set('contact_email_enabled', $this->emailEnabled ? '1' : '0');
 
         AdminActivity::log('updated', 'Contact email notifications turned '.($this->emailEnabled ? 'on' : 'off'));

@@ -47,8 +47,8 @@ class Dashboard extends Component
 
     public int $servicesThisMonth = 0;
 
-    // Admin-only cards (Users, Orders, Contacts): filled in mount() only for an
-    // account that passes access-admin-system, so staff never receive the numbers.
+    // Users, Orders, Contacts: filled in mount() only for an account that may open
+    // the screen behind the card, so nobody else receives the numbers.
     public int $totalUsers = 0;
 
     public int $usersThisMonth = 0;
@@ -61,17 +61,17 @@ class Dashboard extends Component
 
     public int $contactsThisMonth = 0;
 
-    /** Statistics only an Admin may see. */
-    private const ADMIN_ONLY = [
-        'totalUsers', 'usersThisMonth', 'totalOrders', 'ordersThisMonth', 'totalContacts', 'contactsThisMonth',
+    /** Statistic => the screen it is about. Users counts staff too, so it is for admins. */
+    private const NEEDS = [
+        'totalUsers' => 'admin.roles', 'usersThisMonth' => 'admin.roles',
+        'totalOrders' => 'admin.orders', 'ordersThisMonth' => 'admin.orders',
+        'totalContacts' => 'admin.contacts', 'contactsThisMonth' => 'admin.contacts',
     ];
 
     public function mount(): void
     {
-        $isAdmin = Gate::allows('access-admin-system');
-
         foreach ($this->statistics() as $property => $value) {
-            if (! $isAdmin && in_array($property, self::ADMIN_ONLY, true)) {
+            if (isset(self::NEEDS[$property]) && ! $this->canOpen(self::NEEDS[$property])) {
                 continue;
             }
 
@@ -140,8 +140,8 @@ class Dashboard extends Component
             'productsEnabled' => Features::enabled('products') && $this->canOpen('admin.products'),
             'servicesEnabled' => Features::enabled('services') && $this->canOpen('admin.services'),
             'usersEnabled' => Features::enabled('access-control') && Gate::allows('access-admin-system'),
-            'ordersEnabled' => Features::enabled('orders') && Gate::allows('access-admin-system'),
-            'contactsEnabled' => Features::enabled('contacts') && Gate::allows('access-admin-system'),
+            'ordersEnabled' => Features::enabled('orders') && $this->canOpen('admin.orders'),
+            'contactsEnabled' => Features::enabled('contacts') && $this->canOpen('admin.contacts'),
             // Stat cards this account may not open are not shown at all.
             'deniedCards' => array_keys(array_filter(
                 ['products' => 'admin.products', 'posts' => 'admin.posts', 'pages' => 'admin.pages', 'media' => 'admin.media-library'],

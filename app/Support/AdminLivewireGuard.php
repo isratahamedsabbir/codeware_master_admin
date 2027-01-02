@@ -29,13 +29,22 @@ class AdminLivewireGuard
         'MediaLibrary\\PickerModal',
     ];
 
-    /** Component folder => route section, where kebab-casing the folder is not it. */
-    private const SECTION_ALIASES = ['media-library' => 'media-library'];
+    /** Components whose permission is not their folder's: an AdminAccess::SCREENS key. */
+    private const SCREENS = [
+        'Orders\\Pos' => 'orders.pos',
+        'Users\\Form' => 'users.edit',
+    ];
 
     /** The public property holding the id of the record a form is editing. */
     private const ID_PROPERTIES = [
         'advertisements' => 'advertisementId',
         'categories' => 'categoryId',
+        'coupons' => 'couponId',
+        'discounts' => 'discountId',
+        'flash-deals' => 'flashDealId',
+        'inventory' => 'adjustingId',
+        'shipping-methods' => 'shippingMethodId',
+        'vouchers' => 'voucherId',
         'cms' => 'cmsId',
         'groups' => 'groupId',
         'pages' => 'pageId',
@@ -88,9 +97,10 @@ class AdminLivewireGuard
             return;
         }
 
-        $folder = Str::kebab(Str::before($name, '\\'));
-        $section = self::SECTION_ALIASES[$folder] ?? $folder;
-        $nouns = AdminAccess::SECTIONS[$section] ?? null;
+        $section = Str::kebab(Str::before($name, '\\'));
+        $nouns = isset(self::SCREENS[$name])
+            ? AdminAccess::SCREENS[self::SCREENS[$name]]
+            : AdminAccess::SECTIONS[$section] ?? null;
 
         abort_if($nouns === null, 403);
 
@@ -120,7 +130,7 @@ class AdminLivewireGuard
         return match (true) {
             // Livewire internals, paging and read-only panels.
             str_starts_with($method, '$'), str_starts_with($method, '__'),
-            (bool) preg_match('/^(view|close|goto|nextPage|previousPage|setPage|resetPage|resetFilters|clear(Filters|Selection)|toggleSelect|refreshImport|selectPage|selectTab|selectMedia|ctrlSelectMedia|selectAllOnPage|downloadMedia)/', $method) => ['view'],
+            (bool) preg_match('/^(view|close|showContact$|setLevel$|goto|nextPage|previousPage|setPage|resetPage|resetFilters|clear(Filters|Selection)|toggleSelect|refreshImport|selectPage|selectTab|selectMedia|ctrlSelectMedia|selectAllOnPage|downloadMedia)/', $method) => ['view'],
             (bool) preg_match('/^(delete|confirmDelete|bulkDelete|confirmBulkDelete)/', $method) => ['delete'],
             (bool) preg_match('/^save(AndOpenPageBuilder)?$/', $method) => [$editing ? 'update' : 'create'],
             (bool) preg_match('/^(create|openCreate|importCsv|openImport)/', $method) => ['create'],

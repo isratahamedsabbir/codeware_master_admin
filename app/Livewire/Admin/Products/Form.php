@@ -16,6 +16,7 @@ use App\Models\Setting;
 use App\Models\Tag;
 use App\Models\Type;
 use App\Models\User;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use App\Support\DigitalDownloads;
 use App\Support\Locale;
@@ -257,7 +258,7 @@ class Form extends Component
             }
             $this->quantity = $product->quantity !== null ? (string) $product->quantity : '';
             $this->loadedStock = Stock::levels($product);
-            $this->cost_price = $this->plainNumber($product->cost_price);
+            $this->cost_price = AdminAccess::seesCosts() ? $this->plainNumber($product->cost_price) : '';
             $this->reorder_level = (string) $product->reorder_level;
             $this->warranty_months = $product->warranty_months !== null ? (string) $product->warranty_months : '';
             $this->landing_page = (string) $product->landing_page;
@@ -281,7 +282,7 @@ class Form extends Component
                 $own = $product->variation_inventory[Stock::key($row['attributes'])] ?? [];
 
                 return $row + [
-                    'cost_price' => $this->plainNumber($own['cost_price'] ?? null),
+                    'cost_price' => AdminAccess::seesCosts() ? $this->plainNumber($own['cost_price'] ?? null) : '',
                     'reorder_level' => (string) ($own['reorder_level'] ?? ''),
                 ];
             })->all();
@@ -1006,10 +1007,15 @@ class Form extends Component
     private function variationInventory(): ?array
     {
         $own = [];
+        $seesCosts = AdminAccess::seesCosts();
+        $stored = $seesCosts || ! $this->productId ? [] : (Product::find($this->productId)?->variation_inventory ?? []);
 
         foreach ($this->variations as $row) {
+            // Somebody who cannot see costs must not wipe (or set) them by saving.
+            $cost = $seesCosts ? ($row['cost_price'] ?? null) : ($stored[Stock::key($row['attributes'] ?? [])]['cost_price'] ?? null);
+
             $values = array_filter([
-                'cost_price' => filled($row['cost_price'] ?? null) ? (float) $row['cost_price'] : null,
+                'cost_price' => filled($cost) ? (float) $cost : null,
                 'reorder_level' => filled($row['reorder_level'] ?? null) ? (int) $row['reorder_level'] : null,
             ], fn ($value) => $value !== null);
 
@@ -1060,6 +1066,19 @@ class Form extends Component
             'featured_image' => $this->featured_image ?: null,
             'variations' => $this->cleanedVariations(),
         ];
+
+        if (! AdminAccess::seesCosts()) {
+            unset($data['cost_price']);
+        }
+
+        // Stock has a permission of its own; the rest of the form saves without it.
+        if (! AdminAccess::changesStock()) {
+            $data['quantity'] = $this->loadedStock[Stock::BASE] ?? array_sum($this->loadedStock);
+            $data['variations'] = array_map(
+                fn (array $row) => ['quantity' => $this->loadedStock[Stock::key($row['attributes'])] ?? 0] + $row,
+                $data['variations'] ?? [],
+            ) ?: $data['variations'];
+        }
 
         if ($this->productId) {
             $product = Stock::saveProduct(Product::findOrFail($this->productId), $data, $this->loadedStock);
@@ -1176,7 +1195,10 @@ class Form extends Component
 
     public function render()
     {
-        return view('livewire.admin.products.form')
+        return view('livewire.admin.products.form', [
+            'seesCosts' => AdminAccess::seesCosts(),
+            'changesStock' => AdminAccess::changesStock(),
+        ])
             ->layout('layouts.admin', ['title' => $this->productId ? 'Edit Product' : 'New Product']);
     }
 }

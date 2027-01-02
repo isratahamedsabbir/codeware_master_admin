@@ -7,8 +7,10 @@ use App\Models\Product;
 use App\Models\ProductBrand;
 use App\Models\ProductCategory;
 use App\Models\ProductDealer;
+use App\Support\AdminAccess;
 use App\Support\Slug;
 use App\Support\Stock;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -101,7 +103,16 @@ class ProductCsvImporter extends CsvImporter
             $data['quantity'] = 0;
         }
 
-        if ($this->has($row, 'cost price') && ! $this->empty($row, 'cost price')) {
+        // Stock and costs have permissions of their own (the import runs as its owner).
+        if (! AdminAccess::changesStock()) {
+            if (isset($data['quantity']) && $data['quantity'] !== (int) $existing?->quantity) {
+                $warnings[] = 'Quantity was left alone: your role may not change stock.';
+            }
+
+            $creating ? $data['quantity'] = 0 : Arr::forget($data, 'quantity');
+        }
+
+        if (AdminAccess::seesCosts() && $this->has($row, 'cost price') && ! $this->empty($row, 'cost price')) {
             $data['cost_price'] = $this->decimal($row, 'cost price');
         }
 

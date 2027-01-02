@@ -214,4 +214,5 @@
         </div>
     </flux:modal>
 
+    @include('partials._admin-confirm-password')
 </div>

@@ -29,8 +29,10 @@
 
         <div class="flex items-center gap-2">
             <flux:button size="sm" variant="ghost" icon="arrow-left" href="{{ route('admin.users') }}" wire:navigate>Back</flux:button>
-            <flux:button size="sm" variant="outline" icon="pencil-square" wire:navigate
-                href="{{ $user->id === 1 ? route('admin.profile') : route('admin.users.edit', $user->id) }}">Edit</flux:button>
+            @can('access-admin-system')
+                <flux:button size="sm" variant="outline" icon="pencil-square" wire:navigate
+                    href="{{ $user->id === 1 ? route('admin.profile') : route('admin.users.edit', $user->id) }}">Edit</flux:button>
+            @endcan
         </div>
     </div>
 

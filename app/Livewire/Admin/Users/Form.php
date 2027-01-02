@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Users;
 
+use App\Concerns\ConfirmsPassword;
 use App\Models\ProductDealer;
 use App\Models\User;
 use App\Models\UserDocument;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -18,7 +20,7 @@ use Spatie\Permission\Models\Role;
 
 class Form extends Component
 {
-    use WithFileUploads;
+    use ConfirmsPassword, WithFileUploads;
 
     public ?int $userId = null;
 
@@ -28,7 +30,6 @@ class Form extends Component
     #[Validate('required|string|email|max:255')]
     public string $email = '';
 
-    #[Validate('nullable|string|min:8')]
     public string $password = '';
 
     public array $selectedRoles = [];
@@ -73,7 +74,7 @@ class Form extends Component
             $this->userId = $id;
             $this->name = $user->name;
             $this->email = $user->email;
-            $this->selectedRoles = $user->roles->where('status', 'active')->pluck('name')->toArray();
+            $this->selectedRoles = $user->roles->pluck('name')->all();
             $this->dealer_ids = $user->dealers->pluck('id')->all();
             $this->signature = $user->signature;
             $this->existingPhotoPath = $user->photo;
@@ -150,7 +151,7 @@ class Form extends Component
      */
     public function resetMfa(): void
     {
-        if (! $this->userId) {
+        if (! $this->userId || ! $this->passwordConfirmed('resetMfa')) {
             return;
         }
 
@@ -195,7 +196,7 @@ class Form extends Component
         $data = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->userId)],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => [$this->userId ? 'nullable' : 'required', 'string', Password::default()],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
             'dealer_ids' => ['array'],
             'dealer_ids.*' => ['integer', 'exists:product_dealers,id'],
@@ -206,6 +207,30 @@ class Form extends Component
             : new User;
 
         $creating = ! $this->userId;
+        $before = $creating ? [] : $user->roles->pluck('name')->all();
+        $roles = $this->assignableRoles($before);
+        $rolesChanged = array_diff($roles, $before) !== [] || array_diff($before, $roles) !== [];
+
+        // The same rule as the API. It also means there is always an admin left.
+        if ($rolesChanged && $user->is(auth()->user())) {
+            $this->addError('selectedRoles', 'You cannot change your own roles. Ask another admin.');
+
+            return;
+        }
+
+        // Whatever lets somebody in or decides what they may do.
+        $givesAccess = $creating
+            ? array_diff($roles, ['customer']) !== []
+            : $rolesChanged || $this->password !== '' || $user->email !== $data['email'];
+
+        if ($givesAccess && ! $this->passwordConfirmed('save')) {
+            return;
+        }
+
+        $changes = collect([
+            ! $creating && $user->email !== $data['email'] ? "email was {$user->email}" : null,
+            ! $creating && $this->password !== '' ? 'password changed' : null,
+        ])->filter()->implode(', ');
 
         $user->name = $data['name'];
         $user->email = $data['email'];
@@ -220,7 +245,7 @@ class Form extends Component
 
         AdminActivity::log(
             $creating ? 'created' : 'updated',
-            "User: {$user->email}",
+            "User: {$user->email}".($changes !== '' ? " ({$changes})" : '').($rolesChanged ? ' — roles'.AdminActivity::diff($before, $roles) : ''),
         );
 
         // Changing your own password here must not count as somebody else changing
@@ -229,9 +254,7 @@ class Form extends Component
             auth()->setUser($user);
         }
 
-        // Only active roles can be assigned — an inactive one ("Your account
-        // access has been disabled") would lock the user out immediately.
-        $user->syncRoles(Role::whereIn('name', $this->selectedRoles)->where('status', 'active')->pluck('name')->all());
+        $user->syncRoles($roles);
 
         // Only a user with the 'dealer' role may hold dealer assignments — sync
         // an empty set instead of $this->dealer_ids when the role isn't selected,
@@ -243,6 +266,22 @@ class Form extends Component
         $this->dispatch('notify', message: $creating ? 'User created successfully' : 'User updated successfully');
 
         $this->redirect(route('admin.users.edit', $user->id), navigate: true);
+    }
+
+    /**
+     * The ticked roles that may be given: active ones, and switched-off ones the
+     * user already holds. A switched-off role ("Your account access has been
+     * disabled") locks the account, so it is never handed out — and never dropped
+     * by an unrelated edit either, which would silently unlock the account.
+     *
+     * @param  list<string>  $held
+     * @return list<string>
+     */
+    private function assignableRoles(array $held): array
+    {
+        return Role::whereIn('name', $this->selectedRoles)
+            ->where(fn ($q) => $q->where('status', 'active')->orWhereIn('name', $held))
+            ->pluck('name')->all();
     }
 
     /**
@@ -326,7 +365,10 @@ class Form extends Component
     public function render()
     {
         return view('livewire.admin.users.form', [
-            'roles' => Role::withCount('permissions')->where('status', 'active')->orderBy('name')->get(),
+            'roles' => Role::withCount('permissions')
+                ->where(fn ($q) => $q->where('status', 'active')
+                    ->when($this->userId, fn ($q) => $q->orWhereHas('users', fn ($u) => $u->whereKey($this->userId))))
+                ->orderBy('name')->get(),
             'dealers' => ProductDealer::orderBy('name')->get(['id', 'name']),
             'mfa' => $this->userId ? $this->mfaState() : null,
             'documents' => $this->userId

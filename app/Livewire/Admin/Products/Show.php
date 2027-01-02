@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Products;
 use App\Concerns\HasPerPage;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\AdminAccess;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -32,6 +33,8 @@ class Show extends Component
             ->with(['categories.page', 'brand', 'dealer', 'page', 'creator'])
             ->findOrFail($this->productId);
 
+        $seesOrders = AdminAccess::allows(auth()->user(), ['orders'], 'view');
+
         // Each order is loaded with only *this* product's own line item (not
         // the order's other items), since all we need here is how many of
         // this product and for how much — the order's own show page has the
@@ -40,11 +43,13 @@ class Show extends Component
             ->with(['items' => fn ($q) => $q->where('product_id', $this->productId)])
             ->when($this->search, fn ($q) => $q->where('order_number', 'like', "%{$this->search}%"))
             ->orderByDesc('created_at')
+            ->when(! $seesOrders, fn ($q) => $q->whereRaw('1 = 0'))
             ->paginate($this->perPage);
 
         return view('livewire.admin.products.show', [
             'product' => $product,
             'orders' => $orders,
+            'seesOrders' => $seesOrders,
         ])->layout('layouts.admin', ['title' => $product->getTranslation('name', 'en', false)]);
     }
 }

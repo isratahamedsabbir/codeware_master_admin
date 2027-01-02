@@ -339,43 +339,105 @@ Route::middleware(['auth', 'admin', 'activity-log', 'default-password', 'mfa', E
         Route::get('/advertisements/{id}/edit', App\Livewire\Admin\Advertisements\Form::class)->name('advertisements.edit');
     });
 
+    // Shop and inbox screens — each opens with its own permissions (AdminAccess::SECTIONS).
+
+    // Contacts (read-only)
+    Route::middleware('feature:contacts')->group(function () {
+        Route::get('/contacts', App\Livewire\Admin\Contacts\Index::class)->name('contacts');
+        Route::get('/contacts/export', ExportController::class)->defaults('exporter', ContactCsvExporter::class)->name('contacts.export');
+    });
+
+    // Comments — moderation only, no create form (comments are customer-authored).
+    Route::middleware('feature:comments')->group(function () {
+        Route::get('/comments', App\Livewire\Admin\Comments\Index::class)->name('comments');
+    });
+
+    // Reviews — moderation only, no create form (reviews are customer-authored).
+    Route::middleware('feature:reviews')->group(function () {
+        Route::get('/reviews', App\Livewire\Admin\Reviews\Index::class)->name('reviews');
+    });
+
+    // Newsletter Subscribers
+    Route::middleware('feature:newsletter')->group(function () {
+        Route::get('/subscribers', App\Livewire\Admin\Subscribers\Index::class)->name('subscribers');
+        Route::get('/subscribers/export', ExportController::class)->defaults('exporter', SubscriberCsvExporter::class)->name('subscribers.export');
+    });
+
+    // Users. The list and the history also open with "view customers", cut down to
+    // customer accounts; the form and the card stay admin-only (AdminAccess::SCREENS).
+    Route::middleware('feature:access-control')->group(function () {
+        Route::get('/users', App\Livewire\Admin\Users\Index::class)->name('users');
+        Route::get('/users/create', App\Livewire\Admin\Users\Form::class)->name('users.create');
+        Route::get('/users/{id}/edit', App\Livewire\Admin\Users\Form::class)->name('users.edit');
+        Route::get('/users/{user}', App\Livewire\Admin\Users\Show::class)->name('users.show');
+        Route::get('/users/{user}/card', [UserCardController::class, 'show'])->name('users.card');
+        Route::get('/users/{user}/card/download', [UserCardController::class, 'download'])->name('users.card.download');
+    });
+
+    // Orders, Reports & Coupons
+    Route::middleware('feature:orders')->group(function () {
+        Route::get('/orders', App\Livewire\Admin\Orders\Index::class)->name('orders');
+        Route::get('/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('orders.export');
+        Route::get('/orders/pos', Pos::class)->name('orders.pos');
+        Route::get('/orders/pos/shifts/{shift}', [PosReportController::class, 'zreport'])->name('orders.pos.shift');
+        Route::get('/orders/{order}/receipt', [PosReportController::class, 'receipt'])->name('orders.receipt');
+        Route::get('/orders/{id}', Show::class)->name('orders.show');
+        Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
+        Route::get('/orders/{order}/invoice/download', [InvoiceController::class, 'download'])->name('orders.invoice.download');
+        Route::get('/orders/{order}/address', [InvoiceController::class, 'address'])->name('orders.address');
+        Route::get('/orders/{order}/warranty', [WarrantyController::class, 'adminDownload'])->name('orders.warranty');
+
+        // One URL per kind of report (/reports/orders, later /reports/bookings…).
+        // The bare /reports keeps working for old bookmarks.
+        Route::redirect('/reports', '/reports/orders')->name('reports');
+        Route::get('/reports/orders', App\Livewire\Admin\Reports\Index::class)->name('reports.orders');
+        Route::get('/reports/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('reports.orders.export');
+
+        Route::get('/coupons', App\Livewire\Admin\Coupons\Index::class)->name('coupons');
+        Route::get('/coupons/export', ExportController::class)->defaults('exporter', CouponCsvExporter::class)->name('coupons.export');
+        Route::get('/coupons/create', App\Livewire\Admin\Coupons\Form::class)->name('coupons.create');
+        Route::get('/coupons/{id}/edit', App\Livewire\Admin\Coupons\Form::class)->name('coupons.edit');
+
+        Route::get('/shipping-methods', App\Livewire\Admin\ShippingMethods\Index::class)->name('shipping-methods');
+        Route::get('/shipping-methods/export', ExportController::class)->defaults('exporter', ShippingMethodCsvExporter::class)->name('shipping-methods.export');
+        Route::get('/shipping-methods/create', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.create');
+        Route::get('/shipping-methods/{id}/edit', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.edit');
+    });
+
+    // Discounts
+    Route::middleware('feature:discounts')->group(function () {
+        Route::get('/discounts', App\Livewire\Admin\Discounts\Index::class)->name('discounts');
+        Route::get('/discounts/create', App\Livewire\Admin\Discounts\Form::class)->name('discounts.create');
+        Route::get('/discounts/{id}/edit', App\Livewire\Admin\Discounts\Form::class)->name('discounts.edit');
+    });
+
+    // Flash Deals — time-boxed sales; the storefront page and public API read the live ones
+    Route::middleware('feature:flash-deals')->group(function () {
+        Route::get('/flash-deals', App\Livewire\Admin\FlashDeals\Index::class)->name('flash-deals');
+        Route::get('/flash-deals/create', App\Livewire\Admin\FlashDeals\Form::class)->name('flash-deals.create');
+        Route::get('/flash-deals/{id}/edit', App\Livewire\Admin\FlashDeals\Form::class)->name('flash-deals.edit');
+    });
+
+    // Gift Vouchers — the voucher products and the record of vouchers actually
+    // sold. Its own feature toggle (see App\Support\Features).
+    Route::middleware('feature:vouchers')->group(function () {
+        Route::get('/vouchers', App\Livewire\Admin\Vouchers\Index::class)->name('vouchers');
+        Route::get('/vouchers/create', App\Livewire\Admin\Vouchers\Form::class)->name('vouchers.create');
+        Route::get('/vouchers/{id}/edit', App\Livewire\Admin\Vouchers\Form::class)->name('vouchers.edit');
+
+        Route::get('/voucher-purchases', App\Livewire\Admin\VoucherPurchases\Index::class)->name('voucher-purchases');
+        Route::get('/voucher-purchases/{purchase}/view', [VoucherController::class, 'adminView'])->name('voucher-purchases.view');
+        Route::get('/voucher-purchases/{purchase}/download', [VoucherController::class, 'adminDownload'])->name('voucher-purchases.download');
+    });
+
     // System-only screens — Admin/Super Admin only, not Staff (see access-admin-system gate)
     Route::middleware('can:access-admin-system')->group(function () {
-        // Contacts (read-only)
-        Route::middleware('feature:contacts')->group(function () {
-            Route::get('/contacts', App\Livewire\Admin\Contacts\Index::class)->name('contacts');
-            Route::get('/contacts/export', ExportController::class)->defaults('exporter', ContactCsvExporter::class)->name('contacts.export');
-        });
-
-        // Comments — moderation only, no create form (comments are customer-authored).
-        Route::middleware('feature:comments')->group(function () {
-            Route::get('/comments', App\Livewire\Admin\Comments\Index::class)->name('comments');
-        });
-
-        // Reviews — moderation only, no create form (reviews are customer-authored).
-        Route::middleware('feature:reviews')->group(function () {
-            Route::get('/reviews', App\Livewire\Admin\Reviews\Index::class)->name('reviews');
-        });
-
-        // Newsletter Subscribers
-        Route::middleware('feature:newsletter')->group(function () {
-            Route::get('/subscribers', App\Livewire\Admin\Subscribers\Index::class)->name('subscribers');
-            Route::get('/subscribers/export', ExportController::class)->defaults('exporter', SubscriberCsvExporter::class)->name('subscribers.export');
-        });
-
-        // Roles, Permissions & Users — the "access-control" feature
+        // Roles & Permissions — the "access-control" feature
         Route::middleware('feature:access-control')->group(function () {
             Route::get('/roles', App\Livewire\Admin\Roles\Index::class)->name('roles');
             Route::get('/roles/create', App\Livewire\Admin\Roles\Form::class)->name('roles.create');
             Route::get('/roles/{id}/edit', App\Livewire\Admin\Roles\Form::class)->name('roles.edit');
             Route::get('/permissions', App\Livewire\Admin\Permissions\Index::class)->name('permissions');
-
-            Route::get('/users', App\Livewire\Admin\Users\Index::class)->name('users');
-            Route::get('/users/create', App\Livewire\Admin\Users\Form::class)->name('users.create');
-            Route::get('/users/{id}/edit', App\Livewire\Admin\Users\Form::class)->name('users.edit');
-            Route::get('/users/{user}', App\Livewire\Admin\Users\Show::class)->name('users.show');
-            Route::get('/users/{user}/card', [UserCardController::class, 'show'])->name('users.card');
-            Route::get('/users/{user}/card/download', [UserCardController::class, 'download'])->name('users.card.download');
         });
 
         // Admin Activity History — the "audit-log" feature
@@ -432,62 +494,6 @@ Route::middleware(['auth', 'admin', 'activity-log', 'default-password', 'mfa', E
             Route::middleware('feature:text-cleaner')->get('/advance/text-cleaner', TextCleaner::class)->name('advance.text-cleaner');
             Route::middleware('feature:calendar')->get('/advance/calendar', Calendar::class)->name('advance.calendar');
             Route::middleware('feature:image-editor')->get('/advance/image-editor', ImageEditor::class)->name('advance.image-editor');
-        });
-
-        // Orders, Reports & Coupons
-        Route::middleware('feature:orders')->group(function () {
-            Route::get('/orders', App\Livewire\Admin\Orders\Index::class)->name('orders');
-            Route::get('/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('orders.export');
-            Route::get('/orders/pos', Pos::class)->name('orders.pos');
-            Route::get('/orders/pos/shifts/{shift}', [PosReportController::class, 'zreport'])->name('orders.pos.shift');
-            Route::get('/orders/{order}/receipt', [PosReportController::class, 'receipt'])->name('orders.receipt');
-            Route::get('/orders/{id}', Show::class)->name('orders.show');
-            Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
-            Route::get('/orders/{order}/invoice/download', [InvoiceController::class, 'download'])->name('orders.invoice.download');
-            Route::get('/orders/{order}/address', [InvoiceController::class, 'address'])->name('orders.address');
-            Route::get('/orders/{order}/warranty', [WarrantyController::class, 'adminDownload'])->name('orders.warranty');
-
-            // One URL per kind of report (/reports/orders, later /reports/bookings…).
-            // The bare /reports keeps working for old bookmarks.
-            Route::redirect('/reports', '/reports/orders')->name('reports');
-            Route::get('/reports/orders', App\Livewire\Admin\Reports\Index::class)->name('reports.orders');
-            Route::get('/reports/orders/export', ExportController::class)->defaults('exporter', OrderCsvExporter::class)->name('reports.orders.export');
-
-            Route::get('/coupons', App\Livewire\Admin\Coupons\Index::class)->name('coupons');
-            Route::get('/coupons/export', ExportController::class)->defaults('exporter', CouponCsvExporter::class)->name('coupons.export');
-            Route::get('/coupons/create', App\Livewire\Admin\Coupons\Form::class)->name('coupons.create');
-            Route::get('/coupons/{id}/edit', App\Livewire\Admin\Coupons\Form::class)->name('coupons.edit');
-
-            Route::get('/shipping-methods', App\Livewire\Admin\ShippingMethods\Index::class)->name('shipping-methods');
-            Route::get('/shipping-methods/export', ExportController::class)->defaults('exporter', ShippingMethodCsvExporter::class)->name('shipping-methods.export');
-            Route::get('/shipping-methods/create', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.create');
-            Route::get('/shipping-methods/{id}/edit', App\Livewire\Admin\ShippingMethods\Form::class)->name('shipping-methods.edit');
-        });
-
-        // Discounts
-        Route::middleware('feature:discounts')->group(function () {
-            Route::get('/discounts', App\Livewire\Admin\Discounts\Index::class)->name('discounts');
-            Route::get('/discounts/create', App\Livewire\Admin\Discounts\Form::class)->name('discounts.create');
-            Route::get('/discounts/{id}/edit', App\Livewire\Admin\Discounts\Form::class)->name('discounts.edit');
-        });
-
-        // Flash Deals — time-boxed sales; the storefront page and public API read the live ones
-        Route::middleware('feature:flash-deals')->group(function () {
-            Route::get('/flash-deals', App\Livewire\Admin\FlashDeals\Index::class)->name('flash-deals');
-            Route::get('/flash-deals/create', App\Livewire\Admin\FlashDeals\Form::class)->name('flash-deals.create');
-            Route::get('/flash-deals/{id}/edit', App\Livewire\Admin\FlashDeals\Form::class)->name('flash-deals.edit');
-        });
-
-        // Gift Vouchers — the voucher products and the record of vouchers actually
-        // sold. Its own feature toggle (see App\Support\Features).
-        Route::middleware('feature:vouchers')->group(function () {
-            Route::get('/vouchers', App\Livewire\Admin\Vouchers\Index::class)->name('vouchers');
-            Route::get('/vouchers/create', App\Livewire\Admin\Vouchers\Form::class)->name('vouchers.create');
-            Route::get('/vouchers/{id}/edit', App\Livewire\Admin\Vouchers\Form::class)->name('vouchers.edit');
-
-            Route::get('/voucher-purchases', App\Livewire\Admin\VoucherPurchases\Index::class)->name('voucher-purchases');
-            Route::get('/voucher-purchases/{purchase}/view', [VoucherController::class, 'adminView'])->name('voucher-purchases.view');
-            Route::get('/voucher-purchases/{purchase}/download', [VoucherController::class, 'adminDownload'])->name('voucher-purchases.download');
         });
     });
 

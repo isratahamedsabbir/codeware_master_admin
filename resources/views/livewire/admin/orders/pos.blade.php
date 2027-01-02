@@ -30,7 +30,7 @@
     </style>
 
     @push('page-header-actions')
-        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route('admin.orders') }}" wire:navigate>
+        <flux:button variant="ghost" size="sm" class="admin-back-btn" icon="arrow-left" href="{{ route($seesOrders ? 'admin.orders' : 'admin.dashboard') }}" wire:navigate>
             Back to Orders
         </flux:button>
     @endpush
@@ -70,10 +70,12 @@
                             class="flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-sm transition hover:border-primary hover:text-primary">
                             <flux:icon.clock class="size-4" /> Recent
                         </button>
+                        @if ($mayRefund)
                         <button type="button" wire:click="$set('showReturn', true)" title="Return / refund"
                             class="flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-[13px] font-medium text-zinc-700 shadow-sm transition hover:border-primary hover:text-primary">
                             <flux:icon.arrow-uturn-left class="size-4" /> Return
                         </button>
+                        @endif
                         <button type="button" title="Full screen (F8)" aria-label="Full screen" x-on:click="toggleFull()"
                             class="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:border-primary hover:text-primary">
                             <flux:icon.arrows-pointing-out class="size-4" />
@@ -276,8 +278,10 @@
 
                 <div class="grid shrink-0 grid-cols-2 gap-2 border-t border-zinc-200 bg-zinc-50/70 p-4">
                     <flux:button variant="outline" icon="printer" class="col-span-2 !h-10" href="{{ route('admin.orders.receipt', array_filter(['order' => $lastOrder, 'received' => $lastTendered])) }}" target="_blank">Print receipt (80mm)</flux:button>
+                    @if ($seesOrders)
                     <flux:button variant="outline" icon="document-text" class="!h-8" href="{{ route('admin.orders.invoice', $lastOrder) }}" target="_blank">Invoice</flux:button>
                     <flux:button variant="outline" icon="eye" class="!h-8" href="{{ route('admin.orders.show', $lastOrder->id) }}" wire:navigate>View order</flux:button>
+                    @endif
                     <flux:button variant="primary" icon="plus" wire:click="newSale" class="col-span-2 !h-11 text-base">New sale</flux:button>
                 </div>
             @else
@@ -694,7 +698,7 @@
                             <span class="flex shrink-0 items-center gap-3">
                                 <span class="font-bold tabular-nums text-zinc-900">{{ number_format((float) $sale->total, 2) }}</span>
                                 <a href="{{ route('admin.orders.receipt', $sale) }}" target="_blank" class="text-xs font-semibold text-primary hover:underline">Receipt</a>
-                                @if ($sale->payment_status === 'paid' && $sale->status !== 'cancelled')
+                                @if ($mayRefund && $sale->payment_status === 'paid' && $sale->status !== 'cancelled')
                                     <button type="button" wire:click="returnSale('{{ $sale->order_number }}')" class="text-xs font-semibold text-rose-600 hover:underline">Return</button>
                                 @endif
                             </span>
@@ -766,7 +770,7 @@
     @endif
 
     {{-- ───────── Return / refund ───────── --}}
-    @if ($showReturn)
+    @if ($showReturn && $mayRefund)
         <div data-pos-modal class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" wire:click.self="$set('showReturn', false)">
             <div class="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
                 <div class="mb-3 flex items-start justify-between gap-3">

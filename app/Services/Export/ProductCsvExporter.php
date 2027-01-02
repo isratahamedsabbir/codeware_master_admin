@@ -3,6 +3,7 @@
 namespace App\Services\Export;
 
 use App\Models\Product;
+use App\Support\AdminAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -70,7 +71,7 @@ class ProductCsvExporter extends CsvExporter
             $record->getTranslation('excerpt', 'bn', false),
             $record->getTranslation('description', 'en', false),
             $record->getTranslation('description', 'bn', false),
-            $record->cost_price !== null ? (float) $record->cost_price : null,
+            $record->cost_price !== null && AdminAccess::seesCosts() ? (float) $record->cost_price : null,
             $record->reorder_level,
         ];
     }

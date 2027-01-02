@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\OrderPlacement;
+use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use App\Support\PaymentMethods;
 use App\Support\Stock;
@@ -706,6 +707,8 @@ class Pos extends Component
 
     public function findReturnOrder(): void
     {
+        abort_unless(AdminAccess::refunds(), 403);
+
         $this->resetErrorBag('returnSearch');
         $term = trim($this->returnSearch);
 
@@ -776,6 +779,8 @@ class Pos extends Component
 
     public function submitReturn(): void
     {
+        abort_unless(AdminAccess::refunds(), 403);
+
         $this->validate([
             'refundMethod' => ['required', Rule::in(array_keys(PaymentMethods::available()))],
             'refundReason' => 'nullable|string|max:500',
@@ -1271,7 +1276,7 @@ class Pos extends Component
         $userPhones = $userMatches->isEmpty() ? collect() : Order::whereIn('user_id', $userMatches->pluck('id'))->where('customer_phone', '!=', 'N/A')
             ->latest('id')->get(['user_id', 'customer_phone'])->unique('user_id')->pluck('customer_phone', 'user_id');
 
-        $returnOrder = $this->showReturn && $this->returnOrderId ? Order::with('items', 'refunds')->find($this->returnOrderId) : null;
+        $returnOrder = $this->showReturn && $this->returnOrderId && AdminAccess::refunds() ? Order::with('items', 'refunds')->find($this->returnOrderId) : null;
         $returned = $returnOrder ? $this->returnedQty($returnOrder) : [];
         $refundDue = $returnOrder ? $this->returnRows($returnOrder)[1] : 0.0;
 
@@ -1291,7 +1296,9 @@ class Pos extends Component
             'lastOrder' => $this->lastOrderId ? Order::with('items', 'cashier')->find($this->lastOrderId) : null,
             'shift' => $shift,
             'shiftSummary' => $this->showShift && $shift ? $shift->summary() : null,
-            'recentShifts' => $this->showShift ? PosShift::with('user')->whereNotNull('closed_at')->latest('id')->limit(5)->get() : collect(),
+            'recentShifts' => $this->showShift ? PosShift::with('user')->whereNotNull('closed_at')
+                ->when(! AdminAccess::allows(auth()->user(), ['reports'], 'view'), fn ($q) => $q->where('user_id', auth()->id()))
+                ->latest('id')->limit(5)->get() : collect(),
             'heldSales' => PosHeldSale::with('user')->latest('id')->get(),
             'customerMatches' => $customerMatches,
             'userMatches' => $userMatches,
@@ -1299,6 +1306,8 @@ class Pos extends Component
             'returnOrder' => $returnOrder,
             'returnedQty' => $returned,
             'refundDue' => $refundDue,
+            'mayRefund' => AdminAccess::refunds(),
+            'seesOrders' => AdminAccess::allows(auth()->user(), ['orders'], 'view'),
             'takesCash' => $this->takesCash(),
             'recentSales' => $this->showRecent ? Order::with('cashier', 'refunds')->withSum('items', 'quantity')->where('source', 'pos')->latest('id')->limit(20)->get() : collect(),
         ])->layout('layouts.admin', ['title' => 'POS', 'hidePageHeading' => true]);

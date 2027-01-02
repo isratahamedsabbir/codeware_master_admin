@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Roles;
 
+use App\Concerns\ConfirmsPassword;
 use App\Concerns\HasPerPage;
 use App\Concerns\WithSearch;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Spatie\Permission\Models\Role;
 
 class Index extends Component
 {
-    use HasPerPage, WithPagination, WithSearch;
+    use ConfirmsPassword, HasPerPage, WithPagination, WithSearch;
 
     /**
      * The two login requirements, keyed by role id and bound straight to the
@@ -110,6 +111,12 @@ class Index extends Component
 
     public function delete(): void
     {
+        if ($this->deletingId && ! $this->passwordConfirmed('delete')) {
+            $this->dispatch('close-modal', name: 'role-delete');
+
+            return;
+        }
+
         if ($this->deletingId) {
             $role = Role::findOrFail($this->deletingId);
 
@@ -144,6 +151,10 @@ class Index extends Component
         if ($role->name === 'admin') {
             $this->dispatch('notify', message: 'The admin role cannot be deactivated');
 
+            return;
+        }
+
+        if (! $this->passwordConfirmed('toggleStatus', [$id])) {
             return;
         }
 

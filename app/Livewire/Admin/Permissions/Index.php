@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Permissions;
 
+use App\Concerns\ConfirmsPassword;
 use App\Support\AdminAccess;
 use App\Support\AdminActivity;
 use Illuminate\Support\Facades\Gate;
@@ -16,10 +17,12 @@ use Spatie\Permission\Models\Role;
 /** "What can this role do?" — pick a role, switch things on or off, save. */
 class Index extends Component
 {
+    use ConfirmsPassword;
+
     /** Which panel a role signs in to is chosen on the role form, which has the rules for it. */
     private const PORTALS = ['access admin panel', 'access dealer portal', 'access delivery portal'];
 
-    private const PHRASES = ['view' => 'Can view', 'create' => 'Can add new', 'update' => 'Can edit', 'delete' => 'Can delete'];
+    private const PHRASES = ['view' => 'Can view', 'create' => 'Can add new', 'update' => 'Can edit', 'delete' => 'Can delete', 'upload' => 'Can upload', 'manage' => 'Can manage', 'use' => 'Can use', 'refund' => 'Can refund'];
 
     #[Url(as: 'role')]
     public ?int $roleId = null;
@@ -58,6 +61,12 @@ class Index extends Component
         // admin always has everything.
         abort_if($role->name === 'admin', 403);
 
+        if (! $this->passwordConfirmed('save')) {
+            return;
+        }
+
+        $before = $role->permissions->pluck('name')->all();
+
         // Only what this screen offers is changed; panel access stays as it is.
         $names = Permission::whereIn('name', array_diff($this->selected, self::PORTALS))->pluck('name')
             ->merge($role->permissions->pluck('name')->intersect(self::PORTALS));
@@ -66,7 +75,7 @@ class Index extends Component
 
         $this->load($role->fresh());
 
-        AdminActivity::log('updated', "Role: {$role->name}");
+        AdminActivity::log('updated', "Role: {$role->name}".AdminActivity::diff($before, $names));
         $this->dispatch('notify', message: 'Permissions saved.');
     }
 
@@ -111,7 +120,7 @@ class Index extends Component
     public function render()
     {
         // Modules whose permissions are actually enforced; the rest are admin-only screens.
-        $enforced = [...array_merge(...array_values(AdminAccess::SECTIONS)), 'file manager'];
+        $enforced = AdminAccess::enforcedNouns();
 
         $modules = Permission::whereNotIn('name', self::PORTALS)->orderBy('name')->get()
             // "view product categories" belongs to "product categories".

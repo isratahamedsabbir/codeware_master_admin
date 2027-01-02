@@ -15,7 +15,7 @@
                     <p class="mt-1 text-xs text-zinc-500">Saved in lowercase: <span class="font-mono">Content Manager</span> becomes <span class="font-mono">content-manager</span>.</p>
                 </div>
                 <flux:field>
-                    <flux:input wire:model="name" placeholder="e.g. manager, editor, author" aria-label="Role name" :readonly="$roleId && $role->name === 'admin'" />
+                    <flux:input wire:model="name" placeholder="e.g. manager, editor, author" aria-label="Role name" :readonly="$roleId && in_array($role->name, ['admin', 'staff', 'dealer', 'delivery_boy', 'customer'], true)" />
                     <flux:error name="name" />
                 </flux:field>
             </div>
@@ -201,4 +201,6 @@
         </div>
 
     </div>
+
+    @include('partials._admin-confirm-password')
 </div>
