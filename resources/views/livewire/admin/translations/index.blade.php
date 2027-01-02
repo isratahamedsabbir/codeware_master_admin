@@ -17,12 +17,11 @@
     }"
     wire:key="translations-{{ $current?->code }}-{{ $stat['translated'] }}-{{ $stat['total'] }}">
 
-    {{-- Language and progress --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <div class="min-w-0">
-                <p class="mb-2 text-xs font-medium text-zinc-500">{{ __('Translate into') }}</p>
-                {{-- A list, not a row of buttons: it stays this size with any number of languages. --}}
+    {{-- Language and progress: one line, with the progress along the card's bottom edge --}}
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-4">
+            {{-- A list, not a row of buttons: it stays this size with any number of languages. --}}
+            <div class="flex max-w-full items-center gap-3">
                 <flux:dropdown position="bottom" align="start">
                     <button type="button" aria-label="{{ __('Translate into') }}: {{ $current?->name }}"
                         class="flex h-8 w-60 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-900 transition hover:border-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
@@ -45,32 +44,38 @@
             </div>
 
             @if ($isSource)
-                <p class="min-w-[220px] flex-1 text-sm text-zinc-600">{{ __('The site is written in this language. Change any wording you like, or leave a box empty to keep the original.') }}</p>
+                <p class="min-w-[240px] flex-1 text-sm text-zinc-600">{{ __('The site is written in this language. Change any wording you like, or leave a box empty to keep the original.') }}</p>
             @else
-            <div class="min-w-[220px] flex-1">
-                <div class="mb-2 flex items-baseline justify-between gap-3 text-sm">
-                    <span class="font-medium text-zinc-700">
-                        <span class="tabular-nums" x-text="translated.toLocaleString()">{{ number_format($stat['translated']) }}</span>
-                        {{ __('of') }}
-                        <span class="tabular-nums">{{ number_format($stat['total']) }}</span>
-                        {{ __('translated') }}
-                    </span>
-                    <span class="text-xs text-zinc-500" x-text="total - translated > 0 ? (total - translated).toLocaleString() + ' {{ __('left') }}' : '{{ __('All done') }}'"></span>
-                </div>
-                <div class="h-2 overflow-hidden rounded-full bg-zinc-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percent">
-                    <div class="h-full rounded-full transition-all" :class="percent >= 100 ? 'bg-emerald-500' : 'bg-primary'" :style="`width:${percent}%`"></div>
-                </div>
-            </div>
+                <dl class="flex items-center divide-x divide-zinc-200">
+                    <div class="pr-6">
+                        <dt class="text-xs text-zinc-500">{{ __('Progress') }}</dt>
+                        <dd class="text-lg font-semibold leading-6 tabular-nums" :class="percent >= 100 ? 'text-emerald-600' : 'text-primary'" x-text="percent + '%'">{{ $stat['percent'] }}%</dd>
+                    </div>
+                    <div class="px-6">
+                        <dt class="text-xs text-zinc-500">{{ __('Translated') }}</dt>
+                        <dd class="text-lg font-semibold leading-6 tabular-nums text-zinc-900" x-text="translated.toLocaleString()">{{ number_format($stat['translated']) }}</dd>
+                    </div>
+                    <div class="pl-6">
+                        <dt class="text-xs text-zinc-500">{{ __('Left') }}</dt>
+                        <dd class="text-lg font-semibold leading-6 tabular-nums" :class="total > translated ? 'text-amber-600' : 'text-zinc-900'" x-text="(total - translated).toLocaleString()">{{ number_format($stat['total'] - $stat['translated']) }}</dd>
+                    </div>
+                </dl>
             @endif
 
-            <div class="flex items-center gap-2">
-                <flux:button size="sm" variant="outline" icon="arrow-path" wire:click="scan" wire:loading.attr="disabled" wire:target="scan"
-                    :tooltip="__('Looks through the site, themes and plugins for texts that are not in this list yet.')">{{ __('Find new texts') }}</flux:button>
+            <div class="ml-auto flex flex-wrap items-center gap-2">
                 <flux:modal.trigger name="translation-add">
                     <flux:button size="sm" variant="outline" icon="plus">{{ __('Add') }}</flux:button>
                 </flux:modal.trigger>
+                <flux:button size="sm" variant="{{ $newTexts > 0 ? 'primary' : 'outline' }}" icon="arrow-path" wire:click="scan" wire:loading.attr="disabled" wire:target="scan"
+                    :tooltip="__('Looks through the site, themes and plugins for texts that are not in this list yet.')">{{ $newTexts > 0 ? __('Bring in :count new texts', ['count' => number_format($newTexts)]) : __('Find new texts') }}</flux:button>
             </div>
         </div>
+
+        @unless ($isSource)
+            <div class="h-1 bg-zinc-100" role="progressbar" aria-label="{{ __('Progress') }}" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="percent">
+                <div class="h-full transition-all duration-500" :class="percent >= 100 ? 'bg-emerald-500' : 'bg-primary'" :style="`width:${percent}%`"></div>
+            </div>
+        @endunless
     </div>
 
     {{-- Texts --}}

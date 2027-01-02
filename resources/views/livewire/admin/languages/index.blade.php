@@ -1,6 +1,5 @@
 @push('page-header-actions')
     <flux:button variant="ghost" size="sm" icon="language" href="{{ route('admin.translations') }}" wire:navigate>{{ __('Translations') }}</flux:button>
-    <flux:button variant="primary" size="sm" icon="plus" href="{{ route('admin.languages.create') }}" wire:navigate>{{ __('Add language') }}</flux:button>
 @endpush
 
 <div class="space-y-5">
@@ -38,7 +37,11 @@
                         <h3 class="truncate text-base font-semibold text-zinc-900">{{ $language->native_name ?: $language->name }}</h3>
                         <p class="truncate text-sm text-zinc-500">{{ $language->name }} · {{ $language->code }}@if ($language->direction === 'rtl') · {{ __('right to left') }}@endif</p>
                     </div>
-                    @unless ($language->is_default)
+                    @if ($language->is_default)
+                        <span class="inline-flex shrink-0 items-center whitespace-nowrap gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary" title="{{ __('Shown to everyone who has not picked a language. It cannot be hidden or deleted.') }}">
+                            <flux:icon.star variant="micro" class="size-3.5" />{{ __('Main language') }}
+                        </span>
+                    @else
                         <flux:dropdown position="bottom" align="end">
                             <flux:button size="sm" variant="ghost" icon="ellipsis-vertical" square :aria-label="__('More actions')" />
                             <flux:menu>
@@ -47,7 +50,7 @@
                                 <flux:menu.item icon="trash" variant="danger" wire:click="confirmDelete({{ $language->id }})">{{ __('Delete') }}</flux:menu.item>
                             </flux:menu>
                         </flux:dropdown>
-                    @endunless
+                    @endif
                 </div>
 
                 <div class="px-5 pb-5">
@@ -62,12 +65,16 @@
 
                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-zinc-100 px-5 py-3">
                     @if ($language->is_default)
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary" title="{{ __('Shown to everyone who has not picked a language. It cannot be hidden or deleted.') }}">
-                            <flux:icon.star variant="micro" class="size-3.5" />{{ __('Main language') }}
+                        {{-- Same switch as the other cards, locked on: the main language is always shown. --}}
+                        <span class="inline-flex cursor-not-allowed items-center gap-2 whitespace-nowrap text-sm font-medium text-zinc-700" title="{{ __('The main language is always on the site.') }}">
+                            <span class="relative h-5 w-9 rounded-full bg-primary opacity-50" aria-hidden="true">
+                                <span class="absolute left-0.5 top-0.5 size-4 translate-x-4 rounded-full bg-white shadow"></span>
+                            </span>
+                            {{ __('On the site') }}
                         </span>
                     @else
                         <button type="button" role="switch" aria-checked="{{ $language->is_active ? 'true' : 'false' }}" wire:click="toggleActive({{ $language->id }})" wire:loading.attr="disabled" wire:target="toggleActive({{ $language->id }})"
-                            class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium {{ $language->is_active ? 'text-zinc-700' : 'text-zinc-500' }}">
+                            class="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium {{ $language->is_active ? 'text-zinc-700' : 'text-zinc-500' }}">
                             <span class="relative h-5 w-9 rounded-full transition {{ $language->is_active ? 'bg-primary' : 'bg-zinc-300' }}">
                                 <span class="absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition {{ $language->is_active ? 'translate-x-4' : '' }}"></span>
                             </span>
@@ -75,10 +82,10 @@
                         </button>
                     @endif
 
-                    <div class="flex items-center gap-1.5">
+                    <div class="ml-auto flex shrink-0 items-center gap-1.5">
                         <flux:button size="sm" variant="ghost" href="{{ route('admin.languages.edit', $language->id) }}" wire:navigate>{{ __('Edit') }}</flux:button>
                         @if ($language->is_active)
-                            <flux:button size="sm" variant="{{ $left > 0 ? 'primary' : 'outline' }}" href="{{ route('admin.translations', array_filter(['locale' => $language->code, 'filter' => $left > 0 ? 'untranslated' : null])) }}" wire:navigate>{{ $isSource ? __('Change wording') : __('Translate') }}</flux:button>
+                            <flux:button size="sm" variant="{{ $left > 0 ? 'primary' : 'outline' }}" href="{{ route('admin.translations', array_filter(['locale' => $language->code, 'filter' => $left > 0 ? 'untranslated' : null])) }}" wire:navigate>{{ $isSource ? __('Wording') : __('Translate') }}</flux:button>
                         @endif
                     </div>
                 </div>

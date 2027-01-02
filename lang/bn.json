@@ -1004,6 +1004,10 @@
     "Saved": "সংরক্ষিত",
     "The site is written in this language. Change any wording you like, or leave a box empty to keep the original.": "সাইটের মূল লেখা এই ভাষায়। যেকোনো লেখা বদলাতে পারেন, আর ঘর খালি রাখলে মূল লেখাই থাকবে।",
     "Original language of the site": "সাইটের মূল ভাষা",
-    "Change wording": "লেখা বদলান",
-    "Original": "মূল"
+    "Original": "মূল",
+    "Progress": "অগ্রগতি",
+    "Left": "বাকি",
+    "Bring in :count new texts": ":count টি নতুন লেখা আনুন",
+    "Wording": "লেখা",
+    "The main language is always on the site.": "প্রধান ভাষা সবসময় সাইটে থাকে।"
 }

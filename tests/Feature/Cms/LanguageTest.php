@@ -205,3 +205,9 @@ it('never counts the original language as untranslated', function () {
     Livewire::actingAs($this->admin)->test(TranslationsIndex::class)
         ->set('localeFilter', 'en')->assertSee('The site is written in this language')->assertDontSee('Not translated');
 });
+
+it('offers the texts that are not in the list yet, until they are brought in', function () {
+    $screen = Livewire::actingAs($this->admin)->test(TranslationsIndex::class)->assertSee('Bring in');
+
+    $screen->call('scan')->assertSee('Find new texts')->assertDontSee('Bring in');
+});

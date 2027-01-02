@@ -206,6 +206,7 @@ class Index extends Component
             'current' => $locales->firstWhere('code', $this->localeFilter),
             'primary' => $locales->firstWhere('is_default', true),
             'stats' => $this->stats($locales),
+            'newTexts' => TranslationKeys::newCount(),
         ])->layout('layouts.admin', ['title' => __('Translations')]);
     }
 

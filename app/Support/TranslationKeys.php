@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Translation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\Finder;
@@ -16,6 +17,8 @@ class TranslationKeys
     public const LANGUAGE = 'en';
 
     private const CACHE_KEY = 'translations:website-keys';
+
+    private const ALL_CACHE_KEY = 'translations:all-keys';
 
     /**
      * Matches __('key'), __("key"), @lang('key'), trans('key') and trans_choice('key') —
@@ -57,8 +60,23 @@ class TranslationKeys
         ]));
     }
 
+    /**
+     * How many texts in the code the Translations list does not have yet. Letter case is
+     * ignored: an older `translations` table cannot hold both spellings of a key.
+     */
+    public static function newCount(): int
+    {
+        $all = Cache::remember(self::ALL_CACHE_KEY, now()->addDay(), fn () => self::all());
+        $known = Translation::distinct()->pluck('key');
+
+        return collect($all)->filter(fn (string $key) => mb_strlen($key) <= 191)->map(fn (string $key) => mb_strtolower($key))->unique()
+            ->diff($known->map(fn (string $key) => mb_strtolower($key)))
+            ->count();
+    }
+
     public static function flush(): void
     {
+        Cache::forget(self::ALL_CACHE_KEY);
         Cache::forget(self::CACHE_KEY);
     }
 
