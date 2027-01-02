@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Mail\QueuedMail;
 use App\Models\MediaLibrary;
 use App\Models\User;
+use App\Observers\CrmObserver;
 use App\Policies\MediaLibraryPolicy;
 use App\Support\AdminLivewireGuard;
+use App\Support\Crm;
 use App\Support\DatabaseTranslationLoader;
 use App\Support\Domains;
 use App\Support\Favorites;
@@ -116,6 +118,10 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePublicFormLimiters();
         GoogleDriveBackup::register();
         AdminLivewireGuard::register();
+
+        foreach (Crm::RESOURCES as $model) {
+            $model::observe(CrmObserver::class);
+        }
 
         // @richtext($html): purified authored HTML, safe to print unescaped.
         Blade::directive('richtext', fn (string $expression) => "<?php echo \App\Support\Html::clean({$expression}); ?>");

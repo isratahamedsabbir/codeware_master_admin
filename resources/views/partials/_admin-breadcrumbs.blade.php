@@ -42,6 +42,7 @@
         'cms'                => ['Pages', 'admin.pages'],
         'history'            => ['Library & Settings', 'admin.history'],
         'payment-gateways'   => ['Library & Settings', 'admin.payment-gateways'],
+        'crm'                => ['Library & Settings', 'admin.crm'],
         'roles'              => ['Access Control', 'admin.roles'],
         'permissions'        => ['Access Control', 'admin.permissions'],
         'users'              => ['Access Control', 'admin.users'],

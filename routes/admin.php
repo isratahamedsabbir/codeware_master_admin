@@ -209,6 +209,8 @@ Route::middleware(['auth', 'admin', 'activity-log', 'default-password', 'mfa', E
         Route::get('/social', App\Livewire\Admin\Social\Index::class)->name('social');
         Route::get('/mobile-apps', App\Livewire\Admin\MobileApps\Index::class)->name('mobile-apps');
         Route::middleware('feature:payment-gateways')->get('/payment-gateways', App\Livewire\Admin\PaymentGateways\Index::class)->name('payment-gateways');
+        // CRM — connection, sync directions and log (see App\Support\Crm).
+        Route::middleware('feature:crm')->get('/crm', App\Livewire\Admin\Crm\Index::class)->name('crm');
         Route::get('/features', App\Livewire\Admin\Features\Index::class)->name('features');
 
         // Log viewer (every file in storage/logs — laravel, orders…). Not behind the

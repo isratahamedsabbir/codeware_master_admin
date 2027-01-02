@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CmsController;
 use App\Http\Controllers\Api\V1\CommentController;
 use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\CrmController;
 use App\Http\Controllers\Api\V1\FirebaseTokenController;
 use App\Http\Controllers\Api\V1\FlashDealController;
 use App\Http\Controllers\Api\V1\LayoutController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\SubscriberController;
 use App\Http\Controllers\Api\V1\VoucherController;
 use App\Http\Controllers\WarrantyController;
+use App\Http\Middleware\AuthenticateCrm;
 use App\Http\Middleware\EnsureAdminPermission;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -200,6 +202,14 @@ Route::middleware('feature:chat')->prefix('chat')->name('chat.')->group(function
     Route::get('/messages', [ChatController::class, 'messages'])->name('messages.index');
     Route::post('/messages', [ChatController::class, 'sendMessage'])->middleware('throttle:chat-messages')->name('messages.store');
 });
+
+// The external CRM — its own key, its own switch per resource (App\Support\Crm).
+Route::middleware(['feature:crm', 'throttle:300,1', AuthenticateCrm::class])->prefix('crm')->name('crm.')
+    ->whereIn('resource', ['customers', 'products', 'orders'])->group(function () {
+        Route::get('/{resource}', [CrmController::class, 'index'])->name('index');
+        Route::get('/{resource}/{id}', [CrmController::class, 'show'])->whereNumber('id')->name('show');
+        Route::post('/{resource}', [CrmController::class, 'store'])->name('store');
+    });
 
 // Admin endpoints — require Sanctum token AND admin role
 Route::middleware(['auth:sanctum', 'token-scope', 'can:access-admin', 'default-password', EnsureAdminPermission::class])->prefix('admin')->name('admin.')->group(function () {

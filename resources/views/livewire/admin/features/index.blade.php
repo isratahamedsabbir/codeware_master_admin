@@ -7,7 +7,7 @@
     // that is not listed here still shows up, at the end, so a new feature is never lost.
     $order = [
         'pages', 'blog', 'media-library', 'file-manager', 'menu', 'about',
-        'products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'payment-gateways', 'discounts', 'flash-deals', 'vouchers', 'advertisements',
+        'products', 'attributes', 'brands', 'services', 'bookings', 'orders', 'payment-gateways', 'crm', 'discounts', 'flash-deals', 'vouchers', 'advertisements',
         'types', 'categories', 'tags', 'groups',
         'contacts', 'comments', 'reviews', 'newsletter', 'chat', 'careers', 'email-templates',
         'localization', 'location',
@@ -31,6 +31,7 @@
         'services' => ['wrench-screwdriver', 'List the services your company offers.'],
         'orders' => ['receipt-percent', 'Customer orders, invoices and sales reports.'],
         'payment-gateways' => ['credit-card', 'The screen for payment methods and their keys. Checkout keeps its current methods when off.'],
+        'crm' => ['arrows-right-left', 'Shares customers, products and orders with your CRM. Nothing is sent or received when off.'],
         'discounts' => ['tag', 'Percentage or fixed price cuts on products.'],
         'flash-deals' => ['bolt', 'Time-limited sales with their own storefront page.'],
         'vouchers' => ['gift', 'Gift vouchers customers can buy or redeem.'],

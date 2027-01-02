@@ -109,6 +109,7 @@ class AdminMenuSeeder extends Seeder
             ['Social Links', 'share', 'admin.social'],
             ['Mobile Apps', 'device-phone-mobile', 'admin.mobile-apps'],
             ['Payment Gateways', 'credit-card', 'admin.payment-gateways'],
+            ['CRM', 'arrows-right-left', 'admin.crm'],
             ['Features', 'light-bulb', 'admin.features'],
             ['Media Library', 'photo', 'admin.media-library'],
             ['File Manager', 'folder', 'admin.file-manager'],

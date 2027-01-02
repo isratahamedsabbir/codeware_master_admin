@@ -108,6 +108,14 @@ While `storage/app/installed` is absent and there are no users, every page is th
 
 Every order takes stock when it is placed and is refused when an item is short (`Stock::takeFor()`, called in the placement transaction of both `OrderPlacement` and the API `OrderController`); cancelling gives it back and reopening takes it again (`Order::booted()`). The POS takes its own. Digital products have no stock. Coupons are counted only through `Coupon::redeem()`, which locks the row; never `increment('used_count')` directly.
 
+### CRM connection
+
+Customers, products and orders are shared with an external CRM from Admin → CRM (feature `crm`, off until its switch is on). `App\Support\Crm` owns every `crm_*` setting (write them with `Crm::set()`, which keeps them off `/settings/public`) and the direction per resource: off, push (site → CRM), pull (CRM → site) or both.
+
+- **Out:** `CrmObserver` → `Crm::queue()` → one `pending` row per record in `crm_syncs` → `PushToCrm` posts the record *as it is at send time*, signed, to the webhook URL. Retries live on the row and are started by `crm:retry` (scheduler), so both a queue worker and the scheduler must run. A change written with a query-builder `update()` fires no model event and is not sent: call `Crm::queue($model)`.
+- **In:** `/api/v1/crm/{customers|products|orders}` (`AuthenticateCrm`, its own API key) → `CrmInbound::upsert()`, keyed on the CRM's `external_id`; our id is always called `site_id`. Order prices are never taken from the request, and staff, dealer and rider accounts are out of reach (`Crm::query('customer')`).
+- **No echo:** `crm_links` pairs the two records and keeps a hash of the last agreed data; a record whose `CrmPayload` hash is unchanged is not sent. `CrmPayload` is the CRM's contract: add fields, never rename them.
+
 ### Demo data (seeders)
 
 `php artisan migrate:fresh --seed` fills every screen with fake data. `DatabaseSeeder` runs the real-content seeders first (roles, settings, pages, menus…), then `DemoContentSeeder` (products, posts, services), `OrderSeeder`, and finally `DemoExtrasSeeder`, which covers everything else (FAQs, reviews, wishlists, chat, contacts, calendar, media, documents…) and tops up every Featured/Top category to at least four products. Each block of `DemoExtrasSeeder` only fills a table that is still empty, so `php artisan db:seed --class=DemoExtrasSeeder` is safe on an existing database. Fake data only — skip on a real deploy's first seed.

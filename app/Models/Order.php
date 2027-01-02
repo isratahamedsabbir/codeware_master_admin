@@ -35,6 +35,7 @@ class Order extends Model
         'admin' => 'Admin panel',
         'pos' => 'POS',
         'api' => 'API / app',
+        'crm' => 'CRM',
     ];
 
     public function sourceLabel(): string
