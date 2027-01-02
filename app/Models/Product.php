@@ -11,6 +11,7 @@ use App\Concerns\HasUniqueCode;
 use App\Concerns\SanitizesRichText;
 use App\Services\EmailTemplateService;
 use App\Support\Locale;
+use App\Support\Stock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,12 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Product $product) {
+            if (! $product->exists || $product->isDirty(['quantity', 'variations', 'variation_inventory', 'reorder_level', 'product_type'])) {
+                $product->stock_status = Stock::status($product);
+            }
+        });
+
         static::created(function (Product $product) {
             if (! Setting::get('notify_subscribers_on_new_product')) {
                 return;
@@ -69,15 +76,21 @@ class Product extends Model
     protected $fillable = [
         'name', 'description', 'excerpt', 'specifications',
         'brand_id', 'dealer_id', 'created_by', 'code', 'sku', 'barcode', 'label', 'variations',
-        'featured_image', 'status', 'product_type', 'product_condition', 'price', 'discount_price', 'quantity', 'charge_shipping', 'is_featured',
+        'featured_image', 'status', 'product_type', 'product_condition', 'price', 'discount_price', 'quantity', 'cost_price', 'reorder_level', 'variation_inventory', 'charge_shipping', 'is_featured',
         'is_upcoming', 'sort_order', 'warranty_months', 'landing_page',
     ];
+
+    /** What the shop pays is nobody else's business. */
+    protected $hidden = ['cost_price', 'variation_inventory'];
 
     protected $casts = [
         'variations' => 'array',
         'price' => 'decimal:2',
         'discount_price' => 'decimal:2',
         'quantity' => 'integer',
+        'cost_price' => 'decimal:4',
+        'reorder_level' => 'integer',
+        'variation_inventory' => 'array',
         'charge_shipping' => 'boolean',
         'is_featured' => 'boolean',
         'is_upcoming' => 'boolean',
@@ -343,6 +356,30 @@ class Product extends Model
         }
 
         return (int) $this->quantity > 0;
+    }
+
+    /**
+     * At or below this many the product, or the given option of it, is low.
+     *
+     * @param  array<string, string>  $attributes
+     */
+    public function reorderLevel(array $attributes = []): int
+    {
+        return (int) ($this->variation_inventory[Stock::key($attributes)]['reorder_level']
+            ?? $this->reorder_level
+            ?? Setting::productMinStockQuantity());
+    }
+
+    /**
+     * What one unit costs the shop, null when nobody entered it.
+     *
+     * @param  array<string, string>  $attributes
+     */
+    public function unitCost(array $attributes = []): ?float
+    {
+        $cost = $this->variation_inventory[Stock::key($attributes)]['cost_price'] ?? $this->cost_price;
+
+        return $cost === null ? null : (float) $cost;
     }
 
     public function isDigital(): bool

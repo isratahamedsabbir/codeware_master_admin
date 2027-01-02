@@ -34,6 +34,14 @@ return new class extends Migration
             $table->decimal('price', 10, 2)->default(0);
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->unsignedInteger('quantity')->nullable();
+            // What one unit costs us (moving average); never leaves the admin.
+            $table->decimal('cost_price', 12, 4)->nullable();
+            // "Low stock" at or below this many; null = the site-wide figure.
+            $table->unsignedInteger('reorder_level')->nullable();
+            // Cost and reorder level of single options, keyed by App\Support\Stock::key().
+            $table->json('variation_inventory')->nullable();
+            // in | low | out, kept up to date by Product itself.
+            $table->string('stock_status', 5)->default('in')->index();
             $table->boolean('charge_shipping')->default(true);
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_upcoming')->default(false);

@@ -166,7 +166,7 @@
                                     <span class="absolute right-2 top-2 flex min-w-6 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-bold text-white shadow">{{ $inCart }}</span>
                                 @endif
                                 @if ($stocked && ! $product->hasVisibleVariations() && $product->product_type !== 'digital')
-                                    <span class="absolute bottom-2 left-2 rounded-md px-1.5 py-0.5 text-[10px] font-semibold shadow {{ (int) $product->quantity <= $minStock ? 'bg-amber-500 text-white' : 'bg-white/90 text-zinc-600' }}">{{ (int) $product->quantity }} left</span>
+                                    <span class="absolute bottom-2 left-2 rounded-md px-1.5 py-0.5 text-[10px] font-semibold shadow {{ $product->stock_status !== 'in' ? 'bg-amber-500 text-white' : 'bg-white/90 text-zinc-600' }}">{{ (int) $product->quantity }} left</span>
                                 @endif
                                 @unless ($stocked)
                                     <span class="absolute inset-x-0 bottom-0 bg-rose-600/90 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide text-white">Out of stock</span>

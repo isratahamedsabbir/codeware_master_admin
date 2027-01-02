@@ -9,7 +9,9 @@ use App\Models\Setting;
 use App\Models\StockMovement;
 use App\Support\AdminActivity;
 use App\Support\Stock;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -24,7 +26,8 @@ class Index extends Component
     /** 'stock' or 'history'. */
     public string $tab = 'stock';
 
-    /** all | in | low | out */
+    /** all | in | low | out. In the address, so a low-stock alert can open it. */
+    #[Url(except: 'all')]
     public string $level = 'all';
 
     /** History filter: '' = every movement type. */
@@ -41,6 +44,9 @@ class Index extends Component
     public string $type = 'purchase';
 
     public string $quantity = '';
+
+    /** What one unit of the received stock cost; blank = the cost stays as it is. */
+    public string $unitCost = '';
 
     public string $supplier = '';
 
@@ -70,7 +76,7 @@ class Index extends Component
 
     public function adjust(int $productId, ?int $variant = null): void
     {
-        $this->reset('variantIndex', 'quantity', 'supplier', 'note');
+        $this->reset('variantIndex', 'quantity', 'unitCost', 'supplier', 'note');
         $this->variantIndex = $variant === null ? '' : (string) $variant;
         $this->mode = 'in';
         $this->type = 'purchase';
@@ -99,6 +105,7 @@ class Index extends Component
             'mode' => ['required', Rule::in(['in', 'out', 'set'])],
             'type' => ['required', Rule::in(['purchase', 'adjustment', 'damage'])],
             'quantity' => 'required|integer|min:0|max:1000000',
+            'unitCost' => 'nullable|numeric|min:0|max:99999999',
             'supplier' => 'nullable|string|max:150',
             'note' => 'nullable|string|max:500',
         ]);
@@ -139,6 +146,7 @@ class Index extends Component
         $movement = Stock::adjust(
             $product, $change, $this->mode === 'set' ? 'adjustment' : $this->type, $attributes,
             trim($this->note) ?: null, trim($this->supplier) ?: null, null, auth()->id(),
+            $this->mode === 'in' && $this->unitCost !== '' ? (float) $this->unitCost : null,
         );
 
         AdminActivity::log('updated', "Stock of {$product->getTranslation('name', 'en', false)} changed by {$change} (now {$movement->balance})");
@@ -153,6 +161,38 @@ class Index extends Component
         return Product::query()->where('product_type', '!=', 'digital');
     }
 
+    /**
+     * What the stock on hand cost, and how many stocked products have no cost
+     * yet (so the figure is not mistaken for a complete one).
+     *
+     * @return array{value: float, uncosted: int}
+     */
+    private function stockValue(): array
+    {
+        $plain = $this->physical()->whereNull('variation_inventory');
+        $value = (float) (clone $plain)->sum(DB::raw('quantity * cost_price'));
+        $uncosted = (clone $plain)->whereNull('cost_price')->where('quantity', '>', 0)->count();
+
+        // Options with a cost of their own cannot be added up in SQL.
+        $this->physical()->whereNotNull('variation_inventory')
+            ->select(['id', 'quantity', 'variations', 'variation_inventory', 'cost_price'])
+            ->chunkById(500, function ($products) use (&$value, &$uncosted) {
+                foreach ($products as $product) {
+                    $missing = false;
+
+                    foreach (Stock::levels($product) as $key => $quantity) {
+                        $cost = $product->variation_inventory[$key]['cost_price'] ?? $product->cost_price;
+                        $missing = $missing || ($cost === null && $quantity > 0);
+                        $value += $quantity * (float) $cost;
+                    }
+
+                    $uncosted += $missing ? 1 : 0;
+                }
+            });
+
+        return ['value' => $value, 'uncosted' => $uncosted];
+    }
+
     public function render()
     {
         $min = Setting::productMinStockQuantity();
@@ -163,9 +203,7 @@ class Index extends Component
                 ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w
                     ->where('name->en', 'like', "%{$term}%")->orWhere('name->bn', 'like', "%{$term}%")
                     ->orWhere('sku', 'like', "%{$term}%")->orWhere('barcode', 'like', "%{$term}%")))
-                ->when($this->level === 'out', fn ($q) => $q->whereRaw('COALESCE(quantity, 0) <= 0'))
-                ->when($this->level === 'low', fn ($q) => $q->whereRaw('COALESCE(quantity, 0) > 0')->where('quantity', '<=', $min))
-                ->when($this->level === 'in', fn ($q) => $q->where('quantity', '>', $min))
+                ->when(in_array($this->level, ['in', 'low', 'out'], true), fn ($q) => $q->where('stock_status', $this->level))
                 ->orderByRaw('COALESCE(quantity, 0)')->orderBy('id')
                 ->paginate($this->perPage)
             : null;
@@ -180,9 +218,9 @@ class Index extends Component
         $stats = [
             'products' => $this->physical()->count(),
             'units' => (int) $this->physical()->sum('quantity'),
-            'out' => $this->physical()->whereRaw('COALESCE(quantity, 0) <= 0')->count(),
-            'low' => $this->physical()->whereRaw('COALESCE(quantity, 0) > 0')->where('quantity', '<=', $min)->count(),
-            'value' => (float) $this->physical()->selectRaw('COALESCE(SUM(quantity * COALESCE(NULLIF(discount_price, 0), price)), 0) as v')->value('v'),
+            'out' => $this->physical()->where('stock_status', 'out')->count(),
+            'low' => $this->physical()->where('stock_status', 'low')->count(),
+            ...$this->stockValue(),
         ];
 
         return view('livewire.admin.inventory.index', [

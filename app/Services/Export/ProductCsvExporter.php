@@ -37,6 +37,7 @@ class ProductCsvExporter extends CsvExporter
             'Status', 'Featured', 'Sort Order', 'Created At', 'SKU', 'Quantity',
             'Discount Price', 'Product Type', 'Charge Shipping', 'Upcoming',
             'Brand', 'Dealer', 'Excerpt (EN)', 'Excerpt (BN)', 'Description (EN)', 'Description (BN)',
+            'Cost Price', 'Reorder Level',
         ];
     }
 
@@ -69,6 +70,8 @@ class ProductCsvExporter extends CsvExporter
             $record->getTranslation('excerpt', 'bn', false),
             $record->getTranslation('description', 'en', false),
             $record->getTranslation('description', 'bn', false),
+            $record->cost_price !== null ? (float) $record->cost_price : null,
+            $record->reorder_level,
         ];
     }
 

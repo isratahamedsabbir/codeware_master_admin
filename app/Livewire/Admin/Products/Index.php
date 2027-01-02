@@ -18,6 +18,7 @@ use App\Support\EnvFile;
 use App\Support\LandingTriggers;
 use App\Support\PageCascade;
 use App\Support\PuckEditor;
+use App\Support\Stock;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -148,6 +149,7 @@ class Index extends Component
         ], [], ['minStockQuantity' => 'minimum stock quantity']);
 
         Setting::set('product_min_stock_quantity', $this->minStockQuantity);
+        Stock::refreshStatuses();
 
         AdminActivity::log('updated', 'Product minimum stock quantity set to '.$this->minStockQuantity);
 

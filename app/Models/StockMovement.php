@@ -16,11 +16,11 @@ class StockMovement extends Model
         'initial' => 'Opening stock',
     ];
 
-    protected $fillable = ['product_id', 'variation', 'user_id', 'order_id', 'type', 'change', 'balance', 'supplier', 'note'];
+    protected $fillable = ['product_id', 'variation', 'user_id', 'order_id', 'type', 'change', 'balance', 'unit_cost', 'supplier', 'note'];
 
     protected function casts(): array
     {
-        return ['change' => 'integer', 'balance' => 'integer'];
+        return ['change' => 'integer', 'balance' => 'integer', 'unit_cost' => 'decimal:4'];
     }
 
     public function product(): BelongsTo

@@ -21,11 +21,13 @@ use App\Support\DigitalDownloads;
 use App\Support\Locale;
 use App\Support\PuckEditor;
 use App\Support\Slug;
+use App\Support\Stock;
 use App\Support\Taxonomy;
 use App\Support\Themes;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -127,6 +129,17 @@ class Form extends Component
 
     #[Validate('nullable|integer|min:0')]
     public string $quantity = '';
+
+    /** Stock when the form opened, so that saving applies only what was changed here. */
+    #[Locked]
+    public array $loadedStock = [];
+
+    #[Validate('nullable|numeric|min:0|max:99999999')]
+    public string $cost_price = '';
+
+    /** Blank = the site-wide figure (Products → Stock Settings). */
+    #[Validate('nullable|integer|min:0|max:1000000')]
+    public string $reorder_level = '';
 
     /** Whole months of warranty coverage from purchase; blank = no warranty. */
     #[Validate('nullable|integer|min:0|max:600')]
@@ -243,6 +256,9 @@ class Form extends Component
                 $this->discount_price = '';
             }
             $this->quantity = $product->quantity !== null ? (string) $product->quantity : '';
+            $this->loadedStock = Stock::levels($product);
+            $this->cost_price = $this->plainNumber($product->cost_price);
+            $this->reorder_level = (string) $product->reorder_level;
             $this->warranty_months = $product->warranty_months !== null ? (string) $product->warranty_months : '';
             $this->landing_page = (string) $product->landing_page;
             $this->is_featured = (bool) $product->is_featured;
@@ -261,7 +277,14 @@ class Form extends Component
                 'visible' => $row['visible'] ?? true,
                 'image' => $row['image'] ?? '',
                 'note' => $row['note'] ?? '',
-            ])->all();
+            ])->map(function (array $row) use ($product) {
+                $own = $product->variation_inventory[Stock::key($row['attributes'])] ?? [];
+
+                return $row + [
+                    'cost_price' => $this->plainNumber($own['cost_price'] ?? null),
+                    'reorder_level' => (string) ($own['reorder_level'] ?? ''),
+                ];
+            })->all();
 
             foreach ($this->variations as $row) {
                 foreach ($row['attributes'] as $attributeName => $value) {
@@ -389,6 +412,8 @@ class Form extends Component
                 'visible' => true,
                 'image' => '',
                 'note' => '',
+                'cost_price' => '',
+                'reorder_level' => '',
             ])
             ->values()
             ->all();
@@ -882,6 +907,8 @@ class Form extends Component
         $rules['variations.*.price'] = 'nullable|numeric|min:0';
         $rules['variations.*.discount_price'] = 'nullable|numeric|min:0|lt:variations.*.price';
         $rules['variations.*.quantity'] = 'nullable|integer|min:0|lte:quantity';
+        $rules['variations.*.cost_price'] = 'nullable|numeric|min:0|max:99999999';
+        $rules['variations.*.reorder_level'] = 'nullable|integer|min:0|max:1000000';
         $rules['variations.*.image'] = 'nullable|string|max:500';
         $rules['variations.*.note'] = 'nullable|string|max:2000';
         $rules['variations.*.sku'] = $this->variationSkuRules();
@@ -935,6 +962,8 @@ class Form extends Component
         $rules['variations.*.price'] = 'nullable|numeric|min:0';
         $rules['variations.*.discount_price'] = 'nullable|numeric|min:0|lt:variations.*.price';
         $rules['variations.*.quantity'] = 'nullable|integer|min:0|lte:quantity';
+        $rules['variations.*.cost_price'] = 'nullable|numeric|min:0|max:99999999';
+        $rules['variations.*.reorder_level'] = 'nullable|integer|min:0|max:1000000';
         $rules['variations.*.image'] = 'nullable|string|max:500';
         $rules['variations.*.note'] = 'nullable|string|max:2000';
         $rules['variations.*.sku'] = $this->variationSkuRules();
@@ -962,6 +991,47 @@ class Form extends Component
         }
     }
 
+    /** 12.5000 → 12.5 */
+    private function plainNumber(mixed $value): string
+    {
+        return $value === null || $value === '' ? '' : (string) (float) $value;
+    }
+
+    /**
+     * Cost and reorder level of the options that have their own. Kept apart from
+     * `variations`, which the storefront and the public API print.
+     *
+     * @return array<string, array{cost_price?: float, reorder_level?: int}>|null
+     */
+    private function variationInventory(): ?array
+    {
+        $own = [];
+
+        foreach ($this->variations as $row) {
+            $values = array_filter([
+                'cost_price' => filled($row['cost_price'] ?? null) ? (float) $row['cost_price'] : null,
+                'reorder_level' => filled($row['reorder_level'] ?? null) ? (int) $row['reorder_level'] : null,
+            ], fn ($value) => $value !== null);
+
+            if ($values !== [] && filled($row['attributes'] ?? null)) {
+                $own[Stock::key($row['attributes'])] = $values;
+            }
+        }
+
+        return $own ?: null;
+    }
+
+    /** The form stays open after saving: it now shows, and starts from, the real stock. */
+    private function showSavedStock(Product $product): void
+    {
+        $this->loadedStock = Stock::levels($product);
+        $this->quantity = (string) $product->quantity;
+
+        foreach ($this->variations as $i => $row) {
+            $this->variations[$i]['quantity'] = $this->loadedStock[Stock::key($row['attributes'] ?? [])] ?? 0;
+        }
+    }
+
     private function persistProduct(): void
     {
         $creating = $this->productId === null;
@@ -978,6 +1048,9 @@ class Form extends Component
             'price' => $this->price,
             'discount_price' => $this->discount_price !== '' && $this->discount_id !== '' ? $this->discount_price : null,
             'quantity' => $this->quantity !== '' ? $this->quantity : 0,
+            'cost_price' => $this->cost_price !== '' ? $this->cost_price : null,
+            'reorder_level' => $this->reorder_level !== '' ? $this->reorder_level : null,
+            'variation_inventory' => $this->variationInventory(),
             'warranty_months' => $this->warranty_months !== '' ? $this->warranty_months : null,
             'landing_page' => $this->landing_page !== '' ? $this->landing_page : null,
             'is_featured' => $this->is_featured,
@@ -989,14 +1062,15 @@ class Form extends Component
         ];
 
         if ($this->productId) {
-            $product = Product::findOrFail($this->productId);
-            $product->update($data);
+            $product = Stock::saveProduct(Product::findOrFail($this->productId), $data, $this->loadedStock);
         } else {
             // New records are live straight away; the list's status toggle switches them off.
             $data['status'] = 'active';
-            $product = Product::create($data);
+            $product = Stock::saveProduct(null, $data, []);
             $this->productId = $product->id;
         }
+
+        $this->showSavedStock($product);
 
         $this->persistDigitalFile($product);
 

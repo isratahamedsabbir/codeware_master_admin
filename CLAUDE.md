@@ -108,6 +108,13 @@ While `storage/app/installed` is absent and there are no users, every page is th
 
 Every order takes stock when it is placed and is refused when an item is short (`Stock::takeFor()`, called in the placement transaction of both `OrderPlacement` and the API `OrderController`); cancelling gives it back and reopening takes it again (`Order::booted()`). The POS takes its own. Digital products have no stock. Coupons are counted only through `Coupon::redeem()`, which locks the row; never `increment('used_count')` directly.
 
+### Inventory
+
+- Stock is written only through `App\Support\Stock`: `adjust()` for a change, `saveProduct()` for a form or import that carries quantities. Never `update(['quantity' => …])`: it leaves no `stock_movements` row. An edit form keeps `Stock::levels()` from when it opened and passes it as `$loaded`, so only what the person changed is applied and a sale made meanwhile survives.
+- `products.stock_status` (in | low | out) is set by `Product` on save; filter lists by it. With options, one low option makes the product low. After a raw write or a change of the site-wide level run `Stock::refreshStatuses()` (`php artisan stock:refresh`).
+- Reorder level: option → product → `product_min_stock_quantity` (`Product::reorderLevel()`). Cost: option → product (`Product::unitCost()`), a moving average updated by stock received with a cost. Option values live in `variation_inventory`, not `variations`, because `variations` is public; `cost_price` and `variation_inventory` are `$hidden` and must stay out of the storefront, the public API and the dealer panel.
+- `Stock::adjust()` rings the admins' bell once when an active item becomes low, and once when it runs out.
+
 ### CRM connection
 
 Customers, products and orders are shared with an external CRM from Admin → CRM (feature `crm`, off until its switch is on). `App\Support\Crm` owns every `crm_*` setting (write them with `Crm::set()`, which keeps them off `/settings/public`) and the direction per resource: off, push (site → CRM), pull (CRM → site) or both.

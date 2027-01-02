@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('type', 20);
             $table->integer('change');
             $table->integer('balance');
+            // Cost of one unit at that moment, so old profit figures stay true.
+            $table->decimal('unit_cost', 12, 4)->nullable();
             $table->string('supplier', 150)->nullable();
             $table->string('note', 500)->nullable();
             $table->timestamps();

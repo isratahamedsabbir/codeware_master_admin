@@ -129,6 +129,19 @@
                         </flux:field>
                     </div>
 
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <flux:field>
+                            <flux:label>Cost price<x-field-hint text="What one unit costs you. Used for stock value and never shown to customers." /></flux:label>
+                            <flux:input type="number" wire:model="cost_price" min="0" step="0.01" placeholder="None" />
+                            <flux:error name="cost_price" />
+                        </flux:field>
+                        <flux:field>
+                            <flux:label>Reorder level<x-field-hint text="You are alerted when stock falls to this number. Blank uses the one in Products → Stock Settings." /></flux:label>
+                            <flux:input type="number" wire:model="reorder_level" min="0" step="1" placeholder="{{ \App\Models\Setting::productMinStockQuantity() }}" />
+                            <flux:error name="reorder_level" />
+                        </flux:field>
+                    </div>
+
                     <div class="mt-4">
                         <flux:field>
                             <flux:label>Warranty (months)<x-field-hint text="Leave blank for no warranty. When set, a Warranty Card becomes downloadable from any order that includes this product." /></flux:label>
@@ -308,7 +321,19 @@
                                     wire:model="variations.{{ $i }}.quantity" placeholder="0" />
                                 <flux:error name="variations.{{ $i }}.quantity" />
                             </flux:field>
-                            <div class="col-span-3 -mt-2.5">
+                            <flux:field>
+                                <flux:label class="text-[11px] text-zinc-500">Cost</flux:label>
+                                <flux:input type="number" step="0.01" min="0" size="sm"
+                                    wire:model="variations.{{ $i }}.cost_price" placeholder="Base" />
+                                <flux:error name="variations.{{ $i }}.cost_price" />
+                            </flux:field>
+                            <flux:field class="col-span-2">
+                                <flux:label class="text-[11px] text-zinc-500">Reorder level</flux:label>
+                                <flux:input type="number" step="1" min="0" size="sm"
+                                    wire:model="variations.{{ $i }}.reorder_level" placeholder="Same as product" />
+                                <flux:error name="variations.{{ $i }}.reorder_level" />
+                            </flux:field>
+                            <div class="col-span-3">
                                 <div class="mb-1 flex items-center gap-1">
                                     <span class="text-[11px] font-medium text-zinc-500">Note</span>
                                     <x-field-hint text="Shown to shoppers on the product page when they pick this variant." />

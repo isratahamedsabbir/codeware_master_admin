@@ -10,7 +10,6 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Service;
-use App\Models\Setting;
 use App\Models\User;
 use App\Support\AdminAccess;
 use App\Support\Features;
@@ -133,10 +132,7 @@ class Dashboard extends Component
     {
         return view('livewire.admin.dashboard', [
             'lowStockProducts' => Product::with('categories')
-                ->where(function ($query) {
-                    $query->whereNull('quantity')
-                        ->orWhere('quantity', '<=', Setting::productMinStockQuantity());
-                })
+                ->where('stock_status', '!=', 'in')
                 ->orderByRaw('COALESCE(quantity, 0)')
                 ->orderBy('id')
                 ->take(10)

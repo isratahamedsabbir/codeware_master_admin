@@ -128,7 +128,7 @@
                         @php
                             $isSelected = in_array($product->id, $selectedIds, true);
                             $bulkActive = count($selectedIds) > 0;
-                            $lowStock = (int) $product->quantity <= $minStockQuantity;
+                            $lowStock = $product->stock_status !== 'in';
                         @endphp
                         <tr wire:key="product-{{ $product->id }}"
                             class="group/row hover:bg-indigo-50/30 transition-colors cursor-grab active:cursor-grabbing {{ $isSelected ? 'bg-indigo-50 ring-1 ring-inset ring-indigo-300' : '' }}"
@@ -574,7 +574,7 @@
                     <flux:heading>Stock Settings</flux:heading>
                 </div>
                 <flux:text class="text-sm text-zinc-500">
-                    Products whose quantity is at or below this threshold show a warning chip and a red row on this list.
+                    Products at or below this many are low on stock. A product or option with its own reorder level uses that instead.
                 </flux:text>
                 <flux:field>
                     <flux:label>Minimum stock quantity</flux:label>

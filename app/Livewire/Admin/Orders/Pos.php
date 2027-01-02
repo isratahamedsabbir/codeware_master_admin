@@ -1301,7 +1301,6 @@ class Pos extends Component
             'refundDue' => $refundDue,
             'takesCash' => $this->takesCash(),
             'recentSales' => $this->showRecent ? Order::with('cashier', 'refunds')->withSum('items', 'quantity')->where('source', 'pos')->latest('id')->limit(20)->get() : collect(),
-            'minStock' => Setting::productMinStockQuantity(),
         ])->layout('layouts.admin', ['title' => 'POS', 'hidePageHeading' => true]);
     }
 }

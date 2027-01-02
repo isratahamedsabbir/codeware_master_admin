@@ -8,6 +8,7 @@ use App\Models\ProductBrand;
 use App\Models\ProductCategory;
 use App\Models\ProductDealer;
 use App\Support\Slug;
+use App\Support\Stock;
 use Illuminate\Support\Str;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
  *   ID, Name (EN), Name (BN), Slug, Category, Price, Status, Featured,
  *   Sort Order, Created At, SKU, Quantity, Discount Price, Product Type,
  *   Charge Shipping, Upcoming, Brand, Dealer, Excerpt (EN), Excerpt (BN),
- *   Description (EN), Description (BN)
+ *   Description (EN), Description (BN), Cost Price, Reorder Level
  *
  * Only Name (EN) is required for a new row. Existing products are found by
  * ID, then slug, then SKU, and are only overwritten when the "update existing"
@@ -86,9 +87,26 @@ class ProductCsvImporter extends CsvImporter
         // categories or SKUs off products it is only meant to rename. An
         // explicit 0 (or "No") is how a spreadsheet clears a numeric value.
         if ($this->has($row, 'quantity') && ! $this->empty($row, 'quantity')) {
-            $data['quantity'] = $this->integer($row, 'quantity', 0);
+            $quantity = $this->integer($row, 'quantity', 0);
+
+            // With options the figure is the sum of theirs, which this file does not hold.
+            if ($existing && ($existing->variations ?? []) !== []) {
+                if ($quantity !== (int) $existing->quantity) {
+                    $warnings[] = 'Quantity was left alone: this product has options, change their stock in Inventory.';
+                }
+            } else {
+                $data['quantity'] = $quantity;
+            }
         } elseif ($creating) {
             $data['quantity'] = 0;
+        }
+
+        if ($this->has($row, 'cost price') && ! $this->empty($row, 'cost price')) {
+            $data['cost_price'] = $this->decimal($row, 'cost price');
+        }
+
+        if ($this->has($row, 'reorder level') && ! $this->empty($row, 'reorder level')) {
+            $data['reorder_level'] = $this->integer($row, 'reorder level', 0);
         }
 
         if ($this->has($row, 'sort order') && ! $this->empty($row, 'sort order')) {
@@ -150,12 +168,7 @@ class ProductCsvImporter extends CsvImporter
             $data['created_by'] = $userId;
         }
 
-        if ($existing) {
-            $product = $existing;
-            $product->update($data);
-        } else {
-            $product = Product::create($data);
-        }
+        $product = Stock::saveProduct($existing, $data, note: 'CSV import', userId: $userId);
 
         if ($this->has($row, 'category') && ! $this->empty($row, 'category')) {
             $product->categories()->sync(

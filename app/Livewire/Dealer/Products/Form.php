@@ -12,11 +12,13 @@ use App\Models\ProductDealer;
 use App\Models\Type;
 use App\Support\SafeUpload;
 use App\Support\Slug;
+use App\Support\Stock;
 use App\Support\Taxonomy;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -95,6 +97,10 @@ class Form extends Component
      */
     public array $variations = [];
 
+    /** Stock when the form opened, so that saving applies only what was changed here. */
+    #[Locked]
+    public array $loadedStock = [];
+
     /** @var array<int, string> */
     public array $variationActiveAttributes = [];
 
@@ -125,6 +131,7 @@ class Form extends Component
             $this->price = (string) $product->price;
             $this->discount_price = $product->discount_price !== null ? (string) $product->discount_price : '';
             $this->quantity = $product->quantity !== null ? (string) $product->quantity : '';
+            $this->loadedStock = Stock::levels($product);
             $this->existingFeaturedImage = $product->featured_image ?? '';
             $this->pageId = $product->page?->id;
 
@@ -417,13 +424,13 @@ class Form extends Component
 
         if ($this->productId) {
             $product = Product::whereIn('dealer_id', $dealerIds)->findOrFail($this->productId);
-            $product->update($data);
+            $product = Stock::saveProduct($product, $data, $this->loadedStock);
         } else {
             // New products stay inactive until an admin reviews and activates
             // them — same as Admin\Products\Form, and Dealer\Products\Index
             // doesn't expose a status toggle to match.
             $data['status'] = 'inactive';
-            $product = Product::create($data);
+            $product = Stock::saveProduct(null, $data, []);
             $this->productId = $product->id;
         }
 
